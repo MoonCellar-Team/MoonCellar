@@ -35,7 +35,7 @@
     "interweave": "^13.1.1",
     "jwt-decode": "catalog:",
     "maxmind": "^5.0.6",
-    "next": "^16.4.3",
+    "next": "^16.4.6",
     "qrcode.react": "^4.2.0",
     "query-string": "^9.4.1",
     "react": "^19.2.7",
