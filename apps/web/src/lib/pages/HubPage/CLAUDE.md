@@ -25,7 +25,8 @@ props.
 
 All fetched in the route with `gamesApi.getAll`, each block falling back to an empty result:
 
-- Most popular: `types: ["Main Game"]`, `sortBy: "rating"`, `votes` (genre: 100 at ≥5 000
+- Most popular: `types: ["Main Game"]`, `sortBy: "rating"` (the API's Bayesian average, so a game
+  needs votes before its average counts — see `apps/api/CLAUDE.md`), `votes` (genre: 100 at ≥5 000
   games, else 20; platform: always 20), `take: 5`. A genre builds the request with
   `getGenreTopGames` from `shared/utils/genre-hub.utils.ts`, which retries the same query with a
   lower vote floor (20, then 0) when the floor empties the block — Visual Novels have no

@@ -409,6 +409,16 @@ directory` while the file is sitting on the host.
   computed with counts and two `$skip`/`$limit` slices rather than an `$addFields` rank, which
   forced a blocking sort over a quarter of a million documents and took ~2.7 s per page instead of
   ~60 ms. A `sortBy`, a search or a genre filter keeps its own ordering and path.
+- **A rating sort is a Bayesian average, and the prior is a thousand votes.** `sortBy: "rating"`
+  orders by `(rating × votes + 65 × 1000) / (votes + 1000)` over the combined rating and vote
+  count (`weightedRatingExpr` in `src/shared/games.ts`), not by the raw average. With the prior at
+  ten a game with 27 votes and a 97 average led Visual Novel ("Umineko When They Cry") and Indie
+  ("Undertale Yellow"), and a game with a hundred votes could outrank one with a hundred thousand.
+  A thousand votes makes the score follow the vote count and only rewards a high average among
+  games people actually played: the Visual Novel block now opens with Steins;Gate and Doki Doki
+  Literature Club instead. The mean stays at 65, the midpoint of the 0–100 scale IGDB ratings
+  use. Every hub's "Most popular" block and every platform hub read this sort, so the constant is
+  what decides which game fronts a genre or a platform.
 - **Search text goes through `normalizeSearchText`, never `normalizeTitle`.** The latter keeps
   only `a-z0-9` because it feeds the stored `nameNormalized` that the source matchers compare;
   used for search it turned "Ведьмак 3: Дикая охота" into "3" and a Cyrillic query into an empty

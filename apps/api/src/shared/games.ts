@@ -28,7 +28,13 @@ export const combinedRatingsCountExpr = avgIgnoringNulls([
 ]);
 
 const RATING_PRIOR_MEAN = 65;
-const RATING_PRIOR_VOTES = 10;
+
+// A weighted rating keeps a handful of votes from topping a list: with the
+// prior at ten, a game with 27 votes and a 97 average beat every game with
+// thousands of votes, which is how Umineko and Undertale Yellow led Visual
+// Novel and Indie. A thousand votes means the score mostly follows the vote
+// count and only rewards a high average among games people actually played.
+const RATING_PRIOR_VOTES = 1000;
 
 export const weightedRatingExpr = {
   $let: {
