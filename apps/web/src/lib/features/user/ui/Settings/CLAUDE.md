@@ -25,6 +25,17 @@ changed fields.
   blocked; do not render it otherwise.
 - The username field edits `userName` through the profile mutation, not the settings patch.
 
+## Loading state
+
+- `TwoFactorSettings` and `GameDevices` fetch on mount, so each holds a skeleton of its own block
+  while its first query answers: a note line and button-shaped bars for two-factor, two device rows
+  for game devices. The placeholder is gated by `useMinimumLoading(isLoading)` and announced once
+  with `role="status"`, so the section never paints the off state or "No game devices yet" first
+  and swaps it. A revisit renders from the React Query cache with no skeleton, and a refetch behind
+  the data does not replace it.
+- The Steam and RetroAchievements sections read `useAuthStore().profile` instead of a query, so
+  they have no loading state of their own.
+
 ## Two-factor sign-in
 
 `TwoFactorSettings` (`features/user/ui/TwoFactorSettings`) shows the current method and switches

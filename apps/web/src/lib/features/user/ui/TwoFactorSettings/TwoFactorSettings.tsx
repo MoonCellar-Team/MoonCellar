@@ -1,9 +1,12 @@
 import { FC, useState } from "react";
+import cn from "classnames";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { authAPI } from "@/src/lib/shared/api";
 import { Button, ButtonColor } from "@/src/lib/shared/ui/Button";
 import { Input } from "@/src/lib/shared/ui/Input";
 import { toast } from "@/src/lib/shared/utils/toast.utils";
+import { useMinimumLoading } from "@/src/lib/shared/hooks/useMinimumLoading";
+import { Skeleton } from "@/src/lib/shared/ui/Skeleton";
 import { QRCodeSVG } from "qrcode.react";
 import styles from "./TwoFactorSettings.module.scss";
 
@@ -12,10 +15,12 @@ type TMethod = "off" | "email" | "app";
 export const TwoFactorSettings: FC = () => {
   const queryClient = useQueryClient();
 
-  const { data: status } = useQuery({
+  const { data: status, isLoading } = useQuery({
     queryKey: ["two-factor"],
     queryFn: () => authAPI.getTwoFactor().then(({ data }) => data),
   });
+
+  const isLoaderShown = useMinimumLoading(isLoading);
 
   const method: TMethod = status?.method ?? "off";
 
@@ -99,6 +104,26 @@ export const TwoFactorSettings: FC = () => {
   const confirmCode = () => confirmMutation.mutate(code);
   const startDisable = () => disableRequestMutation.mutate();
   const confirmDisable = () => disableMutation.mutate(code);
+
+  if (isLoaderShown) {
+    return (
+      <div className={styles.block} role="status" aria-label="Loading">
+        <div className={cn(styles.note, styles.skeletonNote)}>
+          <Skeleton shape="text" width="65%" />
+        </div>
+        <div className={styles.actions}>
+          <span className={styles.buttonSkeleton}>
+            <Skeleton height="1em" radius="var(--radius-x1)" />
+          </span>
+          <span
+            className={cn(styles.buttonSkeleton, styles.buttonSkeletonWide)}
+          >
+            <Skeleton height="1em" radius="var(--radius-x1)" />
+          </span>
+        </div>
+      </div>
+    );
+  }
 
   if (backupCodes) {
     return (

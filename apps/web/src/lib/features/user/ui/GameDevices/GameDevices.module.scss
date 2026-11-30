@@ -27,6 +27,16 @@
     gap: var(--gap-x3);
   }
 
+  &__buttonSkeleton {
+    display: inline-flex;
+    padding: var(--padding-x05) var(--padding-x1);
+    border: 1px solid transparent;
+    border-radius: var(--radius-button);
+    font-size: 14px;
+    line-height: 1;
+    width: 5.5em;
+  }
+
   &__info {
     display: flex;
     flex-direction: column;
