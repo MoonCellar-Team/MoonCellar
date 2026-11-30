@@ -94,6 +94,12 @@ All fetched in the route and passed as props; nothing is fetched on the client.
   panels ended at different heights and the Steam card's taller copy left the VNDB and Gauntlet
   links floating above their bottom edge. The `wrapperStyle`/`templateStyle` props are the
   supported way in; `.feature` already fills the template and puts its link on `margin-top: auto`.
+- **A genre tile keeps its corners by clipping once.** The link carries `overflow: clip` and
+  `border-radius`, the `next/image` cover carries `border-radius: inherit`, and the tile has no
+  `background-color`: a background paints a pale wedge into the corner through the mask, and a
+  square cover leaves a sliver of it along the curve (`docs/rounded-tiles.md`, mechanisms A and B).
+  The hover ring lives on a `::before` overlay with the same radius, because the absolutely
+  positioned cover paints above the link's own outline and swallows it.
 - **The catalogue total is not a `titleCount`.** `titleCount` takes a number and prints it
   verbatim, so `444,237` reached the heading as `(444237)`; the total belongs to the banner's
   stats, and the box title stays plain.
