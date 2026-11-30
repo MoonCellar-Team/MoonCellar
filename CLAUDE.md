@@ -76,10 +76,14 @@ entries, or a summary of work done. Those go in commit messages or `docs/`.
   from `.storybook/decorators.tsx`, which sizes it to its content as `ModalsConnector` does —
   without it the `Box` stretches to the canvas and its rows hug the left edge.
 - **The documentation site runs on port 4333** (`bun run docs`, VitePress, config in
-  `docs/.vitepress/config.mts`) and renders the markdown files in `docs/`; the sidebar lists them
-  on start, titled by each file's first `#` heading, so restart it after adding one. Inline code
-  is rendered with `v-pre` because VitePress compiles markdown as Vue, and `style={{ … }}` in a
-  code span otherwise breaks the build.
+  `docs/.vitepress/config.mts`) and publishes only the user guides that live in `docs/help/` plus
+  `docs/license.md`; every other markdown file in `docs/` stays in the repository as an internal
+  note and is excluded from the build by the computed `srcExclude` in that config. A new guide for
+  a regular user goes in `docs/help/`, and nothing that only admins or developers need belongs on
+  the public site. The sidebar and the home page list the published files on start, titled by each
+  file's first `#` heading, so restart the server after adding one. Inline code is rendered with
+  `v-pre` because VitePress compiles markdown as Vue, and `style={{ … }}` in a code span otherwise
+  breaks the build.
 
 ## Branding
 

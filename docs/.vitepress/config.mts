@@ -5,6 +5,8 @@ import { defineConfig } from "vitepress";
 
 const docsRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
+const HELP_DIR = "help";
+
 const titleOf = (file: string) =>
   (
     readFileSync(join(docsRoot, file), "utf8").match(/^#\s+(.+)$/m)?.[1] ??
@@ -29,8 +31,14 @@ const descriptionOf = (file: string) => {
     : text;
 };
 
-const guides = readdirSync(docsRoot)
-  .filter((file) => file.endsWith(".md") && file !== "index.md")
+const publicPages = [
+  ...readdirSync(join(docsRoot, HELP_DIR))
+    .filter((file) => file.endsWith(".md"))
+    .map((file) => `${HELP_DIR}/${file}`),
+  "license.md",
+];
+
+const guides = publicPages
   .map((file) => ({
     text: titleOf(file),
     link: `/${file.replace(/\.md$/, "")}`,
@@ -38,12 +46,23 @@ const guides = readdirSync(docsRoot)
   }))
   .sort((a, b) => a.text.localeCompare(b.text));
 
+const legal = guides.filter(({ link }) => link === "/license");
+const help = guides.filter(({ link }) => link !== "/license");
+
+const internalDocs = readdirSync(docsRoot).filter(
+  (file) =>
+    file.endsWith(".md") && file !== "index.md" && !publicPages.includes(file)
+);
+
 export default defineConfig({
-  title: "MoonCellar docs",
-  description: "Architecture and operations notes for MoonCellar",
-  srcExclude: ["mockups/**", "screenshots/**"],
+  title: "MoonCellar help",
+  description:
+    "How to use MoonCellar: notifications, content requests, Steam and RetroAchievements, the game ports and the app.",
+  srcExclude: ["mockups/**", "screenshots/**", ...internalDocs],
   appearance: "force-dark",
-  head: [["link", { rel: "icon", type: "image/png", href: "/images/logo-icon.png" }]],
+  head: [
+    ["link", { rel: "icon", type: "image/png", href: "/images/logo-icon.png" }],
+  ],
   ignoreDeadLinks: true,
   cleanUrls: true,
   markdown: {
@@ -58,14 +77,18 @@ export default defineConfig({
   themeConfig: {
     logo: { src: "/images/logo-text.png", alt: "MoonCellar" },
     siteTitle: false,
-    nav: [{ text: "Storybook", link: "https://storybook.mooncellar.space" }],
+    nav: [{ text: "Open site", link: "https://mooncellar.space" }],
     search: { provider: "local" },
     sidebar: [
       {
-        text: "Docs",
-        items: guides.map(({ text, link }) => ({ text, link })),
+        text: "Guides",
+        items: help.map(({ text, link }) => ({ text, link })),
+      },
+      {
+        text: "Legal",
+        items: legal.map(({ text, link }) => ({ text, link })),
       },
     ],
-    docs: guides,
+    docs: help,
   },
 });

@@ -6,7 +6,7 @@ const { theme } = useData();
 
 <template>
   <section id="docs" class="docs-index">
-    <h2 class="docs-index__title">All documents</h2>
+    <h2 class="docs-index__title">All guides</h2>
     <div class="docs-index__grid">
       <a
         v-for="doc in theme.docs"

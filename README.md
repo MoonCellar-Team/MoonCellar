@@ -56,7 +56,7 @@ MoonCellar/
 
 | Site          | Hosted                                                           | Local                           | What it holds                                                                                     |
 | ------------- | ---------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Documentation | [docs.mooncellar.space](https://docs.mooncellar.space)           | `bun run docs` → port 4333      | The guides in `docs/`: architecture, deployment, branding, design system, SEO, sockets, conflicts |
+| Documentation | [docs.mooncellar.space](https://docs.mooncellar.space)           | `bun run docs` → port 4333      | The user guides in `docs/help/` and the licence page; engineering notes stay in `docs/` and are not published |
 | Storybook     | [storybook.mooncellar.space](https://storybook.mooncellar.space) | `bun run storybook` → port 4222 | Every shared UI component of `apps/web` in each of its states                                     |
 
 Rules for working in the code live next to it, in the `CLAUDE.md` files: the repository root,

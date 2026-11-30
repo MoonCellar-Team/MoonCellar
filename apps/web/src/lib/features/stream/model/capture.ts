@@ -260,7 +260,7 @@ export const capturePlatformNote = (): CapturePlatformNote => {
       "Chromium records only a browser tab's sound on Linux. Share the tab with “Also share tab audio”, or pick a virtual input under Sound.",
     audioHint: {
       label: "How to create a virtual input",
-      href: "https://docs.mooncellar.space/stream#linux-a-virtual-input",
+      href: "https://github.com/MoonCellar-Team/MoonCellar/blob/main/docs/stream.md#linux-a-virtual-input",
     },
   };
 };
