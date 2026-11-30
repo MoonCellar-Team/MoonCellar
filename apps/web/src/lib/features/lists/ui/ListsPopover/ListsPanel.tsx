@@ -214,7 +214,7 @@ export const ListsPanel: FC<IListsPanelProps> = ({ game, userId, isTouch }) => {
           <InlineCreateList
             isOpen={isCreateShown}
             isCreating={isCreating}
-            hint={`${game.name} goes into the new list.`}
+            hint={`${game.name} goes into the new list, which starts private.`}
             onOpen={() => setIsCreateOpen(true)}
             onCancel={hasLists ? () => setIsCreateOpen(false) : undefined}
             onCreate={create}

@@ -11,7 +11,7 @@ import {
 import { ListLikeButton } from "@/src/lib/features/lists/ui/ListLikeButton";
 import Link from "next/link";
 import cn from "classnames";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { hashKey, useQueryClient } from "@tanstack/react-query";
 import {
   CUSTOM_LIST_GAMES_PAGE_SIZE,
@@ -27,6 +27,7 @@ import {
   useListBySlugQuery,
   useRemoveListGameMutation,
   useReorderListMutation,
+  useUpdateListMutation,
 } from "@/src/lib/entities/list/api";
 import { gameQueryKeys } from "@/src/lib/entities/game/api/game.query-keys";
 import { useGamesByIdsQuery } from "@/src/lib/entities/game/api/game.queries";
@@ -54,6 +55,7 @@ import { BGImage } from "@/src/lib/shared/ui/BGImage";
 import { Box } from "@/src/lib/shared/ui/Box";
 import { Breadcrumbs } from "@/src/lib/shared/ui/Breadcrumbs";
 import { Button, ButtonColor } from "@/src/lib/shared/ui/Button";
+import { ConfirmModal } from "@/src/lib/shared/ui/ConfirmModal";
 import { EmptyState } from "@/src/lib/shared/ui/EmptyState";
 import { ExpandMenu } from "@/src/lib/shared/ui/ExpandMenu";
 import {
@@ -68,7 +70,8 @@ import {
 } from "@/src/lib/shared/utils/links.utils";
 import { Pagination } from "@/src/lib/shared/ui/Pagination";
 import { SectionTitle } from "@/src/lib/shared/ui/SectionTitle";
-import { SvgLink, SvgLock, SvgPen } from "@/src/lib/shared/ui/svg";
+import { SvgEye, SvgLink, SvgLock, SvgPen } from "@/src/lib/shared/ui/svg";
+import { modal } from "@/src/lib/shared/ui/Modal";
 import { commonUtils } from "@/src/lib/shared/utils/common.utils";
 import { pickListGameFilters } from "@/src/lib/shared/utils/filters.utils";
 import { toast } from "@/src/lib/shared/utils/toast.utils";
@@ -82,6 +85,8 @@ interface ICustomListPageProps {
   initialPage: number;
   initialGames: IGameResponse[];
 }
+
+const PRIVACY_MODAL_ID = "list-privacy";
 
 const getPageIds = (list: ICustomListDetails, page: number) =>
   list.games
@@ -101,6 +106,7 @@ export const CustomListPage: FC<ICustomListPageProps> = ({
 }) => {
   const query = useSearchParams();
   const queryClient = useQueryClient();
+  const router = useRouter();
   const authProfile = useAuthStore((s) => s.profile);
   const isAuthHydrated = useIsAuthHydrated();
 
@@ -208,6 +214,8 @@ export const CustomListPage: FC<ICustomListPageProps> = ({
 
   const { mutate: removeGame, isPending: isRemoving } =
     useRemoveListGameMutation();
+  const { mutateAsync: updateList, isPending: isChangingPrivacy } =
+    useUpdateListMutation();
   const { mutate: reorderGames, isPending: isReordering } =
     useReorderListMutation();
 
@@ -298,6 +306,36 @@ export const CustomListPage: FC<ICustomListPageProps> = ({
           toast.success({ description: `Removed ${name} from ${list.name}` });
         },
       }
+    );
+  };
+
+  const changePrivacy = async (isPrivate: boolean) => {
+    try {
+      await updateList({ id: list._id, dto: { isPrivate } });
+
+      toast.success({
+        description: isPrivate ? "List is now private" : "List is now public",
+      });
+      router.refresh();
+    } catch {
+      return;
+    }
+  };
+
+  const askToHide = () => {
+    modal.open(
+      <ConfirmModal
+        title="Make list private"
+        message={`Only you will be able to open “${list.name}”.`}
+        warning="Anyone with a link to it gets “Page not found”."
+        confirmText="Make private"
+        onCancel={() => modal.close(PRIVACY_MODAL_ID)}
+        onConfirm={async () => {
+          await changePrivacy(true);
+          modal.close(PRIVACY_MODAL_ID);
+        }}
+      />,
+      { id: PRIVACY_MODAL_ID }
     );
   };
 
@@ -412,6 +450,22 @@ export const CustomListPage: FC<ICustomListPageProps> = ({
                 >
                   <SvgPen />
                   Edit
+                </Button>
+              )}
+              {isOwner && (
+                <Button
+                  color={ButtonColor.DEFAULT}
+                  disabled={isChangingPrivacy}
+                  onClick={() =>
+                    list.isPrivate ? changePrivacy(false) : askToHide()
+                  }
+                >
+                  {list.isPrivate ? (
+                    <SvgEye size="16" style={{ color: "inherit" }} />
+                  ) : (
+                    <SvgLock size="16" style={{ color: "inherit" }} />
+                  )}
+                  {list.isPrivate ? "Make public" : "Make private"}
                 </Button>
               )}
               {!list.isPrivate && (

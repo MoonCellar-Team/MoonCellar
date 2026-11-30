@@ -112,6 +112,7 @@ export const AddGamesToListModal: FC<IAddGamesToListModalProps> = ({
         isOpen={isCreateOpen}
         isCreating={isCreating}
         openLabel="Create a list"
+        hint="The new list starts private."
         onOpen={() => setIsCreateOpen(true)}
         onCancel={() => setIsCreateOpen(false)}
         onCreate={create}

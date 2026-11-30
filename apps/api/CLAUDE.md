@@ -323,6 +323,19 @@ directory` while the file is sitting on the host.
   The older endpoint matches an exact e-mail as well as a user name, so exposing it would tell
   anyone whether an address has an account. The new one matches names only and returns public
   fields.
+- **The catalogue is three tiers before it is a sort: player lists with more than ten likes,
+  then the MoonCellar collections, then everything else.** `getLists` adds the tier with
+  `getCatalogueTierStage` and `buildCatalogueSort` puts it ahead of every field, so `asc`/`desc`
+  order the cards inside a tier and never move a tier; the counts, the search modal and the
+  `/lists` page all read the same pipeline. The sort ends on `_id`, without which two lists with
+  the same value could swap places between `$skip` and `$limit` and a card would repeat on one
+  page and vanish from the next.
+- **A new list is private: `CreateCustomListRequestSchema` defaults `isPrivate` to true and
+  `createList` stores `dto.isPrivate !== false`.** Only the author can open it, `getLists`
+  matches `isPrivate: false`, `getUserLists` hides it from every other viewer and `by-slug`
+  answers 404 — so a client that sends only a name (the inline "New list" field) must not publish
+  the result. Existing lists keep the visibility they were saved with; the default belongs to the
+  request, not to a migration.
 - **Every write to `CustomList.games` must also set `gamesCount`.** The catalogue filters on it
   (`gamesCount >= minGames`, and `>= 1` hides empty lists) and sorts by it without looking at the
   array, so a write that forgets it makes a list vanish from `/lists` or sort as empty.
