@@ -171,7 +171,28 @@ export const SingleSortableColumn: Story = {
 };
 
 export const Loading: Story = {
-  render: () => <Table headers={headers} rows={buildRows()} isLoading />,
+  render: () => (
+    <Table
+      headers={headers}
+      rows={buildRows()}
+      columnStyles={columnStyles}
+      initialSortingKey="rating"
+      isLoading
+    />
+  ),
+};
+
+export const LoadingRowLayout: Story = {
+  render: () => (
+    <Table
+      layout="rows"
+      headers={headers}
+      rows={buildRows()}
+      columnStyles={columnStyles}
+      skeletonRowHeight="var(--padding-x18)"
+      isLoading
+    />
+  ),
 };
 
 export const Empty: Story = {

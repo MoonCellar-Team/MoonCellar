@@ -131,6 +131,7 @@ export const GameList: FC = () => {
       <Table
         mobileHeadField="name"
         isLoading={isPending || isFetching}
+        skeletonRowHeight="var(--padding-x18)"
         limit={TAKE}
         sortingCallback={handleSort}
         layout="rows"
