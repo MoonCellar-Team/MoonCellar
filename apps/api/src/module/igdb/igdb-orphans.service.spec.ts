@@ -65,9 +65,11 @@ const createService = ({
   const updateOne = jest.fn().mockResolvedValue({});
   const deleteGame = jest.fn().mockResolvedValue({});
   const locks = {
-    updateOne: lockTaken
+    findOneAndUpdate: lockTaken
       ? jest.fn().mockRejectedValue({ code: 11000 })
-      : jest.fn().mockResolvedValue({}),
+      : jest.fn().mockResolvedValue(null),
+    findOne: jest.fn().mockResolvedValue(null),
+    updateOne: jest.fn().mockResolvedValue({}),
     deleteOne: jest.fn().mockResolvedValue({}),
   };
   const connection = {

@@ -584,6 +584,12 @@ directory` while the file is sitting on the host.
   the loser's games after its images were uploaded, which left about 1,250 orphan folders in the
   Space. The VNDB sync, the IGDB games and characters syncs and the conflict decision worker take the lock
   today.
+- **A lock document records the host and pid of its holder, and a refused caller gets them back.** The
+  lease is ten minutes and is renewed every 200 seconds, so a job that never finishes holds it for as
+  long as its process lives; a remote call inside a locked job therefore carries its own timeout
+  (`DEEPSEEK_TIMEOUT_MS`, five minutes by default, for every DeepSeek request). Report the holder —
+  host, pid, expiry — instead of "another process": the usual cause is a local `bun start:dev` on the
+  same database, or a lease that outlived the container a deploy killed.
 
 - **`TRIM_IGDB_STAGE` (`games.service.ts`) cuts `igdb` down to the fields it names in every game
   response — by slug, by id, lists, Gauntlet history.** A field stored on `igdb` and declared in
@@ -1026,7 +1032,7 @@ Module` before a single test runs. `comments.controller.spec.ts` mocks it with `
   undo, over every source it covers) and keeps its progress in memory; `GET /conflicts/ai/status` returns
   it, and the admin screen polls it every second while `isRunning` to draw the bar under the AI buttons.
   The status lives in the process that runs the job: a job refused because another process holds the lock
-  ends at once with that reason in `error`.
+  ends at once with that reason in `error`, naming the holder's host, pid and lease expiry.
 - **A source judges with the generic prompt unless it registers its own judge.** The generic judge reads
   the review item (`getItem`: the handler's `describe` and every candidate as stored) and adds a per-source
   note on what one entry of that source is (`SOURCE_NOTES` in `conflicts-ai.utils.ts`); a new source needs
