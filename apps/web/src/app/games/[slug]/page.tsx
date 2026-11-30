@@ -8,6 +8,7 @@ import { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
 import { fetchOrNull } from "@/src/lib/shared/utils/not-found.utils";
+import { decodeSlug } from "@/src/lib/shared/utils/slug.utils";
 import { FRONT_URL } from "@/src/lib/shared/constants";
 import {
   getGameCardRedirect,
@@ -81,7 +82,8 @@ export async function generateMetadata({
 }: {
   params: any;
 }): Promise<Metadata> {
-  const { slug } = await params;
+  const { slug: encodedSlug } = await params;
+  const slug = decodeSlug(encodedSlug);
   const game = await getGame(slug).catch((error: unknown) => {
     console.error("Failed to load game metadata:", error);
 
@@ -141,7 +143,8 @@ export async function generateMetadata({
 }
 
 const GamePageIndex = async ({ params }: { params: any }) => {
-  const { slug } = await params;
+  const { slug: encodedSlug } = await params;
+  const slug = decodeSlug(encodedSlug);
   const game = await getGame(slug);
 
   if (!game) {
