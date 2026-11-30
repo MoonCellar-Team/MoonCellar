@@ -1010,6 +1010,7 @@ export class GamesService implements OnModuleInit {
           $match: {
             first_release: { $gt: nowSeconds },
             cover: { $ne: null },
+            status: { $ne: "Cancelled" },
           },
         },
         { $sort: { "igdb.hypes": -1, first_release: 1 } },
