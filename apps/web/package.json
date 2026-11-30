@@ -19,7 +19,7 @@
   "dependencies": {
     "@bprogress/next": "^3.2.12",
     "@grafana/faro-web-sdk": "^2.8.2",
-    "@hookform/resolvers": "^5.4.0",
+    "@hookform/resolvers": "^7.0.9",
     "@mooncellar/schemas": "workspace:*",
     "@tanstack/react-query": "^5.101.4",
     "@tanstack/react-query-devtools": "^5.101.4",
