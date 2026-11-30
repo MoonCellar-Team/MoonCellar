@@ -209,11 +209,15 @@
 
     &__link {
       margin-top: auto;
-      padding-top: var(--padding-x4);
+      padding: var(--padding-x4) 0 0;
+      border: 0;
+      background: none;
+      font-family: inherit;
       font-size: 0.875rem;
       font-weight: 600;
       color: var(--feature-accent);
       transition: color var(--duration-fast) var(--easing-out);
+      cursor: pointer;
 
       &:hover {
         color: var(--color-text-primary);

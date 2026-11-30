@@ -11,6 +11,7 @@ import { useHideAdult } from "@/src/lib/shared/hooks/useHideAdult";
 import { useAuthStore } from "@/src/lib/shared/store/auth.store";
 import { isAdultGame } from "@/src/lib/shared/utils/adult.utils";
 import { getProfileHref } from "@/src/lib/shared/utils/links.utils";
+import { openAuthModal } from "@/src/lib/shared/ui/AuthModal";
 import { Box } from "@/src/lib/shared/ui/Box";
 import { BGImage } from "@/src/lib/shared/ui/BGImage";
 import { SectionTitle } from "@/src/lib/shared/ui/SectionTitle";
@@ -42,6 +43,18 @@ export interface IMainPageCatalogue {
   platformsTotal: number;
   genres: IMainPageGenre[];
   platforms: IMainPageHighlight[];
+}
+
+interface IMainPageFeature {
+  key: string;
+  icon: FC<{ size: "24" }>;
+  accent: string;
+  eyebrow: string;
+  title: string;
+  text: string;
+  link: string;
+  href?: string | null;
+  onClick?: (() => void) | null;
 }
 
 interface MainPageProps {
@@ -78,6 +91,7 @@ export const MainPage: FC<MainPageProps> = ({ games, catalogue, now }) => {
       accent: styles.feature_steam,
       ...MAIN_PAGE_STEAM,
       href: userName ? getProfileHref(userName, "settings") : null,
+      onClick: userName ? null : () => openAuthModal(),
     },
     {
       key: "vndb",
@@ -146,7 +160,17 @@ export const MainPage: FC<MainPageProps> = ({ games, catalogue, now }) => {
         )}
         <div className={styles.features}>
           {features.map(
-            ({ key, icon: Icon, accent, eyebrow, title, text, link, href }) => (
+            ({
+              key,
+              icon: Icon,
+              accent,
+              eyebrow,
+              title,
+              text,
+              link,
+              href,
+              onClick,
+            }: IMainPageFeature) => (
               <Box
                 key={key}
                 wrapperStyle={{ height: "100%" }}
@@ -159,11 +183,19 @@ export const MainPage: FC<MainPageProps> = ({ games, catalogue, now }) => {
                 <span className={styles.feature__eyebrow}>{eyebrow}</span>
                 <h2 className={styles.feature__title}>{title}</h2>
                 <p className={styles.feature__text}>{text}</p>
-                {!!href && (
+                {href ? (
                   <Link className={styles.feature__link} href={href}>
                     {link}
                   </Link>
-                )}
+                ) : onClick ? (
+                  <button
+                    type="button"
+                    className={styles.feature__link}
+                    onClick={onClick}
+                  >
+                    {link}
+                  </button>
+                ) : null}
               </Box>
             )
           )}

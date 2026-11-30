@@ -51,11 +51,13 @@ All fetched in the route and passed as props; nothing is fetched on the client.
    games).
 4. `Box` "Out now" — `widgets/main/ReleaseRail` with dates (if any).
 5. Three title-less `Box`es in a grid — Steam, VNDB and the Gauntlet (`MAIN_PAGE_STEAM`,
-   `MAIN_PAGE_VNDB`, `MAIN_PAGE_GAUNTLET`): icon, eyebrow, title, one paragraph and a link. Only
-   VNDB and the Gauntlet always link (`/games/genre/visual-novel`, `/gauntlet`); Steam links to the
-   signed-in user's settings tab (`getProfileHref(userName, "settings")`, where the account is
-   connected) and shows no link to a guest, who has nothing to connect. A title-less `Box` renders
-   without a head, which is why the three can be panels of their own.
+   `MAIN_PAGE_VNDB`, `MAIN_PAGE_GAUNTLET`): icon, eyebrow, title, one paragraph and a link. VNDB
+   and the Gauntlet link to `/games/genre/visual-novel` and `/gauntlet`; the Steam call to action
+   is always there — `getProfileHref(userName, "settings")` for a signed-in user (where the account
+   is connected), and for a guest a `<button>` that calls `openAuthModal()`, because a guest has no
+   settings tab to send them to. Both use the same `.feature__link` style, which resets the
+   button's border, background and font so the three links line up on one baseline. A title-less
+   `Box` renders without a head, which is why the three can be panels of their own.
 6. `Box` "Explore the cellar" — the genre tiles (a 3-column grid, each a link
    to `/games/genre/<toSlug>` with its count) and the featured platforms as chips under them
    (`/games/platform/<slug>`), both from `getCatalogue`.
