@@ -1,7 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import mongoose, { Model } from "mongoose";
-import webpush from "web-push";
+import { sendNotification, setVapidDetails } from "web-push";
 import type {
   IPushPayload,
   IPushSubscriptionRequest,
@@ -29,7 +29,7 @@ export class PushService {
     this.isEnabled = !!this.publicKey && !!privateKey;
 
     if (this.isEnabled) {
-      webpush.setVapidDetails(
+      setVapidDetails(
         process.env.VAPID_SUBJECT || "mailto:admin@mooncellar.space",
         this.publicKey!,
         privateKey!
@@ -69,20 +69,18 @@ export class PushService {
 
       await Promise.all(
         subscriptions.map(({ _id, endpoint, keys }) =>
-          webpush
-            .sendNotification({ endpoint, keys }, JSON.stringify(payload), {
-              TTL: PUSH_TTL_SECONDS,
-            })
-            .catch(async (error: { statusCode?: number }) => {
-              if (GONE_STATUSES.includes(error.statusCode ?? 0)) {
-                await this.subscriptions.deleteOne({ _id });
-                return;
-              }
+          sendNotification({ endpoint, keys }, JSON.stringify(payload), {
+            TTL: PUSH_TTL_SECONDS,
+          }).catch(async (error: { statusCode?: number }) => {
+            if (GONE_STATUSES.includes(error.statusCode ?? 0)) {
+              await this.subscriptions.deleteOne({ _id });
+              return;
+            }
 
-              this.logger.warn(
-                `Push to ${new URL(endpoint).host} failed: ${error.statusCode ?? error}`
-              );
-            })
+            this.logger.warn(
+              `Push to ${new URL(endpoint).host} failed: ${error.statusCode ?? error}`
+            );
+          })
         )
       );
     } catch (error) {
