@@ -47,6 +47,7 @@
     "vitepress": "^1.6.4"
   },
   "overrides": {
-    "multer": "^2.5.0"
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/swagger": "^12.1.3"
   }
 }

@@ -121,10 +121,13 @@ an instance of Module)`. Use a default import; tsc reports the call as `TS2349`.
 
 ## Sockets
 
-- **Pin `@nestjs/websockets` and `@nestjs/platform-socket.io` to the major of `@nestjs/core`.**
-  The npm `latest` of both is already 12.x while the app runs Nest 11, so a bare
-  `bun add @nestjs/websockets` installs a gateway runtime that does not match the core it plugs
-  into.
+- **Pin every `@nestjs/*` package to the major of `@nestjs/core`.** A bare `bun add` takes
+  whatever major is newest and installs a package that does not match the core it plugs into.
+  Nest 12 is ESM-only, so a subpath import that only worked through a directory index
+  (`@nestjs/common/interfaces`) now needs an explicit `/index.js` unless the consumer resolves it.
+- **Keep the direct `socket.io` dependency on the version `@nestjs/platform-socket.io` resolves.**
+  When the two differ, `socket-io.adapter.ts` fails typecheck with two unrelated `AdapterConstructor`
+  types and every socket type has a second declaration from the nested copy.
 - **Global `APP_PIPE`/`APP_INTERCEPTOR` providers never reach a gateway handler.** Nest builds the
   WebSocket context creators without the application config, so `ZodValidationPipe` does not
   validate a `@MessageBody()` DTO and `HttpMetricsInterceptor` does not run. Validate a socket
@@ -611,6 +614,10 @@ directory` while the file is sitting on the host.
   module.** Jest runs the source as CommonJS and cannot load `htmlparser2`, the ESM-only
   dependency of `sanitize-html`, so the suite dies at import with `Must use import to load ES
 Module` before a single test runs. `comments.controller.spec.ts` mocks it with `jest.mock`.
+- **Jest runs with `NODE_OPTIONS=--experimental-vm-modules`, set in the `test*` scripts.** Nest 12
+  packages are ESM-only, and Jest only takes Node's native `require(esm)` path when
+  `vm.SourceTextModule` exists. Without the flag every suite that imports a Nest package dies with
+  `Must use import to load ES Module`.
 
 ## Storage
 

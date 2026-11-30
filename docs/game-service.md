@@ -1,6 +1,6 @@
 # Game service
 
-`apps/game` is the online service of the game ports: a NestJS 11 application on Bun, next to
+`apps/game` is the online service of the game ports: a NestJS 12 application on Bun, next to
 `apps/api` and built the same way. It answers on `game.mooncellar.space` (port 3229 in the
 container and in development) and keeps its data in the `game` database of the stack's MongoDB.
 
