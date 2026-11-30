@@ -538,11 +538,17 @@ export class GamesService implements OnModuleInit {
         : selected?.platforms
           ? [selected.platforms]
           : [];
+      const isRankingSort =
+        !sortBy ||
+        effectiveSortBy === "rating" ||
+        effectiveSortBy === "ratingsCount" ||
+        effectiveSortBy === "total_rating" ||
+        effectiveSortBy === "total_rating_count";
       const isPlatformRanked =
         selectedPlatforms.length > 0 &&
         !isRandom &&
         !search &&
-        !sortBy &&
+        isRankingSort &&
         !isGenreRanked;
 
       let platformTiers: { condition: Record<string, unknown> } | null = null;
