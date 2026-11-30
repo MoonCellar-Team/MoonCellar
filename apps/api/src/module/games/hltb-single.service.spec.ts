@@ -387,6 +387,8 @@ describe("HltbService.syncAllGames", () => {
   ) => {
     const bulkWrite = jest.fn().mockResolvedValue({});
     const locks = {
+      findOneAndUpdate: jest.fn().mockResolvedValue(null),
+      findOne: jest.fn().mockResolvedValue(null),
       updateOne: jest.fn().mockResolvedValue({}),
       deleteOne: jest.fn().mockResolvedValue({}),
     };

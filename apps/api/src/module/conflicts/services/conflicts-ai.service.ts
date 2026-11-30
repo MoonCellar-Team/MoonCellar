@@ -323,9 +323,17 @@ export class ConflictsAiService {
     this.status = status;
     withDbLock(this.gamesModel.db, "conflicts-ai", run)
       .then((lock) => {
-        if (!lock.locked) {
-          status.error = "An AI review is running in another process";
-        }
+        if (lock.locked) return;
+
+        const holder = lock.holder;
+        const where = holder
+          ? ` (${holder.host}${holder.pid === null ? "" : `, pid ${holder.pid}`}${
+              holder.lockedUntil ? `, the lock expires at ${holder.lockedUntil}` : ""
+            })`
+          : "";
+
+        this.logger.warn(`AI review refused, the lock is held${where}`);
+        status.error = `An AI review is running in another process${where}. Retry when it stops.`;
       })
       .catch((err) => {
         this.logger.error(`AI job failed: ${errorMessage(err)}`);

@@ -329,7 +329,10 @@ describe("ConflictsService", () => {
         find: () => query([{ _id: "c4", externalId: "1", decision: "skip" }]),
         db: {
           collection: () => ({
-            updateOne: jest.fn().mockRejectedValue({ code: 11000 }),
+            findOneAndUpdate: jest.fn().mockRejectedValue({ code: 11000 }),
+            findOne: jest.fn().mockResolvedValue(null),
+            updateOne: jest.fn(),
+            deleteOne: jest.fn(),
           }),
         },
       },
