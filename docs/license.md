@@ -1,8 +1,8 @@
 # License
 
 MoonCellar is **source-available, not open source**. The terms are in
-[`LICENSE`](../LICENSE) at the repository root: the MoonCellar Source-Available License 1.0,
-in force since 2026-09-09. This document explains what they mean in practice.
+[`LICENSE`](https://github.com/MoonCellar-Team/MoonCellar/blob/main/LICENSE) at the repository
+root: the MoonCellar Source-Available License 1.0, in force since 2026-09-09. This document explains what they mean in practice.
 
 ## The short version
 
