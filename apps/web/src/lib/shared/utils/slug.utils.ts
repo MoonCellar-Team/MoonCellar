@@ -9,3 +9,11 @@ export const findBySlug = <T>(
   slug: string,
   getName: (item: T) => string
 ) => items.find((item) => toSlug(getName(item)) === slug);
+
+export const decodeSlug = (slug: string) => {
+  try {
+    return decodeURIComponent(slug);
+  } catch {
+    return slug;
+  }
+};

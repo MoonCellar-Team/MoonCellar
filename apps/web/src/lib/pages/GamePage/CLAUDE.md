@@ -9,6 +9,11 @@ landing page — the catalogue holds 439 455 of them and 31 are indexable.
 - `/games/[slug]` — `src/app/games/[slug]/page.tsx`.
 - ISR: `export const revalidate = 3600` together with `generateStaticParams() { return []; }`,
   so nothing is prerendered at build time and each page is cached on first visit.
+- **`params.slug` arrives percent-encoded, so both the page and `generateMetadata` run it through
+  `decodeSlug` (`shared/utils/slug.utils.ts`) before the lookup.** Next does not decode dynamic
+  segments: IGDB's own slug `warioware-inc-dot-mega-microgame$` came in as `…%24`, axios encoded the
+  `%` again, and the API answered 404 for a game that exists — every card whose slug held a character
+  outside `[a-z0-9-]` was unreachable. Never delete that call as a no-op.
 - `getGame` is `React.cache`d and shared by `generateMetadata` and the page. A slug containing
   `.` is rejected without a request. `generateMetadata` returns "Page not found" + `noindex`
   for a missing game (404) and a neutral `{ title: "Game" }` when the lookup fails for any other
