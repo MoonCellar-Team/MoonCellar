@@ -97,8 +97,9 @@ All fetched in the route and passed as props; nothing is fetched on the client.
 - **The cover sits 2px inside the tile, and that frame is the tile's own surface.** The link
   carries `overflow: clip`, `border-radius: var(--radius-x4)` and
   `background: var(--color-bg-tertiary)`; the `next/image` cover is `inset: 2px`,
-  `width/height: calc(100% - 4px)`, `border-radius: calc(var(--radius-x4) - 2px)`, and the scrim
-  repeats that box, so the frame reads as a 2px inset rather than the picture touching the edge.
+  `width/height: calc(100% - 4px)`, `border-radius: calc(var(--radius-x4) - 2px)`. The scrim runs
+  to the card edges (`inset: 0`, no radius of its own: the link's `overflow: clip` rounds it) — kept
+  2px inside, it stopped short of the edge where the frame colour showed along the bottom corner.
   The frame colour has to be one step off the panel behind the box (`--color-bg-secondary` is the
   same tone as the box, and the inset becomes invisible), and no layer may be square under the
   mask — that is the pale wedge in `docs/rounded-tiles.md`, mechanisms A and B.

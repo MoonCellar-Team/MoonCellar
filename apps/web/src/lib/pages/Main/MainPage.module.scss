@@ -268,8 +268,7 @@
     &::after {
       content: "";
       position: absolute;
-      inset: 2px;
-      border-radius: calc(var(--radius-x4) - 2px);
+      inset: 0;
       background: linear-gradient(
         to top,
         var(--color-bg-primary) 0%,
