@@ -62,6 +62,8 @@ import { Footer } from "@/src/lib/shared/ui/Footer";
   name or the wording of the licence line; the caller passes the finished sentence.
 - **Links are 12px but keep a 24px minimum height**, so the tap target survives the small type.
   They brighten to `--color-text-primary` on hover and take the accent focus ring.
+- **Every link opens in a new tab** with `target="_blank"` and `rel="noopener noreferrer"`, so a
+  reader does not lose the page they were on; keep both attributes on any new link.
 - **No logo here.** The wordmark belongs to the header (`docs/branding.md`); a second copy in the
   footer competes with it.
 - **Only shared tokens.** The strip is 12px `--color-text-muted`; there are no values of its own
