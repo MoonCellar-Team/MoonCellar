@@ -19,6 +19,8 @@ export const GAME_URL =
 export const ACCESS_TOKEN = "accessMoonToken";
 export const REFRESH_TOKEN = "refreshMoonToken";
 
+export const CALENDAR_PATH = "/calendar";
+
 export const accentColor = "#6951ee";
 export const accentColorRGB = "105,81,238";
 

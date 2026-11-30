@@ -77,6 +77,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...links.map(({ link }) => ({
       url: `${FRONT_URL}${link}`,
     })),
+    { url: `${FRONT_URL}/calendar` },
     ...gameSlugs
       .filter(({ slug }) => isIndexableGame(slug))
       .map(({ slug, updatedAt, cover }) => ({

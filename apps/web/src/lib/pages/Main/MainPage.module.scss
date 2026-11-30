@@ -436,3 +436,16 @@
     }
   }
 }
+
+.calendar {
+  &__link {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    transition: color var(--duration-fast) var(--easing-out);
+
+    &:hover {
+      color: var(--color-accent);
+    }
+  }
+}
