@@ -2,7 +2,8 @@
   --footer-padding-inline: var(--padding-x5);
 
   min-width: 0;
-  margin-top: var(--padding-x6);
+  margin-top: auto;
+  padding-top: var(--padding-x6);
 
   @include mediaMd {
     --footer-padding-inline: var(--padding-x3);

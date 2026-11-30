@@ -150,12 +150,15 @@ const SiteLayout: FC<ILayoutProps> = ({ children, className }) => {
         id={PAGE_SCROLL_ID}
         initialContentRef={scrollContentRef}
         classNameContainer={styles.scrollbars__container}
-        classNameContent={styles.scrollbars__content}
+        classNameContent={classNames(
+          styles.scrollbars__content,
+          styles.scrollbars__content_site
+        )}
         classNameScrollbar={styles.scrollbars__scrollbar}
         type="absolute"
       >
         <main
-          className={classNames("container", {
+          className={classNames("container", styles.main, {
             container_topMenu: hasTopMenu(pathname),
             container_bottomBar: hasBottomBar(pathname),
           })}

@@ -55,6 +55,9 @@ import { Footer } from "@/src/lib/shared/ui/Footer";
 - **The component already renders its `Box`.** Do not wrap it in another panel; it owns its
   content padding (`--padding-x3` block, `--padding-x5` inline, tightened to `--padding-x3`
   below `$screenMd`) and the `--padding-x6` gap above itself.
+- **`margin-top: auto` pins the strip to the bottom when the page is shorter than the viewport**;
+  it only works because `SiteLayout` makes the page a flex column. The gap above the panel is
+  `padding-top`, not a margin, so it survives the auto margin.
 - **Below `$screenMd` (768px) the row stacks** — copyright, then links, then the label on its own
   line with the sources under it. Do not turn the sources into a flex row: the commas become
   separate flex items and each lands on its own line.
