@@ -3,6 +3,13 @@
 import { FC, ReactNode, useEffect, useRef } from "react";
 import styles from "./Layout.module.scss";
 import { Header } from "./components";
+import { Footer } from "@/src/lib/shared/ui/Footer";
+import {
+  getSiteCopyright,
+  SITE_FOOTER_LINKS,
+  SITE_FOOTER_SOURCES,
+  SITE_FOOTER_SOURCES_LABEL,
+} from "./footer.data";
 import { Scrollbar } from "@/src/lib/shared/ui/Scrollbar";
 import { useResizeDetector } from "react-resize-detector";
 import { ModalsConnector } from "@/src/lib/shared/ui/Modal";
@@ -155,6 +162,12 @@ const SiteLayout: FC<ILayoutProps> = ({ children, className }) => {
           ref={ref}
         >
           {children}
+          <Footer
+            copyright={getSiteCopyright()}
+            links={SITE_FOOTER_LINKS}
+            sourcesLabel={SITE_FOOTER_SOURCES_LABEL}
+            sources={SITE_FOOTER_SOURCES}
+          />
         </main>
       </Scrollbar>
       <ToastConnector />
