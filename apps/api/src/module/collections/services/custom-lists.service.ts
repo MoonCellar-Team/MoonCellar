@@ -54,6 +54,10 @@ import { findFreeListSlug } from "../utils/list-slug.utils";
 import { gamesFilters } from "../../../shared/games";
 import { normalizeTitle } from "../../games/utils/title-match.utils";
 import {
+  buildCatalogueSort,
+  getCatalogueTierStage,
+} from "../utils/catalogue-order.utils";
+import {
   type IListGameSortKeys,
   sortListGames,
 } from "../utils/list-games-sort.utils";
@@ -322,20 +326,12 @@ export class CustomListsService {
         };
       }
 
-      const direction = query.sortOrder === "asc" ? 1 : -1;
       const isPopular = query.sortBy === "popular";
-      const sortField =
-        query.sortBy === "name"
-          ? "nameNormalized"
-          : isPopular
-            ? "popularity"
-            : query.sortBy;
-      const sort: Record<string, 1 | -1> = {
-        ...(search ? { nameMatch: -1 } : {}),
-        [sortField]: direction,
-        ...(isPopular ? { updatedAt: -1 } : {}),
-        _id: -1,
-      };
+      const sort = buildCatalogueSort({
+        sortBy: query.sortBy,
+        sortOrder: query.sortOrder,
+        isSearch: !!search,
+      });
 
       const [docs, total] = await Promise.all([
         this.listModel.aggregate<IAggregatedList>([
@@ -384,6 +380,7 @@ export class CustomListsService {
                 },
               ]
             : []),
+          getCatalogueTierStage(),
           { $sort: sort },
           { $skip: (query.page - 1) * query.take },
           { $limit: query.take },
@@ -709,7 +706,7 @@ export class CustomListsService {
         nameNormalized: normalizeListName(dto.name),
         slug: await this.getFreeSlug(userId, dto.name),
         description: dto.description?.trim() ?? "",
-        isPrivate: !!dto.isPrivate,
+        isPrivate: dto.isPrivate !== false,
         isRanked: !!dto.isRanked,
         sortBy: dto.sortBy,
         sortOrder: dto.sortOrder,

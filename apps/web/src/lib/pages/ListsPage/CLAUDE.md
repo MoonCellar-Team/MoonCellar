@@ -47,6 +47,17 @@ games, size and last update, 24 per page. Public.
 - `ListCardsGrid` announces the loading itself (`role="status"` on its grid), so the skeleton
   wrapper carries no second one.
 
+## Catalogue order
+
+- The API groups the catalogue into three tiers before anything else: player lists with more
+  than ten likes, then the MoonCellar collections (`isGenerated`), then every other list. A
+  chosen sort orders the cards inside a tier, and `asc`/`desc` never swap the tiers. The page
+  does no ordering of its own — `pushListsQuery` writes `sortBy`/`sortOrder` and the server
+  sorts, because it only loads 24 cards of the total.
+- Every sort ends on `_id`, so paging with `Pagination` never repeats or skips a card.
+- A private list is not in the catalogue at all: the API's match is `isPrivate: false`, so neither
+  the chip filters nor the search modal (`useListsQuery`) can surface one.
+
 ## Rules and gotchas
 
 - **The URL is the only filter state.** Chips are derived from `parseListsQuery` on every render

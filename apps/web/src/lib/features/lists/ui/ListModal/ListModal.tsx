@@ -100,7 +100,7 @@ export const ListModal: FC<IListModalProps> = ({ list, userName, gameId }) => {
     defaultValues: {
       name: list?.name ?? "",
       description: list?.description ?? "",
-      isPrivate: list?.isPrivate ?? false,
+      isPrivate: list?.isPrivate ?? true,
       isRanked: list?.isRanked ?? false,
       sortBy: list?.sortBy ?? DEFAULT_CUSTOM_LIST_GAMES_SORT,
       sortOrder: list?.sortOrder ?? DEFAULT_CUSTOM_LIST_GAMES_ORDER,
@@ -251,7 +251,9 @@ export const ListModal: FC<IListModalProps> = ({ list, userName, gameId }) => {
               hint={
                 isEdit && !list?.isPrivate
                   ? "Making it private hides it from your profile and breaks links already shared."
-                  : "Only you can open it."
+                  : isEdit
+                    ? "Only you can open it."
+                    : "Only you can open it until you publish the list."
               }
               checked={field.value}
               isDisabled={isBusy}

@@ -46,7 +46,8 @@ private ones only to their owner.
 2. Mobile only: `UserNavigationMenu` (`features/user/ui/UserNavigation`) — the shared icon-only burger `ExpandMenu`, bottom-right, holding `UserNavigation`. Never inline the menu here; the profile uses the same component.
 3. `Box`: `Breadcrumbs` (Home / user / Lists / list), header with `SectionTitle as="h1"`,
    `AppliedGameFilters` chips, description, meta (author, count, updated, privacy) and actions — `ListLikeButton` (public),
-   Edit (owner), Copy link (public), Manage / Cancel / Done (owner, not an imported list).
+   Edit (owner), Make public / Make private (owner), Copy link (public), Manage / Cancel / Done
+   (owner, not an imported list).
    An imported list (`source: "steam"`, legacy — every Steam import now deletes it) shows a note
    that it comes from a Steam library.
 4. Toolbar: `ListGameSearch` (owner, not managing, not an imported list) and `ListGamesSort`
@@ -57,6 +58,13 @@ private ones only to their owner.
 7. `Pagination` (fixed), hidden while managing.
 
 ## Rules and gotchas
+
+- **A new list is private until its author publishes it** — the API defaults `isPrivate` to true
+  and `ListModal`'s form opens with the switch on. The owner publishes it either from that modal
+  or with **Make public** in the header, which calls `useUpdateListMutation` and
+  `router.refresh()`; **Make private** asks through `ConfirmModal` first, because going private
+  hides the list from the profile and the catalogue and breaks links already shared. A private
+  list is a 404 for everyone but its owner, and its metadata is `noindex`.
 
 - **Forward the request's cookies to `by-slug`.** It answers 404 for a private list unless the
   viewer is its owner; without the `Cookie` header owners get "Page not found" on their own lists.

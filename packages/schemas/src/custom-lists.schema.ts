@@ -101,7 +101,12 @@ export const CustomListDetailsSchema = CustomListSchema.extend({
 export const CreateCustomListRequestSchema = z.object({
   name: CustomListNameSchema,
   description: CustomListDescriptionSchema.optional(),
-  isPrivate: z.boolean().default(false),
+  isPrivate: z
+    .boolean()
+    .default(true)
+    .describe(
+      "Hidden from the catalogue and every other viewer until published"
+    ),
   isRanked: z.boolean().default(false),
   sortBy: CustomListGamesSortSchema.default(DEFAULT_CUSTOM_LIST_GAMES_SORT),
   sortOrder: CustomListsOrderSchema.default(DEFAULT_CUSTOM_LIST_GAMES_ORDER),
