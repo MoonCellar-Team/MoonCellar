@@ -145,6 +145,11 @@ This project uses **bun** exclusively. Using `npm` is forbidden.
   as a merge commit, only a PR whose checks pass, and only once that confirmation arrives —
   otherwise the PR waits. This repository keeps the rule even where a broader agent instruction
   would allow an automatic merge.
+- **A task taken from the hub waits for a local check before it is merged, and only the merge marks
+  it done.** When the branch is ready the agent opens the PR, says what it checked and how to try
+  the change locally, and stops; the person runs it on their machine and confirms the merge after
+  that. The task stays open in the hub until the PR is merged — a finished branch, a green CI run
+  or "done when" holding is not a finished task.
 - **Codex uses the same instructions through `AGENTS.md` and the `CLAUDE.md` fallback in
   `.codex/config.toml`.** Its `$hub` and `$task` skills in `.agents/skills/` mirror the Claude
   commands; keep both workflows consistent. Shared MCP changes update both `.mcp.json` and

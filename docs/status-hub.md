@@ -108,7 +108,8 @@ repository never changes another project's plan by accident.
 
 Agents in this repository have two commands in `.claude/commands/`: `/hub` connects the machine (runs
 `hub-connect.ts mooncellar`, the user presses "Allow") and gives the link; `/task [id]` lists the free
-tasks or takes one, does it in a branch, opens a PR and, once it is merged, marks the task done.
+tasks or takes one, does it in a branch and opens a PR; the PR waits for the person's local check,
+and the task is marked done only once it is merged.
 
 Codex has the same workflows as `$hub [machine name]` and `$task [id]`, in
 `.agents/skills/hub/` and `.agents/skills/task/`. Both agents use the same project binding
