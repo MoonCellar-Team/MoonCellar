@@ -15,7 +15,9 @@ By running this command the user allows you to take, release, finish and add tas
 Never push to `main`. **Never merge a PR until the user has explicitly confirmed that this one should
 be merged** — a green check run, an approved review or the fact that they asked for the task is not
 that confirmation. Merge a PR only then, only with passing checks, and as a merge commit; otherwise
-it waits.
+it waits. A task from the hub also waits for a local check: once the PR is open, say what was checked
+and how to try the change, and stop — the user runs it locally and only then confirms the merge.
+Mark the task done (`done <id>`) only after the PR is merged, never when the branch is ready.
 
 Preparation: `bun scripts/tasks.ts list --free` answers "No hub token" — ask the user to run `/hub`
 (or `bun scripts/hub-connect.ts mooncellar`) and stop.
@@ -37,7 +39,8 @@ Preparation: `bun scripts/tasks.ts list --free` answers "No hub token" — ask t
    tests).
 6. Commit with a Conventional Commits header in Latin letters only (commitlint), push the branch and
    open a PR to `main` (`gh pr create`); its description names the task ("Task: H6 in the status
-   hub") and what was checked.
+   hub") and what was checked. Opening the PR ends your part: report what you checked and how to
+   try the change locally, and stop.
 7. When the PR is merged (by you, after the user's explicit confirmation, or by a person) and
    deployed if it ships something: `bun scripts/tasks.ts done <id>`.
 8. Found a new task on the way — add it and say so:
@@ -45,5 +48,5 @@ Preparation: `bun scripts/tasks.ts list --free` answers "No hub token" — ask t
    and `--size S|M|L`; the hub picks the number. A new section:
    `bun scripts/tasks.ts section "<title>"`.
 
-At the end: what was done, whether "done when" holds, the PR and whether it was merged, whether the
-task is marked done, and which tasks it freed.
+At the end: what was done, whether "done when" holds, the PR, how to try the change locally, whether
+it was merged, whether the task is marked done, and which tasks it freed.

@@ -71,6 +71,10 @@ merged. A green CI run, an approved review or a request to do the work are not c
 whoever asked for the change says when it goes in, and until then the pull request waits. Agents
 open the pull request and stop there — see the rule in [`CLAUDE.md`](CLAUDE.md).
 
+A task from the plan waits for a local check as well: the person who asked runs the change on
+their machine, and the confirmation to merge comes after that. The task stays open in the hub
+until the pull request is merged — a finished branch is not a finished task.
+
 Repository-wide conventions that reviewers will check are collected in
 [`CLAUDE.md`](CLAUDE.md) — the monorepo rules, the shared `@mooncellar/schemas` package, and the
 constraints that are not visible from the code that breaks when they are violated.
