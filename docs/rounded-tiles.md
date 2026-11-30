@@ -52,18 +52,18 @@ square corner meet on the same curve, and nothing guarantees they resolve identi
 
 ## 4. The options
 
-| # | Fix | Removes | Cost |
-|---|---|---|---|
-| A | Reduce the tile radius | nothing | shortens the artefact, does not remove it |
-| B | `border-radius: inherit` on the image | B | breaks if a wrapper sits between parent and image |
-| C | `overflow: clip` instead of `hidden` | B (partly) | no scroll container; Chrome 90+/Safari 16+ |
-| D | `outline` + negative `outline-offset` instead of the border | A | none for this use |
-| E | `box-shadow: inset` instead of the border | A | painted under the content — invisible behind a full-bleed image |
-| F | Child radius = parent radius − border width | A (visually) | must be recomputed whenever the border width changes |
-| G | `background-clip: padding-box` on the parent | A | the transparent border now shows the *page* behind it, usually worse |
-| H | `transform: translateZ(0)` / `isolation: isolate` | B (sometimes) | forces a compositing layer; costs memory, can soften text |
-| I | `mask-image` / `clip-path` on the parent | B | heavier to paint, and `clip-path` also clips outlines and shadows |
-| J | Drop the parent background | A | loses the placeholder shown while the image loads |
+| #   | Fix                                                         | Removes       | Cost                                                                 |
+| --- | ----------------------------------------------------------- | ------------- | -------------------------------------------------------------------- |
+| A   | Reduce the tile radius                                      | nothing       | shortens the artefact, does not remove it                            |
+| B   | `border-radius: inherit` on the image                       | B             | breaks if a wrapper sits between parent and image                    |
+| C   | `overflow: clip` instead of `hidden`                        | B (partly)    | no scroll container; Chrome 90+/Safari 16+                           |
+| D   | `outline` + negative `outline-offset` instead of the border | A             | none for this use                                                    |
+| E   | `box-shadow: inset` instead of the border                   | A             | painted under the content — invisible behind a full-bleed image      |
+| F   | Child radius = parent radius − border width                 | A (visually)  | must be recomputed whenever the border width changes                 |
+| G   | `background-clip: padding-box` on the parent                | A             | the transparent border now shows the _page_ behind it, usually worse |
+| H   | `transform: translateZ(0)` / `isolation: isolate`           | B (sometimes) | forces a compositing layer; costs memory, can soften text            |
+| I   | `mask-image` / `clip-path` on the parent                    | B             | heavier to paint, and `clip-path` also clips outlines and shadows    |
+| J   | Drop the parent background                                  | A             | loses the placeholder shown while the image loads                    |
 
 ### A. Reduce the radius
 
@@ -86,7 +86,7 @@ in that case.
 
 `clip` clips at the same box but, unlike `hidden`, does not turn the element into a scroll
 container. That removes a class of subpixel drift where the browser reserves a scrollport, and
-it also means `scrollIntoView` from inside the tile no longer scrolls *the tile*. Baseline
+it also means `scrollIntoView` from inside the tile no longer scrolls _the tile_. Baseline
 since Chrome 90 / Safari 16.
 
 Use it together with B, not instead: on its own it still masks a square-cornered child.
@@ -99,7 +99,7 @@ parent background to show through. A negative offset draws the ring inward, over
 edge, and it follows `border-radius`.
 
 Outlines are not clipped by `overflow` on the same element, so the ring stays crisp at the
-corners. They *are* clipped by an ancestor's `clip-path` — a reason to prefer C over I here.
+corners. They _are_ clipped by an ancestor's `clip-path` — a reason to prefer C over I here.
 
 ### E. `box-shadow: inset`
 
@@ -173,6 +173,47 @@ giving the image real corners. C removes the scroll container that the mask no l
 
 The radius stayed at `--radius-x2`.
 
+### A picture inset from the edge: the home page genre tiles
+
+When the picture should not touch the tile edge, the frame is the tile's own surface and the
+scrim runs past it. This is the arrangement the genre tiles on the home page settled on, and the
+one that keeps the corner clean while the picture still reads as inset:
+
+```scss
+.genre {
+  aspect-ratio: 2.1 / 1;
+  overflow: clip;
+  border-radius: var(--radius-x4);
+  background: var(--color-bg-tertiary);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, var(--color-bg-primary) 0%, …);
+    pointer-events: none;
+  }
+
+  &__cover {
+    position: absolute;
+    inset: 2px;
+    width: calc(100% - 4px);
+    height: calc(100% - 4px);
+    object-fit: cover;
+    border-radius: calc(var(--radius-x4) - 2px);
+  }
+}
+```
+
+- **The frame colour must be one step off the surface behind the box.** `--color-bg-secondary` is
+  the tone of a `Box` panel, so a frame in it is invisible and the picture still looks flush;
+  `--color-bg-tertiary` reads as a 2px inset.
+- **The scrim runs to the edges** — `inset: 0` and no `border-radius` of its own, the tile's
+  `overflow: clip` rounds it. Kept at `inset: 2px` it stops short of the edge, and the strip of
+  frame colour along the bottom corner reads as exactly the hairline this document is about.
+- **The ring stays on a `::before` overlay** with `border-radius: inherit` and an inset
+  `outline`, as in §6: the positioned cover paints above the link's own outline.
+
 ## 6. Writing a new image tile
 
 - Reserve a hover ring with `outline` + negative `outline-offset`, never with a transparent
@@ -180,10 +221,13 @@ The radius stayed at `--radius-x2`.
 - Give the image `border-radius: inherit` — or the token itself if a wrapper is in the way.
 - Prefer `overflow: clip` unless the element genuinely needs to scroll.
 - Keep a `background-color` only if something renders during load.
-- If the content is positioned (`next/image` with `fill`, a mosaic of cells), it paints above
-  the tile's own outline. Draw the ring on an `&::after` overlay instead (`position: absolute;
-  inset: 0; z-index: 1; border-radius: inherit; pointer-events: none` plus the same inset
-  outline), as `ListCard`, `CharacterCard` and the selected `GameCard` do.
+- If the content is positioned (`next/image` with `fill`, a mosaic of cells), it paints above the
+  tile's own outline. Draw the ring on an overlay instead — `position: absolute`, `inset: 0`, an
+  inherited `border-radius` and `pointer-events: none`, plus the same inset outline — as
+  `ListCard`, `CharacterCard`, the selected `GameCard` and the genre tiles do.
+- When the picture is inset from the edge, let the scrim or gradient run to the tile edges and
+  round it with the clip, never with a second `border-radius`: a scrim that stops where the
+  picture stops leaves a strip of tile colour in the corner, which is this bug again.
 
 ## 7. The rail edge: partially visible tiles
 
@@ -194,11 +238,11 @@ bright.
 
 Nothing is wrong with the clipping; the rail simply stops between tiles.
 
-| Fix | Cost |
-|---|---|
-| Fade the edges with a scroll-driven `mask-image` | the cut tile is still half-shown, only softened; one extra mask layer per rail |
-| `scroll-snap-type: x mandatory` + `scroll-snap-align: start` | **tried and reverted** — see below |
-| Widen the arrow button to cover the sliver | breaks as soon as the offset exceeds the button width |
+| Fix                                                          | Cost                                                                           |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| Fade the edges with a scroll-driven `mask-image`             | the cut tile is still half-shown, only softened; one extra mask layer per rail |
+| `scroll-snap-type: x mandatory` + `scroll-snap-align: start` | **tried and reverted** — see below                                             |
+| Widen the arrow button to cover the sliver                   | breaks as soon as the offset exceeds the button width                          |
 
 **Snapping was tried and rolled back.** Two problems:
 

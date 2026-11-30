@@ -1,14 +1,14 @@
-import { MainPage } from "@/src/lib/pages/Main";
+import { MainPage, IMainPageCatalogue } from "@/src/lib/pages/Main";
 import {
   FEATURED_PLATFORM_SLUGS,
   IGameResponse,
-  IGenreResponse,
   IUpcomingReleaseGroup,
 } from "@mooncellar/schemas";
 import { gamesApi } from "@/src/lib/shared/api";
 import { platformsAPI } from "@/src/lib/shared/api/platforms.api";
 import { unstable_cache } from "next/cache";
-import { IPlatformCount } from "@/src/lib/shared/types/games.type";
+import { getGenreTopGames } from "@/src/lib/shared/utils/genre-hub.utils";
+import { toSlug } from "@/src/lib/shared/utils/slug.utils";
 import { Metadata } from "next";
 import {
   MAIN_PAGE_DESCRIPTION,
@@ -35,52 +35,120 @@ export const metadata: Metadata = {
   },
 };
 
-const getFeaturedPlatforms = unstable_cache(
-  async (): Promise<IPlatformCount[]> => {
-    const { data: platforms } = await platformsAPI.getAll();
+const GENRE_TILE_COUNT = 9;
+const GENRE_TILE_CANDIDATES = 4;
+const PLATFORM_TILE_VOTES = 20;
+const PLATFORM_TILE_CANDIDATES = 4;
+
+const EMPTY_CATALOGUE: IMainPageCatalogue = {
+  gamesTotal: 0,
+  genresTotal: 0,
+  platformsTotal: 0,
+  genres: [],
+  platforms: [],
+};
+
+const getCatalogue = unstable_cache(
+  async (): Promise<IMainPageCatalogue> => {
+    const [{ data: platforms }, { data: genres }, { data: catalogue }] =
+      await Promise.all([
+        platformsAPI.getAll(),
+        gamesApi.getTotalGamesByCount(),
+        gamesApi.getAll({ take: 1, page: 1 }),
+      ]);
 
     const featured = FEATURED_PLATFORM_SLUGS.map((slug) =>
       platforms.find((platform) => platform.slug === slug)
     ).filter((platform) => !!platform);
 
-    return Promise.all(
-      featured.map(async (platform) => {
-        const {
-          data: { total },
-        } = await gamesApi.getAll({
-          selected: { platforms: [platform._id] },
-          take: 1,
-          page: 1,
-        });
+    const tiles = genres.slice(0, GENRE_TILE_COUNT);
 
-        return { name: platform.name, slug: platform.slug, count: total };
-      })
-    );
+    const usedGames = new Set<string>();
+    const genreCovers: (string | null)[] = [];
+
+    for (const { genre, count } of tiles) {
+      const { results } = await getGenreTopGames(
+        genre,
+        count,
+        GENRE_TILE_CANDIDATES
+      );
+      const game = results.find(({ _id }) => !usedGames.has(_id));
+
+      if (game?._id) usedGames.add(game._id);
+
+      genreCovers.push(
+        game?.bannerImage ?? game?.artworks?.[0] ?? game?.cover ?? null
+      );
+    }
+
+    const platformTiles: {
+      name: string;
+      slug: string;
+      count: number;
+      cover: string | null;
+    }[] = [];
+
+    for (const platform of featured) {
+      const selected = { platforms: [platform._id] };
+
+      const [{ data: all }, { data: top }] = await Promise.all([
+        gamesApi.getAll({ selected, take: 1, page: 1 }),
+        gamesApi.getAll({
+          selected: { ...selected, types: ["Main Game"] },
+          sortBy: "rating",
+          sortOrder: "desc",
+          votes: PLATFORM_TILE_VOTES,
+          take: PLATFORM_TILE_CANDIDATES,
+          page: 1,
+        }),
+      ]);
+
+      const game = top.results.find(({ _id }) => !usedGames.has(_id));
+
+      if (game?._id) usedGames.add(game._id);
+
+      platformTiles.push({
+        name: platform.name,
+        slug: platform.slug,
+        count: all.total,
+        cover: game?.bannerImage ?? game?.cover ?? null,
+      });
+    }
+
+    return {
+      gamesTotal: catalogue.total,
+      genresTotal: genres.length,
+      platformsTotal: platforms.length,
+      genres: tiles.map(({ genre, count }, index) => ({
+        name: genre,
+        href: `/games/genre/${toSlug(genre)}`,
+        count,
+        cover: genreCovers[index],
+      })),
+      platforms: platformTiles.map(({ name, slug, count, cover }) => ({
+        name,
+        href: `/games/platform/${slug}`,
+        count,
+        cover,
+      })),
+    };
   },
-  ["main-featured-platforms"],
+  ["main-catalogue-v8"],
   { revalidate: 3600 }
 );
 
 async function getGames(): Promise<{
   topRated: IGameResponse[];
-  genre: IGenreResponse[];
   upcoming: IUpcomingReleaseGroup[];
   recent: IGameResponse[];
 }> {
-  const [topRated, genre, upcoming, recent] = await Promise.all([
+  const [topRated, upcoming, recent] = await Promise.all([
     gamesApi
       .getTopRatedRandom()
       .then((res) => res.data)
       .catch((error) => {
         console.error("Failed to load top rated games:", error);
         return [] as IGameResponse[];
-      }),
-    gamesApi
-      .getTotalGamesByCount()
-      .then((res) => res.data)
-      .catch((error) => {
-        console.error("Failed to load genres:", error);
-        return [] as IGenreResponse[];
       }),
     gamesApi
       .getUpcomingReleases()
@@ -98,15 +166,19 @@ async function getGames(): Promise<{
       }),
   ]);
 
-  return { topRated, genre, upcoming, recent };
+  return { topRated, upcoming, recent };
 }
 
 export default async function Home() {
   const now = new Date().getTime();
-  const [games, platforms] = await Promise.all([
+  const [games, catalogue] = await Promise.all([
     getGames(),
-    getFeaturedPlatforms().catch(() => [] as IPlatformCount[]),
+    getCatalogue().catch((error) => {
+      console.error("Failed to load the catalogue summary:", error);
+
+      return EMPTY_CATALOGUE;
+    }),
   ]);
 
-  return <MainPage games={games} platforms={platforms} now={now} />;
+  return <MainPage games={games} catalogue={catalogue} now={now} />;
 }

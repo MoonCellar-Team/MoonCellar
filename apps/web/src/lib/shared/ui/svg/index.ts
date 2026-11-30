@@ -62,6 +62,7 @@ export * from "./SvgLock";
 export * from "./SvgGrip";
 export * from "./SvgCheck";
 export * from "./SvgBookmark";
+export * from "./SvgBook";
 export * from "./SvgClock";
 export * from "./SvgTrophy";
 export * from "./SvgPlayTriangle";

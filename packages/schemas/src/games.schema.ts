@@ -449,6 +449,14 @@ export const GetGamesRequestSchema = z.object({
     "Filters to exclude games by"
   ).optional(),
   search: z.string().describe("Search query for game name").optional(),
+  genreDepth: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .describe(
+      "How deep in a game's genre list a selected genre may sit: 1 matches only the first genre, 2 the first two, and so on. Without it a genre matches anywhere in the list"
+    )
+    .optional(),
   rating: z
     .number()
     .min(0)

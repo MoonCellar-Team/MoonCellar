@@ -1,64 +1,115 @@
 "use client";
 
 import Image from "next/image";
-import { FC } from "react";
 import Link from "next/link";
-import {
-  IGameResponse,
-  IGenreResponse,
-  IUpcomingReleaseGroup,
-} from "@mooncellar/schemas";
+import { FC } from "react";
+import { IGameResponse, IUpcomingReleaseGroup } from "@mooncellar/schemas";
 import styles from "./MainPage.module.scss";
 import { ReleaseCalendar } from "@/src/lib/widgets/main/ReleaseCalendar";
 import { ReleaseRail } from "@/src/lib/widgets/main/ReleaseRail";
 import { useHideAdult } from "@/src/lib/shared/hooks/useHideAdult";
+import { useAuthStore } from "@/src/lib/shared/store/auth.store";
 import { isAdultGame } from "@/src/lib/shared/utils/adult.utils";
-import { toSlug } from "@/src/lib/shared/utils/slug.utils";
-import { IPlatformCount } from "@/src/lib/shared/types/games.type";
+import { getProfileHref } from "@/src/lib/shared/utils/links.utils";
+import { openAuthModal } from "@/src/lib/shared/ui/AuthModal";
 import { Box } from "@/src/lib/shared/ui/Box";
 import { BGImage } from "@/src/lib/shared/ui/BGImage";
 import { SectionTitle } from "@/src/lib/shared/ui/SectionTitle";
-import { MAIN_PAGE_DESCRIPTION, MAIN_PAGE_TITLE } from "./MainPage.constants";
+import { SvgBook, SvgGauntlet, SvgSteam } from "@/src/lib/shared/ui/svg";
+import {
+  MAIN_PAGE_CALENDAR_TITLE,
+  MAIN_PAGE_CELLAR_TITLE,
+  MAIN_PAGE_DESCRIPTION,
+  MAIN_PAGE_EYEBROW,
+  MAIN_PAGE_GAUNTLET,
+  MAIN_PAGE_STEAM,
+  MAIN_PAGE_TITLE,
+  MAIN_PAGE_VNDB,
+} from "./MainPage.constants";
+
+interface IMainPageHighlight {
+  name: string;
+  href: string;
+  count: number;
+}
+
+export interface IMainPageGenre extends IMainPageHighlight {
+  cover: string | null;
+}
+
+export interface IMainPagePlatform extends IMainPageHighlight {
+  cover: string | null;
+}
+
+export interface IMainPageCatalogue {
+  gamesTotal: number;
+  genresTotal: number;
+  platformsTotal: number;
+  genres: IMainPageGenre[];
+  platforms: IMainPagePlatform[];
+}
+
+interface IMainPageFeature {
+  key: string;
+  icon: FC<{ size: "24" }>;
+  accent: string;
+  eyebrow: string;
+  title: string;
+  text: string;
+  link: string;
+  href?: string | null;
+  onClick?: (() => void) | null;
+}
 
 interface MainPageProps {
   games: {
     topRated: IGameResponse[];
-    genre: IGenreResponse[];
     upcoming: IUpcomingReleaseGroup[];
     recent: IGameResponse[];
   };
-  platforms: IPlatformCount[];
+  catalogue: IMainPageCatalogue;
   now: number;
 }
 
 const formatCount = (count: number) => count.toLocaleString("en-US");
 
-export const MainPage: FC<MainPageProps> = ({ games, platforms, now }) => {
+export const MainPage: FC<MainPageProps> = ({ games, catalogue, now }) => {
   const hideAdult = useHideAdult();
+  const userName = useAuthStore((state) => state.profile?.userName);
 
   const upcomingCount = games.upcoming.reduce(
     (total, group) => total + group.games.length,
     0
   );
 
-  const browseSections = [
+  const stats = [
+    { value: catalogue.gamesTotal, label: "games catalogued" },
+    { value: catalogue.genresTotal, label: "genres" },
+    { value: catalogue.platformsTotal, label: "platforms" },
+  ].filter(({ value }) => value > 0);
+
+  const features = [
     {
-      title: "By genre",
-      items: games.genre.slice(0, 10).map((item) => ({
-        name: item.genre,
-        href: `/games/genre/${toSlug(item.genre)}`,
-        count: item.count,
-      })),
+      key: "steam",
+      icon: SvgSteam,
+      accent: styles.feature_steam,
+      ...MAIN_PAGE_STEAM,
+      href: userName ? getProfileHref(userName, "settings") : null,
+      onClick: userName ? null : () => openAuthModal(),
     },
     {
-      title: "By platform",
-      items: platforms.map((platform) => ({
-        name: platform.name,
-        href: `/games/platform/${platform.slug}`,
-        count: platform.count,
-      })),
+      key: "vndb",
+      icon: SvgBook,
+      accent: styles.feature_vndb,
+      ...MAIN_PAGE_VNDB,
     },
-  ].filter(({ items }) => items.length);
+    {
+      key: "gauntlet",
+      icon: SvgGauntlet,
+      accent: styles.feature_gauntlet,
+      ...MAIN_PAGE_GAUNTLET,
+    },
+  ];
 
   return (
     <>
@@ -66,10 +117,21 @@ export const MainPage: FC<MainPageProps> = ({ games, platforms, now }) => {
       <div className={styles.container}>
         <Box classNameContent={styles.banner}>
           <div className={styles.banner__text}>
+            <span className={styles.eyebrow}>{MAIN_PAGE_EYEBROW}</span>
             <SectionTitle as="h1" variant="display">
               {MAIN_PAGE_TITLE}
             </SectionTitle>
             <p className={styles.text}>{MAIN_PAGE_DESCRIPTION}</p>
+            {!!stats.length && (
+              <dl className={styles.stats}>
+                {stats.map(({ value, label }) => (
+                  <div className={styles.stat} key={label}>
+                    <dt className={styles.stat__label}>{label}</dt>
+                    <dd className={styles.stat__value}>{formatCount(value)}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </div>
           <div className={styles.games}>
             <div className={styles.games__stack}>
@@ -91,7 +153,7 @@ export const MainPage: FC<MainPageProps> = ({ games, platforms, now }) => {
           </div>
         </Box>
         {!!upcomingCount && (
-          <Box title="Release calendar" titleCount={upcomingCount}>
+          <Box title={MAIN_PAGE_CALENDAR_TITLE} titleCount={upcomingCount}>
             <ReleaseCalendar groups={games.upcoming} now={now} />
           </Box>
         )}
@@ -100,25 +162,100 @@ export const MainPage: FC<MainPageProps> = ({ games, platforms, now }) => {
             <ReleaseRail games={games.recent} withDate />
           </Box>
         )}
-        {!!browseSections.length && (
-          <Box title="Browse the catalogue" classNameContent={styles.browse}>
-            {browseSections.map(({ title, items }) => (
-              <section className={styles.browse__group} key={title}>
-                <h3 className={styles.browse__title}>{title}</h3>
-                <ul className={styles.browse__list}>
-                  {items.map(({ name, href, count }) => (
-                    <li key={href}>
-                      <Link href={href} className={styles.browse__row}>
-                        <span className={styles.browse__name}>{name}</span>
-                        <span className={styles.browse__count}>
-                          {formatCount(count)}
+        <div className={styles.features}>
+          {features.map(
+            ({
+              key,
+              icon: Icon,
+              accent,
+              eyebrow,
+              title,
+              text,
+              link,
+              href,
+              onClick,
+            }: IMainPageFeature) => (
+              <Box
+                key={key}
+                wrapperStyle={{ height: "100%" }}
+                templateStyle={{ height: "100%" }}
+                classNameContent={`${styles.feature} ${accent}`}
+              >
+                <span className={styles.feature__icon}>
+                  <Icon size="24" />
+                </span>
+                <span className={styles.feature__eyebrow}>{eyebrow}</span>
+                <h2 className={styles.feature__title}>{title}</h2>
+                <p className={styles.feature__text}>{text}</p>
+                {href ? (
+                  <Link className={styles.feature__link} href={href}>
+                    {link}
+                  </Link>
+                ) : onClick ? (
+                  <button
+                    type="button"
+                    className={styles.feature__link}
+                    onClick={onClick}
+                  >
+                    {link}
+                  </button>
+                ) : null}
+              </Box>
+            )
+          )}
+        </div>
+        {!!catalogue.genres.length && (
+          <Box title={MAIN_PAGE_CELLAR_TITLE} classNameContent={styles.cellar}>
+            <ul className={styles.genres}>
+              {catalogue.genres.map(({ name, href, count, cover }) => (
+                <li key={href}>
+                  <Link href={href} className={styles.genre}>
+                    {cover ? (
+                      <Image
+                        className={styles.tile__cover}
+                        src={cover}
+                        alt=""
+                        width={320}
+                        height={160}
+                        sizes="(max-width: 900px) 50vw, 33vw"
+                      />
+                    ) : null}
+                    <span className={styles.tile__text}>
+                      <span className={styles.tile__name}>{name}</span>
+                      <span className={styles.tile__count}>
+                        {formatCount(count)} games
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {!!catalogue.platforms.length && (
+              <ul className={styles.platforms}>
+                {catalogue.platforms.map(({ name, href, count, cover }) => (
+                  <li key={href}>
+                    <Link href={href} className={styles.platform}>
+                      {cover ? (
+                        <Image
+                          className={styles.tile__cover}
+                          src={cover}
+                          alt=""
+                          width={320}
+                          height={200}
+                          sizes="(max-width: 900px) 50vw, 20vw"
+                        />
+                      ) : null}
+                      <span className={styles.tile__text}>
+                        <span className={styles.platform__name}>{name}</span>
+                        <span className={styles.tile__count}>
+                          {formatCount(count)} games
                         </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </Box>
         )}
       </div>

@@ -25,11 +25,25 @@ props.
 
 All fetched in the route with `gamesApi.getAll`, each block falling back to an empty result:
 
-- Most popular: `types: ["Main Game"]`, `sortBy: "rating"`, `votes` (genre: 100 at ≥5 000
-  games, else 20; platform: always 20), `take: 5`.
+- Most popular: `types: ["Main Game"]`, `sortBy: "rating"` (the API's Bayesian average, so a game
+  needs votes before its average counts — see `apps/api/CLAUDE.md`), `votes` (genre: 100 at ≥5 000
+  games, else 20; platform: always 20), `take: 5`. A genre builds the request with
+  `getGenreTopGames` from `shared/utils/genre-hub.utils.ts`, which retries the same query with a
+  lower vote floor (20, then 0) when the floor empties the block — Visual Novels have no
+  leading-genre game with 100 combined votes, and the block used to render empty. The home page's
+  genre tiles call the same helper, so a tile always pictures the game this block leads with.
 - Recent releases: `types: ["Main Game"]`, `sortBy: "first_release"`,
   `years: [null, currentYear]`, `take: takeHubRecentGames` (6).
 - All games: `take: takeHubGames` (30), page 1.
+- **A genre filter orders rather than narrows.** The API ranks games by where the genre sits in
+  their `genres` list (`_genreRank`) before the requested sort, so the hub's own games lead and a
+  game merely tagged with the genre stays in the list further down. Filtering by the first slot
+  instead was tried and reverted: Portal 2 left Puzzle and Hollow Knight left Indie, and the
+  intro's number disagreed with the search page. The count comes from `getTotalGamesByCount`,
+  which counts every game per genre, so the hub announces the same 54,611 Strategy games that
+  `/games?selectedGenres[]=Strategy` finds. The recent block sorts by `first_release`, which the
+  API does not rank, so its dates stay in order. Platform hubs are unaffected: a game has one
+  platform list with no order to it.
 - Link section: genres with ≥100 games, or the first 24 platforms.
 
 No client queries and no URL state; "Show all" links to `/games?selectedGenres[]=…` or

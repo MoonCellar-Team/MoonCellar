@@ -384,6 +384,47 @@ directory` while the file is sitting on the host.
   entry, and the Arabic-numeral form of each — and a game takes the best tier of its entries.**
   `getSearchNames` builds them and `searchIndex` folds the matches back to one row per game;
   `getGames` counts `total` from that list, so a game matched twice must not appear twice.
+- **A genre filter is ranked by where the genre sits in a game's list, not narrowed by it.**
+  IGDB sends `genres` in its own order and the filter matches a genre anywhere in the list, so a
+  blockbuster carrying twenty tags used to lead a genre's list. `POST /games` now computes
+  `_genreRank` — the lowest index of a selected genre in `genres` — and sorts on it ahead of the
+  requested sort, so games the genre leads come first and games merely tagged with it stay
+  findable below. Ranking, not filtering, because `genres[0]` is an editorial order rather than a
+  taxonomy: filtering a hub by it dropped Portal 2 from Puzzle (Platform first) and Hollow Knight
+  from Indie (Platform first), and cut Indie's count from 146,518 to 30,190 while the search page
+  still found all of them. `genreDepth` remains available on the request for a caller that really
+  wants only leading genres, and turns the ranking off; a `first_release` sort also skips the
+  ranking, because a chronological list must stay chronological. `GET /games/count-by-genre`
+  counts every game per genre it carries, so a hub's number matches the search page's.
+- **A platform filter puts games made for that platform family ahead of ports.** IGDB gives one
+  release list for every platform a game shipped on, so a PlayStation filter used to open with
+  titles that merely had a port — Euro Truck Simulator 2 sat at sixth place on the PS5, and the
+  PS4 hub led with The Witcher 3 and Red Dead Redemption 2, both multiplatform. `POST /games` now
+  puts a game first only when **every** platform it lists belongs to the selected platform's
+  family (`$setIsSubset` on `platformIds`); everything else follows, each half ordered by the
+  requested sort. A simultaneous multiplatform release is not "made for" any of its platforms, so
+  an "original platform by earliest release" rule was removed: it crowned whatever row happened to
+  carry the earliest date and let Witcher 3 (PS4 and PC on the same day) front the PS4. PC has no
+  family of its own (`family` is only PlayStation, Xbox, Nintendo and Sega), so a PC filter keeps
+  PC-only games first, and `PLATFORM_FAMILY_EXTRA_SLUGS` puts PC **inside** the Xbox family
+  (`xbox: ["win"]`): every Microsoft game ships on PC too, so without it the Xbox Series X|S hub had
+  no leader at all and listed Witcher 3 and GTA V. The addition is one-way — an Xbox filter accepts
+  PC games, a PC filter does not accept Xbox games. The
+  split is computed with counts and two `$skip`/`$limit` slices rather than an `$addFields` rank,
+  which forced a blocking sort over a quarter of a million documents and took ~2.7 s per page
+  instead of ~60 ms; the subset test is cheap, so no field needs materialising. A search or a
+  genre filter keeps its own ordering and path, as do the `first_release`, `name` and `createdAt`
+  sorts, which would otherwise be regrouped.
+- **A rating sort is a Bayesian average, and the prior is a thousand votes.** `sortBy: "rating"`
+  orders by `(rating × votes + 65 × 1000) / (votes + 1000)` over the combined rating and vote
+  count (`weightedRatingExpr` in `src/shared/games.ts`), not by the raw average. With the prior at
+  ten a game with 27 votes and a 97 average led Visual Novel ("Umineko When They Cry") and Indie
+  ("Undertale Yellow"), and a game with a hundred votes could outrank one with a hundred thousand.
+  A thousand votes makes the score follow the vote count and only rewards a high average among
+  games people actually played: the Visual Novel block now opens with Steins;Gate and Doki Doki
+  Literature Club instead. The mean stays at 65, the midpoint of the 0–100 scale IGDB ratings
+  use. Every hub's "Most popular" block and every platform hub read this sort, so the constant is
+  what decides which game fronts a genre or a platform.
 - **Search text goes through `normalizeSearchText`, never `normalizeTitle`.** The latter keeps
   only `a-z0-9` because it feeds the stored `nameNormalized` that the source matchers compare;
   used for search it turned "Ведьмак 3: Дикая охота" into "3" and a Cyrillic query into an empty
