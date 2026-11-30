@@ -94,12 +94,14 @@ All fetched in the route and passed as props; nothing is fetched on the client.
   panels ended at different heights and the Steam card's taller copy left the VNDB and Gauntlet
   links floating above their bottom edge. The `wrapperStyle`/`templateStyle` props are the
   supported way in; `.feature` already fills the template and puts its link on `margin-top: auto`.
-- **A genre tile keeps its corners by clipping once.** The link carries `overflow: clip` and
-  `border-radius`; the `next/image` cover sits `1px` inside it (`inset: 1px`,
-  `border-radius: calc(var(--radius-x4) - 1px)`) and the scrim repeats that box, so no layer
-  touches the corner, where a `background-color` on the link would paint a pale wedge and a
-  full-bleed cover would leave a sliver along the curve (`docs/rounded-tiles.md`, mechanisms A
-  and B).
+- **The cover sits 2px inside the tile, and that frame is the tile's own surface.** The link
+  carries `overflow: clip`, `border-radius: var(--radius-x4)` and
+  `background: var(--color-bg-tertiary)`; the `next/image` cover is `inset: 2px`,
+  `width/height: calc(100% - 4px)`, `border-radius: calc(var(--radius-x4) - 2px)`, and the scrim
+  repeats that box, so the frame reads as a 2px inset rather than the picture touching the edge.
+  The frame colour has to be one step off the panel behind the box (`--color-bg-secondary` is the
+  same tone as the box, and the inset becomes invisible), and no layer may be square under the
+  mask — that is the pale wedge in `docs/rounded-tiles.md`, mechanisms A and B.
 - **The hover ring is a `::before` overlay, not an outline on the link.** Same recipe as a
   selected `GameCard`: `inset: 0`, `border-radius: inherit`, `outline: 2px solid` with a negative
   `outline-offset`, accent colour on hover. An outline on the link itself is invisible — the
