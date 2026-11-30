@@ -91,6 +91,9 @@ const SORT_FIELD_MAP: Record<string, string> = {
   createdAt: "createdAt",
 };
 
+const UPCOMING_RELEASES_PER_QUARTER = 40;
+const UPCOMING_RELEASES_QUARTERS = 4;
+
 const COMBINED_RATING_FIELD = "_combinedRating";
 const COMBINED_RATINGS_COUNT_FIELD = "_combinedRatingsCount";
 
@@ -813,7 +816,7 @@ export class GamesService implements OnModuleInit {
           },
         },
         { $sort: { "_id.year": 1, "_id.quarter": 1 } },
-        { $limit: 4 },
+        { $limit: UPCOMING_RELEASES_QUARTERS },
         {
           $project: {
             _id: 0,
@@ -829,7 +832,7 @@ export class GamesService implements OnModuleInit {
             },
             games: {
               $map: {
-                input: { $slice: ["$games", 12] },
+                input: { $slice: ["$games", UPCOMING_RELEASES_PER_QUARTER] },
                 as: "game",
                 in: {
                   $unsetField: {

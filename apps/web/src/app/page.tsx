@@ -1,14 +1,13 @@
-import { MainPage } from "@/src/lib/pages/Main";
+import { MainPage, IMainPageCatalogue } from "@/src/lib/pages/Main";
 import {
   FEATURED_PLATFORM_SLUGS,
   IGameResponse,
-  IGenreResponse,
   IUpcomingReleaseGroup,
 } from "@mooncellar/schemas";
 import { gamesApi } from "@/src/lib/shared/api";
 import { platformsAPI } from "@/src/lib/shared/api/platforms.api";
 import { unstable_cache } from "next/cache";
-import { IPlatformCount } from "@/src/lib/shared/types/games.type";
+import { toSlug } from "@/src/lib/shared/utils/slug.utils";
 import { Metadata } from "next";
 import {
   MAIN_PAGE_DESCRIPTION,
@@ -35,15 +34,33 @@ export const metadata: Metadata = {
   },
 };
 
-const getFeaturedPlatforms = unstable_cache(
-  async (): Promise<IPlatformCount[]> => {
-    const { data: platforms } = await platformsAPI.getAll();
+const GENRE_TILE_COUNT = 9;
+const GENRE_TILE_CANDIDATES = 6;
+
+const EMPTY_CATALOGUE: IMainPageCatalogue = {
+  gamesTotal: 0,
+  genresTotal: 0,
+  platformsTotal: 0,
+  genres: [],
+  platforms: [],
+};
+
+const getCatalogue = unstable_cache(
+  async (): Promise<IMainPageCatalogue> => {
+    const [{ data: platforms }, { data: genres }, { data: catalogue }] =
+      await Promise.all([
+        platformsAPI.getAll(),
+        gamesApi.getTotalGamesByCount(),
+        gamesApi.getAll({ take: 1, page: 1 }),
+      ]);
 
     const featured = FEATURED_PLATFORM_SLUGS.map((slug) =>
       platforms.find((platform) => platform.slug === slug)
     ).filter((platform) => !!platform);
 
-    return Promise.all(
+    const tiles = genres.slice(0, GENRE_TILE_COUNT);
+
+    const platformCounts = await Promise.all(
       featured.map(async (platform) => {
         const {
           data: { total },
@@ -56,31 +73,61 @@ const getFeaturedPlatforms = unstable_cache(
         return { name: platform.name, slug: platform.slug, count: total };
       })
     );
+
+    const usedGames = new Set<string>();
+    const genreCovers: (string | null)[] = [];
+
+    for (const { genre } of tiles) {
+      const {
+        data: { results },
+      } = await gamesApi.getAll({
+        selected: { genres: [genre] },
+        take: GENRE_TILE_CANDIDATES,
+        page: 1,
+      });
+
+      const game = results.find(({ _id }) => !usedGames.has(_id));
+
+      if (game?._id) usedGames.add(game._id);
+
+      genreCovers.push(
+        game?.bannerImage ?? game?.artworks?.[0] ?? game?.cover ?? null
+      );
+    }
+
+    return {
+      gamesTotal: catalogue.total,
+      genresTotal: genres.length,
+      platformsTotal: platforms.length,
+      genres: tiles.map(({ genre, count }, index) => ({
+        name: genre,
+        href: `/games/genre/${toSlug(genre)}`,
+        count,
+        cover: genreCovers[index],
+      })),
+      platforms: platformCounts.map(({ name, slug, count }) => ({
+        name,
+        href: `/games/platform/${slug}`,
+        count,
+      })),
+    };
   },
-  ["main-featured-platforms"],
+  ["main-catalogue-v1"],
   { revalidate: 3600 }
 );
 
 async function getGames(): Promise<{
   topRated: IGameResponse[];
-  genre: IGenreResponse[];
   upcoming: IUpcomingReleaseGroup[];
   recent: IGameResponse[];
 }> {
-  const [topRated, genre, upcoming, recent] = await Promise.all([
+  const [topRated, upcoming, recent] = await Promise.all([
     gamesApi
       .getTopRatedRandom()
       .then((res) => res.data)
       .catch((error) => {
         console.error("Failed to load top rated games:", error);
         return [] as IGameResponse[];
-      }),
-    gamesApi
-      .getTotalGamesByCount()
-      .then((res) => res.data)
-      .catch((error) => {
-        console.error("Failed to load genres:", error);
-        return [] as IGenreResponse[];
       }),
     gamesApi
       .getUpcomingReleases()
@@ -98,15 +145,19 @@ async function getGames(): Promise<{
       }),
   ]);
 
-  return { topRated, genre, upcoming, recent };
+  return { topRated, upcoming, recent };
 }
 
 export default async function Home() {
   const now = new Date().getTime();
-  const [games, platforms] = await Promise.all([
+  const [games, catalogue] = await Promise.all([
     getGames(),
-    getFeaturedPlatforms().catch(() => [] as IPlatformCount[]),
+    getCatalogue().catch((error) => {
+      console.error("Failed to load the catalogue summary:", error);
+
+      return EMPTY_CATALOGUE;
+    }),
   ]);
 
-  return <MainPage games={games} platforms={platforms} now={now} />;
+  return <MainPage games={games} catalogue={catalogue} now={now} />;
 }

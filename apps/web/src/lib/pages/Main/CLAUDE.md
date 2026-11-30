@@ -1,8 +1,9 @@
 # MainPage
 
-The home page: banner with the pitch and three top-rated covers, a release calendar of upcoming
-games marked with the moon of each release night, the latest releases, and an index of the genre
-and platform hubs. Public, and an SEO entry point.
+The home page: banner with the pitch, three figures and three top-rated covers, a release calendar
+of upcoming games marked with the moon of each release night, the latest releases, three blocks
+telling what the site does with Steam, VNDB and the Gauntlet, and the genre and platform hubs as
+picture tiles and chips. Public, and an SEO entry point.
 
 ## Routes
 
@@ -19,29 +20,43 @@ and platform hubs. Public, and an SEO entry point.
 
 All fetched in the route and passed as props; nothing is fetched on the client.
 
-- `getGames()` in parallel: `gamesApi.getTopRatedRandom`, `getTotalGamesByCount` (genres),
-  `getUpcomingReleases`, `getRecentReleases` — each falls back to `[]` with a logged error.
-- `getFeaturedPlatforms` — `unstable_cache` (key `main-featured-platforms`, `revalidate: 3600`):
-  `platformsAPI.getAll`, filtered to `FEATURED_PLATFORM_SLUGS` from `@mooncellar/schemas`, plus a
-  `take: 1` count per platform. The fallback to `[]` is at the call site.
+- `getGames()` in parallel: `gamesApi.getTopRatedRandom`, `getUpcomingReleases`,
+  `getRecentReleases` — each falls back to `[]` with a logged error.
+- `getCatalogue` — `unstable_cache` (key `main-catalogue-v1`, `revalidate: 3600`): the catalogue
+  totals the banner and the "Explore the cellar" box print, and the tiles themselves —
+  `platformsAPI.getAll` (also the platform total), `getTotalGamesByCount` (also the genre total),
+  `getAll({ take: 1 })` for the game total, a `take: 1` count per `FEATURED_PLATFORM_SLUGS`
+  platform, and one picture per genre tile. A failure falls back to `EMPTY_CATALOGUE` at the call
+  site, which drops the stats, the tiles and the box.
+- **Genre tiles are illustrated with one game each, taken sequentially so no two tiles repeat a
+  game.** Each of the first `GENRE_TILE_COUNT` (9) genres gets `take: GENRE_TILE_CANDIDATES` (6)
+  games sorted by IGDB votes, the first whose id no earlier tile used, and the tile shows its
+  `bannerImage`, else its first `artwork`, else its `cover`. The sequential pass is deliberate:
+  querying the genres in parallel picked the same top game for several of them (Grand Theft Auto V
+  was the picture of both Adventure and Shooter) and Portal 2's art appeared twice.
 - `now` — the request time in ms, passed to `ReleaseCalendar`.
 - No URL state.
 
 ## Composition
 
 1. `BGImage`.
-2. `Box` banner: `SectionTitle as="h1" variant="display"` with `MAIN_PAGE_TITLE`, description, a
-   stack of the first three top-rated covers (cover skipped for adult games when
-   `useHideAdult()` is true).
-3. `Box` "Release calendar" with the game count — `widgets/main/ReleaseCalendar` (if any
-   upcoming games).
+2. `Box` banner: an uppercase eyebrow (`MAIN_PAGE_EYEBROW`), `SectionTitle as="h1" variant="display"`
+   with `MAIN_PAGE_TITLE`, the description, a `dl` of the stats (games, genres, platforms — a stat
+   at zero is dropped), and a stack of the first three top-rated covers (cover skipped for adult
+   games when `useHideAdult()` is true). The panel carries the violet glow; its `dl` groups put the
+   value first with `column-reverse`, because a `dd` must follow its `dt` in the markup.
+3. `Box` "What's rising" with the game count — `widgets/main/ReleaseCalendar` (if any upcoming
+   games).
 4. `Box` "Out now" — `widgets/main/ReleaseRail` with dates (if any).
-5. `Box` "Browse the catalogue" — two ruled lists, "By genre" (the first ten genres of the count
-   list, largest first, linking to `/games/genre/<toSlug>`) and "By platform" (the featured
-   platforms, linking to `/games/platform/<slug>`), each row a link with its exact count.
-
-Both lists come from one `browseSections` array rendered by a single map, so they cannot drift
-apart; a list with no items is dropped, and the box is not rendered when both are empty.
+5. Three title-less `Box`es in a grid — Steam, VNDB and the Gauntlet (`MAIN_PAGE_STEAM`,
+   `MAIN_PAGE_VNDB`, `MAIN_PAGE_GAUNTLET`): icon, eyebrow, title, one paragraph and a link. Only
+   VNDB and the Gauntlet always link (`/games/genre/visual-novel`, `/gauntlet`); Steam links to the
+   signed-in user's settings tab (`getProfileHref(userName, "settings")`, where the account is
+   connected) and shows no link to a guest, who has nothing to connect. A title-less `Box` renders
+   without a head, which is why the three can be panels of their own.
+6. `Box` "Explore the cellar" with the game total — the genre tiles (a 3-column grid, each a link
+   to `/games/genre/<toSlug>` with its count) and the featured platforms as chips under them
+   (`/games/platform/<slug>`), both from `getCatalogue`.
 
 ## ReleaseCalendar
 
@@ -51,6 +66,15 @@ apart; a list with no items is dropped, and the box is not rendered when both ar
   and a countdown ("tomorrow", "in 6 days", "in 3 weeks", "in 4 months" — `Intl.RelativeTimeFormat`).
   A month label sits above the first stop of each month, with the year once it is not the
   current one.
+- **The API sends up to 40 games per quarter, the 40 most anticipated by IGDB hype.** It used to
+  send 12, and that cap is why a game with a known date could be missing from a quarter that has
+  hundreds: Fate/Extra Record (28 January 2027) ranked 39th in Q1 2027 and never reached the
+  calendar. A quarter is picked by hypes, not by date — 336 covered games release before that one
+  in the same quarter, so no date-ordered cut-off would surface it either, and the full 12-month
+  list is thousands. The constant is `UPCOMING_RELEASES_PER_QUARTER` in
+  `apps/api/src/module/games/services/games.service.ts`; raising it is the only way to show a
+  lower-ranked game, and every added game is another card in this one rail (40 per quarter is
+  ~1.5 MB of HTML, ~190 KB gzipped).
 - **Only a release whose label is an exact day ("Oct 13, 2026") becomes a dated stop.** The API
   puts every game of a quarter in its group, but `first_release` of a game known only as
   "Q3 2027", "Aug 2027", "2026" or "TBD" is a placeholder (often the quarter's last day). Those go
@@ -65,7 +89,7 @@ apart; a list with no items is dropped, and the box is not rendered when both ar
 
 ## Rules and gotchas
 
-- **Page blocks are styled under `.container` (`.container .banner`, `.container .browse`), not as top-level classes.**
+- **Page blocks are styled under `.container` (`.container .banner`, `.container .feature`, `.container .cellar`), not as top-level classes.**
   The classes go on `Box`'s content element through `classNameContent`, which already carries
   Box's own `display`/`flex-direction` at the same specificity; as top-level classes a flex row
   rendered as a column because Box's stylesheet loaded after the page's, and production orders
@@ -75,11 +99,13 @@ apart; a list with no items is dropped, and the box is not rendered when both ar
   API outage. Let it throw; the `.catch` stays on the call in `Home`.
 - **Change the cache key when the cached value changes shape.** `unstable_cache` returns the
   stored value under the old key for up to an hour after a deploy, so a new field read from
-  `getFeaturedPlatforms` would be `undefined` until the entry expires.
+  `getCatalogue` would be `undefined` until the entry expires. The platform counts moved from
+  `main-featured-platforms` to `main-catalogue-v1` for that reason.
 - **Keep the page's content in the server HTML.** The calendar, rails and link lists render from
   props; do not move them behind a client-only flag or a DOM-measuring list.
 - **The `<h1>` is the banner title.** `docs/seo.md` lists it as the home page's single `h1`; the
-  section titles are `Box` titles (`h2`) and the browse list headings are `h3`.
+  section titles are `Box` titles (`h2`), and so are the three feature titles — the panel has no
+  `Box` title above them.
 - Adult covers fail closed: on the server `useHideAdult()` is true, so adult covers are not in
   the HTML.
 - Counts are formatted with `toLocaleString("en-US")`, never the default locale, so the server
