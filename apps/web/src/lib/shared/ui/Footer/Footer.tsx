@@ -35,7 +35,13 @@ export const Footer: FC<IFooterProps> = ({
         {links.length > 0 && (
           <nav className={styles.footer__links} aria-label="Footer links">
             {links.map(({ name, href }) => (
-              <Link key={href} href={href} className={styles.footer__link}>
+              <Link
+                key={href}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.footer__link}
+              >
                 {name}
               </Link>
             ))}
@@ -47,7 +53,12 @@ export const Footer: FC<IFooterProps> = ({
             {sources.map(({ name, href }, index) => (
               <span key={href}>
                 {index > 0 && (index === sources.length - 1 ? " and " : ", ")}
-                <Link href={href} className={styles.footer__link}>
+                <Link
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.footer__link}
+                >
                   {name}
                 </Link>
               </span>
