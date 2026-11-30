@@ -148,7 +148,35 @@ export const gamesFilters = (
     excludeGames,
     rating,
     votes,
+    genreDepth,
   } = filters;
+
+  const genres = Array.isArray(selected?.genres)
+    ? selected.genres
+    : selected?.genres
+      ? [selected.genres]
+      : [];
+
+  const genreDepthCondition =
+    genreDepth !== undefined && genreDepth > 0 && genres.length
+      ? genreDepth === 1
+        ? { "genres.0": { $in: genres } }
+        : {
+            $expr: {
+              $gt: [
+                {
+                  $size: {
+                    $setIntersection: [
+                      { $slice: [{ $ifNull: ["$genres", []] }, genreDepth] },
+                      genres,
+                    ],
+                  },
+                },
+                0,
+              ],
+            },
+          }
+      : undefined;
 
   const modeFor = (field: keyof NonNullable<IGetGamesRequest["mode"]>) =>
     mode?.[field] === "all" ? "all" : "any";
@@ -314,21 +342,13 @@ export const gamesFilters = (
           },
         ]
       : []),
-    ...(!!selected?.genres?.length
+    ...(genres.length
       ? [
-          {
+          genreDepthCondition ?? {
             genres:
               modeFor("genres") === "any"
-                ? {
-                    $in: Array.isArray(selected.genres)
-                      ? selected.genres
-                      : [selected.genres],
-                  }
-                : {
-                    $all: Array.isArray(selected.genres)
-                      ? selected.genres.map((genre) => genre)
-                      : [selected.genres],
-                  },
+                ? { $in: genres }
+                : { $all: genres.map((genre) => genre) },
           },
         ]
       : []),

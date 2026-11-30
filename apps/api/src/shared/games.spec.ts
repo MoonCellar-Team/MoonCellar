@@ -35,3 +35,60 @@ describe("gamesFilters achievements", () => {
     expect(match({})).toEqual({});
   });
 });
+
+describe("gamesFilters genres", () => {
+  it("matches a genre anywhere in the list by default", () => {
+    expect(match({ selected: { genres: ["Strategy"] } })).toEqual({
+      $and: [{ genres: { $in: ["Strategy"] } }],
+    });
+  });
+
+  it("matches only the first genre at depth 1", () => {
+    expect(
+      match({ selected: { genres: ["Strategy"] }, genreDepth: 1 })
+    ).toEqual({
+      $and: [{ "genres.0": { $in: ["Strategy"] } }],
+    });
+  });
+
+  it("matches the first two genres at depth 2", () => {
+    expect(match({ selected: { genres: ["Strategy"] }, genreDepth: 2 })).toEqual(
+      {
+        $and: [
+          {
+            $expr: {
+              $gt: [
+                {
+                  $size: {
+                    $setIntersection: [
+                      { $slice: [{ $ifNull: ["$genres", []] }, 2] },
+                      ["Strategy"],
+                    ],
+                  },
+                },
+                0,
+              ],
+            },
+          },
+        ],
+      }
+    );
+  });
+
+  it("accepts a single genre as a string", () => {
+    expect(match({ selected: { genres: "Strategy" }, genreDepth: 1 })).toEqual({
+      $and: [{ "genres.0": { $in: ["Strategy"] } }],
+    });
+  });
+
+  it("keeps the all mode without a depth", () => {
+    expect(
+      match({
+        selected: { genres: ["Strategy", "Simulator"] },
+        mode: { genres: "all" },
+      })
+    ).toEqual({
+      $and: [{ genres: { $all: ["Strategy", "Simulator"] } }],
+    });
+  });
+});

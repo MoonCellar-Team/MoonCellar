@@ -22,25 +22,18 @@ All fetched in the route and passed as props; nothing is fetched on the client.
 
 - `getGames()` in parallel: `gamesApi.getTopRatedRandom`, `getUpcomingReleases`,
   `getRecentReleases` — each falls back to `[]` with a logged error.
-- `getCatalogue` — `unstable_cache` (key `main-catalogue-v1`, `revalidate: 3600`): the catalogue
+- `getCatalogue` — `unstable_cache` (key `main-catalogue-v2`, `revalidate: 3600`): the catalogue
   totals the banner and the "Explore the cellar" box print, and the tiles themselves —
   `platformsAPI.getAll` (also the platform total), `getTotalGamesByCount` (also the genre total),
   `getAll({ take: 1 })` for the game total, a `take: 1` count per `FEATURED_PLATFORM_SLUGS`
   platform, and one picture per genre tile. A failure falls back to `EMPTY_CATALOGUE` at the call
   site, which drops the stats, the tiles and the box.
-- **Genre tiles are illustrated with one game each, taken sequentially so no two tiles repeat a
-  game.** Each of the first `GENRE_TILE_COUNT` (9) genres gets `take: GENRE_TILE_CANDIDATES` (12)
-  games sorted by IGDB votes, and the tile shows the most voted of them whose id no earlier tile
-  used — its `bannerImage`, else its first `artwork`, else its `cover`. The sequential pass is
-  deliberate: querying the genres in parallel picked the same top game for several of them (Grand
-  Theft Auto V was the picture of both Adventure and Shooter) and Portal 2's art appeared twice.
-- **A tile only counts a game whose genre is among its first `GENRE_TILE_GENRE_DEPTH` (2) genres.**
-  The genre filter matches a game carrying the genre anywhere in its list, so sorting by votes
-  alone put Mass Effect 3 — `Shooter, Role-playing (RPG), Strategy, Adventure` — under Strategy.
-  Candidates with the genre further down are skipped; if none of the 12 qualifies the most voted
-  one is kept rather than leaving a tile blank. IGDB sends genres in its own order, not a "primary"
-  flag, so this is a proxy: Adventure shows The Witcher 3 (rank 1) instead of Grand Theft Auto V
-  (rank 2) and Arcade shows Tetris (rank 1) instead of Grand Theft Auto: Vice City (rank 3).
+- **Genre tiles query one leading-genre game each: `take: 1` with `genreDepth: 1`.** The genre
+  filter matches a genre anywhere in a game's list, so the most voted game of a genre could carry
+  it third (Mass Effect 3 as the face of Strategy); the flag narrows the query to games whose
+  *first* genre it is, the same rule the genre hubs use. Two genres cannot share a first genre, so
+  the tiles need no de-duplication. The counts beside them come from `getTotalGamesByCount`, which
+  counts leading genres too, so a tile's number matches its hub.
 - `now` — the request time in ms, passed to `ReleaseCalendar`.
 - No URL state.
 
@@ -128,7 +121,8 @@ All fetched in the route and passed as props; nothing is fetched on the client.
 - **Change the cache key when the cached value changes shape.** `unstable_cache` returns the
   stored value under the old key for up to an hour after a deploy, so a new field read from
   `getCatalogue` would be `undefined` until the entry expires. The platform counts moved from
-  `main-featured-platforms` to `main-catalogue-v1` for that reason.
+  `main-featured-platforms` to `main-catalogue-v1`, and the whole catalogue to `main-catalogue-v2`
+  when the genre tiles started using leading-genre counts, for that reason.
 - **Keep the page's content in the server HTML.** The calendar, rails and link lists render from
   props; do not move them behind a client-only flag or a DOM-measuring list.
 - **The `<h1>` is the banner title.** `docs/seo.md` lists it as the home page's single `h1`; the

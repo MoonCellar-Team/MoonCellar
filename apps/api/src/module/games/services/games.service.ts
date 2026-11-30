@@ -59,6 +59,8 @@ const SEARCH_INDEX_TTL_MS = 10 * 60 * 1000;
 
 const SEARCH_RELEVANCE_FALLBACK_TIER = 4;
 const SEARCH_RELEVANCE_FIELD = "_searchRelevanceTier";
+const GENRE_RANK_FIELD = "_genreRank";
+const GENRE_RANK_MISSING = 99;
 const ALSO_PLAYED_LIMIT = 6;
 
 export const getSearchRelevanceTier = (query: string, name: string) => {
@@ -430,6 +432,7 @@ export class GamesService implements OnModuleInit {
     rating,
     votes,
     excludeGames,
+    genreDepth,
     sortBy,
     sortOrder = "desc",
   }: IGetGamesRequest) {
@@ -446,6 +449,7 @@ export class GamesService implements OnModuleInit {
         excludeGames,
         rating,
         votes,
+        genreDepth,
       };
 
       let searchedIds: mongoose.Types.ObjectId[] | undefined;
@@ -472,6 +476,37 @@ export class GamesService implements OnModuleInit {
         ? SORT_FIELD_MAP[effectiveSortBy]
         : "igdb.total_rating_count";
       const sortDirection = sortOrder === "asc" ? 1 : -1;
+
+      const selectedGenres = Array.isArray(selected?.genres)
+        ? selected.genres
+        : selected?.genres
+          ? [selected.genres]
+          : [];
+      const isGenreRanked =
+        selectedGenres.length > 0 && !isRandom && !genreDepth;
+
+      const genreRankStage = {
+        $addFields: {
+          [GENRE_RANK_FIELD]: {
+            $min: selectedGenres.map((genre) => ({
+              $let: {
+                vars: {
+                  idx: {
+                    $indexOfArray: [{ $ifNull: ["$genres", []] }, genre],
+                  },
+                },
+                in: {
+                  $cond: [
+                    { $gte: ["$$idx", 0] },
+                    "$$idx",
+                    GENRE_RANK_MISSING,
+                  ],
+                },
+              },
+            })),
+          },
+        },
+      };
 
       const matchStage = gamesFilters(baseFilters, searchedIds);
       const matchFilter = matchStage.$match;
@@ -502,9 +537,11 @@ export class GamesService implements OnModuleInit {
               },
             ]
           : []),
+        ...(isGenreRanked ? [genreRankStage] : []),
         {
           $sort: {
             ...(isDefaultSearchSort ? { [SEARCH_RELEVANCE_FIELD]: 1 } : {}),
+            ...(isGenreRanked ? { [GENRE_RANK_FIELD]: 1 as const } : {}),
             [isCombinedRatingSort
               ? COMBINED_RATING_FIELD
               : isCombinedVotesSort
@@ -518,6 +555,7 @@ export class GamesService implements OnModuleInit {
           ? [{ $unset: COMBINED_RATINGS_COUNT_FIELD }]
           : []),
         ...(isDefaultSearchSort ? [{ $unset: SEARCH_RELEVANCE_FIELD }] : []),
+        ...(isGenreRanked ? [{ $unset: GENRE_RANK_FIELD }] : []),
         TRIM_IGDB_STAGE,
         STRIP_CHARACTERS_STAGE,
       ]);
@@ -1024,15 +1062,12 @@ export class GamesService implements OnModuleInit {
       const result = (await this.Games.aggregate([
         {
           $match: {
-            genres: { $exists: true, $ne: [] },
+            "genres.0": { $exists: true },
           },
         },
         {
-          $unwind: "$genres",
-        },
-        {
           $group: {
-            _id: "$genres",
+            _id: { $arrayElemAt: ["$genres", 0] },
             count: { $sum: 1 },
           },
         },

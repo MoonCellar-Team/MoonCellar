@@ -35,8 +35,6 @@ export const metadata: Metadata = {
 };
 
 const GENRE_TILE_COUNT = 9;
-const GENRE_TILE_CANDIDATES = 12;
-const GENRE_TILE_GENRE_DEPTH = 2;
 
 const EMPTY_CATALOGUE: IMainPageCatalogue = {
   gamesTotal: 0,
@@ -75,36 +73,19 @@ const getCatalogue = unstable_cache(
       })
     );
 
-    const usedGames = new Set<string>();
-    const genreCovers: (string | null)[] = [];
+    const genreCovers = await Promise.all(
+      tiles.map(async ({ genre }) => {
+        const { data } = await gamesApi.getAll({
+          selected: { genres: [genre] },
+          genreDepth: 1,
+          take: 1,
+          page: 1,
+        });
+        const [game] = data.results;
 
-    for (const { genre } of tiles) {
-      const {
-        data: { results },
-      } = await gamesApi.getAll({
-        selected: { genres: [genre] },
-        take: GENRE_TILE_CANDIDATES,
-        page: 1,
-      });
-
-      const candidates = results
-        .map((game) => ({ game, rank: game.genres?.indexOf(genre) ?? -1 }))
-        .filter(({ game, rank }) => rank >= 0 && !usedGames.has(game._id));
-
-      const leading = candidates.filter(
-        ({ rank }) => rank < GENRE_TILE_GENRE_DEPTH
-      );
-      const picked = leading[0] ?? candidates[0];
-
-      if (picked) usedGames.add(picked.game._id);
-
-      genreCovers.push(
-        picked?.game.bannerImage ??
-          picked?.game.artworks?.[0] ??
-          picked?.game.cover ??
-          null
-      );
-    }
+        return game?.bannerImage ?? game?.artworks?.[0] ?? game?.cover ?? null;
+      })
+    );
 
     return {
       gamesTotal: catalogue.total,
@@ -123,7 +104,7 @@ const getCatalogue = unstable_cache(
       })),
     };
   },
-  ["main-catalogue-v1"],
+  ["main-catalogue-v2"],
   { revalidate: 3600 }
 );
 

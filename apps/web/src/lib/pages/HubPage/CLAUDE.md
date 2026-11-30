@@ -30,6 +30,12 @@ All fetched in the route with `gamesApi.getAll`, each block falling back to an e
 - Recent releases: `types: ["Main Game"]`, `sortBy: "first_release"`,
   `years: [null, currentYear]`, `take: takeHubRecentGames` (6).
 - All games: `take: takeHubGames` (30), page 1.
+- **The genre route passes `genreDepth: 1` to all three queries.** The catalogue's genre filter
+  matches a genre anywhere in a game's list, so without it a genre hub is a list of everything
+  tagged with the genre, led by blockbusters that carry twenty tags; the flag narrows it to games
+  whose *first* genre it is. The count in the intro comes from `getTotalGamesByCount`, which
+  counts leading genres too — otherwise the hub would announce 54,611 Strategy games and list
+  21,182. Platform hubs pass nothing: a game has one platform list with no order to it.
 - Link section: genres with ≥100 games, or the first 24 platforms.
 
 No client queries and no URL state; "Show all" links to `/games?selectedGenres[]=…` or
