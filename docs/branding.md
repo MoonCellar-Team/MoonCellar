@@ -124,8 +124,14 @@ page that has no image of its own; game pages use the game's cover instead.
 | Status hub (`status.mooncellar.space`) | `logo-icon.png` | `logo-text.png`, with "Status" beside it | — |
 | Installed app (PWA and Android APK) | `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — `logo-icon.png` placed on a square, generated, never redrawn | — | — |
 | E-mail letters (`apps/api` mail module) | — | `logo-text.png` | — |
+| Site footer (`Footer` on every page) | — | — | — |
 
 A new surface gets a row here when it ships.
+
+The footer is deliberately text-only: it carries the copyright, the licence and GitHub links and
+the data-source credits, not the wordmark, which the header already shows on the same screen. Its
+copy is `© <year> MoonCellar. All rights reserved.` followed by `Powered by` and the source
+names.
 
 ### E-mail
 
