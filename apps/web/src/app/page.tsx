@@ -36,6 +36,7 @@ export const metadata: Metadata = {
 };
 
 const GENRE_TILE_COUNT = 9;
+const GENRE_TILE_CANDIDATES = 4;
 const PLATFORM_TILE_VOTES = 20;
 const PLATFORM_TILE_CANDIDATES = 4;
 
@@ -62,16 +63,24 @@ const getCatalogue = unstable_cache(
 
     const tiles = genres.slice(0, GENRE_TILE_COUNT);
 
-    const genreCovers = await Promise.all(
-      tiles.map(async ({ genre, count }) => {
-        const { results } = await getGenreTopGames(genre, count, 1);
-        const [game] = results;
+    const usedGames = new Set<string>();
+    const genreCovers: (string | null)[] = [];
 
-        return game?.bannerImage ?? game?.artworks?.[0] ?? game?.cover ?? null;
-      })
-    );
+    for (const { genre, count } of tiles) {
+      const { results } = await getGenreTopGames(
+        genre,
+        count,
+        GENRE_TILE_CANDIDATES
+      );
+      const game = results.find(({ _id }) => !usedGames.has(_id));
 
-    const usedPictures = new Set(genreCovers.filter((cover) => !!cover));
+      if (game?._id) usedGames.add(game._id);
+
+      genreCovers.push(
+        game?.bannerImage ?? game?.artworks?.[0] ?? game?.cover ?? null
+      );
+    }
+
     const platformTiles: {
       name: string;
       slug: string;
@@ -94,20 +103,15 @@ const getCatalogue = unstable_cache(
         }),
       ]);
 
-      const pictures = top.results.map(
-        (game) => game.bannerImage ?? game.cover ?? null
-      );
-      const cover =
-        pictures.find((picture) => !!picture && !usedPictures.has(picture)) ??
-        null;
+      const game = top.results.find(({ _id }) => !usedGames.has(_id));
 
-      if (cover) usedPictures.add(cover);
+      if (game?._id) usedGames.add(game._id);
 
       platformTiles.push({
         name: platform.name,
         slug: platform.slug,
         count: all.total,
-        cover,
+        cover: game?.bannerImage ?? game?.cover ?? null,
       });
     }
 
@@ -129,7 +133,7 @@ const getCatalogue = unstable_cache(
       })),
     };
   },
-  ["main-catalogue-v3"],
+  ["main-catalogue-v4"],
   { revalidate: 3600 }
 );
 

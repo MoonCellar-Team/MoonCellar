@@ -22,20 +22,28 @@ All fetched in the route and passed as props; nothing is fetched on the client.
 
 - `getGames()` in parallel: `gamesApi.getTopRatedRandom`, `getUpcomingReleases`,
   `getRecentReleases` — each falls back to `[]` with a logged error.
-- `getCatalogue` — `unstable_cache` (key `main-catalogue-v3`, `revalidate: 3600`): the catalogue
+- `getCatalogue` — `unstable_cache` (key `main-catalogue-v4`, `revalidate: 3600`): the catalogue
   totals the banner and the "Explore the cellar" box print, and the cards themselves —
   `platformsAPI.getAll` (also the platform total), `getTotalGamesByCount` (also the genre total),
   `getAll({ take: 1 })` for the game total, a `take: 1` count and a picture per
   `FEATURED_PLATFORM_SLUGS` platform, and one picture per genre tile. A failure falls back to
   `EMPTY_CATALOGUE` at the call site, which drops the stats, the tiles and the box.
-- **A genre tile pictures the game its hub's "Most popular" block leads with.** The picture comes
-  from `getGenreTopGames(genre, count, 1)` in `shared/utils/genre-hub.utils.ts` — the same request
-  the hub makes (`types: ["Main Game"]`, `sortBy: "rating"`, a vote floor by genre size, lowered
-  stepwise when it empties the block) — so sorting by votes or by hype would put a game on the
-  tile that the hub does not show first. The API's `_genreRank` puts games whose first genre is
-  the tile's genre ahead of games that merely carry it (Mass Effect 3 as the face of Strategy), and
-  because the ranking never drops a game, the counts beside the tiles (from `getTotalGamesByCount`,
-  which counts every game per genre) still match their hubs and the search page.
+- **A genre tile pictures one of the games its hub's "Most popular" block leads with.** The
+  picture comes from `getGenreTopGames(genre, count, GENRE_TILE_CANDIDATES)` in
+  `shared/utils/genre-hub.utils.ts` — the same request the hub makes (`types: ["Main Game"]`,
+  `sortBy: "rating"`, a vote floor by genre size, lowered stepwise when it empties the block) — so
+  sorting by votes or by hype would put a game on the tile that the hub does not show near the
+  top. The API's `_genreRank` puts games whose first genre is the tile's genre ahead of games that
+  merely carry it (Mass Effect 3 as the face of Strategy), and because the ranking never drops a
+  game, the counts beside the tiles (from `getTotalGamesByCount`, which counts every game per
+  genre) still match their hubs and the search page.
+- **No game is pictured twice on the page.** The genre tiles and the platform cards share one
+  `usedGames` set of ids, and each takes the first candidate not already on the page — Zelda was
+  the face of Puzzle and the face of the Switch at once, and Baldur's Gate III led the RPG tile and
+  three platform cards. The set holds ids, not picture URLs: a game has several pictures (an
+  artwork, a cover) and comparing URLs let the same game in twice. Same reason the platform cards
+  use the cover — artworks include letterboxes, and Elden Ring's 1920×295 one was cropped to a
+  black band in a 1.6:1 card.
 - `now` — the request time in ms, passed to `ReleaseCalendar`.
 - No URL state.
 
@@ -129,8 +137,9 @@ All fetched in the route and passed as props; nothing is fetched on the client.
   stored value under the old key for up to an hour after a deploy, so a new field read from
   `getCatalogue` would be `undefined` until the entry expires. The platform counts moved from
   `main-featured-platforms` to `main-catalogue-v1`, the whole catalogue to `main-catalogue-v2`
-  when the genre tiles started using leading-genre counts, and to `main-catalogue-v3` when the
-  platform cards gained a picture, for that reason.
+  when the genre tiles started using leading-genre counts, to `main-catalogue-v3` when the
+  platform cards gained a picture, and to `main-catalogue-v4` when the cards started skipping a
+  game already pictured on the page, for that reason.
 - **Keep the page's content in the server HTML.** The calendar, rails and link lists render from
   props; do not move them behind a client-only flag or a DOM-measuring list.
 - **The `<h1>` is the banner title.** `docs/seo.md` lists it as the home page's single `h1`; the
