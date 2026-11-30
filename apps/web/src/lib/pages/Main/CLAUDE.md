@@ -22,7 +22,7 @@ All fetched in the route and passed as props; nothing is fetched on the client.
 
 - `getGames()` in parallel: `gamesApi.getTopRatedRandom`, `getUpcomingReleases`,
   `getRecentReleases` — each falls back to `[]` with a logged error.
-- `getCatalogue` — `unstable_cache` (key `main-catalogue-v6`, `revalidate: 3600`): the catalogue
+- `getCatalogue` — `unstable_cache` (key `main-catalogue-v7`, `revalidate: 3600`): the catalogue
   totals the banner and the "Explore the cellar" box print, and the cards themselves —
   `platformsAPI.getAll` (also the platform total), `getTotalGamesByCount` (also the genre total),
   `getAll({ take: 1 })` for the game total, a `take: 1` count and a picture per
@@ -139,8 +139,10 @@ All fetched in the route and passed as props; nothing is fetched on the client.
   `main-featured-platforms` to `main-catalogue-v1`, the whole catalogue to `main-catalogue-v2`
   when the genre tiles started using leading-genre counts, to `main-catalogue-v3` when the
   platform cards gained a picture, to `main-catalogue-v5` when the cards started skipping a
-  game already pictured on the page, and to `main-catalogue-v6` when the platform ordering began
-  to survive a rating sort (the cards kept showing ports for an hour), for that reason.
+  game already pictured on the page, to `main-catalogue-v6` when the platform ordering began to
+  survive a rating sort, and to `main-catalogue-v7` when "made for the platform" stopped counting
+  a simultaneous multiplatform release (both times the cards kept showing the old picks for an
+  hour), for that reason.
 - **Keep the page's content in the server HTML.** The calendar, rails and link lists render from
   props; do not move them behind a client-only flag or a DOM-measuring list.
 - **The `<h1>` is the banner title.** `docs/seo.md` lists it as the home page's single `h1`; the

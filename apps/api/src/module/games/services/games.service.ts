@@ -568,58 +568,13 @@ export class GamesService implements OnModuleInit {
               .filter(([, family]) => !!family && selectedFamilies.has(family))
               .map(([id]) => new mongoose.Types.ObjectId(id))
           : [];
-        const originalPlatform = {
-          $let: {
-            vars: {
-              earliest: {
-                $reduce: {
-                  input: {
-                    $filter: {
-                      input: { $ifNull: ["$release_dates", []] },
-                      as: "release",
-                      cond: { $gt: ["$$release.date", 0] },
-                    },
-                  },
-                  initialValue: null,
-                  in: {
-                    $cond: [
-                      {
-                        $or: [
-                          { $eq: ["$$value", null] },
-                          { $lt: ["$$this.date", "$$value.date"] },
-                        ],
-                      },
-                      "$$this",
-                      "$$value",
-                    ],
-                  },
-                },
-              },
-            },
-            in: {
-              $cond: [
-                { $eq: ["$$earliest", null] },
-                null,
-                { $toObjectId: "$$earliest.platformId" },
-              ],
-            },
-          },
-        };
-
         platformTiers = {
           condition: {
-            $or: [
-              { $in: [originalPlatform, selectedPlatformIds] },
-              ...(familyPlatformIds.length
-                ? [
-                    {
-                      $setIsSubset: [
-                        { $ifNull: ["$platformIds", []] },
-                        familyPlatformIds,
-                      ],
-                    },
-                  ]
-                : []),
+            $setIsSubset: [
+              { $ifNull: ["$platformIds", []] },
+              familyPlatformIds.length
+                ? familyPlatformIds
+                : selectedPlatformIds,
             ],
           },
         };

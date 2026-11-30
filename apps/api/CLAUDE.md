@@ -396,19 +396,23 @@ directory` while the file is sitting on the host.
   wants only leading genres, and turns the ranking off; a `first_release` sort also skips the
   ranking, because a chronological list must stay chronological. `GET /games/count-by-genre`
   counts every game per genre it carries, so a hub's number matches the search page's.
-- **A platform filter puts games the platform was made for ahead of ports.** IGDB gives one
+- **A platform filter puts games made for that platform family ahead of ports.** IGDB gives one
   release list for every platform a game shipped on, so a PlayStation filter used to open with
-  PC-first titles that merely had a later port — Euro Truck Simulator 2 sat at sixth place on the
-  PS5. `POST /games` now keeps a game with the selected platform only when that platform is the
-  game's **original** one (the platform of its earliest **dated** release) or when every platform
-  it lists belongs to that platform's family, and lists those first; everything else follows,
-  each half ordered by the requested sort. Note the `date > 0` filter: `release_dates` keeps
-  `null` dates for "TBD" rows and Mongo sorts `null` below every number, so reducing over the raw
-  list crowned TBD entries as originals. PC has no family (`family` is only PlayStation, Xbox,
-  Nintendo and Sega), so a PC filter falls back to the original-platform rule alone. The split is
-  computed with counts and two `$skip`/`$limit` slices rather than an `$addFields` rank, which
-  forced a blocking sort over a quarter of a million documents and took ~2.7 s per page instead of
-  ~60 ms. A `sortBy`, a search or a genre filter keeps its own ordering and path.
+  titles that merely had a port — Euro Truck Simulator 2 sat at sixth place on the PS5, and the
+  PS4 hub led with The Witcher 3 and Red Dead Redemption 2, both multiplatform. `POST /games` now
+  puts a game first only when **every** platform it lists belongs to the selected platform's
+  family (`$setIsSubset` on `platformIds`); everything else follows, each half ordered by the
+  requested sort. A simultaneous multiplatform release is not "made for" any of its platforms, so
+  an "original platform by earliest release" rule was removed: it crowned whatever row happened to
+  carry the earliest date and let Witcher 3 (PS4 and PC on the same day) front the PS4. PC has no
+  family (`family` is only PlayStation, Xbox, Nintendo and Sega), so a PC filter keeps PC-only
+  games first. A family with no exclusives in the catalogue — Xbox Series X|S today — puts every
+  game in the second half, which is correct but means its block is ordered by the sort alone. The
+  split is computed with counts and two `$skip`/`$limit` slices rather than an `$addFields` rank,
+  which forced a blocking sort over a quarter of a million documents and took ~2.7 s per page
+  instead of ~60 ms; the subset test is cheap, so no field needs materialising. A search or a
+  genre filter keeps its own ordering and path, as do the `first_release`, `name` and `createdAt`
+  sorts, which would otherwise be regrouped.
 - **A rating sort is a Bayesian average, and the prior is a thousand votes.** `sortBy: "rating"`
   orders by `(rating × votes + 65 × 1000) / (votes + 1000)` over the combined rating and vote
   count (`weightedRatingExpr` in `src/shared/games.ts`), not by the raw average. With the prior at
