@@ -3,7 +3,7 @@
 The home page: banner with the pitch, three figures and three top-rated covers, a release calendar
 of upcoming games marked with the moon of each release night, the latest releases, three blocks
 telling what the site does with Steam, VNDB and the Gauntlet, and the genre and platform hubs as
-picture tiles and chips. Public, and an SEO entry point.
+picture cards. Public, and an SEO entry point.
 
 ## Routes
 
@@ -22,12 +22,12 @@ All fetched in the route and passed as props; nothing is fetched on the client.
 
 - `getGames()` in parallel: `gamesApi.getTopRatedRandom`, `getUpcomingReleases`,
   `getRecentReleases` — each falls back to `[]` with a logged error.
-- `getCatalogue` — `unstable_cache` (key `main-catalogue-v2`, `revalidate: 3600`): the catalogue
-  totals the banner and the "Explore the cellar" box print, and the tiles themselves —
+- `getCatalogue` — `unstable_cache` (key `main-catalogue-v3`, `revalidate: 3600`): the catalogue
+  totals the banner and the "Explore the cellar" box print, and the cards themselves —
   `platformsAPI.getAll` (also the platform total), `getTotalGamesByCount` (also the genre total),
-  `getAll({ take: 1 })` for the game total, a `take: 1` count per `FEATURED_PLATFORM_SLUGS`
-  platform, and one picture per genre tile. A failure falls back to `EMPTY_CATALOGUE` at the call
-  site, which drops the stats, the tiles and the box.
+  `getAll({ take: 1 })` for the game total, a `take: 1` count and a picture per
+  `FEATURED_PLATFORM_SLUGS` platform, and one picture per genre tile. A failure falls back to
+  `EMPTY_CATALOGUE` at the call site, which drops the stats, the tiles and the box.
 - **A genre tile pictures the game its hub's "Most popular" block leads with.** The picture comes
   from `getGenreTopGames(genre, count, 1)` in `shared/utils/genre-hub.utils.ts` — the same request
   the hub makes (`types: ["Main Game"]`, `sortBy: "rating"`, a vote floor by genre size, lowered
@@ -59,8 +59,11 @@ All fetched in the route and passed as props; nothing is fetched on the client.
    button's border, background and font so the three links line up on one baseline. A title-less
    `Box` renders without a head, which is why the three can be panels of their own.
 6. `Box` "Explore the cellar" — the genre tiles (a 3-column grid, each a link
-   to `/games/genre/<toSlug>` with its count) and the featured platforms as chips under them
-   (`/games/platform/<slug>`), both from `getCatalogue`.
+   to `/games/genre/<toSlug>` with its count) and the featured platforms as cards under them (a
+   5-column grid of the same tiles at 1.6:1, `/games/platform/<slug>`), both from `getCatalogue`.
+   The two share the `.genre`/`.platform` block and the `.tile__*` parts; a platform name is long,
+   so `.platform__name` clamps to three lines and the platform scrim is stronger than the genre
+   one, or white text on a bright cover (Super Mario Bros. 3) is unreadable.
 
 ## ReleaseCalendar
 
@@ -125,8 +128,9 @@ All fetched in the route and passed as props; nothing is fetched on the client.
 - **Change the cache key when the cached value changes shape.** `unstable_cache` returns the
   stored value under the old key for up to an hour after a deploy, so a new field read from
   `getCatalogue` would be `undefined` until the entry expires. The platform counts moved from
-  `main-featured-platforms` to `main-catalogue-v1`, and the whole catalogue to `main-catalogue-v2`
-  when the genre tiles started using leading-genre counts, for that reason.
+  `main-featured-platforms` to `main-catalogue-v1`, the whole catalogue to `main-catalogue-v2`
+  when the genre tiles started using leading-genre counts, and to `main-catalogue-v3` when the
+  platform cards gained a picture, for that reason.
 - **Keep the page's content in the server HTML.** The calendar, rails and link lists render from
   props; do not move them behind a client-only flag or a DOM-measuring list.
 - **The `<h1>` is the banner title.** `docs/seo.md` lists it as the home page's single `h1`; the

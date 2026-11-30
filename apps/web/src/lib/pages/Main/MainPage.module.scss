@@ -247,11 +247,11 @@
     }
   }
 
-  .genre {
+  .genre,
+  .platform {
     position: relative;
     display: flex;
     align-items: flex-end;
-    aspect-ratio: 2.1 / 1;
     overflow: clip;
     border-radius: var(--radius-x4);
     background: var(--color-bg-tertiary);
@@ -282,6 +282,34 @@
       pointer-events: none;
     }
 
+    &:hover::before {
+      outline-color: var(--color-accent);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+  }
+
+  .genre {
+    aspect-ratio: 2.1 / 1;
+  }
+
+  .platform {
+    aspect-ratio: 1.6 / 1;
+
+    &::after {
+      background: linear-gradient(
+        to top,
+        var(--color-bg-primary) 0%,
+        color-mix(in srgb, var(--color-bg-primary) 88%, transparent) 38%,
+        color-mix(in srgb, var(--color-bg-primary) 30%, transparent) 78%
+      );
+    }
+  }
+
+  .tile {
     &__cover {
       position: absolute;
       inset: 2px;
@@ -312,55 +340,33 @@
       font-variant-numeric: tabular-nums;
       color: var(--color-text-muted);
     }
+  }
 
-    &:hover::before {
-      outline-color: var(--color-accent);
+  .platforms {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--gap-x4);
+
+    @media (max-width: 1100px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    &:focus-visible {
-      outline: 2px solid var(--color-accent);
-      outline-offset: 2px;
+    @include mediaMd {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+  }
+
+  .platform__name {
+    @include lineClamp(3);
+
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.3;
   }
 
   @include mediaMd {
     .genre {
       aspect-ratio: 1.7 / 1;
-    }
-  }
-
-  .platforms {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--gap-x2);
-  }
-
-  .platform {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--gap-x2);
-    padding: var(--padding-x2) var(--padding-x4);
-    border: 1px solid var(--color-border-primary);
-    border-radius: var(--radius-x6);
-    font-size: 0.8125rem;
-    color: var(--color-text-secondary);
-    transition:
-      background-color var(--duration-fast) var(--easing-out),
-      color var(--duration-fast) var(--easing-out);
-
-    &__count {
-      font-variant-numeric: tabular-nums;
-      color: var(--color-text-muted);
-    }
-
-    &:hover {
-      background-color: var(--color-bg-tertiary);
-      color: var(--color-text-primary);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--color-accent);
-      outline-offset: 2px;
     }
   }
 

@@ -36,6 +36,8 @@ export const metadata: Metadata = {
 };
 
 const GENRE_TILE_COUNT = 9;
+const PLATFORM_TILE_VOTES = 20;
+const PLATFORM_TILE_CANDIDATES = 4;
 
 const EMPTY_CATALOGUE: IMainPageCatalogue = {
   gamesTotal: 0,
@@ -60,20 +62,6 @@ const getCatalogue = unstable_cache(
 
     const tiles = genres.slice(0, GENRE_TILE_COUNT);
 
-    const platformCounts = await Promise.all(
-      featured.map(async (platform) => {
-        const {
-          data: { total },
-        } = await gamesApi.getAll({
-          selected: { platforms: [platform._id] },
-          take: 1,
-          page: 1,
-        });
-
-        return { name: platform.name, slug: platform.slug, count: total };
-      })
-    );
-
     const genreCovers = await Promise.all(
       tiles.map(async ({ genre, count }) => {
         const { results } = await getGenreTopGames(genre, count, 1);
@@ -82,6 +70,46 @@ const getCatalogue = unstable_cache(
         return game?.bannerImage ?? game?.artworks?.[0] ?? game?.cover ?? null;
       })
     );
+
+    const usedPictures = new Set(genreCovers.filter((cover) => !!cover));
+    const platformTiles: {
+      name: string;
+      slug: string;
+      count: number;
+      cover: string | null;
+    }[] = [];
+
+    for (const platform of featured) {
+      const selected = { platforms: [platform._id] };
+
+      const [{ data: all }, { data: top }] = await Promise.all([
+        gamesApi.getAll({ selected, take: 1, page: 1 }),
+        gamesApi.getAll({
+          selected: { ...selected, types: ["Main Game"] },
+          sortBy: "rating",
+          sortOrder: "desc",
+          votes: PLATFORM_TILE_VOTES,
+          take: PLATFORM_TILE_CANDIDATES,
+          page: 1,
+        }),
+      ]);
+
+      const pictures = top.results.map(
+        (game) => game.bannerImage ?? game.cover ?? null
+      );
+      const cover =
+        pictures.find((picture) => !!picture && !usedPictures.has(picture)) ??
+        null;
+
+      if (cover) usedPictures.add(cover);
+
+      platformTiles.push({
+        name: platform.name,
+        slug: platform.slug,
+        count: all.total,
+        cover,
+      });
+    }
 
     return {
       gamesTotal: catalogue.total,
@@ -93,14 +121,15 @@ const getCatalogue = unstable_cache(
         count,
         cover: genreCovers[index],
       })),
-      platforms: platformCounts.map(({ name, slug, count }) => ({
+      platforms: platformTiles.map(({ name, slug, count, cover }) => ({
         name,
         href: `/games/platform/${slug}`,
         count,
+        cover,
       })),
     };
   },
-  ["main-catalogue-v2"],
+  ["main-catalogue-v3"],
   { revalidate: 3600 }
 );
 

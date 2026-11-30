@@ -37,12 +37,16 @@ export interface IMainPageGenre extends IMainPageHighlight {
   cover: string | null;
 }
 
+export interface IMainPagePlatform extends IMainPageHighlight {
+  cover: string | null;
+}
+
 export interface IMainPageCatalogue {
   gamesTotal: number;
   genresTotal: number;
   platformsTotal: number;
   genres: IMainPageGenre[];
-  platforms: IMainPageHighlight[];
+  platforms: IMainPagePlatform[];
 }
 
 interface IMainPageFeature {
@@ -208,7 +212,7 @@ export const MainPage: FC<MainPageProps> = ({ games, catalogue, now }) => {
                   <Link href={href} className={styles.genre}>
                     {cover ? (
                       <Image
-                        className={styles.genre__cover}
+                        className={styles.tile__cover}
                         src={cover}
                         alt=""
                         width={320}
@@ -216,9 +220,9 @@ export const MainPage: FC<MainPageProps> = ({ games, catalogue, now }) => {
                         sizes="(max-width: 900px) 50vw, 33vw"
                       />
                     ) : null}
-                    <span className={styles.genre__text}>
-                      <span className={styles.genre__name}>{name}</span>
-                      <span className={styles.genre__count}>
+                    <span className={styles.tile__text}>
+                      <span className={styles.tile__name}>{name}</span>
+                      <span className={styles.tile__count}>
                         {formatCount(count)} games
                       </span>
                     </span>
@@ -228,12 +232,24 @@ export const MainPage: FC<MainPageProps> = ({ games, catalogue, now }) => {
             </ul>
             {!!catalogue.platforms.length && (
               <ul className={styles.platforms}>
-                {catalogue.platforms.map(({ name, href, count }) => (
+                {catalogue.platforms.map(({ name, href, count, cover }) => (
                   <li key={href}>
                     <Link href={href} className={styles.platform}>
-                      {name}
-                      <span className={styles.platform__count}>
-                        {formatCount(count)}
+                      {cover ? (
+                        <Image
+                          className={styles.tile__cover}
+                          src={cover}
+                          alt=""
+                          width={320}
+                          height={200}
+                          sizes="(max-width: 900px) 50vw, 20vw"
+                        />
+                      ) : null}
+                      <span className={styles.tile__text}>
+                        <span className={styles.platform__name}>{name}</span>
+                        <span className={styles.tile__count}>
+                          {formatCount(count)} games
+                        </span>
                       </span>
                     </Link>
                   </li>
