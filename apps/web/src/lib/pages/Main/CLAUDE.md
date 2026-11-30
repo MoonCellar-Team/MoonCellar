@@ -95,11 +95,15 @@ All fetched in the route and passed as props; nothing is fetched on the client.
   links floating above their bottom edge. The `wrapperStyle`/`templateStyle` props are the
   supported way in; `.feature` already fills the template and puts its link on `margin-top: auto`.
 - **A genre tile keeps its corners by clipping once.** The link carries `overflow: clip` and
-  `border-radius`, the `next/image` cover carries `border-radius: inherit`, and the tile has no
-  `background-color`: a background paints a pale wedge into the corner through the mask, and a
-  square cover leaves a sliver of it along the curve (`docs/rounded-tiles.md`, mechanisms A and B).
-  The hover ring lives on a `::before` overlay with the same radius, because the absolutely
-  positioned cover paints above the link's own outline and swallows it.
+  `border-radius`; the `next/image` cover sits `1px` inside it (`inset: 1px`,
+  `border-radius: calc(var(--radius-x4) - 1px)`) and the scrim repeats that box, so no layer
+  touches the corner, where a `background-color` on the link would paint a pale wedge and a
+  full-bleed cover would leave a sliver along the curve (`docs/rounded-tiles.md`, mechanisms A
+  and B).
+- **The hover ring is a `::before` overlay, not an outline on the link.** Same recipe as a
+  selected `GameCard`: `inset: 0`, `border-radius: inherit`, `outline: 2px solid` with a negative
+  `outline-offset`, accent colour on hover. An outline on the link itself is invisible — the
+  absolutely positioned cover paints above it.
 - **The catalogue total is not a `titleCount`.** `titleCount` takes a number and prints it
   verbatim, so `444,237` reached the heading as `(444237)`; the total belongs to the banner's
   stats, and the box title stays plain.
