@@ -7,6 +7,7 @@ import {
 import { gamesApi } from "@/src/lib/shared/api";
 import { platformsAPI } from "@/src/lib/shared/api/platforms.api";
 import { unstable_cache } from "next/cache";
+import { getGenreTopGames } from "@/src/lib/shared/utils/genre-hub.utils";
 import { toSlug } from "@/src/lib/shared/utils/slug.utils";
 import { Metadata } from "next";
 import {
@@ -74,14 +75,9 @@ const getCatalogue = unstable_cache(
     );
 
     const genreCovers = await Promise.all(
-      tiles.map(async ({ genre }) => {
-        const { data } = await gamesApi.getAll({
-          selected: { genres: [genre] },
-          genreDepth: 1,
-          take: 1,
-          page: 1,
-        });
-        const [game] = data.results;
+      tiles.map(async ({ genre, count }) => {
+        const { results } = await getGenreTopGames(genre, count, 1);
+        const [game] = results;
 
         return game?.bannerImage ?? game?.artworks?.[0] ?? game?.cover ?? null;
       })

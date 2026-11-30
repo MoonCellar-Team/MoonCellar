@@ -8,6 +8,10 @@ import {
   takeHubGames,
   takeHubRecentGames,
 } from "@/src/lib/shared/constants/games.const";
+import {
+  GENRE_TOP_COUNT,
+  getGenreTopGames,
+} from "@/src/lib/shared/utils/genre-hub.utils";
 import { toSlug } from "@/src/lib/shared/utils/slug.utils";
 import { HubPage } from "@/src/lib/pages/HubPage";
 import { JsonLd } from "@/src/lib/shared/ui/JsonLd";
@@ -24,8 +28,6 @@ export async function generateStaticParams() {
 }
 
 const DEFAULT_OG_IMAGE = "/images/og-default.png";
-const LARGE_GENRE_SIZE = 5000;
-const TOP_COUNT = 5;
 
 const getGenres = cache(async () =>
   gamesApi.getTotalGamesByCount().then(({ data }) => data)
@@ -96,22 +98,12 @@ const GenreHubPage = async ({
   }
 
   const currentYear = new Date().getFullYear();
-  const votes = genre.count >= LARGE_GENRE_SIZE ? 100 : 20;
   const selected = { genres: [genre.genre] };
 
   const [top, recent, all, genres] = await Promise.all([
-    gamesApi
-      .getAll({
-        selected: { ...selected, types: ["Main Game"] },
-        genreDepth: 1,
-        sortBy: "rating",
-        sortOrder: "desc",
-        votes,
-        take: TOP_COUNT,
-        page: 1,
-      })
-      .then(({ data }) => data)
-      .catch(emptyOnError),
+    getGenreTopGames(genre.genre, genre.count, GENRE_TOP_COUNT).catch(
+      emptyOnError
+    ),
     gamesApi
       .getAll({
         selected: { ...selected, types: ["Main Game"] },

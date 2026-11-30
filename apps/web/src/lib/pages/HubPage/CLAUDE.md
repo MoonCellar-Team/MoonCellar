@@ -26,7 +26,11 @@ props.
 All fetched in the route with `gamesApi.getAll`, each block falling back to an empty result:
 
 - Most popular: `types: ["Main Game"]`, `sortBy: "rating"`, `votes` (genre: 100 at ≥5 000
-  games, else 20; platform: always 20), `take: 5`.
+  games, else 20; platform: always 20), `take: 5`. A genre builds the request with
+  `getGenreTopGames` from `shared/utils/genre-hub.utils.ts`, which retries the same query with a
+  lower vote floor (20, then 0) when the floor empties the block — Visual Novels have no
+  leading-genre game with 100 combined votes, and the block used to render empty. The home page's
+  genre tiles call the same helper, so a tile always pictures the game this block leads with.
 - Recent releases: `types: ["Main Game"]`, `sortBy: "first_release"`,
   `years: [null, currentYear]`, `take: takeHubRecentGames` (6).
 - All games: `take: takeHubGames` (30), page 1.
