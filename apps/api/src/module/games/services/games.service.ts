@@ -28,6 +28,7 @@ import {
   type IGameCommunityGame,
 } from "@mooncellar/schemas";
 import { Game, type GameDocument } from "../schemas/game.schema";
+import { Platform } from "../schemas/platform.schema";
 import {
   type IPlaythroughDocument,
   Playthrough,
@@ -61,6 +62,7 @@ const SEARCH_RELEVANCE_FALLBACK_TIER = 4;
 const SEARCH_RELEVANCE_FIELD = "_searchRelevanceTier";
 const GENRE_RANK_FIELD = "_genreRank";
 const GENRE_RANK_MISSING = 99;
+const PLATFORM_FAMILY_TTL_MS = 10 * 60 * 1000;
 const ALSO_PLAYED_LIMIT = 6;
 
 export const getSearchRelevanceTier = (query: string, name: string) => {
@@ -187,6 +189,8 @@ export class GamesService implements OnModuleInit {
   private searchIndexCache: SearchIndexEntry[] | null = null;
   private searchIndexCachedAt = 0;
   private searchIndexRefreshPromise: Promise<SearchIndexEntry[]> | null = null;
+  private platformFamilyCache: Map<string, string | null> | null = null;
+  private platformFamilyCachedAt = 0;
 
   constructor(
     @InjectModel(Game.name)
@@ -202,7 +206,9 @@ export class GamesService implements OnModuleInit {
     private fileService: FileService,
     private indexNow: IndexNowService,
     private gameMatcher: GameMatcherService,
-    private conflicts: ConflictsService
+    private conflicts: ConflictsService,
+    @InjectModel(Platform.name)
+    private Platforms: Model<Platform>
   ) {}
 
   onModuleInit() {
@@ -210,6 +216,26 @@ export class GamesService implements OnModuleInit {
     this.getSearchIndex().catch((err) =>
       this.logger.error(err, "Failed to warm up search index")
     );
+  }
+
+  private async getPlatformFamilies(): Promise<Map<string, string | null>> {
+    const isStale =
+      Date.now() - this.platformFamilyCachedAt > PLATFORM_FAMILY_TTL_MS;
+
+    if (this.platformFamilyCache && !isStale) return this.platformFamilyCache;
+
+    const platforms = await this.Platforms.find({}, { family: 1 }).lean();
+    const families = new Map<string, string | null>(
+      platforms.map((platform) => [
+        String(platform._id),
+        platform.family?.slug ?? null,
+      ])
+    );
+
+    this.platformFamilyCache = families;
+    this.platformFamilyCachedAt = Date.now();
+
+    return families;
   }
 
   private async getSearchIndex(): Promise<SearchIndexEntry[]> {
@@ -499,11 +525,7 @@ export class GamesService implements OnModuleInit {
                   },
                 },
                 in: {
-                  $cond: [
-                    { $gte: ["$$idx", 0] },
-                    "$$idx",
-                    GENRE_RANK_MISSING,
-                  ],
+                  $cond: [{ $gte: ["$$idx", 0] }, "$$idx", GENRE_RANK_MISSING],
                 },
               },
             })),
@@ -511,8 +533,171 @@ export class GamesService implements OnModuleInit {
         },
       };
 
+      const selectedPlatforms = Array.isArray(selected?.platforms)
+        ? selected.platforms
+        : selected?.platforms
+          ? [selected.platforms]
+          : [];
+      const isPlatformRanked =
+        selectedPlatforms.length > 0 &&
+        !isRandom &&
+        !search &&
+        !sortBy &&
+        !isGenreRanked;
+
+      let platformTiers: { condition: Record<string, unknown> } | null = null;
+
+      if (isPlatformRanked) {
+        const selectedPlatformIds = selectedPlatforms.map(
+          (id) => new mongoose.Types.ObjectId(String(id))
+        );
+        const families = await this.getPlatformFamilies();
+        const selectedFamilies = new Set(
+          selectedPlatformIds
+            .map((id) => families.get(String(id)))
+            .filter((family): family is string => !!family)
+        );
+        const familyPlatformIds = selectedFamilies.size
+          ? [...families.entries()]
+              .filter(([, family]) => !!family && selectedFamilies.has(family))
+              .map(([id]) => new mongoose.Types.ObjectId(id))
+          : [];
+        const originalPlatform = {
+          $let: {
+            vars: {
+              earliest: {
+                $reduce: {
+                  input: {
+                    $filter: {
+                      input: { $ifNull: ["$release_dates", []] },
+                      as: "release",
+                      cond: { $gt: ["$$release.date", 0] },
+                    },
+                  },
+                  initialValue: null,
+                  in: {
+                    $cond: [
+                      {
+                        $or: [
+                          { $eq: ["$$value", null] },
+                          { $lt: ["$$this.date", "$$value.date"] },
+                        ],
+                      },
+                      "$$this",
+                      "$$value",
+                    ],
+                  },
+                },
+              },
+            },
+            in: {
+              $cond: [
+                { $eq: ["$$earliest", null] },
+                null,
+                { $toObjectId: "$$earliest.platformId" },
+              ],
+            },
+          },
+        };
+
+        platformTiers = {
+          condition: {
+            $or: [
+              { $in: [originalPlatform, selectedPlatformIds] },
+              ...(familyPlatformIds.length
+                ? [
+                    {
+                      $setIsSubset: [
+                        { $ifNull: ["$platformIds", []] },
+                        familyPlatformIds,
+                      ],
+                    },
+                  ]
+                : []),
+            ],
+          },
+        };
+      }
+
       const matchStage = gamesFilters(baseFilters, searchedIds);
       const matchFilter = matchStage.$match;
+
+      const postStages = [TRIM_IGDB_STAGE, STRIP_CHARACTERS_STAGE];
+      const sortByField = {
+        [isCombinedRatingSort
+          ? COMBINED_RATING_FIELD
+          : isCombinedVotesSort
+            ? COMBINED_RATINGS_COUNT_FIELD
+            : sortField]: sortDirection as 1 | -1,
+      };
+
+      if (platformTiers) {
+        const { condition } = platformTiers;
+        const skip = (+page - 1) * +take;
+        const end = skip + +take;
+
+        const [counts] = (await this.Games.aggregate([
+          { $match: matchFilter },
+          {
+            $group: {
+              _id: null,
+              total: { $sum: 1 },
+              top: { $sum: { $cond: [condition, 1, 0] } },
+            },
+          },
+        ]).exec()) as { total: number; top: number }[];
+
+        const total = counts?.total ?? 0;
+        const topCount = counts?.top ?? 0;
+
+        const fetchSlice = async (
+          isTop: boolean,
+          offset: number,
+          limit: number
+        ): Promise<Record<string, unknown>[]> => {
+          if (limit <= 0) return [];
+
+          const rows = await this.Games.aggregate([
+            {
+              $match: {
+                $and: [
+                  matchFilter,
+                  { $expr: isTop ? condition : { $not: [condition] } },
+                ],
+              },
+            },
+            ...(isCombinedRatingSort ? [COMBINED_RATING_STAGE] : []),
+            ...(isCombinedVotesSort ? [COMBINED_RATINGS_COUNT_STAGE] : []),
+            { $sort: sortByField },
+            { $skip: offset },
+            { $limit: limit },
+            ...(isCombinedRatingSort
+              ? [{ $unset: COMBINED_RATING_FIELD }]
+              : []),
+            ...(isCombinedVotesSort
+              ? [{ $unset: COMBINED_RATINGS_COUNT_FIELD }]
+              : []),
+            ...postStages,
+          ]).exec();
+
+          return rows as unknown as Record<string, unknown>[];
+        };
+
+        const topFrom = Math.min(skip, topCount);
+        const topTake = Math.max(0, Math.min(end, topCount) - topFrom);
+        const bottomFrom = Math.max(0, skip - topCount);
+        const bottomTake = Math.max(
+          0,
+          Math.min(+take - topTake, total - topCount - bottomFrom)
+        );
+
+        const [topRows, bottomRows] = await Promise.all([
+          fetchSlice(true, topFrom, topTake),
+          fetchSlice(false, bottomFrom, bottomTake),
+        ]);
+
+        return { results: [...topRows, ...bottomRows], total };
+      }
 
       const results = await this.Games.aggregate([
         matchStage,

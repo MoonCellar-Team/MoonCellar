@@ -396,6 +396,19 @@ directory` while the file is sitting on the host.
   wants only leading genres, and turns the ranking off; a `first_release` sort also skips the
   ranking, because a chronological list must stay chronological. `GET /games/count-by-genre`
   counts every game per genre it carries, so a hub's number matches the search page's.
+- **A platform filter puts games the platform was made for ahead of ports.** IGDB gives one
+  release list for every platform a game shipped on, so a PlayStation filter used to open with
+  PC-first titles that merely had a later port — Euro Truck Simulator 2 sat at sixth place on the
+  PS5. `POST /games` now keeps a game with the selected platform only when that platform is the
+  game's **original** one (the platform of its earliest **dated** release) or when every platform
+  it lists belongs to that platform's family, and lists those first; everything else follows,
+  each half ordered by the requested sort. Note the `date > 0` filter: `release_dates` keeps
+  `null` dates for "TBD" rows and Mongo sorts `null` below every number, so reducing over the raw
+  list crowned TBD entries as originals. PC has no family (`family` is only PlayStation, Xbox,
+  Nintendo and Sega), so a PC filter falls back to the original-platform rule alone. The split is
+  computed with counts and two `$skip`/`$limit` slices rather than an `$addFields` rank, which
+  forced a blocking sort over a quarter of a million documents and took ~2.7 s per page instead of
+  ~60 ms. A `sortBy`, a search or a genre filter keeps its own ordering and path.
 - **Search text goes through `normalizeSearchText`, never `normalizeTitle`.** The latter keeps
   only `a-z0-9` because it feeds the stored `nameNormalized` that the source matchers compare;
   used for search it turned "Ведьмак 3: Дикая охота" into "3" and a Cyrillic query into an empty
