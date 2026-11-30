@@ -21,7 +21,7 @@ Verified on 2026-09-15 with Bun 1.4.2, NestJS 11.2, Socket.IO 4.8.3, MongoDB 8.2
 
 | | |
 |---|---|
-| Library | Socket.IO 4.8 through `@nestjs/websockets` + `@nestjs/platform-socket.io` 11 |
+| Library | Socket.IO 4.8.4 through `@nestjs/websockets` + `@nestjs/platform-socket.io` 12 |
 | Server | The API process itself, same port (3228), HTTP path `/socket.io/` |
 | Adapter | `SocketIoAdapter` (`apps/api/src/shared/socket-io.adapter.ts`), installed in `main.ts` |
 | Contract | `packages/schemas/src/comments-socket.schema.ts`, `packages/schemas/src/royal-games.schema.ts`, `packages/schemas/src/notifications.schema.ts`, `packages/schemas/src/conflicts-socket.schema.ts`, `packages/schemas/src/activity-socket.schema.ts`, `packages/schemas/src/stream.schema.ts` |
@@ -41,7 +41,7 @@ Verified on 2026-09-15 with Bun 1.4.2, NestJS 11.2, Socket.IO 4.8.3, MongoDB 8.2
   `HttpMetricsInterceptor` (`APP_INTERCEPTOR`) runs for socket messages. Every handler validates
   its payload with the zod schema from the contract and reports problems through the ack instead
   of throwing.
-- **Pinned to Nest 11.** `@nestjs/websockets` and `@nestjs/platform-socket.io` follow the major of
+- **Pinned to Nest 12.** `@nestjs/websockets` and `@nestjs/platform-socket.io` follow the major of
   `@nestjs/core`; their npm `latest` is already 12.x.
 - **Acknowledgements.** A handler's return value is sent back as the Socket.IO ack when the client
   asked for one.

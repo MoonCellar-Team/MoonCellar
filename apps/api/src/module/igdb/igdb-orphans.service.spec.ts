@@ -80,7 +80,7 @@ const createService = ({
     { find, updateOne } as never,
     connection as never,
     { deleteGame } as never,
-    { logger: { child: () => ({}) } } as never,
+    { logger: { child: () => ({}) }, runInContext: (fn) => fn() } as never,
     { trackSync: (_job: string, fn: () => unknown) => fn() } as never
   );
 

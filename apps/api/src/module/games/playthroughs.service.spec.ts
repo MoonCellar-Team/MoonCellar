@@ -5,6 +5,8 @@ jest.mock("../../shared/utils/rich-text.utils", () => ({
   sanitizeRichText: (html?: string) => html,
 }));
 
+const platformId = new Types.ObjectId();
+
 const basePlay = {
   _id: new Types.ObjectId(),
   userId: new Types.ObjectId(),
@@ -13,16 +15,12 @@ const basePlay = {
   date: "2026-09-06",
   time: 5,
   comment: "<p>Loved it</p>",
-  platformId: new Types.ObjectId(),
+  platformId,
   isMastered: false,
 };
 
-const platformId = new Types.ObjectId();
-
 const platformsModel = (name = "3DO Interactive Multiplayer") => ({
-  findById: () => ({
-    orFail: () => Promise.resolve({ _id: platformId, name }),
-  }),
+  findById: () => Promise.resolve({ _id: platformId, name }),
 });
 
 const state = {

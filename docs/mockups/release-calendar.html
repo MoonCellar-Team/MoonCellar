@@ -1,0 +1,2170 @@
+<title>Release calendar page</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* mooncellar-tokens:start */
+/* Generated from apps/web/src/lib/app/styles/vars by
+   `bun --filter web sync:tokens`. Do not edit by hand. */
+:root {
+  /* vars/_colors.scss */
+  --color-neutral-5: #080a0b;
+  --color-neutral-10: #0d1011;
+  --color-neutral-15: #121516;
+  --color-neutral-20: #161b1d;
+  --color-neutral-25: #1a2022;
+  --color-neutral-30: #1f2628;
+  --color-neutral-35: #262d2f;
+  --color-neutral-40: #2f3537;
+  --color-neutral-45: #383e40;
+  --color-neutral-50: #3f4750;
+  --color-neutral-55: #50575d;
+  --color-neutral-60: #5e6a6e;
+  --color-neutral-70: #747d82;
+  --color-neutral-80: #9192a1;
+  --color-neutral-85: #b0b2bc;
+  --color-neutral-90: #d9d9d9;
+  --color-neutral-95: #eaeaea;
+  --color-neutral-100: #ffffff;
+  --color-blue: #3d6bff;
+  --color-blue-light: #00d4ff;
+  --color-cyan: #48cae4;
+  --color-gray: #afb3b9;
+  --color-white: #e8edf5;
+  --color-yellow: #ffc451;
+  --color-yellow-light: #f9f871;
+  --color-orange: #ff8862;
+  --color-pink: #ff4b8f;
+  --color-violet: #9b5de5;
+  --color-green: #2dc653;
+  --color-red: #e5383b;
+  --color-positive: #00c292;
+  --color-negative: #d02729;
+  --color-primary: var(--color-neutral-30);
+  --color-secondary: var(--color-neutral-90);
+  --color-contrast: var(--color-neutral-100);
+  --color-contrast-reverse: var(--color-neutral-5);
+  --color-attention: #ffc451;
+  --color-text-primary: var(--color-neutral-100);
+  --color-text-secondary: var(--color-neutral-90);
+  --color-text-muted: var(--color-neutral-85);
+  --color-accent: #6951ee;
+  --color-bg-primary: #191d24;
+  --color-bg-secondary: #212731;
+  --color-bg-tertiary: #2c3340;
+  --color-bg-accent: #6951ee;
+  --color-bg-hover: #374151;
+  --color-bg-positive: #00c292;
+  --color-bg-primary-tint: #191d24ee;
+  --color-bg-secondary-tint: #212731ee;
+  --color-bg-tertiary-tint: #2c3340ee;
+  --color-bg-accent-tint: #6951eeee;
+  --color-bg-positive-tint: #00c292ee;
+  --color-border-primary: var(--color-neutral-35);
+  --color-scrollbar-track: var(--color-neutral-15);
+  --color-scrollbar-thumb: var(--color-neutral-80);
+  --color-border-secondary: var(--color-neutral-85);
+
+  /* vars/_common.scss */
+  --padding-x05: calc(var(--padding-x1) * 0.5);
+  --padding-x1: 4px;
+  --padding-x2: calc(var(--padding-x1) * 2);
+  --padding-x3: calc(var(--padding-x1) * 3);
+  --padding-x4: calc(var(--padding-x1) * 4);
+  --padding-x5: calc(var(--padding-x1) * 5);
+  --padding-x6: calc(var(--padding-x1) * 6);
+  --padding-x7: calc(var(--padding-x1) * 7);
+  --padding-x8: calc(var(--padding-x1) * 8);
+  --padding-x9: calc(var(--padding-x1) * 9);
+  --padding-x10: calc(var(--padding-x1) * 10);
+  --padding-x11: calc(var(--padding-x1) * 11);
+  --padding-x12: calc(var(--padding-x1) * 12);
+  --padding-x13: calc(var(--padding-x1) * 13);
+  --padding-x14: calc(var(--padding-x1) * 14);
+  --padding-x15: calc(var(--padding-x1) * 15);
+  --padding-x16: calc(var(--padding-x1) * 16);
+  --padding-x17: calc(var(--padding-x1) * 17);
+  --padding-x18: calc(var(--padding-x1) * 18);
+  --padding-x19: calc(var(--padding-x1) * 19);
+  --padding-x20: calc(var(--padding-x1) * 20);
+  --padding-x25: calc(var(--padding-x1) * 25);
+  --radius-x1: 4px;
+  --radius-x2: calc(var(--radius-x1) * 2);
+  --radius-x3: calc(var(--radius-x1) * 3);
+  --radius-x4: calc(var(--radius-x1) * 4);
+  --radius-x5: calc(var(--radius-x1) * 5);
+  --radius-x6: calc(var(--radius-x1) * 6);
+  --radius-x7: calc(var(--radius-x1) * 7);
+  --radius-x8: calc(var(--radius-x1) * 8);
+  --radius-x9: calc(var(--radius-x1) * 9);
+  --radius-x10: calc(var(--radius-x1) * 10);
+  --radius-control: var(--radius-x4);
+  --radius-button: var(--radius-x3);
+  --gap-x05: calc(var(--gap-x1) * 0.5);
+  --gap-x1: 4px;
+  --gap-x2: calc(var(--gap-x1) * 2);
+  --gap-x3: calc(var(--gap-x1) * 3);
+  --gap-x4: calc(var(--gap-x1) * 4);
+  --gap-x5: calc(var(--gap-x1) * 5);
+  --gap-x6: calc(var(--gap-x1) * 6);
+  --gap-x7: calc(var(--gap-x1) * 7);
+  --gap-x8: calc(var(--gap-x1) * 8);
+  --gap-x9: calc(var(--gap-x1) * 9);
+  --gap-x10: calc(var(--gap-x1) * 10);
+  --gap-x11: calc(var(--gap-x1) * 11);
+  --gap-x12: calc(var(--gap-x1) * 12);
+  --blur-x1: 6px;
+  --rich-text-gap: 8px;
+  --duration-instant: 1ms;
+  --duration-fast: 160ms;
+  --duration-base: 280ms;
+  --duration-slow: 400ms;
+  --delay-stagger: 90ms;
+  --easing-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --easing-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --reveal-offset: 12px;
+  --reveal-scale: 0.96;
+  --header-height: 45px;
+  --page-width: 1400px;
+  --text-measure: 65ch;
+  --container-padding-top: calc(var(--header-height) + var(--padding-x3));
+  --container-padding-bottom: var(--padding-x3);
+  --page-height-available: calc(
+    100dvh - var(--container-padding-top) - var(--container-padding-bottom)
+  );
+
+  /* vars/_components.scss */
+  --game-completed-color: var(--color-green);
+  --game-dropped-color: var(--color-red);
+  --game-playing-color: var(--color-blue);
+  --game-wishlist-color: var(--color-violet);
+  --game-backlog-color: var(--color-white);
+  --game-played-color: var(--color-cyan);
+  --game-mastered-color: var(--color-yellow);
+  --cover-ratio: 528/704;
+  --shadow-basic: 0px 4px 4px var(--color-neutral-5);
+  --shadow-text: drop-shadow(0 1px 2px var(--color-neutral-5))
+    drop-shadow(0 0 6px var(--color-neutral-5));
+  --glow-accent: 0 0 0.4rem var(--color-accent);
+  --glow-accent-sm: 0 0 0.15rem var(--color-accent);
+  --avatar-size-sm: var(--padding-x6);
+  --navigation-progress-height: 1px;
+  --navigation-progress-z-index: 1002;
+  --bprogress-color: var(--color-accent) !important;
+  --bprogress-height: var(--navigation-progress-height) !important;
+  --bprogress-box-shadow: var(--glow-accent) !important;
+  --bprogress-z-index: var(--navigation-progress-z-index) !important;
+  --modal-text-width: min(720px, calc(100vw - var(--padding-x10)));
+  --rich-editor-image-width: 400px;
+  --rich-editor-separator-height: 18px;
+  --playthrough-modal-width: min(80vw, 400px);
+  --header-logo-height: 85%;
+  --header-logo-height-sm: 72%;
+  --tab-count-color: color-mix(in srgb, currentColor 60%, transparent);
+  --playthrough-modal-height: min(70dvh, 500px);
+  --playthrough-modal-width-lg: min(88vw, 760px);
+  --playthrough-modal-height-lg: min(86dvh, 780px);
+  --games-card-min-width: 180px;
+  --list-card-min-width: 180px;
+  --range-track-height: 6px;
+  --progress-bar-height: 6px;
+  --progress-bar-sweep-duration: 1200ms;
+  --range-thumb-size: 20px;
+  --range-thumb-width: 44px;
+  --range-thumb-height: 24px;
+  --scrollbar-horizontal-size: 6px;
+  --scrollbar-arrow-width: 32px;
+  --scrollbar-fade-width: 48px;
+  --game-keywords-collapsed-height: 66px;
+  --game-hero-artwork-height: 300px;
+  --game-hero-artwork-height-sm: 180px;
+  --game-hero-cover-width: 200px;
+  --game-hero-cover-offset: 104px;
+  --game-hero-counters-width: 360px;
+  --game-facts-label-width: 84px;
+  --game-rating-popover-width: 320px;
+  --popover-width: 320px;
+  --achievements-icon-size: 44px;
+  --achievements-icon-size-sm: 48px;
+  --port-achievement-icon-size-sm: 32px;
+  --port-game-card-width: 140px;
+  --port-game-card-width-sm: 96px;
+  --popover-max-height: 320px;
+  --popover-sheet-max-height: 85dvh;
+  --textarea-handle-size: 20px;
+  --image-generator-preview-width: 160px;
+  --ai-drafts-count-width: 88px;
+  --image-finder-portrait-width: 216px;
+  --image-finder-landscape-width: 320px;
+  --site-sessions-modal-width: min(560px, calc(100vw - var(--padding-x8)));
+  --image-generator-elements-width: min(640px, calc(100vw - var(--padding-x8)));
+  --popover-sheet-grabber-width: 40px;
+  --popover-sheet-grabber-height: 5px;
+  --drawer-width: max(20vw, 460px);
+  --drawer-z-index: 5;
+  --expandable-scroll-height: 132px;
+  --expandable-fade-height: 32px;
+  --date-picker-width: 300px;
+  --date-picker-field-min-width: 140px;
+  --game-card-min-width: 160px;
+  --playthrough-platform-min-width: 200px;
+  --playthrough-time-min-width: 120px;
+  --date-picker-cell-size: 34px;
+  --emoji-picker-width: 328px;
+  --emoji-picker-cell-size: 34px;
+  --emoji-picker-group-size: 28px;
+  --emoji-picker-grid-height: 238px;
+  --game-hero-scrim: linear-gradient(
+    180deg,
+    #191d248c 0%,
+    #191d2400 30%,
+    #212731d1 72%,
+    var(--color-bg-secondary) 100%
+  );
+  --spoiler-blur: 7px;
+  --community-avatar-size: 36px;
+  --community-reply-avatar-size: 28px;
+  --community-review-clamp-height: 132px;
+  --community-distribution-height: 8px;
+  --community-distribution-min-width: 240px;
+  --community-dot-size: 7px;
+  --community-loading-height: 96px;
+  --user-review-card-width: 170px;
+  --user-review-card-width-sm: 140px;
+  --user-review-rating-filter-width: 260px;
+  --vndb-review-height: max(360px, calc(100vh - 420px));
+  --vndb-cover-width: 120px;
+  --vndb-search-width: 320px;
+  --conflicts-state-filter-width: 240px;
+  --conflicts-ai-limit-width: 96px;
+  --vndb-candidate-cover-width: 64px;
+  --empty-state-image-size: 180px;
+  --empty-state-image-size-sm: 96px;
+  --empty-state-inline-text-min-width: 200px;
+  --empty-state-page-content-width: 420px;
+  --badge-negative-color: var(--color-orange);
+  --badge-tint-strength: 16%;
+  --stat-tile-bg: var(--color-bg-primary);
+  --not-found-image-height: 240px;
+  --not-found-backdrop-size: 400px;
+  --favorite-color: var(--color-pink);
+  --moon-phase-lit-color: var(--color-neutral-95);
+  --moon-phase-dark-color: var(--color-bg-hover);
+  --moon-phase-unknown-color: var(--color-text-muted);
+  --moon-phase-unknown-fill: var(--color-bg-secondary);
+  --release-calendar-card-width: 172px;
+  --release-calendar-card-width-sm: var(--game-card-min-width);
+  --release-calendar-month-height: 16px;
+  --release-calendar-node-size: 28px;
+  --release-calendar-axis-color: var(--color-bg-hover);
+  --game-controls-icon-size: 24px;
+  --game-controls-icon-size-sm: 20px;
+  --game-controls-badge-size: 15px;
+  --list-card-row-mosaic-size: 44px;
+  --list-card-count-height: 20px;
+  --list-search-width: 320px;
+  --list-row-cover-width: 40px;
+  --profile-hero-height: 168px;
+  --profile-avatar-size: 112px;
+  --profile-avatar-size-sm: 72px;
+  --activity-cover-width: 80px;
+  --people-avatar-size: 22px;
+  --character-card-width: 128px;
+  --character-card-width-sm: 104px;
+  --character-profile-portrait-width: 200px;
+  --character-editor-portrait-width: 150px;
+  --image-picker-thumb-width: 160px;
+  --game-images-modal-width: min(92vw, 960px);
+  --game-port-achievements-modal-width: min(92vw, 960px);
+  --requests-queue-width: 440px;
+  --game-link-form-width: 420px;
+  --list-sort-width: 280px;
+  --field-control-height: 40px;
+  --gauntlet-mode-cards-width: 300px;
+  --gauntlet-winner-cover-width: 200px;
+  --gauntlet-winner-cover-width-mobile: 220px;
+  --gauntlet-wheel-max-width: 50vw;
+  --gauntlet-fact-label-width: 110px;
+  --object-field-min-width: 160px;
+  --requests-panel-min-height: 240px;
+  --page-skeleton-crumbs-width: 160px;
+  --page-skeleton-title-width: 240px;
+  --search-modal-width: 900px;
+  --search-tab-height: 36px;
+  --news-sidebar-width: 300px;
+  --article-row-thumb-width: 176px;
+  --article-row-thumb-width-sm: 96px;
+  --article-row-game-cover-width: 14px;
+  --article-game-cover-width: 92px;
+  --article-game-cover-width-sm: 64px;
+  --article-text-gap: 16px;
+  --article-box-padding: var(--padding-x6);
+  --game-stats-bar-height: 8px;
+  --game-stats-dot-size: 7px;
+  --reaction-active-color: var(--color-accent);
+  --tabs-muted-opacity: 0.55;
+  --burger-animation-duration: 600ms;
+  --status-menu-width: 248px;
+  --status-menu-row-height: 24px;
+  --status-menu-dot-size: 6px;
+  --status-menu-active-bg: color-mix(
+    in srgb,
+    var(--color-accent) 16%,
+    transparent
+  );
+  --status-pending-color: color-mix(
+    in srgb,
+    var(--color-positive) 38%,
+    var(--color-bg-primary)
+  );
+  --status-map-cell: 9px;
+  --status-card-width: min(380px, 100%);
+  --status-edit-modal-width: min(560px, calc(100vw - var(--padding-x8)));
+}
+/* mooncellar-tokens:end */
+
+  :root {
+    --mock-ui: "Hanken Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mock-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --mock-ground: var(--color-neutral-10);
+    --mock-hairline: var(--color-neutral-30);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--mock-ground);
+    color: var(--color-text-primary);
+    font-family: var(--mock-ui);
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .shell {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding-inline: var(--padding-x6);
+    padding-block: var(--padding-x14) var(--padding-x20);
+  }
+
+  @media (max-width: 520px) {
+    .shell {
+      padding-inline: var(--padding-x4);
+      padding-block: var(--padding-x9) var(--padding-x14);
+    }
+  }
+
+  h1, h2 { margin: 0; text-wrap: balance; }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-gray);
+    margin: 0;
+  }
+
+  .masthead { display: flex; flex-direction: column; gap: var(--gap-x4); }
+  .masthead h1 { font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -0.5px; }
+  .lede { color: var(--color-text-secondary); max-width: 62ch; margin: 0; }
+
+  .box {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x5);
+    padding: var(--padding-x5);
+  }
+
+  .box + .box { margin-top: var(--padding-x5); }
+
+  .note {
+    margin-top: var(--padding-x6);
+    font-size: 13px;
+    color: var(--color-gray);
+    border-left: 2px solid var(--color-border-primary);
+    padding-left: var(--padding-x3);
+  }
+
+  code.t { font-family: var(--mock-mono); font-size: 12px; color: var(--color-yellow); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition-duration: var(--duration-instant) !important; }
+  }
+</style>
+
+<style>
+:root {
+  --mock-page: 1400px;
+  --mock-card-shadow: 0 10px 26px color-mix(in srgb, var(--color-neutral-5) 45%, transparent);
+  --mock-index: 196px;
+  --mock-phone: 320px;
+  --mock-cell-min: 88px;
+}
+.moon { flex: none; }
+.moon__dark { fill: var(--moon-phase-dark-color); }
+.moon__lit { fill: var(--moon-phase-lit-color); }
+
+.shell { max-width: 1464px; padding-block: 0; }
+.shell--top { padding-block: var(--padding-x14) 0; }
+body { padding-bottom: var(--padding-x16); }
+
+h2 { font-size: 24px; line-height: 1.2; letter-spacing: -0.3px; }
+h3 { font-size: 16px; margin: 0; }
+
+.brief {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-x4) var(--gap-x10);
+  margin: var(--padding-x6) 0 0;
+}
+.brief div { display: flex; flex-direction: column; gap: 2px; }
+.brief dt { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-gray); }
+.brief dd { margin: 0; font-size: 14px; color: var(--color-text-secondary); }
+.brief code { color: var(--color-yellow); }
+
+.jump { display: flex; gap: var(--gap-x3); margin-top: var(--padding-x6); flex-wrap: wrap; }
+.jump a {
+  padding: 6px 12px;
+  border-radius: var(--radius-x3);
+  border: 1px solid var(--color-border-primary);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  text-decoration: none;
+}
+.jump a:hover { color: var(--color-text-primary); border-color: var(--color-neutral-50); }
+.jump b { color: var(--color-text-primary); margin-right: 4px; }
+
+section[id] { margin-top: var(--padding-x16); }
+
+.variant-head { display: flex; gap: var(--gap-x4); align-items: flex-start; margin-bottom: var(--padding-x5); }
+.variant-letter {
+  flex: none;
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  border-radius: var(--radius-x3);
+  border: 1px solid var(--color-border-primary);
+  background: var(--color-bg-tertiary);
+  font-family: var(--mock-mono);
+  font-size: 13px; font-weight: 700;
+}
+.variant-head h2 { margin-bottom: 4px; }
+.variant-head p { margin: 0; max-width: 82ch; font-size: 14px; color: var(--color-text-secondary); }
+.variant-head p b { color: var(--color-text-primary); }
+
+.stage {
+  padding: var(--padding-x5);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-x6);
+  background: var(--color-neutral-10);
+}
+.site {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-x4);
+  border: 1px solid var(--color-border-primary);
+  padding: var(--padding-x5);
+  border-radius: var(--radius-x5);
+  background: var(--color-bg-primary);
+}
+.p {
+  padding: var(--padding-x6);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-x5);
+  background: color-mix(in srgb, var(--color-bg-secondary) 92%, transparent);
+}
+.p__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--gap-x4); margin-bottom: var(--padding-x4); }
+.p__title { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -0.2px; }
+.p__count { margin-left: 6px; font-size: 13px; font-weight: 500; color: var(--color-text-muted); }
+.p__action { font-size: 12px; color: var(--color-text-muted); text-decoration: none; white-space: nowrap; }
+.panel-note { margin: 0 0 var(--padding-x3); font-size: 12px; color: var(--color-text-muted); max-width: 78ch; }
+
+.pagehead { display: flex; flex-direction: column; gap: var(--gap-x5); }
+.pagehead__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--gap-x8); }
+.pagehead__intro { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.pagehead__title { margin: 0; font-size: 30px; line-height: 1.1; letter-spacing: -0.8px; font-weight: 700; }
+.pagehead__lede { margin: 0; max-width: 62ch; font-size: 14px; color: var(--color-text-secondary); }
+.pagehead__stats { display: flex; gap: var(--gap-x6); margin: 0; flex: none; }
+.pagehead__stats div { display: flex; flex-direction: column; gap: 1px; }
+.pagehead__stats dt { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-muted); }
+.pagehead__stats dd { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; }
+.pagehead__tools { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-x4); flex-wrap: wrap; }
+
+.tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-x3);
+  background: var(--color-bg-tertiary);
+}
+.tab {
+  border: 0;
+  padding: 6px 12px;
+  border-radius: var(--radius-x2);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tab[aria-selected="true"] { background: var(--color-bg-primary); color: var(--color-text-primary); font-weight: 600; }
+.tab:hover { color: var(--color-text-primary); }
+
+.chips { display: flex; gap: var(--gap-x2); flex-wrap: wrap; }
+.chip {
+  border: 1px solid var(--color-border-primary);
+  padding: 6px 12px;
+  border-radius: var(--radius-x3);
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.chip:hover { border-color: var(--color-neutral-50); color: var(--color-text-primary); }
+.chip--ghost { background: transparent; color: var(--color-text-muted); border-style: dashed; }
+
+.moonline { display: flex; align-items: center; gap: var(--gap-x3); flex-wrap: wrap; margin: 0 0 var(--padding-x4); }
+.moonline .moon { border-radius: 50%; box-shadow: 0 0 0 1px var(--color-border-secondary); }
+.moonline__day { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.moonline__day b { font-weight: 600; color: var(--color-text-secondary); }
+
+.cards { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--gap-x4); }
+.card { display: flex; flex-direction: column; gap: 5px; text-decoration: none; color: inherit; min-width: 0; }
+.card__cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-x3);
+  background: var(--color-bg-tertiary);
+  box-shadow: var(--mock-card-shadow);
+}
+.card__cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform var(--duration-fast) var(--easing-out); }
+.card:hover .card__cover img { transform: scale(1.03); }
+.card__name {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card__meta { font-size: 11px; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.collapsed {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gap-x3);
+  padding: var(--padding-x4) var(--padding-x6);
+  border: 1px dashed var(--color-border-primary);
+  border-radius: var(--radius-x5);
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+.collapsed__month { color: var(--color-text-secondary); font-weight: 600; }
+.collapsed__hint { margin-left: auto; font-size: 12px; }
+
+.uchips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-x3); }
+.uchip {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-x3);
+  padding: var(--padding-x2);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-x3);
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+}
+.uchip:hover { border-color: var(--color-neutral-50); }
+.uchip img { width: 30px; height: 40px; object-fit: cover; border-radius: var(--radius-x2); flex: none; }
+.uchip__body { display: flex; flex-direction: column; min-width: 0; }
+.uchip__name { font-size: 12px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.uchip__label { font-size: 11px; color: var(--color-text-muted); }
+
+.split { display: grid; grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr); gap: var(--gap-x4); align-items: start; }
+.aside { display: flex; flex-direction: column; gap: var(--gap-x4); }
+
+.sheet__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--gap-x4); margin-bottom: var(--padding-x4); }
+.sheet__month { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -0.2px; }
+.sheet__sub { margin: 1px 0 0; font-size: 12px; color: var(--color-text-muted); }
+.sheet__nav { display: flex; gap: var(--gap-x2); }
+.iconbtn {
+  min-width: 28px; height: 28px;
+  padding: 0 8px;
+  display: grid; place-items: center;
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-x2);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.iconbtn:hover { background: var(--color-bg-hover); color: var(--color-text-primary); }
+.sheet__dow {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  padding-bottom: 4px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.sheet__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cell {
+  min-height: 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px;
+  border-radius: var(--radius-x2);
+  border: 1px solid var(--color-border-primary);
+  background: color-mix(in srgb, var(--color-bg-primary) 55%, transparent);
+  min-width: 0;
+}
+.cell--empty { border-color: transparent; background: transparent; }
+.cell--weekend { background: color-mix(in srgb, var(--color-bg-primary) 78%, transparent); }
+.cell--today { border-color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
+.cell__num { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-text-secondary); }
+.cell--today .cell__num { color: var(--color-text-primary); }
+.cell__marks { display: flex; align-items: flex-end; gap: 2px; margin-top: auto; min-height: 24px; }
+.cell__marks img { width: 17px; height: 23px; object-fit: cover; border-radius: 2px; flex: none; }
+.cell__more { font-size: 9px; line-height: 1; color: var(--color-text-muted); padding-bottom: 1px; }
+
+.tonight { display: flex; align-items: center; gap: var(--gap-x4); }
+.tonight .moon { border-radius: 50%; box-shadow: 0 0 0 1px var(--color-border-secondary); }
+.tonight__body { display: flex; flex-direction: column; gap: 1px; }
+.tonight__date { margin: 0; font-size: 14px; font-weight: 600; }
+.tonight__caption { margin: 0; font-size: 12px; color: var(--color-text-muted); }
+.tonight__games { display: flex; gap: var(--gap-x2); margin-top: var(--padding-x3); }
+.tonight__games .mini { width: 68px; }
+
+.mini { display: flex; flex-direction: column; gap: 4px; min-width: 0; text-decoration: none; color: inherit; }
+.mini img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--radius-x2); }
+.mini__name { font-size: 10px; line-height: 1.25; color: var(--color-text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.weeklist { display: flex; flex-direction: column; }
+.weekrow {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--gap-x3);
+  padding: var(--padding-x2) 0;
+  border-top: 1px solid var(--color-border-primary);
+  color: inherit;
+  text-decoration: none;
+}
+.weekrow__date { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.weekrow__date em { font-style: normal; font-size: 11px; font-weight: 500; color: var(--color-text-muted); }
+.weekrow__names { font-size: 12px; color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.weekrow__n { font-size: 11px; color: var(--color-text-muted); }
+
+.agenda-wrap { display: grid; grid-template-columns: var(--mock-index) minmax(0, 1fr); gap: var(--gap-x8); align-items: start; }
+.index { display: flex; flex-direction: column; gap: 1px; }
+.index__label { margin: 0 0 6px; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-text-muted); }
+.index__item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--gap-x2);
+  padding: 5px 8px;
+  border-radius: var(--radius-x2);
+  border-left: 2px solid transparent;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  font-size: 13px;
+}
+.index__item:hover { background: var(--color-bg-tertiary); color: var(--color-text-primary); }
+.index__item.is-active { background: var(--color-bg-tertiary); color: var(--color-text-primary); border-left-color: var(--color-accent); font-weight: 600; }
+.index__item--muted { margin-top: var(--padding-x2); color: var(--color-text-muted); }
+.index__n { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--color-text-muted); }
+
+.agenda { display: flex; flex-direction: column; gap: var(--gap-x6); min-width: 0; }
+.agenda__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--gap-x3); padding-bottom: var(--padding-x2); }
+.agenda__head h3 { font-size: 17px; font-weight: 650; letter-spacing: -0.2px; }
+.agenda__head span { font-size: 12px; color: var(--color-text-muted); }
+.agenda__more { display: inline-block; margin-top: var(--padding-x2); font-size: 13px; color: var(--color-text-muted); text-decoration: none; }
+.agenda__more:hover { color: var(--color-text-primary); }
+.day { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: var(--gap-x4); padding: var(--padding-x3) 0; border-top: 1px solid var(--color-border-primary); }
+.day__head { display: flex; flex-direction: column; gap: 2px; }
+.day__num { font-size: 20px; font-weight: 700; line-height: 1; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; }
+.day__wd { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-text-muted); }
+.day__head .moon { margin-top: 2px; }
+.day__cd { font-size: 10px; color: var(--color-text-muted); }
+.day__rows { display: flex; flex-direction: column; }
+.row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: var(--gap-x3); padding: var(--padding-x1) 0; color: inherit; text-decoration: none; }
+.row + .row { border-top: 1px solid color-mix(in srgb, var(--color-border-primary) 60%, transparent); }
+.row:hover .row__name { color: var(--color-text-primary); }
+.row__cover img { width: 36px; height: 48px; object-fit: cover; border-radius: var(--radius-x2); display: block; }
+.row__body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.row__name { font-size: 14px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--color-text-secondary); }
+.row__genre { font-size: 11px; color: var(--color-text-muted); }
+.row__arrow { font-size: 13px; color: var(--color-text-muted); opacity: 0; transition: opacity var(--duration-fast); }
+.row:hover .row__arrow { opacity: 1; }
+
+.states { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-x4); }
+.state { display: flex; flex-direction: column; gap: var(--gap-x3); min-height: 176px; }
+.state__title { margin: 0; font-size: 13px; font-weight: 650; }
+.state__text { margin: 0; font-size: 12px; color: var(--color-text-muted); }
+.skel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-x2); }
+.skel { grid-template-columns: repeat(3, 58px); }
+.skel span { aspect-ratio: 2 / 3; border-radius: var(--radius-x2); background: var(--color-bg-tertiary); animation: mock-pulse 1.6s ease-in-out infinite; }
+.skel-bars { display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
+.skel-bars span { height: 8px; border-radius: 2px; background: var(--color-bg-tertiary); opacity: 0.7; animation: mock-pulse 1.6s ease-in-out infinite; }
+.skel-bars span:nth-child(2) { width: 80%; animation-delay: var(--delay-stagger); }
+.skel-bars span:nth-child(3) { width: 92%; animation-delay: calc(var(--delay-stagger) * 2); }
+.skel span:nth-child(2) { animation-delay: var(--delay-stagger); }
+.skel span:nth-child(3) { animation-delay: calc(var(--delay-stagger) * 2); }
+@keyframes mock-pulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.9; } }
+.state .btn { align-self: flex-start; margin-top: auto; padding: 7px 14px; border: 0; border-radius: var(--radius-button); background: var(--color-bg-accent); color: var(--color-text-primary); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.state .btn--ghost { background: transparent; border: 1px solid var(--color-border-primary); color: var(--color-text-secondary); }
+
+.phones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-x5); }
+.phone { margin: 0; display: flex; flex-direction: column; gap: var(--gap-x3); }
+.phone__frame {
+  width: 100%;
+  max-width: var(--mock-phone);
+  border: 1px solid var(--color-border-secondary);
+  border-radius: var(--radius-x7);
+  padding: var(--padding-x2);
+  background: var(--color-neutral-10);
+}
+.phone__body { background: var(--color-bg-primary); border-radius: var(--radius-x6); padding: var(--padding-x3); display: flex; flex-direction: column; gap: var(--gap-x2); overflow: hidden; }
+.phone__head { display: flex; flex-direction: column; gap: 2px; padding: var(--padding-x2) var(--padding-x2) 0; }
+.phone__title { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.4px; }
+.phone__meta { margin: 0; font-size: 11px; color: var(--color-text-muted); }
+.phone__tabs, .phone__chips { display: flex; gap: 2px; padding: 3px; border-radius: var(--radius-x3); background: var(--color-bg-tertiary); }
+.ptab { flex: 1; text-align: center; font-size: 11px; padding: 4px 0; border-radius: var(--radius-x2); color: var(--color-text-muted); }
+.ptab.is-active { background: var(--color-bg-primary); color: var(--color-text-primary); font-weight: 600; }
+.phone__panel { border: 1px solid var(--color-border-primary); border-radius: var(--radius-x4); background: var(--color-bg-secondary); padding: var(--padding-x3); }
+.phone__panelhead { margin: 0 0 var(--padding-x2); font-size: 12px; font-weight: 650; display: flex; justify-content: space-between; }
+.phone__panelhead span { color: var(--color-text-muted); font-weight: 500; }
+.cards--phone { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-x2); }
+.cards--phone .card__name { font-size: 11px; }
+.cards--phone .card__meta { font-size: 10px; }
+.minigrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; font-size: 10px; }
+.minigrid__dow { text-align: center; color: var(--color-text-muted); font-size: 9px; }
+.minigrid__cell { aspect-ratio: 1; display: grid; place-items: center; border-radius: 3px; color: var(--color-text-muted); position: relative; }
+.minigrid__cell.has-game { background: var(--color-bg-tertiary); color: var(--color-text-primary); font-weight: 600; }
+.minigrid__cell.is-today { outline: 1px solid var(--color-accent); outline-offset: -1px; }
+.minigrid__cell.has-game::after { content: ""; position: absolute; bottom: 2px; width: 3px; height: 3px; border-radius: 50%; background: var(--color-accent); }
+.miniday { display: flex; justify-content: space-between; gap: var(--gap-x2); font-size: 11px; color: var(--color-text-secondary); padding: 4px 0; border-top: 1px solid var(--color-border-primary); }
+.miniday span:first-child { color: var(--color-text-muted); }
+.miniday--block { flex-direction: column; border-top: 1px solid var(--color-border-primary); }
+.miniday__date { display: flex; align-items: center; gap: 4px; font-weight: 600; color: var(--color-text-primary) !important; }
+.miniday__game { font-size: 11px; color: var(--color-text-secondary); }
+.phone figcaption { font-size: 12px; color: var(--color-text-muted); max-width: var(--mock-phone); }
+.phone figcaption b { color: var(--color-text-secondary); }
+
+.struck { display: flex; align-items: center; gap: var(--gap-x3); padding: var(--padding-x2) 0; }
+.struck img { width: 30px; height: 40px; object-fit: cover; border-radius: var(--radius-x2); filter: grayscale(1); opacity: 0.5; }
+.struck__name { font-size: 13px; color: var(--color-text-muted); text-decoration: line-through; }
+.struck__tag { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: color-mix(in srgb, var(--color-negative) 22%, transparent); color: var(--color-neutral-90); }
+
+.rail { display: flex; gap: var(--gap-x7); overflow-x: auto; padding-bottom: var(--padding-x2); scrollbar-width: thin; }
+.rail::-webkit-scrollbar { height: 6px; }
+.rail::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--color-bg-hover); }
+.stop { flex: 0 0 auto; width: 160px; display: flex; flex-direction: column; gap: 5px; }
+.stop__head { display: flex; align-items: center; gap: var(--gap-x2); }
+.stop__day { font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.stop__wd { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-muted); }
+.stop__caption { margin: 0; font-size: 11px; color: var(--color-text-muted); }
+.stop__cards { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.stop__cards .mini { width: 65px; }
+.stop__more {
+  align-self: flex-start;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+.chip--active {
+  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+a.chip { display: inline-flex; align-items: center; text-decoration: none; }
+.pagehead__tools--start { justify-content: flex-start; }
+.searchfield {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-x2);
+  min-width: 300px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-control);
+  background: var(--color-bg-primary);
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+.searchfield__icon { font-size: 15px; }
+.searchfield__kbd {
+  margin-left: auto;
+  padding: 0 5px;
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-x1);
+  font-family: var(--mock-mono);
+  font-size: 10px;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 620px) {
+  .brief { grid-template-columns: minmax(0, 1fr); }
+  h1 { font-size: 30px; }
+  .stage { padding: var(--padding-x2); }
+  .site { padding: var(--padding-x2); }
+  .p { padding: var(--padding-x4); }
+}
+
+@media (max-width: 900px) {
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .split, .agenda-wrap, .states, .phones { grid-template-columns: minmax(0, 1fr); }
+  .pagehead__top { flex-direction: column; gap: var(--gap-x3); }
+  .pagehead__stats { gap: var(--gap-x6); }
+  .uchips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .index { position: static; }
+}
+</style><body>
+<div class="shell shell--top">
+  <header class="masthead">
+    <p class="eyebrow">MoonCellar · release calendar</p>
+    <h1>Release calendar page</h1>
+    <p class="lede">A page for every upcoming release, reached from the "What's rising" block on the
+      home page. Three ways to organise the same data: a shelf of cards per month, a calendar
+      month, or an agenda grouped by day. Pick one before the page is built.</p>
+  </header>
+
+  <dl class="brief">
+    <div><dt>Route</dt><dd><code>/calendar</code>, linked from the home block and the sitemap</dd></div>
+    <div><dt>Data</dt><dd><code>GET /games/upcoming</code> — four quarters, 40 games each, with cover, first release and status</dd></div>
+    <div><dt>Today in this mockup</dt><dd>Tuesday, 1 December 2026 (the countdowns and moons derive from it)</dd></div>
+    <div><dt>In the catalogue</dt><dd>160 upcoming · 74 with a date · 86 without one · 1 cancelled</dd></div>
+    <div><dt>Not decided here</dt><dd>whether the quarter cap changes, and the empty and error states</dd></div>
+    <div><dt>Out of scope</dt><dd>the API filter, the home-page link and the page itself — a separate change each</dd></div>
+  </dl>
+
+  <nav class="jump">
+    <a href="#current"><b>Current</b> the home block</a>
+    <a href="#variant-a"><b>A</b> Month shelves</a>
+    <a href="#variant-b"><b>B</b> The month sheet</a>
+    <a href="#variant-c"><b>C</b> Index and agenda</a>
+    <a href="#states"><b>States</b></a>
+    <a href="#phone"><b>390px</b></a>
+  </nav>
+
+  <p class="note">Colours, spacing and radii are the project's own tokens: the
+    <code class="t">:root</code> block above is generated from
+    <code class="t">apps/web/src/lib/app/styles/vars</code> by
+    <code class="t">bun --filter web sync:tokens</code>. The typeface is substituted — Hanken
+    Grotesk stands in for ApercuPro, whose licensed file cannot be served from a third-party host.
+    Every block sits in a <code class="t">Box</code>; the covers are the catalogue's real ones.</p>
+</div>
+<section id="current">
+  <div class="shell">
+    <div class="variant-head">
+      <span class="variant-letter">·</span>
+      <div>
+        <h2>Current: the block on the home page</h2>
+        <p>One horizontal rail under "What's rising". It stays — the page is what the rail's
+          heading links to. The rail is unchanged apart from the link and the cancelled game
+          disappearing from it.</p>
+      </div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="site">
+      <section class="p">
+        <div class="p__head">
+          <p class="p__title">What's rising <span class="p__count">160 games in the next year</span></p>
+          <a class="p__action" href="#">Full calendar →</a>
+        </div>
+        <div class="rail">
+          <div class="stop">
+                <div class="stop__head">
+                  <svg class="moon" width="24" height="24" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 0 0,10 A1.195,10 0 0 0 0,-10 Z" class="moon__lit"></path></svg>
+                  <span class="stop__day">Tonight</span>
+                  
+                </div>
+                <p class="stop__caption">Last quarter</p>
+                <div class="stop__cards"><a class="mini" href="#">
+  <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/hela-of-mice-and-magic/6a6972de40ff13dd3e9a539b.jpg" alt="" loading="lazy">
+  <span class="mini__name">Hela: Of Mice &amp; Magic</span>
+</a><a class="mini" href="#">
+  <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/beautiful-light/6a691ed040ff13dd3e963e06.jpg" alt="" loading="lazy">
+  <span class="mini__name">Beautiful Light</span>
+</a></div>
+              </div><div class="stop">
+                <div class="stop__head">
+                  <svg class="moon" width="24" height="24" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 0 0,10 A3.010,10 0 0 1 0,-10 Z" class="moon__lit"></path></svg>
+                  <span class="stop__day">3</span>
+                  <span class="stop__wd">Thu</span>
+                </div>
+                <p class="stop__caption">in 2 days</p>
+                <div class="stop__cards"><a class="mini" href="#">
+  <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/rayman-legends-retold/6a693adc40ff13dd3e975b34.jpg" alt="" loading="lazy">
+  <span class="mini__name">Rayman Legends Retold</span>
+</a><a class="mini" href="#">
+  <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/warhammer-40000-dawn-of-war-iv/6a6963a940ff13dd3e99c700.jpg" alt="" loading="lazy">
+  <span class="mini__name">Warhammer 40,000: Dawn of War IV</span>
+</a><span class="stop__more">+2</span></div>
+              </div><div class="stop">
+                <div class="stop__head">
+                  <svg class="moon" width="24" height="24" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 1 0,10 A9.750,10 0 0 0 0,-10 Z" class="moon__lit"></path></svg>
+                  <span class="stop__day">10</span>
+                  <span class="stop__wd">Thu</span>
+                </div>
+                <p class="stop__caption">in 9 days</p>
+                <div class="stop__cards"><a class="mini" href="#">
+  <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/professor-layton-and-the-new-world-of-steam/6a692a5540ff13dd3e96b252.jpg" alt="" loading="lazy">
+  <span class="mini__name">Professor Layton and the New World of Steam</span>
+</a><a class="mini" href="#">
+  <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/attack-on-titan-3/6a6973df40ff13dd3e9a5cd9.jpg" alt="" loading="lazy">
+  <span class="mini__name">Attack on Titan 3</span>
+</a><span class="stop__more">+1</span></div>
+              </div><div class="stop">
+                <div class="stop__head">
+                  <svg class="moon" width="24" height="24" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 1 0,10 A4.754,10 0 0 0 0,-10 Z" class="moon__lit"></path></svg>
+                  <span class="stop__day">14</span>
+                  <span class="stop__wd">Mon</span>
+                </div>
+                <p class="stop__caption">in 13 days</p>
+                <div class="stop__cards"><a class="mini" href="#">
+  <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/silver-palace/6a69601b40ff13dd3e99a9e8.jpg" alt="" loading="lazy">
+  <span class="mini__name">Silver Palace</span>
+</a></div>
+              </div>
+        </div>
+      </section>
+      <section class="p">
+        <div class="p__head"><p class="p__title">The cancelled game</p><span class="p__action">served today</span></div>
+        <div class="struck">
+          <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/prince-of-persia-the-sands-of-time-remake/6a69169d40ff13dd3e95f20b.jpg" alt="">
+          <span class="struck__name">Prince of Persia: The Sands of Time Remake</span>
+          <span class="struck__tag">Cancelled</span>
+          <span class="p__action">31 Dec 2026, still has a future first release</span>
+        </div>
+        <p class="panel-note">The API matches on <code class="t">first_release</code> and
+          <code class="t">cover</code> only, so this title is on the home rail and would be on the
+          page. <code class="t">status ≠ Cancelled</code> belongs in the same
+          <code class="t">$match</code>.</p>
+      </section>
+    </div>
+  </div>
+</section>
+<section id="variant-a">
+  <div class="shell">
+    <div class="variant-head">
+      <span class="variant-letter">A</span>
+      <div>
+        <h2>Month shelves</h2>
+        <p><b>A shelf of cards per month, with the moon of every release day above it.</b> The most
+          direct extension of the home block: the same card, the same moon language, now with the
+          name under the cover. The cheapest to build and the easiest to keep in the server HTML.
+          The far months are a long scroll, and no view answers "what is out this Friday" without
+          reading the dates on the cards.</p>
+      </div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="site">
+      <header class="p pagehead">
+  <div class="pagehead__top">
+    <div class="pagehead__intro">
+      <p class="eyebrow">Calendar · December 2026 — September 2027</p>
+      <h2 class="pagehead__title">Release calendar</h2>
+      <p class="pagehead__lede">Every dated release in the catalogue's next four quarters, in the order it arrives — and the games the catalogue cannot put on a day yet.</p>
+    </div>
+    <dl class="pagehead__stats">
+      <div><dt>upcoming</dt><dd>160</dd></div>
+      <div><dt>with a date</dt><dd>74</dd></div>
+      <div><dt>no date yet</dt><dd>86</dd></div>
+    </dl>
+  </div>
+  <div class="pagehead__tools">
+    <div class="chips">
+      <a class="chip chip--active" href="#variant-a">December 2026</a>
+      <a class="chip" href="#variant-a">January 2027</a>
+      <a class="chip" href="#variant-a">February 2027</a>
+      <a class="chip" href="#variant-a">March 2027</a>
+      <a class="chip chip--ghost" href="#variant-a">No date yet</a>
+    </div>
+  </div>
+</header>
+      <section class="p">
+  <div class="p__head">
+    <p class="p__title">December 2026 <span class="p__count">12 releases</span></p>
+    <span class="p__action"></span>
+  </div>
+  <div class="moonline"><span class="moonline__day"><svg class="moon" width="16" height="16" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 0 0,10 A2.243,10 0 0 0 0,-10 Z" class="moon__lit"></path></svg><b>1</b></span><span class="moonline__day"><svg class="moon" width="16" height="16" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 0 0,10 A1.980,10 0 0 1 0,-10 Z" class="moon__lit"></path></svg><b>3</b></span><span class="moonline__day"><svg class="moon" width="16" height="16" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 0 0,10 A4.005,10 0 0 1 0,-10 Z" class="moon__lit"></path></svg><b>4</b></span><span class="moonline__day"><svg class="moon" width="16" height="16" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 0 0,10 A9.531,10 0 0 1 0,-10 Z" class="moon__lit"></path></svg><b>8</b></span><span class="moonline__day"><svg class="moon" width="16" height="16" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 1 0,10 A9.931,10 0 0 0 0,-10 Z" class="moon__lit"></path></svg><b>10</b></span><span class="moonline__day"><svg class="moon" width="16" height="16" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 1 0,10 A5.661,10 0 0 0 0,-10 Z" class="moon__lit"></path></svg><b>14</b></span></div>
+  <div class="cards"><a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/hela-of-mice-and-magic/6a6972de40ff13dd3e9a539b.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Hela: Of Mice &amp; Magic</span>
+  <span class="card__meta">Puzzle · 1 Dec</span>
+</a>
+<a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/beautiful-light/6a691ed040ff13dd3e963e06.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Beautiful Light</span>
+  <span class="card__meta">Shooter · 1 Dec</span>
+</a>
+<a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/rayman-legends-retold/6a693adc40ff13dd3e975b34.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Rayman Legends Retold</span>
+  <span class="card__meta">Platform · 3 Dec</span>
+</a>
+<a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/warhammer-40000-dawn-of-war-iv/6a6963a940ff13dd3e99c700.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Warhammer 40,000: Dawn of War IV</span>
+  <span class="card__meta">Strategy · 3 Dec</span>
+</a>
+<a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/edge-of-memories/6a69733640ff13dd3e9a56af.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Edge of Memories</span>
+  <span class="card__meta">RPG · 3 Dec</span>
+</a>
+<a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/thief-the-dark-project-remastered/6a69118b40ff13dd3e95bb49.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Thief: The Dark Project Remastered</span>
+  <span class="card__meta">Simulator · 3 Dec</span>
+</a>
+<a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/petit-planet/6a6920f840ff13dd3e965288.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Petit Planet</span>
+  <span class="card__meta">RPG · 4 Dec</span>
+</a>
+<a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/guns-of-eschaton/6a6973b040ff13dd3e9a5b08.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Guns of Eschaton</span>
+  <span class="card__meta">Shooter · 8 Dec</span>
+</a>
+<a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/professor-layton-and-the-new-world-of-steam/6a692a5540ff13dd3e96b252.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Professor Layton and the New World of Steam</span>
+  <span class="card__meta">Puzzle · 10 Dec</span>
+</a>
+<a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/attack-on-titan-3/6a6973df40ff13dd3e9a5cd9.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Attack on Titan 3</span>
+  <span class="card__meta">Beat 'em up · 10 Dec</span>
+</a>
+<a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/stage-tour/6a6918f540ff13dd3e960842.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Stage Tour</span>
+  <span class="card__meta">Music · 10 Dec</span>
+</a>
+<a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/silver-palace/6a69601b40ff13dd3e99a9e8.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Silver Palace</span>
+  <span class="card__meta">RPG · 14 Dec</span>
+</a></div>
+</section>
+      <section class="p">
+  <div class="p__head">
+    <p class="p__title">January 2027 <span class="p__count">14 releases</span></p>
+    <span class="p__action"></span>
+  </div>
+  <div class="moonline"><span class="moonline__day"><svg class="moon" width="16" height="16" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 0 0,10 A9.785,10 0 0 1 0,-10 Z" class="moon__lit"></path></svg><b>7</b></span><span class="moonline__day"><svg class="moon" width="16" height="16" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 1 0,10 A2.851,10 0 0 0 0,-10 Z" class="moon__lit"></path></svg><b>14</b></span><span class="moonline__day"><svg class="moon" width="16" height="16" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 1 0,10 A0.763,10 0 0 0 0,-10 Z" class="moon__lit"></path></svg><b>15</b></span><span class="moonline__day"><svg class="moon" width="16" height="16" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 1 0,10 A8.346,10 0 0 1 0,-10 Z" class="moon__lit"></path></svg><b>20</b></span><span class="moonline__day"><svg class="moon" width="16" height="16" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 1 0,10 A9.321,10 0 0 1 0,-10 Z" class="moon__lit"></path></svg><b>21</b></span><span class="moonline__day"><svg class="moon" width="16" height="16" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 0 0,10 A6.169,10 0 0 0 0,-10 Z" class="moon__lit"></path></svg><b>27</b></span><span class="moonline__day"><svg class="moon" width="16" height="16" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 0 0,10 A4.368,10 0 0 0 0,-10 Z" class="moon__lit"></path></svg><b>28</b></span></div>
+  <div class="cards"><a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/armatus/6a6973c940ff13dd3e9a5c21.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Armatus</span>
+  <span class="card__meta">RPG · 7 Jan</span>
+</a>
+<a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/693d5e7b2ea17e256e796549/cv145816.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Danganronpa 2x2: Slayhem Mode</span>
+  <span class="card__meta">Adventure · 14 Jan</span>
+</a>
+<a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/stranger-than-heaven/6a6973c240ff13dd3e9a5bc9.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Stranger Than Heaven</span>
+  <span class="card__meta">Fighting · 15 Jan</span>
+</a>
+<a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/ananta/6a6908c440ff13dd3e9561db.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Ananta</span>
+  <span class="card__meta">RPG · 15 Jan</span>
+</a>
+<a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/tankrat/6a4f8f70804f76a559610389.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">TankRat</span>
+  <span class="card__meta">Adventure · 15 Jan</span>
+</a>
+<a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/usual-june/6a69254f40ff13dd3e967de0.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Usual June</span>
+  <span class="card__meta">Beat 'em up · 20 Jan</span>
+</a>
+<a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/arizona-sunshine--1/6a69379840ff13dd3e973a64.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Arizona Sunshine</span>
+  <span class="card__meta">Shooter · 21 Jan</span>
+</a>
+<a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/prison-of-husks/6a6963be40ff13dd3e99c7b4.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Prison of Husks</span>
+  <span class="card__meta">RPG · 27 Jan</span>
+</a>
+<a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/witchbrook/6a6973c140ff13dd3e9a5bb7.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Witchbrook</span>
+  <span class="card__meta">RPG · 28 Jan</span>
+</a>
+<a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/until-dawn-2/6a69397240ff13dd3e974d71.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Until Dawn 2</span>
+  <span class="card__meta">Adventure · 28 Jan</span>
+</a>
+<a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/metroid-ravenous/6aa20cc6fe4c5eb411254e50.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Metroid Ravenous</span>
+  <span class="card__meta">Shooter · 28 Jan</span>
+</a>
+<a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/warhammer-40000-dark-heresy/6a696c4840ff13dd3e9a1446.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Warhammer 40,000: Dark Heresy</span>
+  <span class="card__meta">RPG · 28 Jan</span>
+</a>
+<a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/tropico-7/6a69731840ff13dd3e9a5599.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Tropico 7</span>
+  <span class="card__meta">Simulator · 28 Jan</span>
+</a>
+<a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/fate-slash-extra-record/6a68dcfc40ff13dd3e93b343.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Fate/Extra Record</span>
+  <span class="card__meta">RPG · 28 Jan</span>
+</a></div>
+</section>
+      <a class="collapsed" href="#variant-a">
+  <span class="collapsed__month">February 2027</span>
+  <span class="collapsed__count">9 releases, none shown here</span>
+  <span class="collapsed__hint">Open February →</span>
+</a>
+      <a class="collapsed" href="#variant-a">
+  <span class="collapsed__month">March 2027</span>
+  <span class="collapsed__count">11 releases, none shown here</span>
+  <span class="collapsed__hint">Open March →</span>
+</a>
+      <section class="p">
+  <div class="p__head">
+    <p class="p__title">No date yet <span class="p__count">86 games in total</span></p>
+    <a class="p__action" href="#">Why some games have no date →</a>
+  </div>
+  <p class="panel-note">A quarter or a year is all the catalogue knows about these — eight of them
+    below. They are never listed among the dated releases and never fill a day on the calendar.</p>
+  <div class="uchips"><a class="uchip" href="#">
+        <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/abyss-x-zero/6a69255240ff13dd3e967e02.jpg" alt="" loading="lazy">
+        <span class="uchip__body">
+          <span class="uchip__name">Abyss X Zero</span>
+          <span class="uchip__label">Q4 2026</span>
+        </span>
+      </a>
+<a class="uchip" href="#">
+        <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/becrowned/6a696bf540ff13dd3e9a1172.jpg" alt="" loading="lazy">
+        <span class="uchip__body">
+          <span class="uchip__name">Becrowned</span>
+          <span class="uchip__label">Q1 2027</span>
+        </span>
+      </a>
+<a class="uchip" href="#">
+        <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/bellum/6a6937fb40ff13dd3e973e8e.jpg" alt="" loading="lazy">
+        <span class="uchip__body">
+          <span class="uchip__name">Bellum</span>
+          <span class="uchip__label">Q4 2026</span>
+        </span>
+      </a>
+<a class="uchip" href="#">
+        <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/blackfrost-the-long-dark-2/6a69378c40ff13dd3e973a37.jpg" alt="" loading="lazy">
+        <span class="uchip__body">
+          <span class="uchip__name">Blackfrost: The Long Dark 2</span>
+          <span class="uchip__label">Q4 2026</span>
+        </span>
+      </a>
+<a class="uchip" href="#">
+        <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/broken-sword-the-smoking-mirror-reforged/6a69745b40ff13dd3e9a61e6.jpg" alt="" loading="lazy">
+        <span class="uchip__body">
+          <span class="uchip__name">Broken Sword: The Smoking Mirror - Reforged</span>
+          <span class="uchip__label">Q4 2026</span>
+        </span>
+      </a>
+<a class="uchip" href="#">
+        <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/dreadout-3/6a693f9040ff13dd3e978a5e.jpg" alt="" loading="lazy">
+        <span class="uchip__body">
+          <span class="uchip__name">DreadOut 3</span>
+          <span class="uchip__label">Q4 2026</span>
+        </span>
+      </a>
+<a class="uchip" href="#">
+        <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/last-moon/6a692db540ff13dd3e96d5aa.jpg" alt="" loading="lazy">
+        <span class="uchip__body">
+          <span class="uchip__name">Last Moon</span>
+          <span class="uchip__label">Q4 2026</span>
+        </span>
+      </a>
+<a class="uchip" href="#">
+        <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/lost-hellden/6a68e3f440ff13dd3e93fcaf.jpg" alt="" loading="lazy">
+        <span class="uchip__body">
+          <span class="uchip__name">Lost Hellden</span>
+          <span class="uchip__label">Q4 2026</span>
+        </span>
+      </a></div>
+</section>
+    </div>
+  </div>
+</section>
+<section id="variant-b">
+  <div class="shell">
+    <div class="variant-head">
+      <span class="variant-letter">B</span>
+      <div>
+        <h2>The month sheet</h2>
+        <p><b>One month as a real calendar, with tonight and this week beside it.</b> The only
+          variant that answers "what is out this week" at a glance, and the one that reads as a
+          release calendar rather than a list. A day cell holds up to three covers and a count,
+          the day opens its games, and the grid has to become a dot calendar on a phone. Undated
+          games sit outside it entirely.</p>
+      </div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="site">
+      <header class="p pagehead">
+  <div class="pagehead__top">
+    <div class="pagehead__intro">
+      <p class="eyebrow">Calendar · December 2026 — September 2027</p>
+      <h2 class="pagehead__title">Release calendar</h2>
+      <p class="pagehead__lede">Every dated release in the catalogue's next four quarters, in the order it arrives — and the games the catalogue cannot put on a day yet.</p>
+    </div>
+    <dl class="pagehead__stats">
+      <div><dt>upcoming</dt><dd>160</dd></div>
+      <div><dt>with a date</dt><dd>74</dd></div>
+      <div><dt>no date yet</dt><dd>86</dd></div>
+    </dl>
+  </div>
+  <div class="pagehead__tools pagehead__tools--start">
+    <div class="chips">
+          <button class="chip" type="button">Platform</button>
+          <button class="chip" type="button">Genre</button>
+          <button class="chip chip--ghost" type="button">No date yet · 86</button>
+        </div>
+  </div>
+</header>
+      <div class="split">
+        <section class="p">
+    <div class="sheet__head">
+      <div>
+        <p class="sheet__month">December 2026</p>
+        <p class="sheet__sub">12 dated releases</p>
+      </div>
+      <div class="sheet__nav">
+        <button class="iconbtn" type="button" aria-label="Previous month">‹</button>
+        <button class="iconbtn" type="button">Today</button>
+        <button class="iconbtn" type="button" aria-label="Next month">›</button>
+      </div>
+    </div>
+    <div class="sheet__dow"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+    <div class="sheet__grid"><div class="cell cell--empty"></div><div class="cell cell--today">
+      <span class="cell__num">1<span class="cell__moon"><svg class="moon" width="14" height="14" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 0 0,10 A1.195,10 0 0 0 0,-10 Z" class="moon__lit"></path></svg></span></span>
+      <span class="cell__marks"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/hela-of-mice-and-magic/6a6972de40ff13dd3e9a539b.jpg" alt="Hela: Of Mice &amp; Magic" loading="lazy"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/beautiful-light/6a691ed040ff13dd3e963e06.jpg" alt="Beautiful Light" loading="lazy"></span>
+    </div><div class="cell">
+      <span class="cell__num">2</span>
+      <span class="cell__marks"></span>
+    </div><div class="cell">
+      <span class="cell__num">3</span>
+      <span class="cell__marks"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/rayman-legends-retold/6a693adc40ff13dd3e975b34.jpg" alt="Rayman Legends Retold" loading="lazy"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/warhammer-40000-dawn-of-war-iv/6a6963a940ff13dd3e99c700.jpg" alt="Warhammer 40,000: Dawn of War IV" loading="lazy"><span class="cell__more">+2</span></span>
+    </div><div class="cell">
+      <span class="cell__num">4</span>
+      <span class="cell__marks"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/petit-planet/6a6920f840ff13dd3e965288.jpg" alt="Petit Planet" loading="lazy"></span>
+    </div><div class="cell cell--weekend">
+      <span class="cell__num">5</span>
+      <span class="cell__marks"></span>
+    </div><div class="cell cell--weekend">
+      <span class="cell__num">6</span>
+      <span class="cell__marks"></span>
+    </div><div class="cell">
+      <span class="cell__num">7</span>
+      <span class="cell__marks"></span>
+    </div><div class="cell">
+      <span class="cell__num">8</span>
+      <span class="cell__marks"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/guns-of-eschaton/6a6973b040ff13dd3e9a5b08.jpg" alt="Guns of Eschaton" loading="lazy"></span>
+    </div><div class="cell">
+      <span class="cell__num">9</span>
+      <span class="cell__marks"></span>
+    </div><div class="cell">
+      <span class="cell__num">10</span>
+      <span class="cell__marks"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/professor-layton-and-the-new-world-of-steam/6a692a5540ff13dd3e96b252.jpg" alt="Professor Layton and the New World of Steam" loading="lazy"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/attack-on-titan-3/6a6973df40ff13dd3e9a5cd9.jpg" alt="Attack on Titan 3" loading="lazy"><span class="cell__more">+1</span></span>
+    </div><div class="cell">
+      <span class="cell__num">11</span>
+      <span class="cell__marks"></span>
+    </div><div class="cell cell--weekend">
+      <span class="cell__num">12</span>
+      <span class="cell__marks"></span>
+    </div><div class="cell cell--weekend">
+      <span class="cell__num">13</span>
+      <span class="cell__marks"></span>
+    </div><div class="cell">
+      <span class="cell__num">14</span>
+      <span class="cell__marks"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/silver-palace/6a69601b40ff13dd3e99a9e8.jpg" alt="Silver Palace" loading="lazy"></span>
+    </div><div class="cell">
+      <span class="cell__num">15</span>
+      <span class="cell__marks"></span>
+    </div><div class="cell">
+      <span class="cell__num">16</span>
+      <span class="cell__marks"></span>
+    </div><div class="cell">
+      <span class="cell__num">17</span>
+      <span class="cell__marks"></span>
+    </div><div class="cell">
+      <span class="cell__num">18</span>
+      <span class="cell__marks"></span>
+    </div><div class="cell cell--weekend">
+      <span class="cell__num">19</span>
+      <span class="cell__marks"></span>
+    </div><div class="cell cell--weekend">
+      <span class="cell__num">20</span>
+      <span class="cell__marks"></span>
+    </div><div class="cell">
+      <span class="cell__num">21</span>
+      <span class="cell__marks"></span>
+    </div><div class="cell">
+      <span class="cell__num">22</span>
+      <span class="cell__marks"></span>
+    </div><div class="cell">
+      <span class="cell__num">23</span>
+      <span class="cell__marks"></span>
+    </div><div class="cell">
+      <span class="cell__num">24</span>
+      <span class="cell__marks"></span>
+    </div><div class="cell">
+      <span class="cell__num">25</span>
+      <span class="cell__marks"></span>
+    </div><div class="cell cell--weekend">
+      <span class="cell__num">26</span>
+      <span class="cell__marks"></span>
+    </div><div class="cell cell--weekend">
+      <span class="cell__num">27</span>
+      <span class="cell__marks"></span>
+    </div><div class="cell">
+      <span class="cell__num">28</span>
+      <span class="cell__marks"></span>
+    </div><div class="cell">
+      <span class="cell__num">29</span>
+      <span class="cell__marks"></span>
+    </div><div class="cell">
+      <span class="cell__num">30</span>
+      <span class="cell__marks"></span>
+    </div><div class="cell">
+      <span class="cell__num">31</span>
+      <span class="cell__marks"></span>
+    </div><div class="cell cell--empty"></div><div class="cell cell--empty"></div><div class="cell cell--empty"></div></div>
+    <p class="panel-note sheet__note">A day with releases opens the list of its games; the selected
+      day is shown beside the calendar. Undated games are never a day here.</p>
+  </section>
+        <div class="aside">
+          <section class="p">
+    <div class="p__head"><p class="p__title">Tonight</p><span class="p__action">Last quarter</span></div>
+    <div class="tonight">
+      <svg class="moon" width="40" height="40" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 0 0,10 A1.195,10 0 0 0 0,-10 Z" class="moon__lit"></path></svg>
+      <div class="tonight__body">
+        <p class="tonight__date">Tuesday, 1 December</p>
+        <p class="tonight__caption">Two games arrive at midnight</p>
+      </div>
+    </div>
+    <div class="tonight__games">
+      <a class="mini" href="#"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/hela-of-mice-and-magic/6a6972de40ff13dd3e9a539b.jpg" alt="" loading="lazy"><span class="mini__name">Hela: Of Mice &amp; Magic</span></a><a class="mini" href="#"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/beautiful-light/6a691ed040ff13dd3e963e06.jpg" alt="" loading="lazy"><span class="mini__name">Beautiful Light</span></a>
+    </div>
+    <p class="panel-note">The rest of the week</p>
+    <div class="weeklist"><a class="weekrow" href="#">
+          <span class="weekrow__date">3 <em>Thu</em></span>
+          <span class="weekrow__names">Rayman Legends Retold, Warhammer 40,000: Dawn of War IV, Edge of Memories, Thief: The Dark Project Remastered</span>
+          <span class="weekrow__n">4</span>
+        </a><a class="weekrow" href="#">
+          <span class="weekrow__date">4 <em>Fri</em></span>
+          <span class="weekrow__names">Petit Planet</span>
+          <span class="weekrow__n"></span>
+        </a><a class="weekrow" href="#">
+          <span class="weekrow__date">8 <em>Tue</em></span>
+          <span class="weekrow__names">Guns of Eschaton</span>
+          <span class="weekrow__n"></span>
+        </a><a class="weekrow" href="#">
+          <span class="weekrow__date">10 <em>Thu</em></span>
+          <span class="weekrow__names">Professor Layton and the New World of Steam, Attack on Titan 3, Stage Tour</span>
+          <span class="weekrow__n">3</span>
+        </a></div>
+  </section>
+        </div>
+      </div>
+      <section class="p">
+        <div class="p__head">
+          <p class="p__title">January 2027 <span class="p__count">14 releases</span></p>
+          <a class="p__action" href="#">Open January →</a>
+        </div>
+        <div class="weeklist">
+          <a class="weekrow" href="#">
+                <span class="weekrow__date">7 <em>Thu</em></span>
+                <span class="weekrow__names">Armatus</span>
+                <span class="weekrow__n"></span>
+              </a><a class="weekrow" href="#">
+                <span class="weekrow__date">14 <em>Thu</em></span>
+                <span class="weekrow__names">Danganronpa 2x2: Slayhem Mode</span>
+                <span class="weekrow__n"></span>
+              </a><a class="weekrow" href="#">
+                <span class="weekrow__date">15 <em>Fri</em></span>
+                <span class="weekrow__names">Stranger Than Heaven, Ananta, TankRat</span>
+                <span class="weekrow__n">3</span>
+              </a><a class="weekrow" href="#">
+                <span class="weekrow__date">20 <em>Wed</em></span>
+                <span class="weekrow__names">Usual June</span>
+                <span class="weekrow__n"></span>
+              </a><a class="weekrow" href="#">
+                <span class="weekrow__date">21 <em>Thu</em></span>
+                <span class="weekrow__names">Arizona Sunshine</span>
+                <span class="weekrow__n"></span>
+              </a><a class="weekrow" href="#">
+                <span class="weekrow__date">27 <em>Wed</em></span>
+                <span class="weekrow__names">Prison of Husks</span>
+                <span class="weekrow__n"></span>
+              </a><a class="weekrow" href="#">
+                <span class="weekrow__date">28 <em>Thu</em></span>
+                <span class="weekrow__names">Witchbrook, Until Dawn 2, Metroid Ravenous, Warhammer 40,000: Dark Heresy, Tropico 7, Fate/Extra Record</span>
+                <span class="weekrow__n">6</span>
+              </a>
+        </div>
+      </section>
+      <section class="p">
+  <div class="p__head">
+    <p class="p__title">No date yet <span class="p__count">86 games in total</span></p>
+    <a class="p__action" href="#">Why some games have no date →</a>
+  </div>
+  <p class="panel-note">A quarter or a year is all the catalogue knows about these — eight of them
+    below. They are never listed among the dated releases and never fill a day on the calendar.</p>
+  <div class="uchips"><a class="uchip" href="#">
+        <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/abyss-x-zero/6a69255240ff13dd3e967e02.jpg" alt="" loading="lazy">
+        <span class="uchip__body">
+          <span class="uchip__name">Abyss X Zero</span>
+          <span class="uchip__label">Q4 2026</span>
+        </span>
+      </a>
+<a class="uchip" href="#">
+        <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/becrowned/6a696bf540ff13dd3e9a1172.jpg" alt="" loading="lazy">
+        <span class="uchip__body">
+          <span class="uchip__name">Becrowned</span>
+          <span class="uchip__label">Q1 2027</span>
+        </span>
+      </a>
+<a class="uchip" href="#">
+        <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/bellum/6a6937fb40ff13dd3e973e8e.jpg" alt="" loading="lazy">
+        <span class="uchip__body">
+          <span class="uchip__name">Bellum</span>
+          <span class="uchip__label">Q4 2026</span>
+        </span>
+      </a>
+<a class="uchip" href="#">
+        <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/blackfrost-the-long-dark-2/6a69378c40ff13dd3e973a37.jpg" alt="" loading="lazy">
+        <span class="uchip__body">
+          <span class="uchip__name">Blackfrost: The Long Dark 2</span>
+          <span class="uchip__label">Q4 2026</span>
+        </span>
+      </a>
+<a class="uchip" href="#">
+        <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/broken-sword-the-smoking-mirror-reforged/6a69745b40ff13dd3e9a61e6.jpg" alt="" loading="lazy">
+        <span class="uchip__body">
+          <span class="uchip__name">Broken Sword: The Smoking Mirror - Reforged</span>
+          <span class="uchip__label">Q4 2026</span>
+        </span>
+      </a>
+<a class="uchip" href="#">
+        <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/dreadout-3/6a693f9040ff13dd3e978a5e.jpg" alt="" loading="lazy">
+        <span class="uchip__body">
+          <span class="uchip__name">DreadOut 3</span>
+          <span class="uchip__label">Q4 2026</span>
+        </span>
+      </a>
+<a class="uchip" href="#">
+        <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/last-moon/6a692db540ff13dd3e96d5aa.jpg" alt="" loading="lazy">
+        <span class="uchip__body">
+          <span class="uchip__name">Last Moon</span>
+          <span class="uchip__label">Q4 2026</span>
+        </span>
+      </a>
+<a class="uchip" href="#">
+        <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/lost-hellden/6a68e3f440ff13dd3e93fcaf.jpg" alt="" loading="lazy">
+        <span class="uchip__body">
+          <span class="uchip__name">Lost Hellden</span>
+          <span class="uchip__label">Q4 2026</span>
+        </span>
+      </a></div>
+</section>
+    </div>
+  </div>
+</section>
+<section id="variant-c">
+  <div class="shell">
+    <div class="variant-head">
+      <span class="variant-letter">C</span>
+      <div>
+        <h2>Month index and agenda</h2>
+        <p><b>A month index on the left, every release as a row under its day.</b> The strongest for
+          scanning and for search: every game name, genre and date is a line of text in the HTML,
+          and a row is wide enough for the name rather than a two-line truncation. It is a long
+          page, and it gives up the calendar glance: December looks like a list, not a month.</p>
+      </div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="site">
+      <header class="p pagehead">
+  <div class="pagehead__top">
+    <div class="pagehead__intro">
+      <p class="eyebrow">Calendar · December 2026 — September 2027</p>
+      <h2 class="pagehead__title">Release calendar</h2>
+      <p class="pagehead__lede">Every dated release in the catalogue's next four quarters, in the order it arrives — and the games the catalogue cannot put on a day yet.</p>
+    </div>
+    <dl class="pagehead__stats">
+      <div><dt>upcoming</dt><dd>160</dd></div>
+      <div><dt>with a date</dt><dd>74</dd></div>
+      <div><dt>no date yet</dt><dd>86</dd></div>
+    </dl>
+  </div>
+  <div class="pagehead__tools">
+    <div class="searchfield">
+          <span class="searchfield__icon">⌕</span>
+          <span class="searchfield__value">Search releases</span>
+          <span class="searchfield__kbd">/</span>
+        </div>
+        <div class="chips">
+          <button class="chip" type="button">Platform</button>
+          <button class="chip" type="button">Genre</button>
+          <button class="chip" type="button">Only with a date</button>
+        </div>
+  </div>
+</header>
+      <section class="p">
+        <div class="agenda-wrap">
+          <aside class="index">
+  <p class="index__label">Jump to</p>
+  <a class="index__item is-active" href="#">
+        <span>December 2026</span>
+        <span class="index__n">12</span>
+      </a><a class="index__item" href="#">
+        <span>January 2027</span>
+        <span class="index__n">14</span>
+      </a><a class="index__item" href="#">
+        <span>February 2027</span>
+        <span class="index__n">9</span>
+      </a><a class="index__item" href="#">
+        <span>March 2027</span>
+        <span class="index__n">11</span>
+      </a>
+  <a class="index__item index__item--muted" href="#">
+    <span>No date yet</span>
+    <span class="index__n">86</span>
+  </a>
+</aside>
+          <div class="agenda">
+            <section class="agenda__month">
+    <div class="agenda__head">
+      <h3>December 2026</h3>
+      <span>12 releases</span>
+    </div>
+    <div class="day">
+    <div class="day__head">
+      <span class="day__num">1</span>
+      <span class="day__wd">Tue</span>
+      <svg class="moon" width="18" height="18" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 0 0,10 A1.195,10 0 0 0 0,-10 Z" class="moon__lit"></path></svg>
+      <span class="day__cd">today</span>
+    </div>
+    <div class="day__rows">
+      <a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/hela-of-mice-and-magic/6a6972de40ff13dd3e9a539b.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Hela: Of Mice &amp; Magic</span>
+              <span class="row__genre">Puzzle</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a><a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/beautiful-light/6a691ed040ff13dd3e963e06.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Beautiful Light</span>
+              <span class="row__genre">Shooter</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a>
+    </div>
+  </div><div class="day">
+    <div class="day__head">
+      <span class="day__num">3</span>
+      <span class="day__wd">Thu</span>
+      <svg class="moon" width="18" height="18" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 0 0,10 A3.010,10 0 0 1 0,-10 Z" class="moon__lit"></path></svg>
+      <span class="day__cd">in 2 days</span>
+    </div>
+    <div class="day__rows">
+      <a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/rayman-legends-retold/6a693adc40ff13dd3e975b34.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Rayman Legends Retold</span>
+              <span class="row__genre">Platform</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a><a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/warhammer-40000-dawn-of-war-iv/6a6963a940ff13dd3e99c700.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Warhammer 40,000: Dawn of War IV</span>
+              <span class="row__genre">Strategy</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a><a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/edge-of-memories/6a69733640ff13dd3e9a56af.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Edge of Memories</span>
+              <span class="row__genre">RPG</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a><a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/thief-the-dark-project-remastered/6a69118b40ff13dd3e95bb49.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Thief: The Dark Project Remastered</span>
+              <span class="row__genre">Simulator</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a>
+    </div>
+  </div><div class="day">
+    <div class="day__head">
+      <span class="day__num">4</span>
+      <span class="day__wd">Fri</span>
+      <svg class="moon" width="18" height="18" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 0 0,10 A4.956,10 0 0 1 0,-10 Z" class="moon__lit"></path></svg>
+      <span class="day__cd">in 3 days</span>
+    </div>
+    <div class="day__rows">
+      <a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/petit-planet/6a6920f840ff13dd3e965288.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Petit Planet</span>
+              <span class="row__genre">RPG</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a>
+    </div>
+  </div><div class="day">
+    <div class="day__head">
+      <span class="day__num">8</span>
+      <span class="day__wd">Tue</span>
+      <svg class="moon" width="18" height="18" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 0 0,10 A9.798,10 0 0 1 0,-10 Z" class="moon__lit"></path></svg>
+      <span class="day__cd">in 7 days</span>
+    </div>
+    <div class="day__rows">
+      <a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/guns-of-eschaton/6a6973b040ff13dd3e9a5b08.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Guns of Eschaton</span>
+              <span class="row__genre">Shooter</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a>
+    </div>
+  </div><div class="day">
+    <div class="day__head">
+      <span class="day__num">10</span>
+      <span class="day__wd">Thu</span>
+      <svg class="moon" width="18" height="18" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 1 0,10 A9.750,10 0 0 0 0,-10 Z" class="moon__lit"></path></svg>
+      <span class="day__cd">in 9 days</span>
+    </div>
+    <div class="day__rows">
+      <a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/professor-layton-and-the-new-world-of-steam/6a692a5540ff13dd3e96b252.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Professor Layton and the New World of Steam</span>
+              <span class="row__genre">Puzzle</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a><a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/attack-on-titan-3/6a6973df40ff13dd3e9a5cd9.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Attack on Titan 3</span>
+              <span class="row__genre">Beat 'em up</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a><a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/stage-tour/6a6918f540ff13dd3e960842.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Stage Tour</span>
+              <span class="row__genre">Music</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a>
+    </div>
+  </div><div class="day">
+    <div class="day__head">
+      <span class="day__num">14</span>
+      <span class="day__wd">Mon</span>
+      <svg class="moon" width="18" height="18" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 1 0,10 A4.754,10 0 0 0 0,-10 Z" class="moon__lit"></path></svg>
+      <span class="day__cd">in 13 days</span>
+    </div>
+    <div class="day__rows">
+      <a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/silver-palace/6a69601b40ff13dd3e99a9e8.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Silver Palace</span>
+              <span class="row__genre">RPG</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a>
+    </div>
+  </div>
+    
+  </section>
+            <section class="agenda__month">
+    <div class="agenda__head">
+      <h3>January 2027</h3>
+      <span>14 releases</span>
+    </div>
+    <div class="day">
+    <div class="day__head">
+      <span class="day__num">7</span>
+      <span class="day__wd">Thu</span>
+      <svg class="moon" width="18" height="18" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 0 0,10 A9.949,10 0 0 1 0,-10 Z" class="moon__lit"></path></svg>
+      <span class="day__cd">in 5 weeks</span>
+    </div>
+    <div class="day__rows">
+      <a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/armatus/6a6973c940ff13dd3e9a5c21.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Armatus</span>
+              <span class="row__genre">RPG</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a>
+    </div>
+  </div><div class="day">
+    <div class="day__head">
+      <span class="day__num">14</span>
+      <span class="day__wd">Thu</span>
+      <svg class="moon" width="18" height="18" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 1 0,10 A1.818,10 0 0 0 0,-10 Z" class="moon__lit"></path></svg>
+      <span class="day__cd">in 6 weeks</span>
+    </div>
+    <div class="day__rows">
+      <a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/693d5e7b2ea17e256e796549/cv145816.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Danganronpa 2x2: Slayhem Mode</span>
+              <span class="row__genre">Adventure</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a>
+    </div>
+  </div><div class="day">
+    <div class="day__head">
+      <span class="day__num">15</span>
+      <span class="day__wd">Fri</span>
+      <svg class="moon" width="18" height="18" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 1 0,10 A0.300,10 0 0 1 0,-10 Z" class="moon__lit"></path></svg>
+      <span class="day__cd">in 6 weeks</span>
+    </div>
+    <div class="day__rows">
+      <a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/stranger-than-heaven/6a6973c240ff13dd3e9a5bc9.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Stranger Than Heaven</span>
+              <span class="row__genre">Fighting</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a><a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/ananta/6a6908c440ff13dd3e9561db.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Ananta</span>
+              <span class="row__genre">RPG</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a><a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/tankrat/6a4f8f70804f76a559610389.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">TankRat</span>
+              <span class="row__genre">Adventure</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a>
+    </div>
+  </div><div class="day">
+    <div class="day__head">
+      <span class="day__num">20</span>
+      <span class="day__wd">Wed</span>
+      <svg class="moon" width="18" height="18" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 1 0,10 A8.884,10 0 0 1 0,-10 Z" class="moon__lit"></path></svg>
+      <span class="day__cd">in 7 weeks</span>
+    </div>
+    <div class="day__rows">
+      <a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/usual-june/6a69254f40ff13dd3e967de0.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Usual June</span>
+              <span class="row__genre">Beat 'em up</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a>
+    </div>
+  </div><div class="day">
+    <div class="day__head">
+      <span class="day__num">21</span>
+      <span class="day__wd">Thu</span>
+      <svg class="moon" width="18" height="18" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 1 0,10 A9.653,10 0 0 1 0,-10 Z" class="moon__lit"></path></svg>
+      <span class="day__cd">in 7 weeks</span>
+    </div>
+    <div class="day__rows">
+      <a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/arizona-sunshine--1/6a69379840ff13dd3e973a64.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Arizona Sunshine</span>
+              <span class="row__genre">Shooter</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a>
+    </div>
+  </div><div class="day">
+    <div class="day__head">
+      <span class="day__num">27</span>
+      <span class="day__wd">Wed</span>
+      <svg class="moon" width="18" height="18" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 0 0,10 A5.298,10 0 0 0 0,-10 Z" class="moon__lit"></path></svg>
+      <span class="day__cd">in 8 weeks</span>
+    </div>
+    <div class="day__rows">
+      <a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/prison-of-husks/6a6963be40ff13dd3e99c7b4.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Prison of Husks</span>
+              <span class="row__genre">RPG</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a>
+    </div>
+  </div><div class="day">
+    <div class="day__head">
+      <span class="day__num">28</span>
+      <span class="day__wd">Thu</span>
+      <svg class="moon" width="18" height="18" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 0 0,10 A3.388,10 0 0 0 0,-10 Z" class="moon__lit"></path></svg>
+      <span class="day__cd">in 8 weeks</span>
+    </div>
+    <div class="day__rows">
+      <a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/witchbrook/6a6973c140ff13dd3e9a5bb7.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Witchbrook</span>
+              <span class="row__genre">RPG</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a><a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/until-dawn-2/6a69397240ff13dd3e974d71.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Until Dawn 2</span>
+              <span class="row__genre">Adventure</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a><a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/metroid-ravenous/6aa20cc6fe4c5eb411254e50.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Metroid Ravenous</span>
+              <span class="row__genre">Shooter</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a><a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/warhammer-40000-dark-heresy/6a696c4840ff13dd3e9a1446.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Warhammer 40,000: Dark Heresy</span>
+              <span class="row__genre">RPG</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a><a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/tropico-7/6a69731840ff13dd3e9a5599.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Tropico 7</span>
+              <span class="row__genre">Simulator</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a><a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/fate-slash-extra-record/6a68dcfc40ff13dd3e93b343.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Fate/Extra Record</span>
+              <span class="row__genre">RPG</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a>
+    </div>
+  </div>
+    
+  </section>
+            <section class="agenda__month">
+    <div class="agenda__head">
+      <h3>February 2027</h3>
+      <span>9 releases</span>
+    </div>
+    <div class="day">
+    <div class="day__head">
+      <span class="day__num">1</span>
+      <span class="day__wd">Mon</span>
+      <svg class="moon" width="18" height="18" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 0 0,10 A4.842,10 0 0 1 0,-10 Z" class="moon__lit"></path></svg>
+      <span class="day__cd">in 2 months</span>
+    </div>
+    <div class="day__rows">
+      <a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/demi-and-the-fractured-dream/6a69744940ff13dd3e9a6114.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Demi and the Fractured Dream</span>
+              <span class="row__genre">Adventure</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a>
+    </div>
+  </div><div class="day">
+    <div class="day__head">
+      <span class="day__num">2</span>
+      <span class="day__wd">Tue</span>
+      <svg class="moon" width="18" height="18" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 0 0,10 A6.581,10 0 0 1 0,-10 Z" class="moon__lit"></path></svg>
+      <span class="day__cd">in 2 months</span>
+    </div>
+    <div class="day__rows">
+      <a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/elta-defy-all-gods/6a8e3c7954a8a7e366c0aabd.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Elta: Defy All Gods</span>
+              <span class="row__genre">Platform</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a>
+    </div>
+  </div><div class="day">
+    <div class="day__head">
+      <span class="day__num">4</span>
+      <span class="day__wd">Thu</span>
+      <svg class="moon" width="18" height="18" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 0 0,10 A9.102,10 0 0 1 0,-10 Z" class="moon__lit"></path></svg>
+      <span class="day__cd">in 2 months</span>
+    </div>
+    <div class="day__rows">
+      <a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/metro-2039/6a693af640ff13dd3e975c59.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Metro 2039</span>
+              <span class="row__genre">Shooter</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a><a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/he-man-and-the-masters-of-the-universe-dragon-pearl-of-destruction/6a6912c040ff13dd3e95c79e.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">He-Man and the Masters of the Universe: Dragon Pearl of Destruction</span>
+              <span class="row__genre">Beat 'em up</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a><a class="row" href="#">
+            <span class="row__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/muramasa-revenant-blades/6a6973e040ff13dd3e9a5cec.jpg" alt="" loading="lazy"></span>
+            <span class="row__body">
+              <span class="row__name">Muramasa: Revenant Blades</span>
+              <span class="row__genre">RPG</span>
+            </span>
+            <span class="row__arrow">→</span>
+          </a>
+    </div>
+  </div>
+    <a class="agenda__more" href="#">4 more days in February →</a>
+  </section>
+          </div>
+        </div>
+      </section>
+      <section class="p">
+  <div class="p__head">
+    <p class="p__title">No date yet <span class="p__count">86 games in total</span></p>
+    <a class="p__action" href="#">Why some games have no date →</a>
+  </div>
+  <p class="panel-note">A quarter or a year is all the catalogue knows about these — eight of them
+    below. They are never listed among the dated releases and never fill a day on the calendar.</p>
+  <div class="uchips"><a class="uchip" href="#">
+        <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/abyss-x-zero/6a69255240ff13dd3e967e02.jpg" alt="" loading="lazy">
+        <span class="uchip__body">
+          <span class="uchip__name">Abyss X Zero</span>
+          <span class="uchip__label">Q4 2026</span>
+        </span>
+      </a>
+<a class="uchip" href="#">
+        <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/becrowned/6a696bf540ff13dd3e9a1172.jpg" alt="" loading="lazy">
+        <span class="uchip__body">
+          <span class="uchip__name">Becrowned</span>
+          <span class="uchip__label">Q1 2027</span>
+        </span>
+      </a>
+<a class="uchip" href="#">
+        <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/bellum/6a6937fb40ff13dd3e973e8e.jpg" alt="" loading="lazy">
+        <span class="uchip__body">
+          <span class="uchip__name">Bellum</span>
+          <span class="uchip__label">Q4 2026</span>
+        </span>
+      </a>
+<a class="uchip" href="#">
+        <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/blackfrost-the-long-dark-2/6a69378c40ff13dd3e973a37.jpg" alt="" loading="lazy">
+        <span class="uchip__body">
+          <span class="uchip__name">Blackfrost: The Long Dark 2</span>
+          <span class="uchip__label">Q4 2026</span>
+        </span>
+      </a>
+<a class="uchip" href="#">
+        <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/broken-sword-the-smoking-mirror-reforged/6a69745b40ff13dd3e9a61e6.jpg" alt="" loading="lazy">
+        <span class="uchip__body">
+          <span class="uchip__name">Broken Sword: The Smoking Mirror - Reforged</span>
+          <span class="uchip__label">Q4 2026</span>
+        </span>
+      </a>
+<a class="uchip" href="#">
+        <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/dreadout-3/6a693f9040ff13dd3e978a5e.jpg" alt="" loading="lazy">
+        <span class="uchip__body">
+          <span class="uchip__name">DreadOut 3</span>
+          <span class="uchip__label">Q4 2026</span>
+        </span>
+      </a>
+<a class="uchip" href="#">
+        <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/last-moon/6a692db540ff13dd3e96d5aa.jpg" alt="" loading="lazy">
+        <span class="uchip__body">
+          <span class="uchip__name">Last Moon</span>
+          <span class="uchip__label">Q4 2026</span>
+        </span>
+      </a>
+<a class="uchip" href="#">
+        <img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/lost-hellden/6a68e3f440ff13dd3e93fcaf.jpg" alt="" loading="lazy">
+        <span class="uchip__body">
+          <span class="uchip__name">Lost Hellden</span>
+          <span class="uchip__label">Q4 2026</span>
+        </span>
+      </a></div>
+</section>
+    </div>
+  </div>
+</section>
+<section id="states">
+  <div class="shell">
+    <div class="variant-head">
+      <span class="variant-letter">·</span>
+      <div>
+        <h2>States the page needs</h2>
+        <p>Whichever variant wins: a month with nothing dated, the first load, and a failed
+          request. The skeleton keeps the shelf's frame so the page does not jump when the data
+          arrives.</p>
+      </div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="site">
+      <div class="states">
+        <section class="p state">
+          <p class="state__title">Loading a month</p>
+          <div class="skel"><span></span><span></span><span></span></div>
+          <div class="skel-bars"><span></span><span></span><span></span></div>
+        </section>
+        <section class="p state">
+          <p class="state__title">March 2027 has no dates yet</p>
+          <p class="state__text">The quarter holds 40 games, none of them with a day. The shelf
+            says so instead of rendering an empty grid, and links to the undated band.</p>
+          <button class="btn" type="button">See the 40 undated games</button>
+        </section>
+        <section class="p state">
+          <p class="state__title">The calendar could not load</p>
+          <p class="state__text">The API is down or slow. The page keeps its heading and shows the
+            retry, rather than an empty calendar that looks like there are no releases.</p>
+          <button class="btn btn--ghost" type="button">Try again</button>
+        </section>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="phone">
+  <div class="shell">
+    <div class="variant-head">
+      <span class="variant-letter">·</span>
+      <div>
+        <h2>390px</h2>
+        <p>The same three at phone width. A keeps two columns of cards; B turns the grid into a
+          dot calendar with a day list under it, because seven columns of covers do not fit; C
+          moves the month index into a chip row.</p>
+      </div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="site">
+      <div class="phones">
+        <figure class="phone">
+  <div class="phone__frame"><div class="phone__body">
+  <div class="phone__head">
+  <p class="eyebrow">Calendar</p>
+  <p class="phone__title">Release calendar</p>
+  <p class="phone__meta">160 upcoming · 74 dated</p>
+</div>
+  <div class="phone__tabs"><span class="ptab is-active">Dec</span><span class="ptab">Jan</span><span class="ptab">Feb</span><span class="ptab">Mar</span></div>
+  <div class="phone__panel">
+    <p class="phone__panelhead">December 2026 <span>12</span></p>
+    <div class="cards cards--phone"><a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/hela-of-mice-and-magic/6a6972de40ff13dd3e9a539b.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Hela: Of Mice &amp; Magic</span>
+  <span class="card__meta">Puzzle · 1 Dec</span>
+</a><a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/beautiful-light/6a691ed040ff13dd3e963e06.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Beautiful Light</span>
+  <span class="card__meta">Shooter · 1 Dec</span>
+</a><a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/rayman-legends-retold/6a693adc40ff13dd3e975b34.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Rayman Legends Retold</span>
+  <span class="card__meta">Platform · 3 Dec</span>
+</a><a class="card" href="#">
+  <span class="card__cover"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/warhammer-40000-dawn-of-war-iv/6a6963a940ff13dd3e99c700.jpg" alt="" loading="lazy"></span>
+  <span class="card__name">Warhammer 40,000: Dawn of War IV</span>
+  <span class="card__meta">Strategy · 3 Dec</span>
+</a></div>
+  </div>
+</div></div>
+  <figcaption><b>A</b> two columns, the shelf keeps its moon line</figcaption>
+</figure>
+        <figure class="phone">
+  <div class="phone__frame"><div class="phone__body">
+  <div class="phone__head">
+  <p class="eyebrow">Calendar</p>
+  <p class="phone__title">Release calendar</p>
+  <p class="phone__meta">160 upcoming · 74 dated</p>
+</div>
+  <div class="phone__panel">
+    <div class="sheet__head"><p class="sheet__month">December</p><span class="sheet__sub">12 releases</span></div>
+    <div class="minigrid">
+      <span class="minigrid__dow">M</span><span class="minigrid__dow">T</span><span class="minigrid__dow">W</span><span class="minigrid__dow">T</span><span class="minigrid__dow">F</span><span class="minigrid__dow">S</span><span class="minigrid__dow">S</span>
+      <span class="minigrid__cell"></span><span class="minigrid__cell"></span>
+      <span class="minigrid__cell has-game is-today">1</span><span class="minigrid__cell">2</span><span class="minigrid__cell has-game">3</span><span class="minigrid__cell has-game">4</span><span class="minigrid__cell">5</span><span class="minigrid__cell">6</span><span class="minigrid__cell">7</span><span class="minigrid__cell has-game">8</span><span class="minigrid__cell">9</span><span class="minigrid__cell has-game">10</span><span class="minigrid__cell">11</span><span class="minigrid__cell">12</span><span class="minigrid__cell">13</span><span class="minigrid__cell has-game">14</span><span class="minigrid__cell">15</span><span class="minigrid__cell">16</span><span class="minigrid__cell">17</span><span class="minigrid__cell">18</span><span class="minigrid__cell">19</span><span class="minigrid__cell">20</span><span class="minigrid__cell">21</span><span class="minigrid__cell">22</span><span class="minigrid__cell">23</span><span class="minigrid__cell">24</span><span class="minigrid__cell">25</span><span class="minigrid__cell">26</span><span class="minigrid__cell">27</span><span class="minigrid__cell">28</span><span class="minigrid__cell">29</span><span class="minigrid__cell">30</span><span class="minigrid__cell">31</span>
+    </div>
+    <p class="phone__panelhead">This week</p>
+    <div class="miniday"><span>1 Tue</span><span>Hela: Of Mice &amp; Magic +1</span></div><div class="miniday"><span>3 Thu</span><span>Rayman Legends Retold +3</span></div><div class="miniday"><span>4 Fri</span><span>Petit Planet</span></div>
+  </div>
+</div></div>
+  <figcaption><b>B</b> the grid becomes a dot calendar</figcaption>
+</figure>
+        <figure class="phone">
+  <div class="phone__frame"><div class="phone__body">
+  <div class="phone__head">
+  <p class="eyebrow">Calendar</p>
+  <p class="phone__title">Release calendar</p>
+  <p class="phone__meta">160 upcoming · 74 dated</p>
+</div>
+  <div class="phone__chips"><span class="ptab is-active">Dec</span><span class="ptab">Jan</span><span class="ptab">Undated</span></div>
+  <div class="phone__panel phone__panel--agenda">
+    <div class="miniday miniday--block">
+        <span class="miniday__date">3 Thu <svg class="moon" width="14" height="14" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 0 0,10 A3.010,10 0 0 1 0,-10 Z" class="moon__lit"></path></svg></span>
+        <span class="miniday__game">Rayman Legends Retold</span><span class="miniday__game">Warhammer 40,000: Dawn of War IV</span><span class="miniday__game">Edge of Memories</span><span class="miniday__game">Thief: The Dark Project Remastered</span>
+      </div><div class="miniday miniday--block">
+        <span class="miniday__date">4 Fri <svg class="moon" width="14" height="14" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 0 0,10 A4.956,10 0 0 1 0,-10 Z" class="moon__lit"></path></svg></span>
+        <span class="miniday__game">Petit Planet</span>
+      </div><div class="miniday miniday--block">
+        <span class="miniday__date">8 Tue <svg class="moon" width="14" height="14" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" class="moon__dark"></circle><path d="M0,-10 A10,10 0 0 0 0,10 A9.798,10 0 0 1 0,-10 Z" class="moon__lit"></path></svg></span>
+        <span class="miniday__game">Guns of Eschaton</span>
+      </div>
+  </div>
+</div></div>
+  <figcaption><b>C</b> the index becomes chips</figcaption>
+</figure>
+      </div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

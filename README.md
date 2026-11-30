@@ -93,13 +93,13 @@ flowchart LR
 
 ### Prerequisites
 
-- [Bun](https://bun.sh) **1.3.12+** — the only supported package manager here. `npm install` is
+- [Bun](https://bun.sh) **1.4.4+** — the only supported package manager here. `npm install` is
   not used in this project and `package-lock.json` must never be committed.
 - Docker or Podman with Compose, for MongoDB and the observability stack.
 
 ```bash
 curl -fsSL https://bun.sh/install | bash   # if bun is not installed yet
-bun --version                              # expect 1.3.12 or newer
+bun --version                              # expect 1.4.4 or newer
 ```
 
 ### First run
