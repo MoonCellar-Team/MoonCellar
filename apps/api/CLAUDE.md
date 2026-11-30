@@ -384,15 +384,18 @@ directory` while the file is sitting on the host.
   entry, and the Arabic-numeral form of each — and a game takes the best tier of its entries.**
   `getSearchNames` builds them and `searchIndex` folds the matches back to one row per game;
   `getGames` counts `total` from that list, so a game matched twice must not appear twice.
-- **`genreDepth` narrows a genre filter to a game's leading genres, and `GET /games/count-by-genre`
-  counts first genres only.** IGDB sends `genres` in its own order and the catalogue's genre filter
-  matches a genre anywhere in the list: right for a search ("Strategy" should find a game tagged
-  Strategy third), wrong for a genre hub, where a blockbuster with many tags outranks the genre's
-  own games. `genreDepth: 1` matches `genres.0`; the genre hubs and the home page's tiles pass it,
-  and the count endpoint groups by `genres[0]`, so the number on a hub matches the list under it
-  (Strategy: 54,611 games tagged anywhere, 21,182 led by it). Without `genreDepth` a
-  genre-filtered search still ranks games that lead with a selected genre first (`_genreRank`,
-  ahead of the requested sort), so a game tagged Strategy third stays findable, just below them.
+- **A genre filter is ranked by where the genre sits in a game's list, not narrowed by it.**
+  IGDB sends `genres` in its own order and the filter matches a genre anywhere in the list, so a
+  blockbuster carrying twenty tags used to lead a genre's list. `POST /games` now computes
+  `_genreRank` — the lowest index of a selected genre in `genres` — and sorts on it ahead of the
+  requested sort, so games the genre leads come first and games merely tagged with it stay
+  findable below. Ranking, not filtering, because `genres[0]` is an editorial order rather than a
+  taxonomy: filtering a hub by it dropped Portal 2 from Puzzle (Platform first) and Hollow Knight
+  from Indie (Platform first), and cut Indie's count from 146,518 to 30,190 while the search page
+  still found all of them. `genreDepth` remains available on the request for a caller that really
+  wants only leading genres, and turns the ranking off; a `first_release` sort also skips the
+  ranking, because a chronological list must stay chronological. `GET /games/count-by-genre`
+  counts every game per genre it carries, so a hub's number matches the search page's.
 - **Search text goes through `normalizeSearchText`, never `normalizeTitle`.** The latter keeps
   only `a-z0-9` because it feeds the stored `nameNormalized` that the source matchers compare;
   used for search it turned "Ведьмак 3: Дикая охота" into "3" and a Cyrillic query into an empty

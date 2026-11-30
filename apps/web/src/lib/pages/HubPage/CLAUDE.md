@@ -34,12 +34,15 @@ All fetched in the route with `gamesApi.getAll`, each block falling back to an e
 - Recent releases: `types: ["Main Game"]`, `sortBy: "first_release"`,
   `years: [null, currentYear]`, `take: takeHubRecentGames` (6).
 - All games: `take: takeHubGames` (30), page 1.
-- **The genre route passes `genreDepth: 1` to all three queries.** The catalogue's genre filter
-  matches a genre anywhere in a game's list, so without it a genre hub is a list of everything
-  tagged with the genre, led by blockbusters that carry twenty tags; the flag narrows it to games
-  whose *first* genre it is. The count in the intro comes from `getTotalGamesByCount`, which
-  counts leading genres too — otherwise the hub would announce 54,611 Strategy games and list
-  21,182. Platform hubs pass nothing: a game has one platform list with no order to it.
+- **A genre filter orders rather than narrows.** The API ranks games by where the genre sits in
+  their `genres` list (`_genreRank`) before the requested sort, so the hub's own games lead and a
+  game merely tagged with the genre stays in the list further down. Filtering by the first slot
+  instead was tried and reverted: Portal 2 left Puzzle and Hollow Knight left Indie, and the
+  intro's number disagreed with the search page. The count comes from `getTotalGamesByCount`,
+  which counts every game per genre, so the hub announces the same 54,611 Strategy games that
+  `/games?selectedGenres[]=Strategy` finds. The recent block sorts by `first_release`, which the
+  API does not rank, so its dates stay in order. Platform hubs are unaffected: a game has one
+  platform list with no order to it.
 - Link section: genres with ≥100 games, or the first 24 platforms.
 
 No client queries and no URL state; "Show all" links to `/games?selectedGenres[]=…` or

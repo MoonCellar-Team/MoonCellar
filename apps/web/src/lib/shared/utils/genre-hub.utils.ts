@@ -11,7 +11,6 @@ export const getGenreTopRequest = (
   count: number
 ): Omit<IGetGamesRequest, "take" | "page"> => ({
   selected: { genres: [genre], types: ["Main Game"] },
-  genreDepth: 1,
   sortBy: "rating",
   sortOrder: "desc",
   votes: count >= LARGE_GENRE_SIZE ? GENRE_TOP_VOTES_LARGE : GENRE_TOP_VOTES_SMALL,

@@ -30,12 +30,12 @@ All fetched in the route and passed as props; nothing is fetched on the client.
   site, which drops the stats, the tiles and the box.
 - **A genre tile pictures the game its hub's "Most popular" block leads with.** The picture comes
   from `getGenreTopGames(genre, count, 1)` in `shared/utils/genre-hub.utils.ts` — the same request
-  the hub makes (`types: ["Main Game"]`, `sortBy: "rating"`, `genreDepth: 1`, a vote floor by
-  genre size, lowered stepwise when it empties the block) — so sorting by votes or by hype would
-  put a game on the tile that the hub does not show first. The `genreDepth` part is what keeps a
-  game that merely carries the genre (Mass Effect 3 as the face of Strategy) out of both. The
-  counts beside the tiles come from `getTotalGamesByCount`, which counts leading genres too, so a
-  tile's number matches its hub.
+  the hub makes (`types: ["Main Game"]`, `sortBy: "rating"`, a vote floor by genre size, lowered
+  stepwise when it empties the block) — so sorting by votes or by hype would put a game on the
+  tile that the hub does not show first. The API's `_genreRank` puts games whose first genre is
+  the tile's genre ahead of games that merely carry it (Mass Effect 3 as the face of Strategy), and
+  because the ranking never drops a game, the counts beside the tiles (from `getTotalGamesByCount`,
+  which counts every game per genre) still match their hubs and the search page.
 - `now` — the request time in ms, passed to `ReleaseCalendar`.
 - No URL state.
 

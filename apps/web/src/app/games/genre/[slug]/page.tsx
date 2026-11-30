@@ -107,7 +107,6 @@ const GenreHubPage = async ({
     gamesApi
       .getAll({
         selected: { ...selected, types: ["Main Game"] },
-        genreDepth: 1,
         sortBy: "first_release",
         sortOrder: "desc",
         years: [null, currentYear],
@@ -117,7 +116,7 @@ const GenreHubPage = async ({
       .then(({ data }) => data)
       .catch(emptyOnError),
     gamesApi
-      .getAll({ selected, genreDepth: 1, take: takeHubGames, page: 1 })
+      .getAll({ selected, take: takeHubGames, page: 1 })
       .then(({ data }) => data)
       .catch(emptyOnError),
     getGenres(),

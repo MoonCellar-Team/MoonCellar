@@ -483,7 +483,10 @@ export class GamesService implements OnModuleInit {
           ? [selected.genres]
           : [];
       const isGenreRanked =
-        selectedGenres.length > 0 && !isRandom && !genreDepth;
+        selectedGenres.length > 0 &&
+        !isRandom &&
+        !genreDepth &&
+        sortBy !== "first_release";
 
       const genreRankStage = {
         $addFields: {
@@ -1062,12 +1065,15 @@ export class GamesService implements OnModuleInit {
       const result = (await this.Games.aggregate([
         {
           $match: {
-            "genres.0": { $exists: true },
+            genres: { $exists: true, $ne: [] },
           },
         },
         {
+          $unwind: "$genres",
+        },
+        {
           $group: {
-            _id: { $arrayElemAt: ["$genres", 0] },
+            _id: "$genres",
             count: { $sum: 1 },
           },
         },
