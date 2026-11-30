@@ -62,3 +62,21 @@
   width: 100%;
   max-width: 220px;
 }
+
+.skeletonNote {
+  align-self: stretch;
+}
+
+.buttonSkeleton {
+  display: inline-flex;
+  padding: var(--padding-x2) var(--padding-x4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  font-size: 14px;
+  line-height: 1;
+  width: 9em;
+}
+
+.buttonSkeletonWide {
+  width: 13em;
+}

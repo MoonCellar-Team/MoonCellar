@@ -5,12 +5,15 @@ import {
   useRevokeGameSessionMutation,
 } from "@/src/lib/entities/game-session/api";
 import { Button } from "@/src/lib/shared/ui/Button";
+import { Skeleton } from "@/src/lib/shared/ui/Skeleton";
+import { useMinimumLoading } from "@/src/lib/shared/hooks/useMinimumLoading";
 import { commonUtils } from "@/src/lib/shared/utils/common.utils";
 import { toast } from "@/src/lib/shared/utils/toast.utils";
 import styles from "./GameDevices.module.scss";
 
 export const GameDevices: FC = () => {
   const { data: sessions, isLoading } = useGameSessionsQuery();
+  const isLoaderShown = useMinimumLoading(isLoading);
   const revoke = useRevokeGameSessionMutation();
 
   return (
@@ -19,10 +22,27 @@ export const GameDevices: FC = () => {
         Games you signed in to with this account. To add one, choose Sign in in
         the game and enter its code on the <Link href="/link">link page</Link>.
       </span>
-      {!isLoading && !sessions?.length && (
+      {isLoaderShown && (
+        <ul className={styles.devices__list} role="status" aria-label="Loading">
+          {[0, 1].map((row) => (
+            <li key={row} className={styles.devices__item}>
+              <div className={styles.devices__info}>
+                <Skeleton shape="text" width="9em" />
+                <div className={styles.devices__note}>
+                  <Skeleton shape="text" width="6em" />
+                </div>
+              </div>
+              <span className={styles.devices__buttonSkeleton}>
+                <Skeleton height="1em" radius="var(--radius-x1)" />
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {!isLoaderShown && !sessions?.length && (
         <span className={styles.devices__note}>No game devices yet.</span>
       )}
-      {!!sessions?.length && (
+      {!isLoaderShown && !!sessions?.length && (
         <ul className={styles.devices__list}>
           {sessions.map((session) => (
             <li key={session.id} className={styles.devices__item}>
