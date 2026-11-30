@@ -35,7 +35,8 @@ export const metadata: Metadata = {
 };
 
 const GENRE_TILE_COUNT = 9;
-const GENRE_TILE_CANDIDATES = 6;
+const GENRE_TILE_CANDIDATES = 12;
+const GENRE_TILE_GENRE_DEPTH = 2;
 
 const EMPTY_CATALOGUE: IMainPageCatalogue = {
   gamesTotal: 0,
@@ -86,12 +87,22 @@ const getCatalogue = unstable_cache(
         page: 1,
       });
 
-      const game = results.find(({ _id }) => !usedGames.has(_id));
+      const candidates = results
+        .map((game) => ({ game, rank: game.genres?.indexOf(genre) ?? -1 }))
+        .filter(({ game, rank }) => rank >= 0 && !usedGames.has(game._id));
 
-      if (game?._id) usedGames.add(game._id);
+      const leading = candidates.filter(
+        ({ rank }) => rank < GENRE_TILE_GENRE_DEPTH
+      );
+      const picked = leading[0] ?? candidates[0];
+
+      if (picked) usedGames.add(picked.game._id);
 
       genreCovers.push(
-        game?.bannerImage ?? game?.artworks?.[0] ?? game?.cover ?? null
+        picked?.game.bannerImage ??
+          picked?.game.artworks?.[0] ??
+          picked?.game.cover ??
+          null
       );
     }
 
