@@ -147,7 +147,12 @@ export const MainPage: FC<MainPageProps> = ({ games, catalogue, now }) => {
         <div className={styles.features}>
           {features.map(
             ({ key, icon: Icon, accent, eyebrow, title, text, link, href }) => (
-              <Box key={key} classNameContent={`${styles.feature} ${accent}`}>
+              <Box
+                key={key}
+                wrapperStyle={{ height: "100%" }}
+                templateStyle={{ height: "100%" }}
+                classNameContent={`${styles.feature} ${accent}`}
+              >
                 <span className={styles.feature__icon}>
                   <Icon size="24" />
                 </span>
@@ -164,11 +169,7 @@ export const MainPage: FC<MainPageProps> = ({ games, catalogue, now }) => {
           )}
         </div>
         {!!catalogue.genres.length && (
-          <Box
-            title={MAIN_PAGE_CELLAR_TITLE}
-            titleCount={catalogue.gamesTotal}
-            classNameContent={styles.cellar}
-          >
+          <Box title={MAIN_PAGE_CELLAR_TITLE} classNameContent={styles.cellar}>
             <ul className={styles.genres}>
               {catalogue.genres.map(({ name, href, count, cover }) => (
                 <li key={href}>

@@ -54,7 +54,7 @@ All fetched in the route and passed as props; nothing is fetched on the client.
    signed-in user's settings tab (`getProfileHref(userName, "settings")`, where the account is
    connected) and shows no link to a guest, who has nothing to connect. A title-less `Box` renders
    without a head, which is why the three can be panels of their own.
-6. `Box` "Explore the cellar" with the game total — the genre tiles (a 3-column grid, each a link
+6. `Box` "Explore the cellar" — the genre tiles (a 3-column grid, each a link
    to `/games/genre/<toSlug>` with its count) and the featured platforms as chips under them
    (`/games/platform/<slug>`), both from `getCatalogue`.
 
@@ -89,6 +89,14 @@ All fetched in the route and passed as props; nothing is fetched on the client.
 
 ## Rules and gotchas
 
+- **The three feature panels need `height: 100%` on both the `Box` wrapper and its template.**
+  `Box` ships `height: fit-content` on both elements, which beats the grid's stretch, so the
+  panels ended at different heights and the Steam card's taller copy left the VNDB and Gauntlet
+  links floating above their bottom edge. The `wrapperStyle`/`templateStyle` props are the
+  supported way in; `.feature` already fills the template and puts its link on `margin-top: auto`.
+- **The catalogue total is not a `titleCount`.** `titleCount` takes a number and prints it
+  verbatim, so `444,237` reached the heading as `(444237)`; the total belongs to the banner's
+  stats, and the box title stays plain.
 - **Page blocks are styled under `.container` (`.container .banner`, `.container .feature`, `.container .cellar`), not as top-level classes.**
   The classes go on `Box`'s content element through `classNameContent`, which already carries
   Box's own `display`/`flex-direction` at the same specificity; as top-level classes a flex row
