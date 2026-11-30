@@ -222,8 +222,8 @@ one that keeps the corner clean while the picture still reads as inset:
 - Prefer `overflow: clip` unless the element genuinely needs to scroll.
 - Keep a `background-color` only if something renders during load.
 - If the content is positioned (`next/image` with `fill`, a mosaic of cells), it paints above
-  the tile's own outline. Draw the ring on an overlay instead (`position: absolute; inset: 0;
-z-index: 1; border-radius: inherit; pointer-events: none` plus the same inset outline), as
+  the tile's own outline. Draw the ring on an overlay instead — `position: absolute; inset: 0;
+z-index: 1; border-radius: inherit; pointer-events: none` plus the same inset outline — as
   `ListCard`, `CharacterCard`, the selected `GameCard` and the genre tiles do.
 - When the picture is inset from the edge, let the scrim or gradient run to the tile edges and
   round it with the clip, never with a second `border-radius`: a scrim that stops where the
