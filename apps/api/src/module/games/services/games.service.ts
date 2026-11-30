@@ -63,6 +63,9 @@ const SEARCH_RELEVANCE_FIELD = "_searchRelevanceTier";
 const GENRE_RANK_FIELD = "_genreRank";
 const GENRE_RANK_MISSING = 99;
 const PLATFORM_FAMILY_TTL_MS = 10 * 60 * 1000;
+const PLATFORM_FAMILY_EXTRA_SLUGS: Record<string, string[]> = {
+  xbox: ["win"],
+};
 const ALSO_PLAYED_LIMIT = 6;
 
 export const getSearchRelevanceTier = (query: string, name: string) => {
@@ -190,6 +193,7 @@ export class GamesService implements OnModuleInit {
   private searchIndexCachedAt = 0;
   private searchIndexRefreshPromise: Promise<SearchIndexEntry[]> | null = null;
   private platformFamilyCache: Map<string, string | null> | null = null;
+  private platformFamilyExtras = new Map<string, string[]>();
   private platformFamilyCachedAt = 0;
 
   constructor(
@@ -224,15 +228,31 @@ export class GamesService implements OnModuleInit {
 
     if (this.platformFamilyCache && !isStale) return this.platformFamilyCache;
 
-    const platforms = await this.Platforms.find({}, { family: 1 }).lean();
+    const platforms = await this.Platforms.find(
+      {},
+      { family: 1, slug: 1 }
+    ).lean();
     const families = new Map<string, string | null>(
       platforms.map((platform) => [
         String(platform._id),
         platform.family?.slug ?? null,
       ])
     );
+    const idBySlug = new Map(
+      platforms.map((platform) => [platform.slug, String(platform._id)])
+    );
+    const extras = new Map<string, string[]>();
+
+    for (const [family, slugs] of Object.entries(PLATFORM_FAMILY_EXTRA_SLUGS)) {
+      const ids = slugs
+        .map((slug) => idBySlug.get(slug))
+        .filter((id): id is string => !!id);
+
+      if (ids.length) extras.set(family, ids);
+    }
 
     this.platformFamilyCache = families;
+    this.platformFamilyExtras = extras;
     this.platformFamilyCachedAt = Date.now();
 
     return families;
@@ -563,11 +583,25 @@ export class GamesService implements OnModuleInit {
             .map((id) => families.get(String(id)))
             .filter((family): family is string => !!family)
         );
-        const familyPlatformIds = selectedFamilies.size
-          ? [...families.entries()]
-              .filter(([, family]) => !!family && selectedFamilies.has(family))
-              .map(([id]) => new mongoose.Types.ObjectId(id))
-          : [];
+        const familyIds = new Set(
+          selectedFamilies.size
+            ? [...families.entries()]
+                .filter(
+                  ([, family]) => !!family && selectedFamilies.has(family)
+                )
+                .map(([id]) => id)
+            : []
+        );
+
+        for (const family of selectedFamilies) {
+          for (const id of this.platformFamilyExtras.get(family) ?? []) {
+            familyIds.add(id);
+          }
+        }
+
+        const familyPlatformIds = [...familyIds].map(
+          (id) => new mongoose.Types.ObjectId(id)
+        );
         platformTiers = {
           condition: {
             $setIsSubset: [

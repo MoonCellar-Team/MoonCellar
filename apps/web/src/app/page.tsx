@@ -133,7 +133,7 @@ const getCatalogue = unstable_cache(
       })),
     };
   },
-  ["main-catalogue-v7"],
+  ["main-catalogue-v8"],
   { revalidate: 3600 }
 );
 

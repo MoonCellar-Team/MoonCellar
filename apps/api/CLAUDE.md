@@ -405,9 +405,11 @@ directory` while the file is sitting on the host.
   requested sort. A simultaneous multiplatform release is not "made for" any of its platforms, so
   an "original platform by earliest release" rule was removed: it crowned whatever row happened to
   carry the earliest date and let Witcher 3 (PS4 and PC on the same day) front the PS4. PC has no
-  family (`family` is only PlayStation, Xbox, Nintendo and Sega), so a PC filter keeps PC-only
-  games first. A family with no exclusives in the catalogue — Xbox Series X|S today — puts every
-  game in the second half, which is correct but means its block is ordered by the sort alone. The
+  family of its own (`family` is only PlayStation, Xbox, Nintendo and Sega), so a PC filter keeps
+  PC-only games first, and `PLATFORM_FAMILY_EXTRA_SLUGS` puts PC **inside** the Xbox family
+  (`xbox: ["win"]`): every Microsoft game ships on PC too, so without it the Xbox Series X|S hub had
+  no leader at all and listed Witcher 3 and GTA V. The addition is one-way — an Xbox filter accepts
+  PC games, a PC filter does not accept Xbox games. The
   split is computed with counts and two `$skip`/`$limit` slices rather than an `$addFields` rank,
   which forced a blocking sort over a quarter of a million documents and took ~2.7 s per page
   instead of ~60 ms; the subset test is cheap, so no field needs materialising. A search or a
