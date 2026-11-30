@@ -72,7 +72,11 @@ mobileMenuTitle="Admin"` renders.
   `100px minmax(160px, 250px) 1fr 1fr 1fr 90px`, News `40%` + six `1fr`, Characters and Sites the
   widget's `width` as a minimum with `1fr`, Conflicts five equal columns, Users five equal
   columns. Change a widget's `columnStyles` or the height of its cells and change its block in
-  the same edit, or the list jumps when the rows arrive. Under `$screenMd` the block becomes four
+  the same edit, or the list jumps when the rows arrive. The shared `Table` paints the same shape
+  once it mounts: it derives its columns from `columnStyles` itself, and each widget passes the
+  same height as `skeletonRowHeight` (Games `var(--padding-x18)`, Users `var(--padding-x14)`,
+  Characters `var(--padding-x12)`, text tables the 40px default), so this block and that prop
+  must carry the same numbers. Under `$screenMd` the block becomes four
   `--padding-x25` cards, the shape `MobileTable` loads.
 - **A new tab needs a body in `TAB_BODIES`.** The record is keyed by `TAdminTab`, so a tab added
   to `ADMIN_TABS` does not compile until its body exists.

@@ -90,6 +90,7 @@ export const UserList: FC = () => {
         mobileHeadField="userName"
         initialSortingKey="created"
         isLoading={isLoading}
+        skeletonRowHeight="var(--padding-x14)"
         headers={{
           userName: { content: "User" },
           raUsername: { content: "RA Username" },

@@ -24,7 +24,8 @@ switches to `MobileTable` — one card per row with that field as the card head.
 | `initialSortingOrder`    | `"asc" \| "desc"`                         | `"desc"`    | Initial order.                                                                           |
 | `sortingCallback`        | `(key, order) => void`                    | —           | Server-side sorting: rows are shown as given and the callback reports header clicks.     |
 | `onSortingReset`         | `() => void`                              | —           | A third click on the sorted column (desc → asc → off) clears the sorting and calls it.   |
-| `isLoading`              | `boolean`                                 | —           | Shows eight skeleton rows (kept for a minimum time).                                     |
+| `isLoading`              | `boolean`                                 | —           | Draws the header row and eight skeleton rows in the table's own columns (kept for a minimum time). |
+| `skeletonRowHeight`      | `CSSProperties["height"]`                 | `var(--padding-x10)` | Height of a skeleton row; pass the height the data rows take (72 for a game cover row). |
 | `limit`                  | `number`                                  | `50`        | Rows per client page.                                                                    |
 | `mobileHeadField`        | `keyof T`                                 | —           | Enables the mobile card layout; this field heads each card.                              |
 | `isWithoutMobileSorting` | `boolean`                                 | —           | Hides the sort control in the mobile layout (always hidden with `sortingCallback`).      |
@@ -104,6 +105,14 @@ import { Table } from "@/src/lib/shared/ui/Table";
 - With `sortingCallback`, the table does not sort locally — the caller must refetch.
 - Pass `isLoading` while the rows are being fetched: `rows={undefined}` alone renders the empty
   state, not the skeleton rows.
+- **The loader is the table it replaces, not a bar per row.** `isLoading` draws the header row and
+  eight rows of one skeleton cell per column, laid out with the same `columnStyles`, the same
+  `layout` tracks and the same resized widths as the data — so nothing moves horizontally when the
+  rows arrive. **The vertical shape is the consumer's job: pass `skeletonRowHeight` with the height
+  its rows actually take** (a game cover row is 72px, a user row 56px, a character portrait row 48px),
+  or the table still jumps vertically on swap. The mobile layout is untouched: four 100px cards, as
+  `MobileTable` shows them. The separate admin skeleton repeats these heights by hand, so a change
+  to a widget's row height or columns has to reach both.
 - **A sortable table sets `initialSortingKey` (and `initialSortingOrder` when it is not
   `desc`).** Without it the mobile sort control reads "Select..." and the arrow shows nothing.
   Pick the order the rows already arrive in, so the first render does not reshuffle them. When
@@ -128,5 +137,5 @@ import { Table } from "@/src/lib/shared/ui/Table";
 
 ## Storybook
 
-`Shared/Table`: `Default`, `Paginated`, `ClickableRows`, `RowClick`, `ServerSorting`, `SingleSortableColumn`, `Loading`, `Empty`, `WithoutRows`,
+`Shared/Table`: `Default`, `Paginated`, `ClickableRows`, `RowClick`, `ServerSorting`, `SingleSortableColumn`, `Loading`, `LoadingRowLayout`, `Empty`, `WithoutRows`,
 `ZeroAndMissingValues`, `Mobile`, `WithoutSorting`, `DimmedRows`, `ActionsColumn`, `RowLayout`.

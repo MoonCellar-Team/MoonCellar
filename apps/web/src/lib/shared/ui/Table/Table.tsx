@@ -10,6 +10,8 @@ import { MobileTable } from "@/src/lib/shared/ui/MobileTable";
 import { Pagination } from "@/src/lib/shared/ui/Pagination";
 import { compareTableCells } from "@/src/lib/shared/utils/table.utils";
 
+const SKELETON_ROWS = 8;
+
 interface ITableProps<T> {
   id?: string;
   headers: ITableHeaders<T>;
@@ -18,6 +20,7 @@ interface ITableProps<T> {
   initialSortingKey?: keyof T;
   initialSortingOrder?: "asc" | "desc";
   isLoading?: boolean;
+  skeletonRowHeight?: CSSProperties["height"];
   mobileHeadField?: keyof T;
   isWithoutMobileSorting?: boolean;
   limit?: number;
@@ -41,6 +44,7 @@ export const Table = <T extends object>({
   initialSortingKey,
   initialSortingOrder,
   isLoading,
+  skeletonRowHeight = "var(--padding-x10)",
   mobileHeadField,
   isWithoutMobileSorting,
   limit,
@@ -161,6 +165,47 @@ export const Table = <T extends object>({
   const getColumnId = (i: number) =>
     `${id || "0"}-${Object.keys(headers).join("")}-${String(i)}`;
 
+  const getColumnStyle = (key: keyof T, i: number): CSSProperties => ({
+    ...columnStyles?.[key],
+    flexGrow: !rowsWidth[i] ? 1 : 0,
+    flexShrink: !rowsWidth[i] ? 1 : 0,
+    flexBasis: !!rowsWidth[i]
+      ? Math.max(rowsWidth[i], 80) + "px"
+      : columnStyles?.[key]?.width || "auto",
+  });
+
+  const gridTemplateColumns = visibleKeys
+    .map((key, i) =>
+      rowsWidth[i]
+        ? `${Math.max(rowsWidth[i], 80)}px`
+        : `minmax(${columnStyles?.[key]?.minWidth ?? "80px"}, ${columnStyles?.[key]?.width ?? "1fr"})`
+    )
+    .join(" ");
+
+  const skeletonCell = (key: string) => (
+    <div
+      key={key}
+      className={styles.table__cell}
+      style={{ height: skeletonRowHeight, flex: "0 0 auto" }}
+    >
+      <Skeleton height="100%" radius="var(--radius-x1)" />
+    </div>
+  );
+
+  const skeletonHeader = (key: string) => (
+    <div key={key} className={styles.table__header}>
+      <div className={styles.table__text}>
+        <p>
+          <Skeleton
+            height="1lh"
+            radius="var(--radius-x1)"
+            style={{ fontSize: "inherit", lineHeight: "normal" }}
+          />
+        </p>
+      </div>
+    </div>
+  );
+
   const renderCell = (
     row: ITableHeaders<T>,
     key: keyof T,
@@ -280,14 +325,39 @@ export const Table = <T extends object>({
   return (
     <div key={Object.keys(headers).join("_")} className={styles.wrapper}>
       {isLoaderShown ? (
-        <div className={styles.table} role="status" aria-label="Loading">
-          <Skeleton
-            count={8}
-            height="var(--padding-x8)"
-            radius="var(--radius-x1)"
-            gap="var(--gap-x1)"
-          />
-        </div>
+        isRowLayout ? (
+          <div
+            role="status"
+            aria-label="Loading"
+            className={classNames(styles.table, styles.table_rows)}
+            style={{ gridTemplateColumns }}
+          >
+            <div className={styles.table__row}>
+              {visibleKeys.map((key) => skeletonHeader(String(key)))}
+            </div>
+            {Array.from({ length: SKELETON_ROWS }, (_, j) => (
+              <div key={j} className={styles.table__row}>
+                {visibleKeys.map((key) => skeletonCell(`${String(key)}-${j}`))}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div role="status" aria-label="Loading" className={styles.table}>
+            {visibleKeys.map((key, i) => (
+              <div
+                key={i}
+                id={getColumnId(i)}
+                className={styles.table__column}
+                style={getColumnStyle(key, i)}
+              >
+                {skeletonHeader(String(key))}
+                {Array.from({ length: SKELETON_ROWS }, (_, j) =>
+                  skeletonCell(`${String(key)}-${j}`)
+                )}
+              </div>
+            ))}
+          </div>
+        )
       ) : !sortedRows?.length ? (
         <div className={styles.table}>
           <p className={styles.table__empty}>List is empty</p>
@@ -296,15 +366,7 @@ export const Table = <T extends object>({
         <div
           role="table"
           className={classNames(styles.table, styles.table_rows)}
-          style={{
-            gridTemplateColumns: visibleKeys
-              .map((key, i) =>
-                rowsWidth[i]
-                  ? `${Math.max(rowsWidth[i], 80)}px`
-                  : `minmax(${columnStyles?.[key]?.minWidth ?? "80px"}, ${columnStyles?.[key]?.width ?? "1fr"})`
-              )
-              .join(" "),
-          }}
+          style={{ gridTemplateColumns }}
         >
           {shownRows.map((row, j) => (
             <div key={j} role="row" className={styles.table__row}>
@@ -319,14 +381,7 @@ export const Table = <T extends object>({
               key={i}
               id={getColumnId(i)}
               className={styles.table__column}
-              style={{
-                ...columnStyles?.[key],
-                flexGrow: !rowsWidth[i] ? 1 : 0,
-                flexShrink: !rowsWidth[i] ? 1 : 0,
-                flexBasis: !!rowsWidth[i]
-                  ? Math.max(rowsWidth[i], 80) + "px"
-                  : columnStyles?.[key]?.width || "auto",
-              }}
+              style={getColumnStyle(key, i)}
             >
               {shownRows.map((row, j) => renderCell(row, key, i, j))}
             </div>

@@ -80,6 +80,7 @@ export const CharactersAdmin: FC = () => {
         mobileHeadField="character"
         initialSortingKey="updated"
         isLoading={isLoading}
+        skeletonRowHeight="var(--padding-x12)"
         limit={TAKE}
         columnStyles={{
           character: { width: "320px", minWidth: "220px" },
