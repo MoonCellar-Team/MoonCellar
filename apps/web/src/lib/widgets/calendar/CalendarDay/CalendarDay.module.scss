@@ -43,8 +43,16 @@
 
 .games {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gap-x3);
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(var(--games-card-min-width), 1fr)
+  );
+  gap: var(--gap-x2);
+  width: 100%;
+
+  @include mediaSm {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .card {

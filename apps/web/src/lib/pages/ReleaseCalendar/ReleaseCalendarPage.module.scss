@@ -60,23 +60,14 @@
 }
 
 .months {
+  display: flex;
+  justify-content: center;
   width: 100%;
-}
-
-.pair {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: var(--gap-x6);
-  align-items: start;
 }
 
 @media (max-width: 1024px) {
   .head {
     flex-direction: column;
     align-items: flex-start;
-  }
-
-  .pair {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -1,9 +1,9 @@
 # ReleaseCalendarPage
 
 The release calendar: every upcoming game the catalogue can put on a day, one month at a time.
-A segmented switcher above the grid changes the month, the grid shows the month's days, and the
-panel beside it lists the games of the selected day — today on load, any day after a click. Public,
-and an entry point for "what comes out this month" searches.
+A centred segmented switcher above the grid changes the month, the grid shows the month's days,
+and the games of the selected day — today on load, any day after a click — sit in a card grid
+under the calendar. Public, and an entry point for "what comes out this month" searches.
 
 ## Routes
 
@@ -42,13 +42,14 @@ Fetched in the route and passed as props; nothing is fetched on the client.
 1. `BGImage`.
 2. `Box` header — `Breadcrumbs`, `SectionTitle as="h1" variant="display"`, the lede, and a `dl` of
    the two figures (upcoming, with a date).
-3. A `2fr/1fr` grid that collapses to one column below 1024px:
-   - the month `Box` — its title is the month and its count, and inside it the `Tabs` month
-     switcher (`theme="segmented"`, `isFit isWrap`, `mobileMenuTitle="Month"`) above
-     `widgets/calendar/CalendarMonth`;
-   - the "On this day" `Box` — `widgets/calendar/CalendarDay`: the selected day's date, its moon,
-     and its games as a two-column grid of the shared `GameCard` with the name under each card.
-4. `EmptyState` in a `Box` when the API returns no game with a date.
+3. The month `Box`, full width — its title is the month and its count, and inside it the `Tabs`
+   month switcher (`theme="segmented"`, `isFit isWrap`, `mobileMenuTitle="Month"`, centred above
+   the grid) above `widgets/calendar/CalendarMonth`.
+4. The "On this day" `Box` under the calendar — `widgets/calendar/CalendarDay`: the selected day,
+   its moon, and its games in the same auto-fill grid the Games page uses
+   (`repeat(auto-fill, minmax(var(--games-card-min-width), 1fr))`, two columns on a phone) of the
+   shared `GameCard`, with the name under each card.
+5. `EmptyState` in a `Box` when the API returns no game with a date.
 
 ## The model
 
@@ -79,15 +80,16 @@ Fetched in the route and passed as props; nothing is fetched on the client.
 - **Today is dashed, the selected day is ringed.** Both classes can land on the same cell; the
   selected rule wins, and the dashed border is the only "today" marker, so the two states never
   look alike.
-- **The day's games are the shared `GameCard`, two per row, with the name printed under the
-  card.** `GameCard` carries no name of its own — its overlays are the crown and the ratings — and
-  a day panel without names cannot be read, so the caption is the one thing a `GameCard` does not
-  ship. A third column does not fit: the panel is a third of the page, and two covers already
-  fill it.
+- **The day's games are the shared `GameCard`, with the name printed under the card.** `GameCard`
+  carries no name of its own — its overlays are the crown and the ratings — and a day panel
+  without names cannot be read, so the caption is the one thing a `GameCard` does not ship. The
+  columns follow the Games page (`--games-card-min-width`, two columns on a phone) because the
+  games block is page-wide, not a sidebar.
 - **The month switcher is the shared `Tabs`, never a row of buttons.** It is an uncontrolled
   switcher: `onTabClick` writes the page's `monthIndex`, and `defaultTabIndex` + `isUseDefaultIndex`
   feed the selection back into the row. Switching a month selects that month's first dated day
   unless the selected day is already in it, so the day panel never shows a day from another month
   after a switch.
-- `Image` sizes are literal (`17×23` in a cell) because every one of them is a fixed-size tile; a
-  `fill` image inside the grid would need a positioned parent per cell for no gain.
+- `Image` sizes are literal (`17×23` in a cell, `22×30` from 1024px) because every one of them is
+  a fixed-size tile; a `fill` image inside the grid would need a positioned parent per cell for no
+  gain.

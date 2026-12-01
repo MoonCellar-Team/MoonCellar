@@ -98,7 +98,7 @@ export const ReleaseCalendarPage: FC<IReleaseCalendarPageProps> = ({
         </Box>
 
         {month ? (
-          <div className={styles.pair}>
+          <>
             <Box title={month.label} titleCount={month.count}>
               <div className={styles.months}>
                 <Tabs
@@ -131,7 +131,7 @@ export const ReleaseCalendarPage: FC<IReleaseCalendarPageProps> = ({
                 onSelectDay={setSelectedDay}
               />
             </Box>
-          </div>
+          </>
         ) : (
           <Box>
             <EmptyState
