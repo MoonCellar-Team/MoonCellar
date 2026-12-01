@@ -67,28 +67,19 @@ export const Header: FC = () => {
         },
         {
           title: [
-            <SvgCalendar key="icon" className={styles.svg} />,
-            <span key="label">Calendar</span>,
-          ],
-          link: CALENDAR_PATH,
-          color: ButtonColor.TRANSPARENT,
-          onClick: closeMenu,
-        },
-        {
-          title: [
-            <SvgListBullet key="icon" className={styles.svg} />,
-            <span key="label">Lists</span>,
-          ],
-          link: "/lists",
-          color: ButtonColor.TRANSPARENT,
-          onClick: closeMenu,
-        },
-        {
-          title: [
             <SvgGauntlet key="icon" className={styles.svg} />,
             <span key="label">Gauntlet</span>,
           ],
           link: "/gauntlet",
+          color: ButtonColor.TRANSPARENT,
+          onClick: closeMenu,
+        },
+        {
+          title: [
+            <SvgCalendar key="icon" className={styles.svg} />,
+            <span key="label">Calendar</span>,
+          ],
+          link: CALENDAR_PATH,
           color: ButtonColor.TRANSPARENT,
           onClick: closeMenu,
         },
@@ -99,6 +90,15 @@ export const Header: FC = () => {
           ],
           onClick: randomClickHandler,
           color: ButtonColor.TRANSPARENT,
+        },
+        {
+          title: [
+            <SvgListBullet key="icon" className={styles.svg} />,
+            <span key="label">Lists</span>,
+          ],
+          link: "/lists",
+          color: ButtonColor.TRANSPARENT,
+          onClick: closeMenu,
         },
         {
           title: [
@@ -115,18 +115,11 @@ export const Header: FC = () => {
 
   const buttons = useMemo(
     () =>
-      [
-        ...menuButtons,
-        {
-          title: [
-            <SvgSearch key="icon" className={styles.svg} />,
-            <span key="label">Search</span>,
-          ],
-          onClick: searchClickHandler,
-          color: ButtonColor.TRANSPARENT,
-        },
-      ].map((button) => ({ ...button, compact: true })) as IButtonGroupItem[],
-    [menuButtons, searchClickHandler]
+      menuButtons.map((button) => ({
+        ...button,
+        compact: true,
+      })) as IButtonGroupItem[],
+    [menuButtons]
   );
 
   return (
@@ -163,20 +156,21 @@ export const Header: FC = () => {
               </div>
             )}
           </div>
-          <Button
-            compact
-            color={ButtonColor.TRANSPARENT}
-            tooltip="Search"
-            onClick={searchClickHandler}
-          >
-            <SvgSearch size="20" className={styles.svg} />
-          </Button>
         </div>
         <div className={styles.nav_desktop}>
           <ButtonGroup buttons={buttons} />
         </div>
       </div>
       <div className={styles.container__right}>
+        <Button
+          compact
+          isOnlyIcon
+          color={ButtonColor.TRANSPARENT}
+          tooltip="Search"
+          onClick={searchClickHandler}
+        >
+          <SvgSearch size="20" className={styles.svg} />
+        </Button>
         {isAuthHydrated && isAuth && <NotificationsBell />}
         {isAuthHydrated && <UserMenu />}
       </div>
