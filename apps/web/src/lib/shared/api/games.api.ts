@@ -14,6 +14,7 @@ import {
   IGetRandomGameSlugResponse,
   IPlatformCountResponse,
   IUpcomingReleaseGroup,
+  IGetUpcomingReleasesRequest,
   IUpdateGameRequest,
   IGetGameFollowingsStatusResponse,
   IGameStats,
@@ -155,8 +156,10 @@ export const gamesApi = {
     );
   },
 
-  getUpcomingReleases: async () => {
-    return agent.get<IUpcomingReleaseGroup[]>(`${GAMES_URL}/upcoming`);
+  getUpcomingReleases: async (params?: IGetUpcomingReleasesRequest) => {
+    return agent.get<IUpcomingReleaseGroup[]>(`${GAMES_URL}/upcoming`, {
+      params,
+    });
   },
 
   getRecentReleases: async () => {

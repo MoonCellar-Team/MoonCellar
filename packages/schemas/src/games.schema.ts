@@ -598,6 +598,21 @@ export const GetRelatedGamesResponseSchema = z.partialRecord(
   GameSchema.array()
 );
 
+export const GetUpcomingReleasesRequestSchema = z.object({
+  perQuarter: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(200)
+    .default(40)
+    .describe("Most anticipated games to keep in each quarter")
+    .optional(),
+  includeCancelled: z
+    .stringbool()
+    .optional()
+    .describe("Keep cancelled games in their quarters"),
+});
+
 export const GetGameSlugsRequestSchema = z.object({
   count: z.coerce
     .number()
@@ -649,6 +664,9 @@ export type IGetGamesRequest = z.infer<typeof GetGamesRequestSchema>;
 export type IGetGameByIdRequest = z.infer<typeof GetGameByIdSchema>;
 export type IGetGameBySlugRequest = z.infer<typeof GetGameBySlugSchema>;
 export type IGetGameSlugsRequest = z.infer<typeof GetGameSlugsRequestSchema>;
+export type IGetUpcomingReleasesRequest = z.infer<
+  typeof GetUpcomingReleasesRequestSchema
+>;
 export type IGetGamesByIdsRequest = z.infer<typeof GetGamesByIdsSchema>;
 
 export type IGameResponse = z.infer<typeof GameSchema>;

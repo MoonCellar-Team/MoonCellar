@@ -1,0 +1,57 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(var(--games-card-min-width), 1fr)
+  );
+  gap: var(--gap-x4) var(--gap-x2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include mediaSm {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-x1);
+  min-width: 0;
+
+  &__name {
+    @include lineClamp(2);
+
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--color-text-secondary);
+    text-align: center;
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--gap-x1);
+    font-size: 11px;
+    color: var(--color-text-muted);
+  }
+
+  &__tag {
+    padding: 0 var(--padding-x1);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x1);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+
+  &__release {
+    white-space: nowrap;
+  }
+}

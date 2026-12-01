@@ -1,0 +1,134 @@
+.month {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-x4);
+  width: 100%;
+}
+
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--gap-x1);
+}
+
+.weekday {
+  padding-inline: var(--padding-x2);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--gap-x1);
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-x1);
+  min-height: 92px;
+  padding: var(--padding-x2);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-x2);
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--easing-out),
+    background-color var(--duration-fast) var(--easing-out);
+
+  &:hover {
+    border-color: var(--color-border-secondary);
+    background-color: var(--color-bg-hover);
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--color-accent);
+  }
+
+  &_empty {
+    border-color: transparent;
+    background-color: transparent;
+    cursor: default;
+    pointer-events: none;
+  }
+
+  &_today {
+    border-style: dashed;
+    border-color: var(--color-border-secondary);
+  }
+
+  &_selected {
+    border-style: solid;
+    border-color: var(--color-accent);
+    background-color: var(--color-bg-hover);
+    box-shadow: inset 0 0 0 1px var(--color-accent);
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-x1);
+  }
+
+  &__num {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--color-text-secondary);
+  }
+
+  &_today &__num,
+  &_selected &__num {
+    color: var(--color-text-primary);
+  }
+
+  &__marks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--gap-x05);
+    margin-top: auto;
+    min-height: 23px;
+
+    @media (min-width: 1024px) {
+      min-height: 30px;
+
+      img {
+        width: 22px;
+        height: 30px;
+      }
+    }
+  }
+
+  &__cover {
+    flex: none;
+    border-radius: var(--radius-x1);
+    object-fit: cover;
+  }
+
+  &__more {
+    padding-bottom: 1px;
+    font-size: 9px;
+    line-height: 1;
+    color: var(--color-text-muted);
+  }
+}
+
+@media (max-width: 640px) {
+  .cell {
+    min-height: 52px;
+
+    &__cover:nth-child(n + 3) {
+      display: none;
+    }
+  }
+}

@@ -6,6 +6,7 @@ import { FC } from "react";
 import { IGameResponse, IUpcomingReleaseGroup } from "@mooncellar/schemas";
 import styles from "./MainPage.module.scss";
 import { ReleaseCalendar } from "@/src/lib/widgets/main/ReleaseCalendar";
+import { CALENDAR_PATH } from "@/src/lib/shared/constants";
 import { ReleaseRail } from "@/src/lib/widgets/main/ReleaseRail";
 import { useHideAdult } from "@/src/lib/shared/hooks/useHideAdult";
 import { useAuthStore } from "@/src/lib/shared/store/auth.store";
@@ -153,7 +154,15 @@ export const MainPage: FC<MainPageProps> = ({ games, catalogue, now }) => {
           </div>
         </Box>
         {!!upcomingCount && (
-          <Box title={MAIN_PAGE_CALENDAR_TITLE} titleCount={upcomingCount}>
+          <Box
+            title={MAIN_PAGE_CALENDAR_TITLE}
+            titleCount={upcomingCount}
+            titleAction={
+              <Link href={CALENDAR_PATH} className={styles.calendar__link}>
+                Full calendar
+              </Link>
+            }
+          >
             <ReleaseCalendar groups={games.upcoming} now={now} />
           </Box>
         )}
