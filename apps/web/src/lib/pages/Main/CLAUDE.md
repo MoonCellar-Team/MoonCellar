@@ -1,9 +1,9 @@
 # MainPage
 
 The home page: banner with the pitch, three figures and three top-rated covers, a release calendar
-of upcoming games marked with the moon of each release night, the latest releases, three blocks
-telling what the site does with Steam, VNDB and the Gauntlet, and the genre and platform hubs as
-picture cards. Public, and an SEO entry point.
+of upcoming games marked with the moon of each release night, the latest releases, four blocks
+telling what the site does with Steam, VNDB, the Gauntlet and RetroAchievements, and the genre and
+platform hubs as picture cards. Public, and an SEO entry point.
 
 ## Routes
 
@@ -60,14 +60,16 @@ All fetched in the route and passed as props; nothing is fetched on the client.
    the calendar page (`pages/ReleaseCalendar`); its heading counts the same games, and the link is
    the only way the page is reached from the home page.
 4. `Box` "Out now" — `widgets/main/ReleaseRail` with dates (if any).
-5. Three title-less `Box`es in a grid — Steam, VNDB and the Gauntlet (`MAIN_PAGE_STEAM`,
-   `MAIN_PAGE_VNDB`, `MAIN_PAGE_GAUNTLET`): icon, eyebrow, title, one paragraph and a link. VNDB
-   and the Gauntlet link to `/games/genre/visual-novel` and `/gauntlet`; the Steam call to action
-   is always there — `getProfileHref(userName, "settings")` for a signed-in user (where the account
-   is connected), and for a guest a `<button>` that calls `openAuthModal()`, because a guest has no
-   settings tab to send them to. Both use the same `.feature__link` style, which resets the
-   button's border, background and font so the three links line up on one baseline. A title-less
-   `Box` renders without a head, which is why the three can be panels of their own.
+5. Four title-less `Box`es in a grid — Steam, VNDB, the Gauntlet and RetroAchievements
+   (`MAIN_PAGE_STEAM`, `MAIN_PAGE_VNDB`, `MAIN_PAGE_GAUNTLET`, `MAIN_PAGE_RETROACHIEVEMENTS`):
+   icon, eyebrow, title, one paragraph and a link. VNDB, the Gauntlet and RetroAchievements link to
+   `/games/genre/visual-novel`, `/gauntlet` and `/games?achievements=ra` (the catalogue filtered
+   to games with RA sets); the Steam call to action is always there —
+   `getProfileHref(userName, "settings")` for a signed-in user (where the account is connected),
+   and for a guest a `<button>` that calls `openAuthModal()`, because a guest has no settings tab
+   to send them to. All use the same `.feature__link` style, which resets the button's border,
+   background and font so the four links line up on one baseline. A title-less `Box` renders
+   without a head, which is why the four can be panels of their own.
 6. `Box` "Explore the cellar" — the genre tiles (a 3-column grid, each a link
    to `/games/genre/<toSlug>` with its count) and the featured platforms as cards under them (a
    5-column grid of the same tiles at 1.6:1, `/games/platform/<slug>`), both from `getCatalogue`.
@@ -113,11 +115,16 @@ All fetched in the route and passed as props; nothing is fetched on the client.
 
 ## Rules and gotchas
 
-- **The three feature panels need `height: 100%` on both the `Box` wrapper and its template.**
+- **The four feature panels need `height: 100%` on both the `Box` wrapper and its template.**
   `Box` ships `height: fit-content` on both elements, which beats the grid's stretch, so the
   panels ended at different heights and the Steam card's taller copy left the VNDB and Gauntlet
   links floating above their bottom edge. The `wrapperStyle`/`templateStyle` props are the
   supported way in; `.feature` already fills the template and puts its link on `margin-top: auto`.
+- **`.features` keeps four panels on one row only above `$screenGt` (1200px).** Below it the grid
+  is two columns and below `$screenMd` one, so the panels never wrap into a ragged 3 + 1 row and
+  the fourth card never shrinks under the width its copy needs. Each accent is a
+  `.feature_<name>` class setting `--feature-accent`; RetroAchievements is `--color-orange`, the
+  only warm hue left unused by Steam, VNDB and the Gauntlet.
 - **The cover sits 2px inside the tile, and that frame is the tile's own surface.** The link
   carries `overflow: clip`, `border-radius: var(--radius-x4)` and
   `background: var(--color-bg-tertiary)`; the `next/image` cover is `inset: 2px`,
@@ -155,7 +162,7 @@ All fetched in the route and passed as props; nothing is fetched on the client.
 - **Keep the page's content in the server HTML.** The calendar, rails and link lists render from
   props; do not move them behind a client-only flag or a DOM-measuring list.
 - **The `<h1>` is the banner title.** `docs/seo.md` lists it as the home page's single `h1`; the
-  section titles are `Box` titles (`h2`), and so are the three feature titles — the panel has no
+  section titles are `Box` titles (`h2`), and so are the four feature titles — the panel has no
   `Box` title above them.
 - Adult covers fail closed: on the server `useHideAdult()` is true, so adult covers are not in
   the HTML.

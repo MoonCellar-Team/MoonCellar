@@ -18,6 +18,7 @@ export const SITE_FOOTER_SOURCES: IFooterLink[] = [
   { name: "HowLongToBeat", href: "https://howlongtobeat.com" },
   { name: "VNDB", href: "https://vndb.org" },
   { name: "Steam", href: "https://store.steampowered.com" },
+  { name: "RetroAchievements", href: "https://retroachievements.org" },
 ];
 
 export const getSiteCopyright = () =>

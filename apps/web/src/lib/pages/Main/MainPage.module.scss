@@ -140,9 +140,13 @@
 
   .features {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--gap-x5);
     width: 100%;
+
+    @include mediaGt {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 
     @include mediaMd {
       grid-template-columns: minmax(0, 1fr);
@@ -168,6 +172,10 @@
 
     &_gauntlet {
       --feature-accent: var(--color-yellow);
+    }
+
+    &_ra {
+      --feature-accent: var(--color-orange);
     }
 
     &__icon {
