@@ -5,21 +5,6 @@ import { formatReleaseDate, isExactReleaseDay } from "./release-date.utils";
 const DAY_MS = 86_400_000;
 const WEEK_DAYS = 7;
 
-const MONTH_NAMES = [
-  "jan",
-  "feb",
-  "mar",
-  "apr",
-  "may",
-  "jun",
-  "jul",
-  "aug",
-  "sep",
-  "oct",
-  "nov",
-  "dec",
-];
-
 export const CALENDAR_WEEKDAYS = [
   "Mon",
   "Tue",
@@ -46,11 +31,6 @@ export interface ICalendarMonth {
   count: number;
 }
 
-export interface IUndatedRelease {
-  game: IGameResponse;
-  release: string | null;
-}
-
 export interface ICalendarToday {
   dateTime: string;
   label: string;
@@ -62,6 +42,7 @@ export interface ICalendarCell {
   key: string;
   dateTime?: string;
   dayNumber?: number;
+  weekday?: string;
   phase?: number;
   day?: ICalendarDay;
   isToday: boolean;
@@ -69,7 +50,7 @@ export interface ICalendarCell {
 
 export interface IReleaseCalendar {
   months: ICalendarMonth[];
-  undated: IUndatedRelease[];
+  days: ICalendarDay[];
   today: ICalendarToday;
   week: ICalendarDay[];
   total: number;
@@ -92,24 +73,6 @@ const toMonthKey = (ms: number) => {
     2,
     "0"
   )}`;
-};
-
-const getReleaseOrder = (release: string | null): number => {
-  if (!release) return Number.MAX_SAFE_INTEGER;
-
-  if (release.toLowerCase() === "tbd") return Number.MAX_SAFE_INTEGER - 1;
-
-  const year = Number(release.match(/\d{4}/)?.[0] ?? 0);
-  const quarter = release.match(/^Q([1-4])/);
-  const monthName = release.slice(0, 3).toLowerCase();
-  const monthIndex = MONTH_NAMES.indexOf(monthName);
-  const month = quarter
-    ? (Number(quarter[1]) - 1) * 3 + 1
-    : monthIndex >= 0
-      ? monthIndex + 1
-      : 13;
-
-  return year * 100 + month;
 };
 
 export const getMonthLabel = (monthKey: string): string => {
@@ -136,7 +99,6 @@ export const buildReleaseCalendar = (
 ): IReleaseCalendar => {
   const todayMs = startOfUtcDay(nowMs);
   const nights = new Map<number, IGameResponse[]>();
-  const undated: IUndatedRelease[] = [];
   let total = 0;
 
   for (const group of groups) {
@@ -146,7 +108,6 @@ export const buildReleaseCalendar = (
       const release = formatReleaseDate(game);
 
       if (!game.first_release || !isExactReleaseDay(release)) {
-        undated.push({ game, release });
         continue;
       }
 
@@ -179,12 +140,6 @@ export const buildReleaseCalendar = (
     });
   }
 
-  undated.sort(
-    (a, b) =>
-      getReleaseOrder(a.release) - getReleaseOrder(b.release) ||
-      a.game.name.localeCompare(b.game.name)
-  );
-
   const week = days.filter((day) => {
     const dayMs = Date.parse(day.dateTime);
     const diff = dayMs - todayMs;
@@ -199,7 +154,7 @@ export const buildReleaseCalendar = (
 
   return {
     months,
-    undated,
+    days,
     today: {
       dateTime: toDateTime(todayMs),
       label: formatUtc(todayMs, {
@@ -241,6 +196,7 @@ export const buildMonthCells = (
       key: dateTime,
       dateTime,
       dayNumber: day,
+      weekday: formatUtc(dayMs, { weekday: "short" }),
       phase: getMoonPhase(dayMs + DAY_MS / 2),
       day: entry,
       isToday: dateTime === today,

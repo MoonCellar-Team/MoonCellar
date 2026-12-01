@@ -1,18 +1,20 @@
 "use client";
 
-import { FC } from "react";
-import classNames from "classnames";
+import { FC, useState } from "react";
 import { IUpcomingReleaseGroup } from "@mooncellar/schemas";
-import { buildReleaseCalendar } from "@/src/lib/entities/game/model";
+import {
+  IReleaseCalendar,
+  buildReleaseCalendar,
+} from "@/src/lib/entities/game/model";
 import { BGImage } from "@/src/lib/shared/ui/BGImage";
 import { Box } from "@/src/lib/shared/ui/Box";
 import { Breadcrumbs } from "@/src/lib/shared/ui/Breadcrumbs";
 import { EmptyState } from "@/src/lib/shared/ui/EmptyState";
 import { SectionTitle } from "@/src/lib/shared/ui/SectionTitle";
+import { Tabs } from "@/src/lib/shared/ui/Tabs";
 import { CALENDAR_PATH } from "@/src/lib/shared/constants";
+import { CalendarDay } from "@/src/lib/widgets/calendar/CalendarDay";
 import { CalendarMonth } from "@/src/lib/widgets/calendar/CalendarMonth";
-import { CalendarTonight } from "@/src/lib/widgets/calendar/CalendarTonight";
-import { CalendarUndated } from "@/src/lib/widgets/calendar/CalendarUndated";
 import {
   CALENDAR_EMPTY_DESCRIPTION,
   CALENDAR_EMPTY_TITLE,
@@ -20,6 +22,19 @@ import {
   CALENDAR_PAGE_TITLE,
 } from "./ReleaseCalendarPage.constants";
 import styles from "./ReleaseCalendarPage.module.scss";
+
+const getDefaultMonthIndex = (calendar: IReleaseCalendar): number => {
+  const todayKey = calendar.today.dateTime.slice(0, 7);
+  const current = calendar.months.findIndex((month) => month.key === todayKey);
+
+  if (current >= 0) return current;
+
+  const upcoming = calendar.months.findIndex((month) => month.key > todayKey);
+
+  return upcoming >= 0 ? upcoming : 0;
+};
+
+const getShortMonth = (label: string): string => label.slice(0, 3);
 
 interface IReleaseCalendarPageProps {
   groups: IUpcomingReleaseGroup[];
@@ -31,8 +46,25 @@ export const ReleaseCalendarPage: FC<IReleaseCalendarPageProps> = ({
   now,
 }) => {
   const calendar = buildReleaseCalendar(groups, now);
-  const [first, ...rest] = calendar.months;
-  const currentMonth = calendar.today.dateTime.slice(0, 7);
+  const [monthIndex, setMonthIndex] = useState(() =>
+    getDefaultMonthIndex(calendar)
+  );
+  const [selectedDay, setSelectedDay] = useState(calendar.today.dateTime);
+  const month =
+    calendar.months[Math.min(monthIndex, calendar.months.length - 1)];
+
+  const selectMonth = (index: number) => {
+    const next = calendar.months[index];
+
+    if (!next) return;
+
+    setMonthIndex(index);
+    setSelectedDay((current) =>
+      next.days.some((day) => day.dateTime === current)
+        ? current
+        : next.days[0].dateTime
+    );
+  };
 
   return (
     <>
@@ -61,48 +93,44 @@ export const ReleaseCalendarPage: FC<IReleaseCalendarPageProps> = ({
                 <dt>With a date</dt>
                 <dd>{calendar.dated}</dd>
               </div>
-              <div className={styles.stat}>
-                <dt>No date yet</dt>
-                <dd>{calendar.undated.length}</dd>
-              </div>
             </dl>
           </div>
-          <nav className={styles.months} aria-label="Jump to a month">
-            {calendar.months.map((month) => (
-              <a
-                key={month.key}
-                href={`#month-${month.key}`}
-                className={classNames(
-                  styles.month,
-                  month.key === currentMonth && styles.month_current
-                )}
-              >
-                {month.label}
-                <span className={styles.month__count}>{month.count}</span>
-              </a>
-            ))}
-            {!!calendar.undated.length && (
-              <a href="#undated" className={styles.month}>
-                No date yet
-                <span className={styles.month__count}>
-                  {calendar.undated.length}
-                </span>
-              </a>
-            )}
-          </nav>
         </Box>
 
-        {first ? (
+        {month ? (
           <div className={styles.pair}>
-            <Box
-              id={`month-${first.key}`}
-              title={first.label}
-              titleCount={first.count}
-            >
-              <CalendarMonth month={first} today={calendar.today.dateTime} />
+            <Box title={month.label} titleCount={month.count}>
+              <div className={styles.months}>
+                <Tabs
+                  theme="segmented"
+                  ariaLabel="Choose a month"
+                  isFit
+                  isWrap
+                  mobileMenuTitle="Month"
+                  contents={calendar.months.map((item, index) => ({
+                    tabName: getShortMonth(item.label),
+                    count: item.count,
+                    ariaLabel: `${item.label}, ${item.count} releases`,
+                    onTabClick: () => selectMonth(index),
+                  }))}
+                  defaultTabIndex={monthIndex}
+                  isUseDefaultIndex
+                />
+              </div>
+              <CalendarMonth
+                month={month}
+                today={calendar.today.dateTime}
+                selected={selectedDay}
+                onSelectDay={setSelectedDay}
+              />
             </Box>
-            <Box title="Tonight">
-              <CalendarTonight today={calendar.today} week={calendar.week} />
+            <Box title="On this day">
+              <CalendarDay
+                days={calendar.days}
+                selected={selectedDay}
+                week={calendar.week}
+                onSelectDay={setSelectedDay}
+              />
             </Box>
           </div>
         ) : (
@@ -111,27 +139,6 @@ export const ReleaseCalendarPage: FC<IReleaseCalendarPageProps> = ({
               title={CALENDAR_EMPTY_TITLE}
               description={CALENDAR_EMPTY_DESCRIPTION}
             />
-          </Box>
-        )}
-
-        {rest.map((month) => (
-          <Box
-            key={month.key}
-            id={`month-${month.key}`}
-            title={month.label}
-            titleCount={month.count}
-          >
-            <CalendarMonth month={month} today={calendar.today.dateTime} />
-          </Box>
-        ))}
-
-        {!!calendar.undated.length && (
-          <Box
-            id="undated"
-            title="No date yet"
-            titleCount={calendar.undated.length}
-          >
-            <CalendarUndated releases={calendar.undated} />
           </Box>
         )}
       </div>

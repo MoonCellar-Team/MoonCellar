@@ -1,16 +1,16 @@
 # ReleaseCalendarPage
 
-The release calendar: every upcoming game the catalogue can put on a day, one panel per month
-with a real month grid and the day's releases listed under it, an undated band for the games the
-catalogue only knows a quarter for, and a "Tonight" panel with the next week beside the first
-month. Public, and an entry point for "what comes out this month" searches.
+The release calendar: every upcoming game the catalogue can put on a day, one month at a time.
+A segmented switcher above the grid changes the month, the grid shows the month's days, and the
+panel beside it lists the games of the selected day — today on load, any day after a click. Public,
+and an entry point for "what comes out this month" searches.
 
 ## Routes
 
 - `/calendar` — `src/app/calendar/page.tsx`.
-- `export const dynamic = "force-dynamic"`: the moon phases, "Tonight" and the month chips count
-  from the request time (`now`), passed to the page from the route with `new Date().getTime()`.
-  Rendering it statically would freeze tonight at build time.
+- `export const dynamic = "force-dynamic"`: the moon phases, the selected day, the month on load
+  and "This week" all count from the request time (`now`), passed from the route with
+  `new Date().getTime()`. Rendering it statically would freeze today at build time.
 - Static metadata: `title: "Release calendar"` (the root layout's `%s | MoonCellar` template
   applies), `CALENDAR_PAGE_META_DESCRIPTION`, `CALENDAR_PAGE_META_KEYWORDS`, canonical
   `/calendar`; the route adds breadcrumb JSON-LD. `CALENDAR_PAGE_TITLE` is also the breadcrumb and
@@ -30,21 +30,26 @@ Fetched in the route and passed as props; nothing is fetched on the client.
   for a year (Prince of Persia: The Sands of Time Remake). A global filter on the API is
   `status: { $ne: "Cancelled" }` in `getUpcomingReleases`, which the home "What's rising" rail
   shares.
-- No URL state: the month chips are in-page anchors, so a shared link always opens the whole
-  page.
+- **Games the catalogue only knows a quarter for are not on this page at all.** A quarter, a month
+  or a year is not a day, and a calendar cannot place it; the page is the dated calendar only, and
+  the lede offers no undated list. The two header figures still count them ("Upcoming" is every
+  game the API returned, "With a date" is the ones on the grid).
+- No URL state: the month switcher and the selected day are component state, so a shared link
+  always opens today's month with today selected.
 
 ## Composition
 
 1. `BGImage`.
-2. `Box` header — `Breadcrumbs`, `SectionTitle as="h1" variant="display"`, the lede, a `dl` of the
-   three figures (upcoming, with a date, no date yet) and the month chips.
-3. The first month and "Tonight" in one row: a `2fr/1fr` grid that collapses to one column below
-   1024px. The month panel is `widgets/calendar/CalendarMonth`, the aside is
-   `CalendarTonight` (the phase of tonight's moon, the games released that night, then the dated
-   releases of the next seven days as links into their day rows).
-4. One `Box` per remaining month, full width, each `CalendarMonth`.
-5. `Box` "No date yet" — `CalendarUndated`, each game with its own label ("Q4 2026", "Aug 2027")
-   and a link to the game.
+2. `Box` header — `Breadcrumbs`, `SectionTitle as="h1" variant="display"`, the lede, and a `dl` of
+   the two figures (upcoming, with a date).
+3. A `2fr/1fr` grid that collapses to one column below 1024px:
+   - the month `Box` — its title is the month and its count, and inside it the `Tabs` month
+     switcher (`theme="segmented"`, `isFit isWrap`, `mobileMenuTitle="Month"`) above
+     `widgets/calendar/CalendarMonth`;
+   - the "On this day" `Box` — `widgets/calendar/CalendarDay`: the selected day's date, its moon,
+     its games, then "This week", the dated releases of the next seven days as buttons that select
+     their day.
+4. `EmptyState` in a `Box` when the API returns no game with a date.
 
 ## The model
 
@@ -53,28 +58,33 @@ Fetched in the route and passed as props; nothing is fetched on the client.
   `entities/game/model` with `buildMonthCells`, `getMonthLabel` and `CALENDAR_WEEKDAYS`.
 - **A release is a day only when its label is an exact day.** It asks `formatReleaseDate` +
   `isExactReleaseDay`, the pair the home rail already uses; a quarter-only `first_release` is a
-  placeholder, so those games go to the undated band instead of a day.
+  placeholder and is dropped from the calendar.
 - A date in the past of the current quarter is clamped to today: the API only sends future
   first releases, but a game released at midnight today is behind `now` and is still "out today".
-  It shows in both the month grid and "Tonight" on purpose — the grid is the month, the aside is
-  the evening.
 - Everything time-dependent derives from the `now` prop, never from `Date.now()` in render, or the
-  server render and hydration disagree on tonight's moon and the week.
+  server render and hydration disagree on today's moon and "This week".
 
 ## Rules and gotchas
 
 - **The page is a client component because `Box` is one.** `Box`, `BGImage` and `SectionTitle`
   carry no `"use client"` and are client-only; importing them from the route would fail at
-  runtime. Content is still server-rendered — the grid, the names and the links are in the HTML —
-  because nothing here is gated on client state.
-- **The names live in the day list under each grid, not in the cells.** A 7-column grid has room
-  for three 17px covers and a count per day; the cell links to the day's row (`#day-YYYY-MM-DD`)
-  where every game, its genre and its cover are readable and in the HTML.
-- **The cell cover is decorative, the day link carries the meaning.** The grid anchor is labelled
-  "Wed, 3: 4 releases" so the calendar is usable with a screen reader, and its covers are `alt=""`.
-- **Month panels carry the anchor id (`#month-YYYY-MM`) and the day rows carry
-  `#day-YYYY-MM-DD`;** `.container > *` restates `scroll-margin-top` so the sticky header does not
-  cover the target after a chip or cell jump.
-- `Image` sizes are literal (`17×23` in a cell, `34×44` in the day list, `68×92` in "Tonight")
-  because every one of them is a fixed-size tile; a `fill` image inside the grid would need a
-  positioned parent per cell for no gain.
+  runtime. Content is still server-rendered — the grid, every day's panel and the names are in the
+  HTML, `hidden` only through the `hidden` attribute.
+- **Every dated day keeps its panel in the DOM, and only the selected one is visible.** The `hidden`
+  attribute, not a conditional render, is what keeps every game name, genre and link in the server
+  HTML while one panel is on screen; replacing it with `selected && <section>` would drop three
+  quarters of the names from the page.
+- **The grid cells are buttons, not links.** A cell selects a day (`aria-pressed`), it does not
+  navigate; its covers are decorative and its `aria-label` reads "Thu, 3: 5 releases", built from
+  the cell's own weekday, because a day without releases has no `ICalendarDay` to take one from.
+- **Today is dashed, the selected day is ringed.** Both classes can land on the same cell; the
+  selected rule wins, and the dashed border is the only "today" marker, so the two states never
+  look alike.
+- **The month switcher is the shared `Tabs`, never a row of buttons.** It is an uncontrolled
+  switcher: `onTabClick` writes the page's `monthIndex`, and `defaultTabIndex` + `isUseDefaultIndex`
+  feed the selection back into the row. Switching a month selects that month's first dated day
+  unless the selected day is already in it, so the day panel never shows a day from another month
+  after a switch.
+- `Image` sizes are literal (`17×23` in a cell, `34×44` in the day panel) because every one of them
+  is a fixed-size tile; a `fill` image inside the grid would need a positioned parent per cell for
+  no gain.

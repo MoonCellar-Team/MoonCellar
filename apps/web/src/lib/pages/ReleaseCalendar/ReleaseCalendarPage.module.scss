@@ -60,38 +60,7 @@
 }
 
 .months {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--gap-x2);
-}
-
-.month {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--gap-x2);
-  padding: var(--padding-x1) var(--padding-x3);
-  border: 1px solid var(--color-border-primary);
-  border-radius: var(--radius-x8);
-  font-size: 12px;
-  color: var(--color-text-secondary);
-  transition:
-    border-color var(--duration-fast) var(--easing-out),
-    color var(--duration-fast) var(--easing-out);
-
-  &:hover {
-    border-color: var(--color-border-secondary);
-    color: var(--color-text-primary);
-  }
-
-  &_current {
-    border-color: var(--color-bg-accent);
-    color: var(--color-text-primary);
-  }
-
-  &__count {
-    font-size: 11px;
-    color: var(--color-text-muted);
-  }
+  width: 100%;
 }
 
 .pair {

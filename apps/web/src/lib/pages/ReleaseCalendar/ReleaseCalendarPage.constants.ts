@@ -1,10 +1,10 @@
 export const CALENDAR_PAGE_TITLE = "Release calendar";
 
 export const CALENDAR_PAGE_LEDE =
-  "Every dated release in the catalogue's next four quarters, month by month — and the games the catalogue cannot put on a day yet. The moon above each date is the one that rises that night.";
+  "Every upcoming game with a known release date, month by month. Pick a day to see what comes out on it — the moon above each date is the one that rises that night.";
 
 export const CALENDAR_PAGE_META_DESCRIPTION =
-  "The MoonCellar release calendar: every upcoming game with a known release date, month by month, with the games that only have a quarter yet listed beside them.";
+  "The MoonCellar release calendar: every upcoming game with a known release date, month by month. Pick a day to see what comes out on it and which moon rises that night.";
 
 export const CALENDAR_PAGE_META_KEYWORDS = [
   "game release calendar",

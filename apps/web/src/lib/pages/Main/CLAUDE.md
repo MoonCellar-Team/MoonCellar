@@ -55,7 +55,7 @@ All fetched in the route and passed as props; nothing is fetched on the client.
    at zero is dropped), and a stack of the first three top-rated covers (cover skipped for adult
    games when `useHideAdult()` is true). The panel carries the violet glow; its `dl` groups put the
    value first with `column-reverse`, because a `dd` must follow its `dt` in the markup.
-3. `Box` "What's rising" with the game count and a `titleAction` link to `/calendar` — 
+3. `Box` "What's rising" with the game count and a `titleAction` link to `/calendar` —
    `widgets/main/ReleaseCalendar` (if any upcoming games). The rail is the home page's window on
    the calendar page (`pages/ReleaseCalendar`); its heading counts the same games, and the link is
    the only way the page is reached from the home page.
@@ -104,9 +104,11 @@ All fetched in the route and passed as props; nothing is fetched on the client.
   countdown, "Tonight" and the moon phases would otherwise differ between the server render and
   hydration.
 - **The rail is a preview, not the calendar.** It keeps one horizontal strip and its "Tonight"
-  stop; the month grids, the day lists and the undated band live on `/calendar`
+  stop; the month grid and the selected day's games live on `/calendar`
   (`pages/ReleaseCalendar`). A game that the API ranks below `UPCOMING_RELEASES_PER_QUARTER` is
-  missing from both, and a `Cancelled` game is excluded from both by the same API `$match`.
+  missing from both, a `Cancelled` game is excluded from both by the same API `$match`, and a
+  game the catalogue only knows a quarter for appears here as an undated stop but not on the
+  calendar page, which places only exact days.
 
 ## Rules and gotchas
 
