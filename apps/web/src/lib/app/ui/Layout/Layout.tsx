@@ -28,7 +28,6 @@ import { ErrorHandler } from "@/src/lib/shared/ui/ErrorHandler";
 import classNames from "classnames";
 import { usePathname, useSelectedLayoutSegment } from "next/navigation";
 import { useAuthStore } from "@/src/lib/shared/store/auth.store";
-import { useGameFiltersQuery } from "@/src/lib/entities/game/api/game.queries";
 import {
   PAGE_SCROLL_ID,
   scrollPageToTop,
@@ -57,21 +56,7 @@ const hasBottomBar = (pathname: string) =>
   BOTTOM_BAR_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 
 const SiteLayout: FC<ILayoutProps> = ({ children, className }) => {
-  const {
-    setGenres,
-    setGameModes,
-    setSystems,
-    setThemes,
-    setGameTypes,
-    setCompanies,
-    setKeywords,
-    setFranchises,
-    setGameEngines,
-    setPlayerPerspectives,
-    setLanguages,
-    setStatuses,
-    setAgeRatings,
-  } = useCommonStore();
+  const setSystems = useCommonStore((state) => state.setSystems);
   const { ref } = useResizeDetector({
     refreshMode: "debounce",
     refreshRate: 200,
@@ -102,40 +87,7 @@ const SiteLayout: FC<ILayoutProps> = ({ children, className }) => {
     }
   }, [pathname, profile?._id]);
 
-  const { data: filters } = useGameFiltersQuery();
   const { data: platforms } = usePlatformsQuery();
-
-  useEffect(() => {
-    if (!filters) return;
-
-    setGenres(filters.genres ?? []);
-    setGameModes(filters.modes ?? []);
-    setThemes(filters.themes ?? []);
-    setGameTypes(filters.type ?? []);
-    setCompanies(filters.companies ?? []);
-    setKeywords(filters.keywords ?? []);
-    setFranchises(filters.franchises ?? []);
-    setGameEngines(filters.game_engines ?? []);
-    setPlayerPerspectives(filters.player_perspectives ?? []);
-    setLanguages(filters.languages ?? []);
-    setStatuses(filters.status ?? []);
-    setAgeRatings(filters.ageRatings ?? []);
-  }, [
-    setGenres,
-    setGameModes,
-    setSystems,
-    setThemes,
-    setGameTypes,
-    setCompanies,
-    setKeywords,
-    setFranchises,
-    setGameEngines,
-    setPlayerPerspectives,
-    setLanguages,
-    setStatuses,
-    setAgeRatings,
-    filters,
-  ]);
 
   useEffect(() => {
     if (!platforms) return;

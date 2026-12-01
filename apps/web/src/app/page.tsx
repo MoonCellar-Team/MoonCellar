@@ -11,6 +11,7 @@ import { getGenreTopGames } from "@/src/lib/shared/utils/genre-hub.utils";
 import { toSlug } from "@/src/lib/shared/utils/slug.utils";
 import { Metadata } from "next";
 import {
+  MAIN_PAGE_CALENDAR_MONTHS,
   MAIN_PAGE_DESCRIPTION,
   MAIN_PAGE_META_TITLE,
 } from "@/src/lib/pages/Main/MainPage.constants";
@@ -151,7 +152,7 @@ async function getGames(): Promise<{
         return [] as IGameResponse[];
       }),
     gamesApi
-      .getUpcomingReleases()
+      .getUpcomingReleases({ months: MAIN_PAGE_CALENDAR_MONTHS })
       .then((res) => res.data)
       .catch((error) => {
         console.error("Failed to load upcoming releases:", error);

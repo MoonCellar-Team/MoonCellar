@@ -21,6 +21,7 @@ import { ITabContent } from "@/src/lib/shared/types/tabs.type";
 import { useAuthStore } from "@/src/lib/shared/store/auth.store";
 import { useMinimumLoading } from "@/src/lib/shared/hooks/useMinimumLoading";
 import { useUserFiltersQuery } from "@/src/lib/entities/user/api/user.queries";
+import { useGameFiltersQuery } from "@/src/lib/entities/game/api/game.queries";
 import { useRemoveUserFilterMutation } from "@/src/lib/entities/user/api/user.mutations";
 import { modal } from "@/src/lib/shared/ui/Modal";
 import { SaveFilterForm } from "@/src/lib/features/filters/ui/SaveFilterForm";
@@ -94,6 +95,27 @@ export const Filters: FC<{
     statuses,
     ageRatings,
   } = useCommonStore();
+  const { data: filterVocabulary } = useGameFiltersQuery();
+
+  useEffect(() => {
+    if (!filterVocabulary) return;
+
+    useCommonStore.setState({
+      genres: filterVocabulary.genres ?? [],
+      gameModes: filterVocabulary.modes ?? [],
+      themes: filterVocabulary.themes ?? [],
+      gameTypes: filterVocabulary.type ?? [],
+      companies: filterVocabulary.companies ?? [],
+      keywords: filterVocabulary.keywords ?? [],
+      franchises: filterVocabulary.franchises ?? [],
+      gameEngines: filterVocabulary.game_engines ?? [],
+      playerPerspectives: filterVocabulary.player_perspectives ?? [],
+      languages: filterVocabulary.languages ?? [],
+      statuses: filterVocabulary.status ?? [],
+      ageRatings: filterVocabulary.ageRatings ?? [],
+    });
+  }, [filterVocabulary]);
+
   const { isLoading, isPlatformsLoading } = useStatesStore();
   const isSavedFiltersLoaderShown = useMinimumLoading(!savedFilters);
   const { isExcludeHistory, setExcludeHistory } = useFiltersStore();

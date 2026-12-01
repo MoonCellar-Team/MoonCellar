@@ -26,12 +26,14 @@ Fetched in the route and passed as props; nothing is fetched on the client.
   `GET /games/upcoming?perQuarter=120&includeCancelled=true`, all four quarters in one response,
   `.catch` logs and returns `[]`.
 - **The page asks for more than the home rail and for the cancelled games.** The endpoint defaults
-  stay the home rail's: 40 most anticipated games per quarter (`UPCOMING_RELEASES_PER_QUARTER`)
-  with `status: { $ne: "Cancelled" }`, and the rail's payload therefore does not change.
-  `CALENDAR_RELEASES_PER_QUARTER` (120) and `includeCancelled` are per-request options, clamped by
-  the API (`MAX_UPCOMING_RELEASES_PER_QUARTER`, 200); a quarter is still ranked by IGDB hype and
-  cut there, so the calendar gets the same games in a wider slice, not every release of the
-  quarter. Games without a cover are dropped by the API for everyone.
+  stay the shared baseline: 40 most anticipated games per quarter (`UPCOMING_RELEASES_PER_QUARTER`)
+  with `status: { $ne: "Cancelled" }`, no month window. `CALENDAR_RELEASES_PER_QUARTER` (120),
+  `includeCancelled` and `months` are per-request options, clamped by the API
+  (`MAX_UPCOMING_RELEASES_PER_QUARTER`, 200); a quarter is still ranked by IGDB hype and cut
+  there, so the calendar gets the same games in a wider slice, not every release of the quarter.
+  Games without a cover are dropped by the API for everyone. The home rail is the one that asks
+  for less than the default window — it sends `months: MAIN_PAGE_CALENDAR_MONTHS` (four), so the
+  landing page previews a quarter, not a year.
 - **Cancelled games are collected, not placed on a day.** They keep a future `first_release`, so a
   cancelled title would sit on the calendar for a year (Prince of Persia: The Sands of Time
   Remake); the page shows them in their own block under the day panel instead.

@@ -698,6 +698,20 @@ d)`), never `new Date("2026-09-20")` — the latter is parsed as UTC midnight an
 
 ## Filters
 
+- **`Filters` loads the filter vocabulary itself; the site `Layout` must not.** The vocabulary is
+  one JSON object (`GET /file/?key=filters&bucketName=mooncellar-common`, 1.9 MB uncompressed —
+  every genre, keyword, company and engine the catalogue knows) that `useGameFiltersQuery` reads
+  and `Filters` spreads into `useCommonStore` on mount. `Layout` used to do it for every page, so a
+  visitor who never opened the filter menu still paid for the largest object the site reads on
+  first paint. The query keeps `gcTime: Infinity` but revalidates after ten minutes
+  (`GAME_FILTERS_STALE_MS`), so a second `Filters` in the same session (the catalogue, a hub,
+  `/lists` with `Manage`) reuses the one request without holding a stale vocabulary until reload,
+  and the API answers it with `Cache-Control: public, max-age=600,
+  stale-while-revalidate=86400` — the browser replays it from disk and revalidates in the
+  background (`304`, the response carries no body), because the vocabulary only changes when an
+  admin re-parses the shared fields and there is no signal to push to open tabs. `Layout` still
+  fills `systems` from
+  `usePlatformsQuery`, which cards and game facts read everywhere — that one stays.
 - **The chip row that shows which filters are applied is the shared `AppliedFilters`
   (`shared/ui/AppliedFilters`); each page derives its own chips.** It renders nothing when the
   list is empty, so a page can mount it unconditionally. `/games` binds through
