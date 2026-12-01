@@ -43,6 +43,7 @@ import {
   GetGamesDto,
   GetGamesResponseDto,
   GetGameSlugsDto,
+  GetUpcomingReleasesDto,
   GetGameSlugsResponseDto,
   GetRandomGameSlugResponseDto,
   GetRelatedGamesResponseDto,
@@ -221,8 +222,18 @@ export class GamesController {
       },
     },
   })
-  async getUpcomingReleases() {
-    return this.games.getUpcomingReleases();
+  @ApiQuery({
+    name: "perQuarter",
+    required: false,
+    description: "Most anticipated games to keep in each quarter",
+  })
+  @ApiQuery({
+    name: "includeCancelled",
+    required: false,
+    description: "Keep cancelled games in their quarters",
+  })
+  async getUpcomingReleases(@Query() dto: GetUpcomingReleasesDto) {
+    return this.games.getUpcomingReleases(dto.perQuarter, dto.includeCancelled);
   }
 
   @Get("/slugs")

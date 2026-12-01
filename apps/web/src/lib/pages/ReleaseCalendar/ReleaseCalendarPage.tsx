@@ -13,9 +13,11 @@ import { EmptyState } from "@/src/lib/shared/ui/EmptyState";
 import { SectionTitle } from "@/src/lib/shared/ui/SectionTitle";
 import { Tabs } from "@/src/lib/shared/ui/Tabs";
 import { CALENDAR_PATH } from "@/src/lib/shared/constants";
+import { CalendarCancelled } from "@/src/lib/widgets/calendar/CalendarCancelled";
 import { CalendarDay } from "@/src/lib/widgets/calendar/CalendarDay";
 import { CalendarMonth } from "@/src/lib/widgets/calendar/CalendarMonth";
 import {
+  CALENDAR_CANCELLED_TITLE,
   CALENDAR_EMPTY_DESCRIPTION,
   CALENDAR_EMPTY_TITLE,
   CALENDAR_PAGE_LEDE,
@@ -87,10 +89,6 @@ export const ReleaseCalendarPage: FC<IReleaseCalendarPageProps> = ({
             <dl className={styles.stats}>
               <div className={styles.stat}>
                 <dt>Upcoming</dt>
-                <dd>{calendar.total}</dd>
-              </div>
-              <div className={styles.stat}>
-                <dt>With a date</dt>
                 <dd>{calendar.dated}</dd>
               </div>
             </dl>
@@ -131,6 +129,14 @@ export const ReleaseCalendarPage: FC<IReleaseCalendarPageProps> = ({
                 onSelectDay={setSelectedDay}
               />
             </Box>
+            {!!calendar.cancelled.length && (
+              <Box
+                title={CALENDAR_CANCELLED_TITLE}
+                titleCount={calendar.cancelled.length}
+              >
+                <CalendarCancelled items={calendar.cancelled} />
+              </Box>
+            )}
           </>
         ) : (
           <Box>

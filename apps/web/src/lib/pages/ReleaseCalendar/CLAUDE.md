@@ -22,26 +22,31 @@ under the calendar. Public, and an entry point for "what comes out this month" s
 
 Fetched in the route and passed as props; nothing is fetched on the client.
 
-- `gamesApi.getUpcomingReleases()` — `GET /games/upcoming`, all four quarters in one response,
+- `gamesApi.getUpcomingReleases({ perQuarter: 120, includeCancelled: true })` —
+  `GET /games/upcoming?perQuarter=120&includeCancelled=true`, all four quarters in one response,
   `.catch` logs and returns `[]`.
-- The API sends the **40 most anticipated games per quarter** (`UPCOMING_RELEASES_PER_QUARTER`),
-  not every release of that quarter, and drops games without a cover. It also drops `Cancelled`
-  games: a cancelled title keeps a future `first_release` and would otherwise sit on the calendar
-  for a year (Prince of Persia: The Sands of Time Remake). A global filter on the API is
-  `status: { $ne: "Cancelled" }` in `getUpcomingReleases`, which the home "What's rising" rail
-  shares.
+- **The page asks for more than the home rail and for the cancelled games.** The endpoint defaults
+  stay the home rail's: 40 most anticipated games per quarter (`UPCOMING_RELEASES_PER_QUARTER`)
+  with `status: { $ne: "Cancelled" }`, and the rail's payload therefore does not change.
+  `CALENDAR_RELEASES_PER_QUARTER` (120) and `includeCancelled` are per-request options, clamped by
+  the API (`MAX_UPCOMING_RELEASES_PER_QUARTER`, 200); a quarter is still ranked by IGDB hype and
+  cut there, so the calendar gets the same games in a wider slice, not every release of the
+  quarter. Games without a cover are dropped by the API for everyone.
+- **Cancelled games are collected, not placed on a day.** They keep a future `first_release`, so a
+  cancelled title would sit on the calendar for a year (Prince of Persia: The Sands of Time
+  Remake); the page shows them in their own block under the day panel instead.
 - **Games the catalogue only knows a quarter for are not on this page at all.** A quarter, a month
   or a year is not a day, and a calendar cannot place it; the page is the dated calendar only, and
-  the lede offers no undated list. The two header figures still count them ("Upcoming" is every
-  game the API returned, "With a date" is the ones on the grid).
+  the lede offers no undated list. The header's one figure is the games on the grid, so the count
+  and what the page shows cannot drift apart.
 - No URL state: the month switcher and the selected day are component state, so a shared link
   always opens today's month with today selected.
 
 ## Composition
 
 1. `BGImage`.
-2. `Box` header — `Breadcrumbs`, `SectionTitle as="h1" variant="display"`, the lede, and a `dl` of
-   the two figures (upcoming, with a date).
+2. `Box` header — `Breadcrumbs`, `SectionTitle as="h1" variant="display"`, the lede, and a `dl`
+   with one figure: the dated games on the grid.
 3. The month `Box`, full width — its title is the month and its count, and inside it the `Tabs`
    month switcher (`theme="segmented"`, `isFit isWrap`, `mobileMenuTitle="Month"`, centred above
    the grid) above `widgets/calendar/CalendarMonth`.
@@ -49,7 +54,10 @@ Fetched in the route and passed as props; nothing is fetched on the client.
    its moon, and its games in the same auto-fill grid the Games page uses
    (`repeat(auto-fill, minmax(var(--games-card-min-width), 1fr))`, two columns on a phone) of the
    shared `GameCard`, with the name under each card.
-5. `EmptyState` in a `Box` when the API returns no game with a date.
+5. The cancelled `Box` under the day panel — `CalendarCancelled`: one `GameCard` with the name, a
+   `Cancelled` tag and the game's release label, in the same auto-fill grid. Rendered only when
+   the response carries a cancelled game.
+6. `EmptyState` in a `Box` when the API returns no game with a date.
 
 ## The model
 

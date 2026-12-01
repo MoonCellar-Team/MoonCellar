@@ -106,9 +106,10 @@ All fetched in the route and passed as props; nothing is fetched on the client.
 - **The rail is a preview, not the calendar.** It keeps one horizontal strip and its "Tonight"
   stop; the month grid and the selected day's games live on `/calendar`
   (`pages/ReleaseCalendar`). A game that the API ranks below `UPCOMING_RELEASES_PER_QUARTER` is
-  missing from both, a `Cancelled` game is excluded from both by the same API `$match`, and a
-  game the catalogue only knows a quarter for appears here as an undated stop but not on the
-  calendar page, which places only exact days.
+  missing from both, a `Cancelled` game never appears here (the default `$match` drops it) and
+  appears on `/calendar` only in its own "Cancelled" block, and a game the catalogue only knows a
+  quarter for appears here as an undated stop but not on the calendar page, which places only
+  exact days.
 
 ## Rules and gotchas
 

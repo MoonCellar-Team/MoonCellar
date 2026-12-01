@@ -5,6 +5,7 @@ import {
   CALENDAR_PAGE_META_DESCRIPTION,
   CALENDAR_PAGE_META_KEYWORDS,
   CALENDAR_PAGE_TITLE,
+  CALENDAR_RELEASES_PER_QUARTER,
 } from "@/src/lib/pages/ReleaseCalendar/ReleaseCalendarPage.constants";
 import { gamesApi } from "@/src/lib/shared/api";
 import { JsonLd } from "@/src/lib/shared/ui/JsonLd";
@@ -23,7 +24,10 @@ export const metadata: Metadata = {
 
 const ReleaseCalendarPageRoute = async () => {
   const groups = await gamesApi
-    .getUpcomingReleases()
+    .getUpcomingReleases({
+      perQuarter: CALENDAR_RELEASES_PER_QUARTER,
+      includeCancelled: true,
+    })
     .then(({ data }) => data)
     .catch((error: unknown) => {
       console.error("Failed to load upcoming releases:", error);

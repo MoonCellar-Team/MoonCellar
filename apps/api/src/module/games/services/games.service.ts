@@ -99,6 +99,7 @@ const SORT_FIELD_MAP: Record<string, string> = {
 };
 
 const UPCOMING_RELEASES_PER_QUARTER = 40;
+const MAX_UPCOMING_RELEASES_PER_QUARTER = 200;
 const UPCOMING_RELEASES_QUARTERS = 4;
 
 const COMBINED_RATING_FIELD = "_combinedRating";
@@ -1001,16 +1002,23 @@ export class GamesService implements OnModuleInit {
     }
   }
 
-  async getUpcomingReleases() {
+  async getUpcomingReleases(
+    perQuarter: number = UPCOMING_RELEASES_PER_QUARTER,
+    includeCancelled = false
+  ) {
     try {
       const nowSeconds = Math.floor(Date.now() / 1000);
+      const limit = Math.min(
+        Math.max(perQuarter, 1),
+        MAX_UPCOMING_RELEASES_PER_QUARTER
+      );
 
       const groups = await this.Games.aggregate([
         {
           $match: {
             first_release: { $gt: nowSeconds },
             cover: { $ne: null },
-            status: { $ne: "Cancelled" },
+            ...(includeCancelled ? {} : { status: { $ne: "Cancelled" } }),
           },
         },
         { $sort: { "igdb.hypes": -1, first_release: 1 } },
@@ -1054,7 +1062,7 @@ export class GamesService implements OnModuleInit {
             },
             games: {
               $map: {
-                input: { $slice: ["$games", UPCOMING_RELEASES_PER_QUARTER] },
+                input: { $slice: ["$games", limit] },
                 as: "game",
                 in: {
                   $unsetField: {

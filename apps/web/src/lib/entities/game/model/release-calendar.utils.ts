@@ -37,6 +37,11 @@ export interface ICalendarToday {
   games: IGameResponse[];
 }
 
+export interface ICalendarCancelled {
+  game: IGameResponse;
+  release: string | null;
+}
+
 export interface ICalendarCell {
   key: string;
   dateTime?: string;
@@ -53,6 +58,7 @@ export interface IReleaseCalendar {
   today: ICalendarToday;
   total: number;
   dated: number;
+  cancelled: ICalendarCancelled[];
   from: string;
   to: string;
 }
@@ -97,6 +103,7 @@ export const buildReleaseCalendar = (
 ): IReleaseCalendar => {
   const todayMs = startOfUtcDay(nowMs);
   const nights = new Map<number, IGameResponse[]>();
+  const cancelled: ICalendarCancelled[] = [];
   let total = 0;
 
   for (const group of groups) {
@@ -104,6 +111,11 @@ export const buildReleaseCalendar = (
       total += 1;
 
       const release = formatReleaseDate(game);
+
+      if (game.status === "Cancelled") {
+        cancelled.push({ game, release });
+        continue;
+      }
 
       if (!game.first_release || !isExactReleaseDay(release)) {
         continue;
@@ -138,6 +150,12 @@ export const buildReleaseCalendar = (
     });
   }
 
+  cancelled.sort(
+    (a, b) =>
+      (a.game.first_release ?? 0) - (b.game.first_release ?? 0) ||
+      a.game.name.localeCompare(b.game.name)
+  );
+
   const dated = days.reduce((sum, day) => sum + day.games.length, 0);
   const lastDayMs = days.length
     ? Date.parse(days[days.length - 1].dateTime)
@@ -158,6 +176,7 @@ export const buildReleaseCalendar = (
     },
     total,
     dated,
+    cancelled,
     from: toDateTime(todayMs),
     to: toDateTime(lastDayMs),
   };

@@ -13,6 +13,7 @@ import {
   GetGamesRequestSchema,
   GetGameSlugsRequestSchema,
   GetGameSlugsResponseSchema,
+  GetUpcomingReleasesRequestSchema,
   GetRandomGameSlugResponseSchema,
   GetRelatedGamesResponseSchema,
   UpdateGameRequestSchema,
@@ -24,6 +25,9 @@ export class GetGameBySlugDto extends createZodDto(GetGameBySlugSchema) {}
 export class GetGamesByIdsDto extends createZodDto(GetGamesByIdsSchema) {}
 export class GetGamesDto extends createZodDto(GetGamesRequestSchema) {}
 export class GetGameSlugsDto extends createZodDto(GetGameSlugsRequestSchema) {}
+export class GetUpcomingReleasesDto extends createZodDto(
+  GetUpcomingReleasesRequestSchema
+) {}
 export class AddGameDto extends createZodDto(AddGameRequestSchema) {}
 
 export class PossibleDuplicatesResponseDto extends createZodDto(
