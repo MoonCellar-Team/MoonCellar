@@ -91,6 +91,10 @@ export const ReleaseCalendarPage: FC<IReleaseCalendarPageProps> = ({
                 <dt>Upcoming</dt>
                 <dd>{calendar.dated}</dd>
               </div>
+              <div className={styles.stat}>
+                <dt>Cancelled</dt>
+                <dd>{calendar.cancelled.length}</dd>
+              </div>
             </dl>
           </div>
         </Box>
