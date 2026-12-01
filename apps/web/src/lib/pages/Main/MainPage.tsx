@@ -16,13 +16,19 @@ import { openAuthModal } from "@/src/lib/shared/ui/AuthModal";
 import { Box } from "@/src/lib/shared/ui/Box";
 import { BGImage } from "@/src/lib/shared/ui/BGImage";
 import { SectionTitle } from "@/src/lib/shared/ui/SectionTitle";
-import { SvgBook, SvgGauntlet, SvgSteam } from "@/src/lib/shared/ui/svg";
+import {
+  SvgBook,
+  SvgGauntlet,
+  SvgRetroAchievements,
+  SvgSteam,
+} from "@/src/lib/shared/ui/svg";
 import {
   MAIN_PAGE_CALENDAR_TITLE,
   MAIN_PAGE_CELLAR_TITLE,
   MAIN_PAGE_DESCRIPTION,
   MAIN_PAGE_EYEBROW,
   MAIN_PAGE_GAUNTLET,
+  MAIN_PAGE_RETROACHIEVEMENTS,
   MAIN_PAGE_STEAM,
   MAIN_PAGE_TITLE,
   MAIN_PAGE_VNDB,
@@ -109,6 +115,12 @@ export const MainPage: FC<MainPageProps> = ({ games, catalogue, now }) => {
       icon: SvgGauntlet,
       accent: styles.feature_gauntlet,
       ...MAIN_PAGE_GAUNTLET,
+    },
+    {
+      key: "retroachievements",
+      icon: SvgRetroAchievements,
+      accent: styles.feature_ra,
+      ...MAIN_PAGE_RETROACHIEVEMENTS,
     },
   ];
 

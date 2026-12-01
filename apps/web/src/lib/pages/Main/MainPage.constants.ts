@@ -26,3 +26,10 @@ export const MAIN_PAGE_GAUNTLET = {
   link: "Spin the wheel",
   href: "/gauntlet",
 };
+export const MAIN_PAGE_RETROACHIEVEMENTS = {
+  eyebrow: "RetroAchievements",
+  title: "Retro achievements, set by set",
+  text: "Every retro game carries its RetroAchievements sets and counts. Connect your RA account and its awards — Beaten and Mastered — appear on your profile and on game cards.",
+  link: "Browse retro achievements",
+  href: "/games?achievements=ra",
+};

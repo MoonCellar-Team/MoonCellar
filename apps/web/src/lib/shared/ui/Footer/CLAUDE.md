@@ -46,9 +46,13 @@ import { Footer } from "@/src/lib/shared/ui/Footer";
     { name: "HowLongToBeat", href: "https://howlongtobeat.com" },
     { name: "VNDB", href: "https://vndb.org" },
     { name: "Steam", href: "https://store.steampowered.com" },
+    { name: "RetroAchievements", href: "https://retroachievements.org" },
   ]}
 />;
 ```
+
+The site's own callers pass `SITE_FOOTER_SOURCES` from `src/lib/app/ui/Layout/footer.data.ts`;
+RetroAchievements is its last entry and ends the "Powered by" sentence.
 
 ## Rules and gotchas
 

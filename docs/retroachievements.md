@@ -62,6 +62,10 @@ page with RA sets filled in — including an AI draft started from a
   set with its console, icon and count, and the viewer's award (Beaten or Mastered with its date)
   when they have one. The medal is yellow when the viewer mastered a set, green when they beat
   one, and grey otherwise.
+- **Home page and footer.** The RetroAchievements feature panel sits beside Steam, VNDB and the
+  Gauntlet: it names the sets a retro game carries and the awards of a connected account, and
+  links to `/games?achievements=ra`, the catalogue filtered to games with RA sets. The footer's
+  "Powered by" credits end with RetroAchievements, linking to `retroachievements.org`.
 - **Filters.** The "Achievements" dropdown under "Filters" (`achievements`: `ra`, `both`, `any`)
   keep games with RA sets, on the Games page, in Gauntlet, on lists and on the
   Steam tab. The values are in [`steam.md`](./steam.md#filters).
