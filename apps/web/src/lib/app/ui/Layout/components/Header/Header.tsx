@@ -14,7 +14,9 @@ import {
   SvgBurger,
   SvgListBullet,
   SvgNews,
+  SvgCalendar,
 } from "@/src/lib/shared/ui/svg";
+import { CALENDAR_PATH } from "@/src/lib/shared/constants";
 import Link from "next/link";
 import Image from "next/image";
 import { FC, useCallback, useMemo, useRef, useState } from "react";
@@ -60,6 +62,15 @@ export const Header: FC = () => {
             <span key="label">Games</span>,
           ],
           link: "/games",
+          color: ButtonColor.TRANSPARENT,
+          onClick: closeMenu,
+        },
+        {
+          title: [
+            <SvgCalendar key="icon" className={styles.svg} />,
+            <span key="label">Calendar</span>,
+          ],
+          link: CALENDAR_PATH,
           color: ButtonColor.TRANSPARENT,
           onClick: closeMenu,
         },
