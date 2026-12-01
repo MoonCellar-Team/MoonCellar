@@ -3,7 +3,6 @@ import { getMoonPhase } from "@/src/lib/shared/utils/moon.utils";
 import { formatReleaseDate, isExactReleaseDay } from "./release-date.utils";
 
 const DAY_MS = 86_400_000;
-const WEEK_DAYS = 7;
 
 export const CALENDAR_WEEKDAYS = [
   "Mon",
@@ -52,7 +51,6 @@ export interface IReleaseCalendar {
   months: ICalendarMonth[];
   days: ICalendarDay[];
   today: ICalendarToday;
-  week: ICalendarDay[];
   total: number;
   dated: number;
   from: string;
@@ -140,13 +138,6 @@ export const buildReleaseCalendar = (
     });
   }
 
-  const week = days.filter((day) => {
-    const dayMs = Date.parse(day.dateTime);
-    const diff = dayMs - todayMs;
-
-    return diff > 0 && diff < WEEK_DAYS * DAY_MS;
-  });
-
   const dated = days.reduce((sum, day) => sum + day.games.length, 0);
   const lastDayMs = days.length
     ? Date.parse(days[days.length - 1].dateTime)
@@ -165,7 +156,6 @@ export const buildReleaseCalendar = (
       phase: getMoonPhase(todayMs + DAY_MS / 2),
       games: nights.get(todayMs) ?? [],
     },
-    week,
     total,
     dated,
     from: toDateTime(todayMs),

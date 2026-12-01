@@ -128,7 +128,6 @@ export const ReleaseCalendarPage: FC<IReleaseCalendarPageProps> = ({
               <CalendarDay
                 days={calendar.days}
                 selected={selectedDay}
-                week={calendar.week}
                 onSelectDay={setSelectedDay}
               />
             </Box>

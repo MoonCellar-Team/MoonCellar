@@ -8,8 +8,8 @@ and an entry point for "what comes out this month" searches.
 ## Routes
 
 - `/calendar` — `src/app/calendar/page.tsx`.
-- `export const dynamic = "force-dynamic"`: the moon phases, the selected day, the month on load
-  and "This week" all count from the request time (`now`), passed from the route with
+- `export const dynamic = "force-dynamic"`: the moon phases, the selected day and the month on
+  load all count from the request time (`now`), passed from the route with
   `new Date().getTime()`. Rendering it statically would freeze today at build time.
 - Static metadata: `title: "Release calendar"` (the root layout's `%s | MoonCellar` template
   applies), `CALENDAR_PAGE_META_DESCRIPTION`, `CALENDAR_PAGE_META_KEYWORDS`, canonical
@@ -47,8 +47,7 @@ Fetched in the route and passed as props; nothing is fetched on the client.
      switcher (`theme="segmented"`, `isFit isWrap`, `mobileMenuTitle="Month"`) above
      `widgets/calendar/CalendarMonth`;
    - the "On this day" `Box` — `widgets/calendar/CalendarDay`: the selected day's date, its moon,
-     its games, then "This week", the dated releases of the next seven days as buttons that select
-     their day.
+     and its games as a two-column grid of the shared `GameCard` with the name under each card.
 4. `EmptyState` in a `Box` when the API returns no game with a date.
 
 ## The model
@@ -62,7 +61,7 @@ Fetched in the route and passed as props; nothing is fetched on the client.
 - A date in the past of the current quarter is clamped to today: the API only sends future
   first releases, but a game released at midnight today is behind `now` and is still "out today".
 - Everything time-dependent derives from the `now` prop, never from `Date.now()` in render, or the
-  server render and hydration disagree on today's moon and "This week".
+  server render and hydration disagree on today's moon.
 
 ## Rules and gotchas
 
@@ -71,8 +70,8 @@ Fetched in the route and passed as props; nothing is fetched on the client.
   runtime. Content is still server-rendered — the grid, every day's panel and the names are in the
   HTML, `hidden` only through the `hidden` attribute.
 - **Every dated day keeps its panel in the DOM, and only the selected one is visible.** The `hidden`
-  attribute, not a conditional render, is what keeps every game name, genre and link in the server
-  HTML while one panel is on screen; replacing it with `selected && <section>` would drop three
+  attribute, not a conditional render, is what keeps every game card and link in the server HTML
+  while one panel is on screen; replacing it with `selected && <section>` would drop three
   quarters of the names from the page.
 - **The grid cells are buttons, not links.** A cell selects a day (`aria-pressed`), it does not
   navigate; its covers are decorative and its `aria-label` reads "Thu, 3: 5 releases", built from
@@ -80,11 +79,15 @@ Fetched in the route and passed as props; nothing is fetched on the client.
 - **Today is dashed, the selected day is ringed.** Both classes can land on the same cell; the
   selected rule wins, and the dashed border is the only "today" marker, so the two states never
   look alike.
+- **The day's games are the shared `GameCard`, two per row, with the name printed under the
+  card.** `GameCard` carries no name of its own — its overlays are the crown and the ratings — and
+  a day panel without names cannot be read, so the caption is the one thing a `GameCard` does not
+  ship. A third column does not fit: the panel is a third of the page, and two covers already
+  fill it.
 - **The month switcher is the shared `Tabs`, never a row of buttons.** It is an uncontrolled
   switcher: `onTabClick` writes the page's `monthIndex`, and `defaultTabIndex` + `isUseDefaultIndex`
   feed the selection back into the row. Switching a month selects that month's first dated day
   unless the selected day is already in it, so the day panel never shows a day from another month
   after a switch.
-- `Image` sizes are literal (`17×23` in a cell, `34×44` in the day panel) because every one of them
-  is a fixed-size tile; a `fill` image inside the grid would need a positioned parent per cell for
-  no gain.
+- `Image` sizes are literal (`17×23` in a cell) because every one of them is a fixed-size tile; a
+  `fill` image inside the grid would need a positioned parent per cell for no gain.

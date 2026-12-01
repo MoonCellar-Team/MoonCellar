@@ -42,50 +42,29 @@
 }
 
 .games {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-x3);
 }
 
-.game {
-  display: grid;
-  grid-template-columns: 34px minmax(0, 1fr);
-  align-items: center;
-  gap: var(--gap-x3);
-  padding: var(--padding-x1) 0;
-  border-radius: var(--radius-x2);
-  color: var(--color-text-primary);
-  transition: color var(--duration-fast) var(--easing-out);
-
-  &:hover {
-    color: var(--color-accent);
-  }
-
-  &__cover {
-    border-radius: var(--radius-x1);
-    object-fit: cover;
-  }
-
-  &__text {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-  }
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-x1);
+  min-width: 0;
 
   &__name {
-    overflow: hidden;
-    font-size: 13px;
-    line-height: 1.4;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    @include lineClamp(2);
+
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--color-text-secondary);
+    text-align: center;
+    transition: color var(--duration-fast) var(--easing-out);
   }
 
-  &__genre {
-    font-size: 11px;
-    color: var(--color-text-muted);
+  &:hover &__name {
+    color: var(--color-accent);
   }
 }
 
@@ -128,79 +107,5 @@
   &__text {
     font-size: 13px;
     line-height: 1.4;
-  }
-}
-
-.week {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap-x2);
-
-  &__title {
-    margin: 0;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-  }
-
-  &__list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-x1);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  &__row {
-    display: grid;
-    grid-template-columns: 56px minmax(0, 1fr) auto;
-    align-items: baseline;
-    gap: var(--gap-x3);
-    width: 100%;
-    padding: var(--padding-x2) 0;
-    border: 0;
-    border-top: 1px solid var(--color-border-primary);
-    background: none;
-    color: var(--color-text-primary);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-
-    &:hover {
-      color: var(--color-accent);
-    }
-
-    &:focus-visible {
-      box-shadow: 0 0 0 2px var(--color-accent);
-    }
-  }
-
-  &__date {
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--color-text-muted);
-    white-space: nowrap;
-  }
-
-  &__games {
-    @include lineClamp(2);
-
-    font-size: 12px;
-    line-height: 1.5;
-    color: var(--color-text-secondary);
-  }
-
-  &__count {
-    font-size: 11px;
-    color: var(--color-text-muted);
-  }
-
-  &__empty {
-    margin: 0;
-    font-size: 12px;
-    color: var(--color-text-muted);
   }
 }
