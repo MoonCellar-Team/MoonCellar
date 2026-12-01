@@ -16,7 +16,7 @@ export const ReleaseRail: FC<ReleaseRailProps> = ({ games, withDate }) => {
   if (!games?.length) return null;
 
   return (
-    <Scrollbar classNameContent={styles.rail} isHorizontal>
+    <Scrollbar classNameContent={styles.rail} isHorizontal isWithArrows>
       {games.map((game) => {
         const date = withDate ? formatReleaseDate(game) : null;
 

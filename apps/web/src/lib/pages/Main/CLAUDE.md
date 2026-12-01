@@ -59,7 +59,8 @@ All fetched in the route and passed as props; nothing is fetched on the client.
    `widgets/main/ReleaseCalendar` (if any upcoming games). The rail is the home page's window on
    the calendar page (`pages/ReleaseCalendar`); its heading counts the same games, and the link is
    the only way the page is reached from the home page.
-4. `Box` "Out now" — `widgets/main/ReleaseRail` with dates (if any).
+4. `Box` "Out now" — `widgets/main/ReleaseRail` with dates (if any), scrolled with the side
+   arrows (`Scrollbar isHorizontal isWithArrows`), the same control as the "What's rising" rail.
 5. Four title-less `Box`es in a grid — Steam, VNDB, the Gauntlet and RetroAchievements
    (`MAIN_PAGE_STEAM`, `MAIN_PAGE_VNDB`, `MAIN_PAGE_GAUNTLET`, `MAIN_PAGE_RETROACHIEVEMENTS`):
    icon, eyebrow, title, one paragraph and a link. VNDB, the Gauntlet and RetroAchievements link to
