@@ -232,8 +232,17 @@ export class GamesController {
     required: false,
     description: "Keep cancelled games in their quarters",
   })
+  @ApiQuery({
+    name: "months",
+    required: false,
+    description: "Keep only releases within this many months from now",
+  })
   async getUpcomingReleases(@Query() dto: GetUpcomingReleasesDto) {
-    return this.games.getUpcomingReleases(dto.perQuarter, dto.includeCancelled);
+    return this.games.getUpcomingReleases(
+      dto.perQuarter,
+      dto.includeCancelled,
+      dto.months
+    );
   }
 
   @Get("/slugs")

@@ -5,6 +5,7 @@ export const MAIN_PAGE_DESCRIPTION =
   "The ultimate games tracker and games database — manage your collection of thousands of games across all platforms. Track progress, discover new titles, and challenge the Gauntlet.";
 export const MAIN_PAGE_EYEBROW = "Track · Discover · Decide";
 export const MAIN_PAGE_CALENDAR_TITLE = "What's rising";
+export const MAIN_PAGE_CALENDAR_MONTHS = 4;
 export const MAIN_PAGE_CELLAR_TITLE = "Explore the cellar";
 export const MAIN_PAGE_STEAM = {
   eyebrow: "Steam",

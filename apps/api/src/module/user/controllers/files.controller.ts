@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   Post,
   Query,
   Req,
@@ -73,6 +74,10 @@ export class FilesController {
   }
 
   @Get("/")
+  @Header(
+    "Cache-Control",
+    "public, max-age=600, stale-while-revalidate=86400"
+  )
   @ApiResponse({ status: 200, description: "Success" })
   async getFile(@Query() dto: GetFileRequestDto) {
     return this.fileService.getFile(

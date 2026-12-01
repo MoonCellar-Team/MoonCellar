@@ -103,6 +103,8 @@ export const useAdminGameQuery = (gameId?: string) =>
     staleTime: Infinity,
   });
 
+const GAME_FILTERS_STALE_MS = 10 * 60 * 1000;
+
 type GameFilters = NonNullable<Awaited<ReturnType<typeof gamesApi.getFilters>>>;
 
 export const useGameFiltersQuery = () =>
@@ -115,7 +117,8 @@ export const useGameFiltersQuery = () =>
         return {};
       }
     },
-    staleTime: Infinity,
+    staleTime: GAME_FILTERS_STALE_MS,
+    gcTime: Infinity,
   });
 
 const AI_DRAFTS_REFRESH_MS = 3000;

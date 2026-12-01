@@ -1004,19 +1004,29 @@ export class GamesService implements OnModuleInit {
 
   async getUpcomingReleases(
     perQuarter: number = UPCOMING_RELEASES_PER_QUARTER,
-    includeCancelled = false
+    includeCancelled = false,
+    months?: number
   ) {
     try {
-      const nowSeconds = Math.floor(Date.now() / 1000);
+      const now = Date.now();
+      const nowSeconds = Math.floor(now / 1000);
       const limit = Math.min(
         Math.max(perQuarter, 1),
         MAX_UPCOMING_RELEASES_PER_QUARTER
       );
+      const windowEnd = months ? new Date(now) : undefined;
+
+      if (windowEnd) windowEnd.setUTCMonth(windowEnd.getUTCMonth() + months);
 
       const groups = await this.Games.aggregate([
         {
           $match: {
-            first_release: { $gt: nowSeconds },
+            first_release: {
+              $gt: nowSeconds,
+              ...(windowEnd
+                ? { $lte: Math.floor(windowEnd.getTime() / 1000) }
+                : {}),
+            },
             cover: { $ne: null },
             ...(includeCancelled ? {} : { status: { $ne: "Cancelled" } }),
           },

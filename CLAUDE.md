@@ -234,6 +234,13 @@ This project uses **bun** exclusively. Using `npm` is forbidden.
   (the editor's images are 5 MiB, `COMMENT_IMAGE_MAX_BYTES`). nginx's default of 1 MB answers 413
   without CORS headers, so the browser shows a CORS error on the upload and the app says "The
   server could not be reached"; raising an upload limit in the API means raising it here too.
+- **The `api.mooncellar.space` block enables `gzip` for `application/json`, and nothing upstream
+  compresses it.** The API is plain Express with no compression middleware, and nginx leaves
+  proxied responses uncompressed unless the block turns it on, so `GET /file/?key=filters` (1.9 MB
+  of vocabulary the filters menu reads) crossed the network as 1.9 MB and the home page's
+  preload of it took seconds on a slow link. Dropping the `gzip` lines silently restores that;
+  the same block's `gzip_types` must keep `application/json`, because images are already
+  compressed and must not be re-encoded.
 
 - **`infra/searxng/` is mounted read-write into the SearXNG container, and the container can
   chown it to its own user.** A file in the repository that the host user cannot write breaks the

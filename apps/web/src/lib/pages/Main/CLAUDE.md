@@ -20,8 +20,15 @@ platform hubs as picture cards. Public, and an SEO entry point.
 
 All fetched in the route and passed as props; nothing is fetched on the client.
 
-- `getGames()` in parallel: `gamesApi.getTopRatedRandom`, `getUpcomingReleases`,
-  `getRecentReleases` — each falls back to `[]` with a logged error.
+- `getGames()` in parallel: `gamesApi.getTopRatedRandom`,
+  `getUpcomingReleases({ months: MAIN_PAGE_CALENDAR_MONTHS })`, `getRecentReleases` — each falls
+  back to `[]` with a logged error.
+- **The release calendar on the home page covers four months, not the whole year**
+  (`MAIN_PAGE_CALENDAR_MONTHS` in `MainPage.constants.ts`, sent as `months` and cut on
+  `first_release` in the API). The API keeps up to 40 games per quarter and the rail renders every
+  one of them, so all four quarters meant twelve months of cards — about 1.5 MB of HTML for a
+  landing-page preview. The full year belongs to `/calendar`, which asks for 120 games per quarter
+  and keeps `includeCancelled`.
 - `getCatalogue` — `unstable_cache` (key `main-catalogue-v8`, `revalidate: 3600`): the catalogue
   totals the banner and the "Explore the cellar" box print, and the cards themselves —
   `platformsAPI.getAll` (also the platform total), `getTotalGamesByCount` (also the genre total),

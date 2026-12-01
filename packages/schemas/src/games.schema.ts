@@ -611,6 +611,13 @@ export const GetUpcomingReleasesRequestSchema = z.object({
     .stringbool()
     .optional()
     .describe("Keep cancelled games in their quarters"),
+  months: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(12)
+    .describe("Keep only releases within this many months from now")
+    .optional(),
 });
 
 export const GetGameSlugsRequestSchema = z.object({
