@@ -10,6 +10,7 @@ import {
   Post,
   Put,
   Query,
+  Req,
   UploadedFile,
   UseGuards,
   UseInterceptors,
@@ -243,6 +244,35 @@ export class GamesController {
       dto.includeCancelled,
       dto.months
     );
+  }
+
+  @Get("/upcoming/wishlist")
+  @UseGuards(AuthGuard("jwt"))
+  @ApiCookieAuth()
+  @ApiOperation({
+    summary: "Get the signed-in user's wished releases grouped by quarter",
+    description:
+      "Returns every game on the viewer's wishlist that releases within the same four quarters as GET /games/upcoming, without the per-quarter hype limit.",
+  })
+  @ApiOkResponse({
+    description: "Array of quarter groups with the wished games",
+    schema: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          label: { type: "string" },
+          year: { type: "number" },
+          quarter: { type: "number" },
+          games: { type: "array", items: { type: "object" } },
+        },
+      },
+    },
+  })
+  async getWishlistUpcomingReleases(
+    @Req() req: { user?: { _id: mongoose.Types.ObjectId } }
+  ) {
+    return this.games.getWishlistUpcomingReleases(req.user._id.toString());
   }
 
   @Get("/slugs")

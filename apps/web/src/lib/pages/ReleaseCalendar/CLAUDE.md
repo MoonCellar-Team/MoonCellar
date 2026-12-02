@@ -3,7 +3,8 @@
 The release calendar: every upcoming game the catalogue can put on a day, one month at a time.
 A centred segmented switcher above the grid changes the month, the grid shows the month's days,
 and the games of the selected day — today on load, any day after a click — sit in a card grid
-under the calendar. Public, and an entry point for "what comes out this month" searches.
+under the calendar. A signed-in visitor can switch the calendar to the games on their wishlist.
+Public, and an entry point for "what comes out this month" searches.
 
 ## Routes
 
@@ -22,33 +23,63 @@ under the calendar. Public, and an entry point for "what comes out this month" s
 
 Fetched in the route and passed as props; nothing is fetched on the client.
 
-- `gamesApi.getUpcomingReleases({ perQuarter: 120, includeCancelled: true })` —
-  `GET /games/upcoming?perQuarter=120&includeCancelled=true`, all four quarters in one response,
+- `gamesApi.getUpcomingReleases({ perQuarter: 200, includeCancelled: true })` —
+  `GET /games/upcoming?perQuarter=200&includeCancelled=true`, all four quarters in one response,
   `.catch` logs and returns `[]`.
-- **The page asks for more than the home rail and for the cancelled games.** The endpoint defaults
+- **The page asks for the API's whole quarter and for the cancelled games.** The endpoint defaults
   stay the shared baseline: 40 most anticipated games per quarter (`UPCOMING_RELEASES_PER_QUARTER`)
-  with `status: { $ne: "Cancelled" }`, no month window. `CALENDAR_RELEASES_PER_QUARTER` (120),
-  `includeCancelled` and `months` are per-request options, clamped by the API
-  (`MAX_UPCOMING_RELEASES_PER_QUARTER`, 200); a quarter is still ranked by IGDB hype and cut
-  there, so the calendar gets the same games in a wider slice, not every release of the quarter.
-  Games without a cover are dropped by the API for everyone. The home rail is the one that asks
-  for less than the default window — it sends `months: MAIN_PAGE_CALENDAR_MONTHS` (four), so the
-  landing page previews a quarter, not a year.
+  with `status: { $ne: "Cancelled" }`, no month window. `CALENDAR_RELEASES_PER_QUARTER` (200) is the
+  endpoint's ceiling (`MAX_UPCOMING_RELEASES_PER_QUARTER` and the schema's `perQuarter` maximum), so
+  the calendar no longer cuts a quarter below what the API can return; a quarter is still ranked by
+  IGDB hype and cut there, so the calendar gets the same games in the widest slice, not every
+  release of the quarter. Games without a cover are dropped by the API for everyone. The home rail
+  is the one that asks for less than the default window: `months: MAIN_PAGE_CALENDAR_MONTHS`
+  (four), so the landing page previews a quarter, not a year.
+- **The upcoming pipeline projects only what a calendar card reads**
+  (`UPCOMING_RELEASES_PROJECTION_STAGE` in `apps/api/src/module/games/services/games.service.ts`).
+  The identity and card fields — slug, name, cover, type, summary, the release date and
+  `release_dates`, platforms, themes, status, the ratings, the achievement counters, VNDB, HLTB —
+  plus three `igdb` fields, instead of the whole document with its characters, screenshots,
+  videos, companies, genres and keywords. That keeps 200 games a quarter close in size to the old 120. A field a card reads must be added to that stage, and `release_dates` is load-bearing: the
+  exact-day check reads it.
 - **Cancelled games are collected, not placed on a day.** They keep a future `first_release`, so a
   cancelled title would sit on the calendar for a year (Prince of Persia: The Sands of Time
   Remake); the page shows them in their own block under the day panel instead.
 - **Games the catalogue only knows a quarter for are not on this page at all.** A quarter, a month
   or a year is not a day, and a calendar cannot place it; the page is the dated calendar only, and
-  the lede offers no undated list. The header's one figure is the games on the grid, so the count
-  and what the page shows cannot drift apart.
-- No URL state: the month switcher and the selected day are component state, so a shared link
-  always opens today's month with today selected.
+  the lede offers no undated list. The header's figures are the games on the grid, so the count and
+  what the page shows cannot drift apart.
+- No URL state: the month switcher, the selected day and the my-games switch are component state,
+  so a shared link always opens today's month with today selected.
+
+## My games
+
+- The route reads the request's cookies and passes the header to
+  `gamesApi.getWishlistUpcomingReleases(cookieHeader)` — `GET /games/upcoming/wishlist`, guarded by
+  `AuthGuard("jwt")`, request `isSilent` because the failure is not something the reader asked
+  for. The API answers **every** wished game whose `first_release` falls in the same four-quarter
+  window, with no per-quarter cut, so a wished game the hype ranking keeps below the ceiling is
+  still on the grid; a wished game without a cover is kept, and the grid and the card already
+  render without one.
+- **`wishlistGroups === undefined` means "no session", and the switch is not rendered at all.** A
+  failed or 401 answer is treated as signed out, so a dead cookie cannot leave a control that does
+  nothing; an empty array is a signed-in visitor with nothing wished, and gets the switch plus
+  `CALENDAR_MY_GAMES_EMPTY_TITLE`/`_DESCRIPTION`.
+- The page builds both calendars with `buildReleaseCalendar` (`useMemo`, so a switch does not
+  rebuild 800 games) and picks one; the header `ToggleSwitch` (`isColorless`, `labelPosition="end"`,
+  label "Show my games", sides "All"/"Mine") only switches the source. Both the stats and the
+  cancelled block follow the active calendar, and switching resets the month and the selected day
+  to the new calendar's defaults — the two calendars do not share month keys.
+- **The public calendar stays in the server HTML.** The switch is client state, but the all-games
+  grid is what a crawler and a signed-out visitor get; the wishlist is an addition, never the only
+  source the page renders.
 
 ## Composition
 
 1. `BGImage`.
-2. `Box` header — `Breadcrumbs`, `SectionTitle as="h1" variant="display"`, the lede, and a `dl`
-   with one figure: the dated games on the grid.
+2. `Box` header — `Breadcrumbs`, `SectionTitle as="h1" variant="display"`, the lede, and on the
+   right a `dl` with the two figures of the active calendar (upcoming and cancelled) plus the
+   my-games `ToggleSwitch` when the route got wishlist groups.
 3. The month `Box`, full width — its title is the month and its count, and inside it the `Tabs`
    month switcher (`theme="segmented"`, `isFit isWrap`, `mobileMenuTitle="Month"`, centred above
    the grid) above `widgets/calendar/CalendarMonth`.
@@ -59,7 +90,8 @@ Fetched in the route and passed as props; nothing is fetched on the client.
 5. The cancelled `Box` under the day panel — `CalendarCancelled`: one `GameCard` with the name, a
    `Cancelled` tag and the game's release label, in the same auto-fill grid. Rendered only when
    the response carries a cancelled game.
-6. `EmptyState` in a `Box` when the API returns no game with a date.
+6. `EmptyState` in a `Box` when the active calendar has no game with a date — the copy differs
+   for the wishlist.
 
 ## The model
 

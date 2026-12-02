@@ -14,10 +14,18 @@ export const CALENDAR_PAGE_META_KEYWORDS = [
   "game releases 2027",
 ];
 
-export const CALENDAR_RELEASES_PER_QUARTER = 120;
+export const CALENDAR_RELEASES_PER_QUARTER = 200;
 
 export const CALENDAR_CANCELLED_TITLE = "Cancelled";
 
 export const CALENDAR_EMPTY_TITLE = "No upcoming releases";
 export const CALENDAR_EMPTY_DESCRIPTION =
   "The calendar fills itself from the games the catalogue knows a release date for.";
+
+export const CALENDAR_MY_GAMES_LABEL = "Show my games";
+export const CALENDAR_MY_GAMES_ANY = "All";
+export const CALENDAR_MY_GAMES_ONLY = "Mine";
+
+export const CALENDAR_MY_GAMES_EMPTY_TITLE = "No wished releases";
+export const CALENDAR_MY_GAMES_EMPTY_DESCRIPTION =
+  "Add a game to your wishlist and it appears here once the catalogue knows its release date.";

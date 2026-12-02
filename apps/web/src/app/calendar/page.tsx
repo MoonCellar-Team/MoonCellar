@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { cookies } from "next/headers";
 import { IUpcomingReleaseGroup } from "@mooncellar/schemas";
 import { ReleaseCalendarPage } from "@/src/lib/pages/ReleaseCalendar";
 import {
@@ -8,6 +9,7 @@ import {
   CALENDAR_RELEASES_PER_QUARTER,
 } from "@/src/lib/pages/ReleaseCalendar/ReleaseCalendarPage.constants";
 import { gamesApi } from "@/src/lib/shared/api";
+import { ACCESS_TOKEN } from "@/src/lib/shared/constants";
 import { JsonLd } from "@/src/lib/shared/ui/JsonLd";
 import { getBreadcrumbJsonLd } from "@/src/lib/shared/utils/json-ld.utils";
 
@@ -22,8 +24,8 @@ export const metadata: Metadata = {
   },
 };
 
-const ReleaseCalendarPageRoute = async () => {
-  const groups = await gamesApi
+const getGroups = () =>
+  gamesApi
     .getUpcomingReleases({
       perQuarter: CALENDAR_RELEASES_PER_QUARTER,
       includeCancelled: true,
@@ -35,6 +37,29 @@ const ReleaseCalendarPageRoute = async () => {
       return [] as IUpcomingReleaseGroup[];
     });
 
+const getWishlistGroups = async (cookieHeader: string) => {
+  if (!cookieHeader) return undefined;
+
+  return gamesApi
+    .getWishlistUpcomingReleases(cookieHeader)
+    .then(({ data }) => data)
+    .catch((error: unknown) => {
+      console.error("Failed to load the wished releases:", error);
+
+      return undefined;
+    });
+};
+
+const ReleaseCalendarPageRoute = async () => {
+  const cookieStore = await cookies();
+  const cookieHeader = cookieStore.toString();
+  const isSignedIn = !!cookieStore.get(ACCESS_TOKEN)?.value;
+
+  const [groups, wishlistGroups] = await Promise.all([
+    getGroups(),
+    isSignedIn ? getWishlistGroups(cookieHeader) : undefined,
+  ]);
+
   return (
     <>
       <JsonLd
@@ -43,7 +68,11 @@ const ReleaseCalendarPageRoute = async () => {
           { name: CALENDAR_PAGE_TITLE, path: "/calendar" },
         ])}
       />
-      <ReleaseCalendarPage groups={groups} now={new Date().getTime()} />
+      <ReleaseCalendarPage
+        groups={groups}
+        wishlistGroups={wishlistGroups}
+        now={new Date().getTime()}
+      />
     </>
   );
 };

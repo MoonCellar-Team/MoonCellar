@@ -9,7 +9,7 @@ import {
   type OnModuleInit,
 } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
-import mongoose, { Model } from "mongoose";
+import mongoose, { Model, type PipelineStage } from "mongoose";
 import * as fuzzysort from "fuzzysort";
 import {
   type IAddGameRequest,
@@ -101,6 +101,108 @@ const SORT_FIELD_MAP: Record<string, string> = {
 const UPCOMING_RELEASES_PER_QUARTER = 40;
 const MAX_UPCOMING_RELEASES_PER_QUARTER = 200;
 const UPCOMING_RELEASES_QUARTERS = 4;
+
+const UPCOMING_RELEASES_PROJECTION_STAGE = {
+  $project: {
+    _id: 1,
+    slug: 1,
+    name: 1,
+    cover: 1,
+    type: 1,
+    summary: 1,
+    first_release: 1,
+    release_dates: 1,
+    platformIds: 1,
+    themes: 1,
+    status: 1,
+    averageRating: 1,
+    ratingsCount: 1,
+    retroachievements: 1,
+    steamAchievements: 1,
+    vndb: 1,
+    hltb: 1,
+    "igdb.gameId": 1,
+    "igdb.total_rating": 1,
+    "igdb.total_rating_count": 1,
+  },
+};
+
+const getUpcomingWindowEndSeconds = (nowMs: number): number => {
+  const now = new Date(nowMs);
+  const quarterStartMonth = Math.floor(now.getUTCMonth() / 3) * 3;
+
+  return Math.floor(
+    Date.UTC(
+      now.getUTCFullYear(),
+      quarterStartMonth + UPCOMING_RELEASES_QUARTERS * 3,
+      1
+    ) / 1000
+  );
+};
+
+const buildUpcomingGroupingStages = (
+  perQuarterLimit?: number
+): PipelineStage[] => [
+  {
+    $addFields: {
+      _releaseDate: {
+        $toDate: { $multiply: ["$first_release", 1000] },
+      },
+    },
+  },
+  {
+    $addFields: {
+      _year: { $year: "$_releaseDate" },
+      _quarter: {
+        $ceil: { $divide: [{ $month: "$_releaseDate" }, 3] },
+      },
+    },
+  },
+  {
+    $group: {
+      _id: { year: "$_year", quarter: "$_quarter" },
+      games: { $push: "$$ROOT" },
+    },
+  },
+  { $sort: { "_id.year": 1, "_id.quarter": 1 } },
+  { $limit: UPCOMING_RELEASES_QUARTERS },
+  {
+    $project: {
+      _id: 0,
+      year: "$_id.year",
+      quarter: "$_id.quarter",
+      label: {
+        $concat: [
+          "Q",
+          { $toString: "$_id.quarter" },
+          " ",
+          { $toString: "$_id.year" },
+        ],
+      },
+      games: {
+        $map: {
+          input: perQuarterLimit
+            ? { $slice: ["$games", perQuarterLimit] }
+            : "$games",
+          as: "game",
+          in: {
+            $unsetField: {
+              field: "_releaseDate",
+              input: {
+                $unsetField: {
+                  field: "_year",
+                  input: {
+                    $unsetField: { field: "_quarter", input: "$$game" },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+];
 
 const COMBINED_RATING_FIELD = "_combinedRating";
 const COMBINED_RATINGS_COUNT_FIELD = "_combinedRatingsCount";
@@ -1032,70 +1134,65 @@ export class GamesService implements OnModuleInit {
           },
         },
         { $sort: { "igdb.hypes": -1, first_release: 1 } },
-        TRIM_IGDB_STAGE,
-        STRIP_CHARACTERS_STAGE,
-        {
-          $addFields: {
-            _releaseDate: {
-              $toDate: { $multiply: ["$first_release", 1000] },
-            },
-          },
-        },
-        {
-          $addFields: {
-            _year: { $year: "$_releaseDate" },
-            _quarter: {
-              $ceil: { $divide: [{ $month: "$_releaseDate" }, 3] },
-            },
-          },
-        },
-        {
-          $group: {
-            _id: { year: "$_year", quarter: "$_quarter" },
-            games: { $push: "$$ROOT" },
-          },
-        },
-        { $sort: { "_id.year": 1, "_id.quarter": 1 } },
-        { $limit: UPCOMING_RELEASES_QUARTERS },
-        {
-          $project: {
-            _id: 0,
-            year: "$_id.year",
-            quarter: "$_id.quarter",
-            label: {
-              $concat: [
-                "Q",
-                { $toString: "$_id.quarter" },
-                " ",
-                { $toString: "$_id.year" },
-              ],
-            },
-            games: {
-              $map: {
-                input: { $slice: ["$games", limit] },
-                as: "game",
-                in: {
-                  $unsetField: {
-                    field: "_releaseDate",
-                    input: {
-                      $unsetField: {
-                        field: "_year",
-                        input: {
-                          $unsetField: { field: "_quarter", input: "$$game" },
-                        },
-                      },
-                    },
-                  },
-                },
-              },
-            },
-          },
-        },
+        UPCOMING_RELEASES_PROJECTION_STAGE,
+        ...buildUpcomingGroupingStages(limit),
       ]);
 
       return groups;
     } catch (err) {
       this.logger.error(err, `Failed to get upcoming releases`);
+      throw err;
+    }
+  }
+
+  async getWishlistUpcomingReleases(userId: string) {
+    try {
+      const nowSeconds = Math.floor(Date.now() / 1000);
+      const windowEnd = getUpcomingWindowEndSeconds(Date.now());
+      const userForms = [
+        userId,
+        ...(mongoose.isValidObjectId(userId)
+          ? [new mongoose.Types.ObjectId(userId)]
+          : []),
+      ];
+      const plays = await this.playthroughs
+        .find({
+          userId: { $in: userForms },
+          category: "wishlist",
+        } as mongoose.FilterQuery<IPlaythroughDocument>)
+        .select("gameId")
+        .lean();
+      const gameForms = new Set<mongoose.Types.ObjectId | string>();
+
+      for (const play of plays) {
+        if (!play.gameId) continue;
+
+        const text = String(play.gameId);
+
+        gameForms.add(text);
+
+        if (mongoose.isValidObjectId(text)) {
+          gameForms.add(new mongoose.Types.ObjectId(text));
+        }
+      }
+
+      if (!gameForms.size) return [];
+
+      const groups = await this.Games.aggregate([
+        {
+          $match: {
+            _id: { $in: [...gameForms] },
+            first_release: { $gt: nowSeconds, $lt: windowEnd },
+          },
+        },
+        { $sort: { first_release: 1, name: 1 } },
+        UPCOMING_RELEASES_PROJECTION_STAGE,
+        ...buildUpcomingGroupingStages(),
+      ]);
+
+      return groups;
+    } catch (err) {
+      this.logger.error(err, `Failed to get wishlist upcoming releases`);
       throw err;
     }
   }

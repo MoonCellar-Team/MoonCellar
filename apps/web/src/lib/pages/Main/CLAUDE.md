@@ -27,8 +27,8 @@ All fetched in the route and passed as props; nothing is fetched on the client.
   (`MAIN_PAGE_CALENDAR_MONTHS` in `MainPage.constants.ts`, sent as `months` and cut on
   `first_release` in the API). The API keeps up to 40 games per quarter and the rail renders every
   one of them, so all four quarters meant twelve months of cards — about 1.5 MB of HTML for a
-  landing-page preview. The full year belongs to `/calendar`, which asks for 120 games per quarter
-  and keeps `includeCancelled`.
+  landing-page preview. The full year belongs to `/calendar`, which asks for the API's ceiling of
+  200 games per quarter and keeps `includeCancelled`.
 - `getCatalogue` — `unstable_cache` (key `main-catalogue-v8`, `revalidate: 3600`): the catalogue
   totals the banner and the "Explore the cellar" box print, and the cards themselves —
   `platformsAPI.getAll` (also the platform total), `getTotalGamesByCount` (also the genre total),
@@ -116,7 +116,7 @@ All fetched in the route and passed as props; nothing is fetched on the client.
 - **The rail is a preview, not the calendar.** It keeps one horizontal strip and its "Tonight"
   stop; the month grid and the selected day's games live on `/calendar`
   (`pages/ReleaseCalendar`). A game that the API ranks below `UPCOMING_RELEASES_PER_QUARTER` is
-  missing from both, a `Cancelled` game never appears here (the default `$match` drops it) and
+  missing from here (the calendar asks for 200 a quarter, the endpoint's ceiling), a `Cancelled` game never appears here (the default `$match` drops it) and
   appears on `/calendar` only in its own "Cancelled" block, and a game the catalogue only knows a
   quarter for appears here as an undated stop but not on the calendar page, which places only
   exact days.

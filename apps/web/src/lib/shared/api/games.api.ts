@@ -162,6 +162,16 @@ export const gamesApi = {
     });
   },
 
+  getWishlistUpcomingReleases: async (cookieHeader?: string) => {
+    return agent.get<IUpcomingReleaseGroup[]>(
+      `${GAMES_URL}/upcoming/wishlist`,
+      {
+        headers: cookieHeader ? { Cookie: cookieHeader } : undefined,
+        isSilent: true,
+      }
+    );
+  },
+
   getRecentReleases: async () => {
     return agent.get<IGameResponse[]>(`${GAMES_URL}/recent`);
   },

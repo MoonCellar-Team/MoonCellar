@@ -21,6 +21,13 @@
     gap: var(--gap-x2);
     max-width: var(--text-measure);
   }
+
+  &__aside {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--gap-x4);
+  }
 }
 
 .lede {
@@ -69,5 +76,9 @@
   .head {
     flex-direction: column;
     align-items: flex-start;
+
+    &__aside {
+      align-items: flex-start;
+    }
   }
 }

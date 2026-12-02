@@ -1,6 +1,6 @@
 "use client";
 
-import { FC, useState } from "react";
+import { FC, useMemo, useState } from "react";
 import { IUpcomingReleaseGroup } from "@mooncellar/schemas";
 import {
   IReleaseCalendar,
@@ -12,6 +12,7 @@ import { Breadcrumbs } from "@/src/lib/shared/ui/Breadcrumbs";
 import { EmptyState } from "@/src/lib/shared/ui/EmptyState";
 import { SectionTitle } from "@/src/lib/shared/ui/SectionTitle";
 import { Tabs } from "@/src/lib/shared/ui/Tabs";
+import { ToggleSwitch } from "@/src/lib/shared/ui/ToggleSwitch";
 import { CALENDAR_PATH } from "@/src/lib/shared/constants";
 import { CalendarCancelled } from "@/src/lib/widgets/calendar/CalendarCancelled";
 import { CalendarDay } from "@/src/lib/widgets/calendar/CalendarDay";
@@ -20,10 +21,20 @@ import {
   CALENDAR_CANCELLED_TITLE,
   CALENDAR_EMPTY_DESCRIPTION,
   CALENDAR_EMPTY_TITLE,
+  CALENDAR_MY_GAMES_ANY,
+  CALENDAR_MY_GAMES_EMPTY_DESCRIPTION,
+  CALENDAR_MY_GAMES_EMPTY_TITLE,
+  CALENDAR_MY_GAMES_LABEL,
+  CALENDAR_MY_GAMES_ONLY,
   CALENDAR_PAGE_LEDE,
   CALENDAR_PAGE_TITLE,
 } from "./ReleaseCalendarPage.constants";
 import styles from "./ReleaseCalendarPage.module.scss";
+
+interface ICalendarSelection {
+  monthIndex: number;
+  selectedDay: string;
+}
 
 const getDefaultMonthIndex = (calendar: IReleaseCalendar): number => {
   const todayKey = calendar.today.dateTime.slice(0, 7);
@@ -36,35 +47,80 @@ const getDefaultMonthIndex = (calendar: IReleaseCalendar): number => {
   return upcoming >= 0 ? upcoming : 0;
 };
 
+const getMonthSelection = (
+  calendar: IReleaseCalendar,
+  index: number,
+  selectedDay: string
+): ICalendarSelection => {
+  const month = calendar.months[index];
+
+  if (!month) return { monthIndex: index, selectedDay };
+
+  return {
+    monthIndex: index,
+    selectedDay: month.days.some((day) => day.dateTime === selectedDay)
+      ? selectedDay
+      : month.days[0].dateTime,
+  };
+};
+
+const getDefaultSelection = (calendar: IReleaseCalendar): ICalendarSelection =>
+  getMonthSelection(
+    calendar,
+    getDefaultMonthIndex(calendar),
+    calendar.today.dateTime
+  );
+
 const getShortMonth = (label: string): string => label.slice(0, 3);
 
 interface IReleaseCalendarPageProps {
   groups: IUpcomingReleaseGroup[];
+  wishlistGroups?: IUpcomingReleaseGroup[];
   now: number;
 }
 
 export const ReleaseCalendarPage: FC<IReleaseCalendarPageProps> = ({
   groups,
+  wishlistGroups,
   now,
 }) => {
-  const calendar = buildReleaseCalendar(groups, now);
-  const [monthIndex, setMonthIndex] = useState(() =>
-    getDefaultMonthIndex(calendar)
+  const allCalendar = useMemo(
+    () => buildReleaseCalendar(groups, now),
+    [groups, now]
   );
-  const [selectedDay, setSelectedDay] = useState(calendar.today.dateTime);
-  const month =
-    calendar.months[Math.min(monthIndex, calendar.months.length - 1)];
+  const wishlistCalendar = useMemo(
+    () =>
+      wishlistGroups ? buildReleaseCalendar(wishlistGroups, now) : undefined,
+    [wishlistGroups, now]
+  );
+  const [isMyGames, setIsMyGames] = useState(false);
+  const [selection, setSelection] = useState<ICalendarSelection>(() =>
+    getDefaultSelection(allCalendar)
+  );
+  const isWishlist = isMyGames && !!wishlistCalendar;
+  const calendar =
+    isWishlist && wishlistCalendar ? wishlistCalendar : allCalendar;
+  const monthIndex = Math.min(
+    selection.monthIndex,
+    Math.max(calendar.months.length - 1, 0)
+  );
+  const month = calendar.months[monthIndex];
 
-  const selectMonth = (index: number) => {
-    const next = calendar.months[index];
+  const selectMonth = (index: number) =>
+    setSelection((current) =>
+      getMonthSelection(calendar, index, current.selectedDay)
+    );
 
-    if (!next) return;
+  const selectDay = (dateTime: string) =>
+    setSelection((current) => ({ ...current, selectedDay: dateTime }));
 
-    setMonthIndex(index);
-    setSelectedDay((current) =>
-      next.days.some((day) => day.dateTime === current)
-        ? current
-        : next.days[0].dateTime
+  const selectCalendar = (isWishedOnly: boolean) => {
+    const next =
+      isWishedOnly && wishlistCalendar ? wishlistCalendar : allCalendar;
+
+    setIsMyGames(isWishedOnly && !!wishlistCalendar);
+    setSelection(
+      getMonthSelection(next, getDefaultMonthIndex(next), next.today.dateTime)
     );
   };
 
@@ -86,16 +142,29 @@ export const ReleaseCalendarPage: FC<IReleaseCalendarPageProps> = ({
               </SectionTitle>
               <p className={styles.lede}>{CALENDAR_PAGE_LEDE}</p>
             </div>
-            <dl className={styles.stats}>
-              <div className={styles.stat}>
-                <dt>Upcoming</dt>
-                <dd>{calendar.dated}</dd>
-              </div>
-              <div className={styles.stat}>
-                <dt>Cancelled</dt>
-                <dd>{calendar.cancelled.length}</dd>
-              </div>
-            </dl>
+            <div className={styles.head__aside}>
+              <dl className={styles.stats}>
+                <div className={styles.stat}>
+                  <dt>Upcoming</dt>
+                  <dd>{calendar.dated}</dd>
+                </div>
+                <div className={styles.stat}>
+                  <dt>Cancelled</dt>
+                  <dd>{calendar.cancelled.length}</dd>
+                </div>
+              </dl>
+              {!!wishlistCalendar && (
+                <ToggleSwitch
+                  isColorless
+                  leftContent={CALENDAR_MY_GAMES_ANY}
+                  rightContent={CALENDAR_MY_GAMES_ONLY}
+                  label={CALENDAR_MY_GAMES_LABEL}
+                  labelPosition="end"
+                  checked={isWishlist}
+                  onChange={selectCalendar}
+                />
+              )}
+            </div>
           </div>
         </Box>
 
@@ -122,15 +191,15 @@ export const ReleaseCalendarPage: FC<IReleaseCalendarPageProps> = ({
               <CalendarMonth
                 month={month}
                 today={calendar.today.dateTime}
-                selected={selectedDay}
-                onSelectDay={setSelectedDay}
+                selected={selection.selectedDay}
+                onSelectDay={selectDay}
               />
             </Box>
             <Box title="On this day">
               <CalendarDay
                 days={calendar.days}
-                selected={selectedDay}
-                onSelectDay={setSelectedDay}
+                selected={selection.selectedDay}
+                onSelectDay={selectDay}
               />
             </Box>
             {!!calendar.cancelled.length && (
@@ -145,8 +214,16 @@ export const ReleaseCalendarPage: FC<IReleaseCalendarPageProps> = ({
         ) : (
           <Box>
             <EmptyState
-              title={CALENDAR_EMPTY_TITLE}
-              description={CALENDAR_EMPTY_DESCRIPTION}
+              title={
+                isWishlist
+                  ? CALENDAR_MY_GAMES_EMPTY_TITLE
+                  : CALENDAR_EMPTY_TITLE
+              }
+              description={
+                isWishlist
+                  ? CALENDAR_MY_GAMES_EMPTY_DESCRIPTION
+                  : CALENDAR_EMPTY_DESCRIPTION
+              }
             />
           </Box>
         )}
