@@ -60,16 +60,16 @@ const getMonthSelection = (
     monthIndex: index,
     selectedDay: month.days.some((day) => day.dateTime === selectedDay)
       ? selectedDay
-      : month.days[0]?.dateTime ?? `${month.key}-01`,
+      : (month.days[0]?.dateTime ?? `${month.key}-01`),
   };
 };
 
-const getDefaultSelection = (calendar: IReleaseCalendar): ICalendarSelection =>
-  getMonthSelection(
-    calendar,
-    getDefaultMonthIndex(calendar),
-    calendar.today.dateTime
-  );
+const getDefaultSelection = (
+  calendar: IReleaseCalendar
+): ICalendarSelection => ({
+  monthIndex: getDefaultMonthIndex(calendar),
+  selectedDay: calendar.today.dateTime,
+});
 
 const getShortMonth = (label: string): string => label.slice(0, 3);
 
@@ -119,9 +119,7 @@ export const ReleaseCalendarPage: FC<IReleaseCalendarPageProps> = ({
       isWishedOnly && wishlistCalendar ? wishlistCalendar : allCalendar;
 
     setIsMyGames(isWishedOnly && !!wishlistCalendar);
-    setSelection(
-      getMonthSelection(next, getDefaultMonthIndex(next), next.today.dateTime)
-    );
+    setSelection(getDefaultSelection(next));
   };
 
   return (

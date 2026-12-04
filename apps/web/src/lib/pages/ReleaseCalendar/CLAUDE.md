@@ -2,7 +2,8 @@
 
 The release calendar: every game with a release date in the twelve months around today, one month
 at a time. A centred segmented switcher above the grid changes the month, the grid shows the
-month's days, and the games of the selected day — today on load, any day after a click — sit in a
+month's days, and the games of the selected day — today on load, even when nothing releases that
+day, any day after a click — sit in a
 card grid under the calendar. A signed-in visitor can switch the calendar to the games on their
 wishlist. Public, and an entry point for "what comes out this month" searches.
 
@@ -114,6 +115,10 @@ Fetched in the route and passed as props; nothing is fetched on the client.
 - **Every month of the window exists, even with no game.** The months are created first and the
   days are attached to them afterwards, so `months.length` is always twelve and a month a day is
   missing from is still a tab with a count of zero.
+- **Today is always one of the days, even when nothing releases on it.** `buildReleaseCalendar`
+  adds today's day with an empty list, so the page opens on today's month and today's date instead
+  of jumping to the first day that has a release; the panel then reads the date, "0 releases" and
+  the next release button.
 - **A release is a day only when its label is an exact day.** It asks `formatReleaseDate` +
   `isExactReleaseDay`, the pair the home rail already uses; a quarter-only `first_release` is a
   placeholder and is dropped from the calendar.
@@ -122,6 +127,9 @@ Fetched in the route and passed as props; nothing is fetched on the client.
   the first of the month before the window opens.
 - Everything time-dependent derives from the `now` prop, never from `Date.now()` in render, or the
   server render and hydration disagree on today's moon.
+- **Clicking a day without a release shows a panel with the date, its moon and "No releases on this
+  day."** `CalendarDay` renders the fallback with the same head as a day that has games, because a
+  panel with nothing but a sentence does not say which day is open.
 
 ## Rules and gotchas
 

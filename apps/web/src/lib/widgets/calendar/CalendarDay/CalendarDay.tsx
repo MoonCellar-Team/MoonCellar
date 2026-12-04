@@ -1,8 +1,11 @@
 import { FC } from "react";
 import { ICalendarDay } from "@/src/lib/entities/game/model";
+import { getMoonPhase } from "@/src/lib/shared/utils/moon.utils";
 import { MoonPhase } from "@/src/lib/shared/ui/MoonPhase";
 import { GameCard } from "@/src/lib/widgets/game/GameCard";
 import styles from "./CalendarDay.module.scss";
+
+const DAY_MS = 86_400_000;
 
 const getDateLabel = (dateTime: string): string =>
   new Date(dateTime).toLocaleDateString("en-US", {
@@ -59,6 +62,16 @@ export const CalendarDay: FC<ICalendarDayProps> = ({
 
       {!selectedDay && (
         <section className={styles.panel}>
+          <div className={styles.head}>
+            <MoonPhase
+              phase={getMoonPhase(new Date(selected).getTime() + DAY_MS / 2)}
+              size="32"
+            />
+            <div className={styles.head__text}>
+              <p className={styles.date}>{getDateLabel(selected)}</p>
+              <p className={styles.note}>No releases</p>
+            </div>
+          </div>
           <p className={styles.empty}>No releases on this day.</p>
           {nextDay && (
             <button

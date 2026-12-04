@@ -153,6 +153,8 @@ export const buildReleaseCalendar = (
     }
   }
 
+  if (!nights.has(todayMs)) nights.set(todayMs, []);
+
   const days = [...nights]
     .sort(([a], [b]) => a - b)
     .map(([dayMs, games]) => createDay(dayMs, games));
