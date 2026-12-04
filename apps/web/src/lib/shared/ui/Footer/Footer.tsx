@@ -31,22 +31,24 @@ export const Footer: FC<IFooterProps> = ({
       }}
     >
       <div className={styles.footer__row}>
-        <p className={styles.footer__copy}>{copyright}</p>
-        {links.length > 0 && (
-          <nav className={styles.footer__links} aria-label="Footer links">
-            {links.map(({ name, href }) => (
-              <Link
-                key={href}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.footer__link}
-              >
-                {name}
-              </Link>
-            ))}
-          </nav>
-        )}
+        <div className={styles.footer__left}>
+          <p className={styles.footer__copy}>{copyright}</p>
+          {links.length > 0 && (
+            <nav className={styles.footer__links} aria-label="Footer links">
+              {links.map(({ name, href }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.footer__link}
+                >
+                  {name}
+                </Link>
+              ))}
+            </nav>
+          )}
+        </div>
         {sources.length > 0 && (
           <p className={styles.footer__sources}>
             <span className={styles.footer__label}>{sourcesLabel}</span>{" "}

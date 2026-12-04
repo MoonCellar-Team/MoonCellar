@@ -460,6 +460,8 @@
 
   .stage_phone .footer_c { padding: var(--padding-x4); }
   .stage_phone .footer_c__row { flex-direction: column; align-items: flex-start; gap: var(--gap-x2); }
+  .stage_phone .footer_c__left { flex-direction: column; align-items: flex-start; gap: var(--gap-x2); }
+  .stage_phone .footer_c__powered { margin-left: 0; }
 
   .phone-grid { display: flex; flex-direction: column; gap: var(--padding-x6); margin-top: var(--padding-x6); }
 
@@ -565,14 +567,14 @@
   .footer_c__row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: var(--gap-x5);
     flex-wrap: wrap;
     font-size: 12px;
     color: var(--color-text-muted);
   }
+  .footer_c__left { display: flex; align-items: baseline; gap: var(--gap-x4); flex-wrap: wrap; }
   .footer_c__legal { display: flex; align-items: baseline; gap: var(--gap-x4); }
-  .footer_c__powered { line-height: 1.6; }
+  .footer_c__powered { margin-left: auto; line-height: 1.6; }
 
   .note {
     margin-top: var(--padding-x12);
@@ -602,7 +604,8 @@
     .footer_b__bottom { flex-direction: column; align-items: flex-start; gap: var(--gap-x1); }
     .footer_c { padding: var(--padding-x4); }
     .footer_c__row { flex-direction: column; align-items: flex-start; gap: var(--gap-x2); }
-    .footer_c__powered { line-height: 1.6; }
+    .footer_c__left { flex-direction: column; align-items: flex-start; gap: var(--gap-x2); }
+    .footer_c__powered { margin-left: 0; line-height: 1.6; }
     .footer_c__powered .footer__powered { display: block; margin-bottom: var(--gap-x1); }
   }
 
@@ -779,11 +782,13 @@
       <p class="stage__label">Desktop · 1040px stage, 1400px container on the site</p>
       <footer class="footer footer_c" aria-label="Site footer">
         <div class="footer_c__row">
-          <p class="footer__copy">© 2026 MoonCellar. All rights reserved.</p>
-          <nav class="footer_c__legal" aria-label="Legal and project">
-            <a href="https://docs.mooncellar.space/license">License agreement</a>
-            <a href="https://github.com/MoonCellar-Team/MoonCellar">GitHub</a>
-          </nav>
+          <div class="footer_c__left">
+            <p class="footer__copy">© 2026 MoonCellar. All rights reserved.</p>
+            <nav class="footer_c__legal" aria-label="Legal and project">
+              <a href="https://docs.mooncellar.space/license">License agreement</a>
+              <a href="https://github.com/MoonCellar-Team/MoonCellar">GitHub</a>
+            </nav>
+          </div>
           <p class="footer_c__powered">
             <span class="footer__powered">Powered by</span>
             <a href="https://www.igdb.com">IGDB</a>,
@@ -882,11 +887,13 @@
         <p class="stage__label">Phone · 390px · Option C</p>
         <footer class="footer footer_c" aria-label="Site footer, phone">
           <div class="footer_c__row">
-            <p class="footer__copy">© 2026 MoonCellar. All rights reserved.</p>
-            <nav class="footer_c__legal" aria-label="Legal and project">
-              <a href="https://docs.mooncellar.space/license">License agreement</a>
-              <a href="https://github.com/MoonCellar-Team/MoonCellar">GitHub</a>
-            </nav>
+            <div class="footer_c__left">
+              <p class="footer__copy">© 2026 MoonCellar. All rights reserved.</p>
+              <nav class="footer_c__legal" aria-label="Legal and project">
+                <a href="https://docs.mooncellar.space/license">License agreement</a>
+                <a href="https://github.com/MoonCellar-Team/MoonCellar">GitHub</a>
+              </nav>
+            </div>
             <p class="footer_c__powered">
               <span class="footer__powered">Powered by</span>
               <a href="https://www.igdb.com">IGDB</a>,
