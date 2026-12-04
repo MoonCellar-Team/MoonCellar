@@ -13,6 +13,8 @@ import {
   GetGamesRequestSchema,
   GetGameSlugsRequestSchema,
   GetGameSlugsResponseSchema,
+  GetUpcomingCalendarRequestSchema,
+  GetUpcomingDayGamesRequestSchema,
   GetUpcomingReleasesRequestSchema,
   GetRandomGameSlugResponseSchema,
   GetRelatedGamesResponseSchema,
@@ -30,6 +32,12 @@ export class GetUpcomingReleasesDto extends createZodDto(
 ) {}
 export class GetWishlistUpcomingReleasesDto extends createZodDto(
   GetUpcomingReleasesRequestSchema.pick({ months: true, fromMonth: true })
+) {}
+export class GetUpcomingCalendarDto extends createZodDto(
+  GetUpcomingCalendarRequestSchema
+) {}
+export class GetUpcomingDayGamesDto extends createZodDto(
+  GetUpcomingDayGamesRequestSchema
 ) {}
 export class AddGameDto extends createZodDto(AddGameRequestSchema) {}
 

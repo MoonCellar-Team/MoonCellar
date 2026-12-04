@@ -1,11 +1,19 @@
 "use client";
 
 import { FC, useMemo, useState } from "react";
-import { IUpcomingReleaseGroup } from "@mooncellar/schemas";
+import { useQuery } from "@tanstack/react-query";
+import {
+  IGameResponse,
+  IUpcomingCalendarDay,
+  IUpcomingReleaseGroup,
+} from "@mooncellar/schemas";
 import {
   IReleaseCalendar,
+  buildCountsCalendar,
   buildReleaseCalendar,
+  withDayGames,
 } from "@/src/lib/entities/game/model";
+import { gamesApi } from "@/src/lib/shared/api";
 import { BGImage } from "@/src/lib/shared/ui/BGImage";
 import { Box } from "@/src/lib/shared/ui/Box";
 import { Breadcrumbs } from "@/src/lib/shared/ui/Breadcrumbs";
@@ -35,6 +43,8 @@ interface ICalendarSelection {
   monthIndex: number;
   selectedDay: string;
 }
+
+const DAY_GAMES_STALE_TIME = 60_000;
 
 const getDefaultMonthIndex = (calendar: IReleaseCalendar): number => {
   const todayKey = calendar.today.dateTime.slice(0, 7);
@@ -73,20 +83,32 @@ const getDefaultSelection = (
 
 const getShortMonth = (label: string): string => label.slice(0, 3);
 
+const getNextDay = (calendar: IReleaseCalendar, selectedDay: string) =>
+  calendar.days.find((day) => day.dateTime > selectedDay && day.count > 0);
+
 interface IReleaseCalendarPageProps {
-  groups: IUpcomingReleaseGroup[];
+  days: IUpcomingCalendarDay[];
+  cancelled: IGameResponse[];
+  todayGames: IGameResponse[];
   wishlistGroups?: IUpcomingReleaseGroup[];
   now: number;
 }
 
 export const ReleaseCalendarPage: FC<IReleaseCalendarPageProps> = ({
-  groups,
+  days,
+  cancelled,
+  todayGames,
   wishlistGroups,
   now,
 }) => {
   const allCalendar = useMemo(
-    () => buildReleaseCalendar(groups, now),
-    [groups, now]
+    () =>
+      withDayGames(
+        buildCountsCalendar(days, cancelled, now),
+        new Date(now).toISOString().slice(0, 10),
+        todayGames
+      ),
+    [days, cancelled, todayGames, now]
   );
   const wishlistCalendar = useMemo(
     () =>
@@ -105,6 +127,24 @@ export const ReleaseCalendarPage: FC<IReleaseCalendarPageProps> = ({
     Math.max(calendar.months.length - 1, 0)
   );
   const month = calendar.months[monthIndex];
+  const isToday = selection.selectedDay === allCalendar.today.dateTime;
+  const { data: dayGames, isFetching } = useQuery({
+    queryKey: ["upcoming-day", selection.selectedDay],
+    queryFn: () =>
+      gamesApi
+        .getUpcomingDayGames(selection.selectedDay)
+        .then(({ data }) => data),
+    enabled: !isWishlist && !isToday,
+    staleTime: DAY_GAMES_STALE_TIME,
+  });
+  const shownCalendar =
+    !isWishlist && dayGames
+      ? withDayGames(calendar, selection.selectedDay, dayGames)
+      : calendar;
+  const selectedDay = shownCalendar.days.find(
+    (day) => day.dateTime === selection.selectedDay
+  );
+  const nextDay = getNextDay(calendar, selection.selectedDay);
 
   const selectMonth = (index: number) =>
     setSelection((current) =>
@@ -195,8 +235,10 @@ export const ReleaseCalendarPage: FC<IReleaseCalendarPageProps> = ({
             </Box>
             <Box title="On this day">
               <CalendarDay
-                days={calendar.days}
-                selected={selection.selectedDay}
+                day={selectedDay}
+                dateTime={selection.selectedDay}
+                nextDay={nextDay}
+                isLoading={!isWishlist && isFetching}
                 onSelectDay={selectDay}
               />
             </Box>

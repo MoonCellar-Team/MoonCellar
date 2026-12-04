@@ -244,6 +244,86 @@ const buildUpcomingGroupingStages = (
   },
 ];
 
+const UPCOMING_CALENDAR_MAX_COVERS = 3;
+const UPCOMING_DAY_MAX_GAMES = 500;
+const UPCOMING_DAY_SECONDS = 24 * 60 * 60;
+
+const UPCOMING_RELEASE_LABEL_STAGE = {
+  $addFields: {
+    _releaseHuman: {
+      $let: {
+        vars: { dates: { $ifNull: ["$release_dates", []] } },
+        in: {
+          $let: {
+            vars: {
+              matched: {
+                $arrayElemAt: [
+                  {
+                    $filter: {
+                      input: "$$dates",
+                      cond: { $eq: ["$$this.date", "$first_release"] },
+                    },
+                  },
+                  0,
+                ],
+              },
+              soonest: {
+                $arrayElemAt: [
+                  { $sortArray: { input: "$$dates", sortBy: { date: 1 } } },
+                  0,
+                ],
+              },
+            },
+            in: { $ifNull: ["$$matched.human", "$$soonest.human"] },
+          },
+        },
+      },
+    },
+    _releaseDay: {
+      $dateToString: {
+        format: "%Y-%m-%d",
+        date: { $toDate: { $multiply: ["$first_release", 1000] } },
+        timezone: "UTC",
+      },
+    },
+  },
+};
+
+const UPCOMING_EXACT_RELEASE_DAY_MATCH = {
+  $match: {
+    $expr: {
+      $and: [
+        {
+          $or: [
+            { $eq: [{ $ifNull: ["$_releaseHuman", null] }, null] },
+            {
+              $regexMatch: {
+                input: "$_releaseHuman",
+                regex: "^[A-Z][a-z]{2} \\d{1,2}, \\d{4}$",
+              },
+            },
+          ],
+        },
+        {
+          $or: [
+            { $eq: [{ $ifNull: ["$_releaseHuman", null] }, null] },
+            {
+              $not: [
+                {
+                  $regexMatch: {
+                    input: "$_releaseHuman",
+                    regex: "^Dec 31, ",
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  },
+};
+
 const COMBINED_RATING_FIELD = "_combinedRating";
 const COMBINED_RATINGS_COUNT_FIELD = "_combinedRatingsCount";
 
@@ -1239,6 +1319,100 @@ export class GamesService implements OnModuleInit {
       return groups;
     } catch (err) {
       this.logger.error(err, `Failed to get wishlist upcoming releases`);
+      throw err;
+    }
+  }
+
+  async getUpcomingCalendar(
+    months: number = CALENDAR_RELEASES_MONTHS,
+    fromMonth: number = -CALENDAR_RELEASES_MONTHS_BEFORE
+  ) {
+    try {
+      const window = getUpcomingWindow(Date.now(), months, fromMonth);
+      const [days, cancelled] = await Promise.all([
+        this.Games.aggregate([
+          {
+            $match: {
+              first_release: { $gte: window.start, $lt: window.end },
+              status: { $ne: "Cancelled" },
+            },
+          },
+          UPCOMING_RELEASE_LABEL_STAGE,
+          UPCOMING_EXACT_RELEASE_DAY_MATCH,
+          { $sort: { "igdb.hypes": -1, first_release: 1, name: 1 } },
+          {
+            $group: {
+              _id: "$_releaseDay",
+              count: { $sum: 1 },
+              covers: {
+                $push: {
+                  $cond: [
+                    { $ne: ["$cover", null] },
+                    "$cover",
+                    "$$REMOVE",
+                  ],
+                },
+              },
+            },
+          },
+          {
+            $project: {
+              _id: 0,
+              date: "$_id",
+              count: 1,
+              covers: { $slice: ["$covers", UPCOMING_CALENDAR_MAX_COVERS] },
+            },
+          },
+          { $sort: { date: 1 } },
+        ]),
+        this.Games.aggregate([
+          {
+            $match: {
+              first_release: { $gte: window.start, $lt: window.end },
+              status: "Cancelled",
+              cover: { $ne: null },
+            },
+          },
+          UPCOMING_RELEASES_PROJECTION_STAGE,
+          { $sort: { first_release: 1, name: 1 } },
+        ]),
+      ]);
+
+      return { days, cancelled };
+    } catch (err) {
+      this.logger.error(err, `Failed to get upcoming calendar`);
+      throw err;
+    }
+  }
+
+  async getUpcomingDayGames(date: string) {
+    try {
+      const dayStart = Math.floor(Date.parse(`${date}T00:00:00.000Z`) / 1000);
+
+      if (Number.isNaN(dayStart)) {
+        throw new BadRequestException("date must be a UTC day, YYYY-MM-DD");
+      }
+
+      const games = await this.Games.aggregate([
+        {
+          $match: {
+            first_release: {
+              $gte: dayStart,
+              $lt: dayStart + UPCOMING_DAY_SECONDS,
+            },
+            status: { $ne: "Cancelled" },
+          },
+        },
+        UPCOMING_RELEASE_LABEL_STAGE,
+        UPCOMING_EXACT_RELEASE_DAY_MATCH,
+        { $sort: { "igdb.hypes": -1, name: 1 } },
+        { $limit: UPCOMING_DAY_MAX_GAMES },
+        UPCOMING_RELEASES_PROJECTION_STAGE,
+      ]);
+
+      return games;
+    } catch (err) {
+      this.logger.error(err, `Failed to get upcoming day games`);
       throw err;
     }
   }

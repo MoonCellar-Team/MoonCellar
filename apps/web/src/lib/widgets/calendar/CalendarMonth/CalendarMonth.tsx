@@ -53,7 +53,7 @@ export const CalendarMonth: FC<ICalendarMonthProps> = ({
             );
           }
 
-          const count = cell.day?.games.length ?? 0;
+          const count = cell.day?.count ?? 0;
           const isSelected = cell.dateTime === selected;
 
           return (
@@ -78,21 +78,16 @@ export const CalendarMonth: FC<ICalendarMonthProps> = ({
               </span>
               {!!count && (
                 <span className={styles.cell__marks}>
-                  {cell.day?.games
-                    .slice(0, MAX_CELL_COVERS)
-                    .map(
-                      (game) =>
-                        game.cover && (
-                          <Image
-                            key={game._id}
-                            src={game.cover}
-                            alt=""
-                            width={17}
-                            height={23}
-                            className={styles.cell__cover}
-                          />
-                        )
-                    )}
+                  {cell.day?.covers.slice(0, MAX_CELL_COVERS).map((cover) => (
+                    <Image
+                      key={cover}
+                      src={cover}
+                      alt=""
+                      width={17}
+                      height={23}
+                      className={styles.cell__cover}
+                    />
+                  ))}
                   {count > MAX_CELL_COVERS && (
                     <span className={styles.cell__more}>
                       +{count - MAX_CELL_COVERS}

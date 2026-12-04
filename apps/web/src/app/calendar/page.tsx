@@ -1,12 +1,11 @@
 import { Metadata } from "next";
 import { cookies } from "next/headers";
-import { IUpcomingReleaseGroup } from "@mooncellar/schemas";
+import { IGameResponse, IUpcomingReleaseGroup } from "@mooncellar/schemas";
 import { ReleaseCalendarPage } from "@/src/lib/pages/ReleaseCalendar";
 import {
   CALENDAR_PAGE_META_DESCRIPTION,
   CALENDAR_PAGE_META_KEYWORDS,
   CALENDAR_PAGE_TITLE,
-  CALENDAR_RELEASES_PER_QUARTER,
 } from "@/src/lib/pages/ReleaseCalendar/ReleaseCalendarPage.constants";
 import { gamesApi } from "@/src/lib/shared/api";
 import {
@@ -28,26 +27,28 @@ export const metadata: Metadata = {
   },
 };
 
-const getReleaseWindow = (months: number, fromMonth: number) =>
+const getCalendar = () =>
   gamesApi
-    .getUpcomingReleases({
-      perQuarter: CALENDAR_RELEASES_PER_QUARTER,
-      includeCancelled: true,
-      fromMonth,
-      months,
+    .getUpcomingCalendar({
+      fromMonth: -CALENDAR_MONTHS_BEFORE,
+      months: CALENDAR_RELEASES_MONTHS,
     })
     .then(({ data }) => data)
     .catch((error: unknown) => {
-      console.error("Failed to load upcoming releases:", error);
+      console.error("Failed to load the release calendar:", error);
 
-      return [] as IUpcomingReleaseGroup[];
+      return { days: [], cancelled: [] as IGameResponse[] };
     });
 
-const getGroups = () =>
-  Promise.all([
-    getReleaseWindow(CALENDAR_MONTHS_BEFORE, -CALENDAR_MONTHS_BEFORE),
-    getReleaseWindow(CALENDAR_RELEASES_MONTHS - CALENDAR_MONTHS_BEFORE, 0),
-  ]).then(([past, upcoming]) => [...past, ...upcoming]);
+const getTodayGames = (date: string) =>
+  gamesApi
+    .getUpcomingDayGames(date)
+    .then(({ data }) => data)
+    .catch((error: unknown) => {
+      console.error("Failed to load today's releases:", error);
+
+      return [] as IGameResponse[];
+    });
 
 const getWishlistGroups = async (cookieHeader: string) => {
   if (!cookieHeader) return undefined;
@@ -69,9 +70,12 @@ const ReleaseCalendarPageRoute = async () => {
   const cookieStore = await cookies();
   const cookieHeader = cookieStore.toString();
   const isSignedIn = !!cookieStore.get(ACCESS_TOKEN)?.value;
+  const now = new Date().getTime();
+  const today = new Date(now).toISOString().slice(0, 10);
 
-  const [groups, wishlistGroups] = await Promise.all([
-    getGroups(),
+  const [calendar, todayGames, wishlistGroups] = await Promise.all([
+    getCalendar(),
+    getTodayGames(today),
     isSignedIn ? getWishlistGroups(cookieHeader) : undefined,
   ]);
 
@@ -84,9 +88,11 @@ const ReleaseCalendarPageRoute = async () => {
         ])}
       />
       <ReleaseCalendarPage
-        groups={groups}
+        days={calendar.days}
+        cancelled={calendar.cancelled}
+        todayGames={todayGames}
         wishlistGroups={wishlistGroups}
-        now={new Date().getTime()}
+        now={now}
       />
     </>
   );

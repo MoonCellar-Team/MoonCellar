@@ -657,6 +657,32 @@ export const UpcomingReleaseGroupSchema = z.object({
   games: GameSchema.array(),
 });
 
+export const UpcomingCalendarDaySchema = z.object({
+  date: z.string().describe("UTC day of the release, YYYY-MM-DD"),
+  count: z.number().int().describe("Number of games released on that day"),
+  covers: z
+    .string()
+    .array()
+    .describe("Covers of the day's most anticipated games, at most three"),
+});
+
+export const UpcomingCalendarSchema = z.object({
+  days: UpcomingCalendarDaySchema.array(),
+  cancelled: GameSchema.array().describe(
+    "Cancelled games inside the window, to show in their own block"
+  ),
+});
+
+export const GetUpcomingCalendarRequestSchema =
+  GetUpcomingReleasesRequestSchema.pick({ months: true, fromMonth: true });
+
+export const GetUpcomingDayGamesRequestSchema = z.object({
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .describe("UTC day of the releases, YYYY-MM-DD"),
+});
+
 export type IRetroachievementsField = z.infer<typeof RetroachievementsSchema>;
 export type IGDBField = z.infer<typeof IGDBSchema>;
 export type IVndbField = z.infer<typeof VndbSchema>;
@@ -692,6 +718,15 @@ export type IRelatedGamesResponse = z.infer<
 >;
 
 export type IUpcomingReleaseGroup = z.infer<typeof UpcomingReleaseGroupSchema>;
+
+export type IUpcomingCalendarDay = z.infer<typeof UpcomingCalendarDaySchema>;
+export type IUpcomingCalendar = z.infer<typeof UpcomingCalendarSchema>;
+export type IGetUpcomingCalendarRequest = z.infer<
+  typeof GetUpcomingCalendarRequestSchema
+>;
+export type IGetUpcomingDayGamesRequest = z.infer<
+  typeof GetUpcomingDayGamesRequestSchema
+>;
 
 export type IGetGameSlugsResponse = z.infer<typeof GetGameSlugsResponseSchema>;
 
