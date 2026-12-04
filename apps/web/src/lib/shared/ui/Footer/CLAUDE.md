@@ -1,7 +1,8 @@
 # Footer
 
-The site-wide footer strip: one `Box` holding the copyright line, the project links and the
-data-source credits, in the 12px compact row of option C in `docs/mockups/footer.html`.
+The site-wide footer strip: one `Box` holding two groups — the copyright line with the project
+links on the left, the data-source credits on the right — in the 12px compact row of option C in
+`docs/mockups/footer.html`.
 
 ## When to use
 
@@ -15,7 +16,7 @@ data-source credits, in the 12px compact row of option C in `docs/mockups/footer
 | Prop           | Type            | Default | Purpose                                                       |
 | -------------- | --------------- | ------- | ------------------------------------------------------------- |
 | `copyright`    | `string`        | —       | The whole sentence, year included; the caller owns the wording |
-| `links`        | `IFooterLink[]` | —       | Project and legal links in the middle; hidden when empty       |
+| `links`        | `IFooterLink[]` | —       | Project and legal links after the copyright; hidden when empty |
 | `sourcesLabel` | `string`        | —       | Visible label before the credits, "Powered by"                 |
 | `sources`      | `IFooterLink[]` | —       | Data sources, joined by commas and a final " and"; hidden when empty |
 | `className`    | `string`        | —       | Extra class on the `<footer>` element                          |
@@ -62,9 +63,12 @@ RetroAchievements is its last entry and ends the "Powered by" sentence.
 - **`margin-top: auto` pins the strip to the bottom when the page is shorter than the viewport**;
   it only works because `SiteLayout` makes the page a flex column. The gap above the panel is
   `padding-top`, not a margin, so it survives the auto margin.
-- **Below `$screenMd` (768px) the row stacks** — copyright, then links, then the label on its own
-  line with the sources under it. Do not turn the sources into a flex row: the commas become
-  separate flex items and each lands on its own line.
+- **The row has exactly two parts: the left group (copyright and links) and the sources on the
+  right.** There is no third, centred element; the sources are pushed right by `margin-left: auto`,
+  so adding a block between them would break the pair.
+- **Below `$screenMd` (768px) the row stacks** — the left group (copyright, then links), then the
+  label on its own line with the sources under it. Do not turn the sources into a flex row: the
+  commas become separate flex items and each lands on its own line.
 - **The year is a prop, never computed inside.** A shared component does not know the product
   name or the wording of the licence line; the caller passes the finished sentence.
 - **Links are 12px but keep a 24px minimum height**, so the tap target survives the small type.
