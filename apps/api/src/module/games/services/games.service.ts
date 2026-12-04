@@ -9,7 +9,7 @@ import {
   type OnModuleInit,
 } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
-import mongoose, { Model } from "mongoose";
+import mongoose, { Model, type PipelineStage } from "mongoose";
 import * as fuzzysort from "fuzzysort";
 import {
   type IAddGameRequest,
@@ -101,6 +101,228 @@ const SORT_FIELD_MAP: Record<string, string> = {
 const UPCOMING_RELEASES_PER_QUARTER = 40;
 const MAX_UPCOMING_RELEASES_PER_QUARTER = 200;
 const UPCOMING_RELEASES_QUARTERS = 4;
+
+const UPCOMING_RELEASES_PROJECTION_STAGE = {
+  $project: {
+    _id: 1,
+    slug: 1,
+    name: 1,
+    cover: 1,
+    type: 1,
+    summary: 1,
+    first_release: 1,
+    release_dates: 1,
+    platformIds: 1,
+    themes: 1,
+    status: 1,
+    averageRating: 1,
+    ratingsCount: 1,
+    retroachievements: 1,
+    steamAchievements: 1,
+    vndb: 1,
+    hltb: 1,
+    "igdb.gameId": 1,
+    "igdb.total_rating": 1,
+    "igdb.total_rating_count": 1,
+  },
+};
+
+const CALENDAR_RELEASES_MONTHS_BEFORE = 2;
+const CALENDAR_RELEASES_MONTHS = 12;
+
+const getMonthStartSeconds = (nowMs: number, monthOffset = 0): number => {
+  const now = new Date(nowMs);
+
+  return Math.floor(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + monthOffset, 1) / 1000
+  );
+};
+
+const countWindowQuarters = (
+  startSeconds: number,
+  endSeconds: number
+): number => {
+  const start = new Date(startSeconds * 1000);
+  const end = new Date(endSeconds * 1000 - 1);
+  const startIndex = start.getUTCFullYear() * 12 + start.getUTCMonth();
+  const endIndex = end.getUTCFullYear() * 12 + end.getUTCMonth();
+
+  return Math.floor(endIndex / 3) - Math.floor(startIndex / 3) + 1;
+};
+
+interface IUpcomingWindow {
+  start?: number;
+  end?: number;
+  quarters: number;
+}
+
+const getUpcomingWindow = (
+  nowMs: number,
+  months?: number,
+  fromMonth?: number
+): IUpcomingWindow => {
+  const start =
+    fromMonth === undefined
+      ? undefined
+      : getMonthStartSeconds(nowMs, fromMonth);
+  const end =
+    fromMonth === undefined
+      ? months === undefined
+        ? undefined
+        : getMonthStartSeconds(nowMs, months)
+      : getMonthStartSeconds(nowMs, fromMonth + (months ?? 1));
+  const quarters =
+    start === undefined || end === undefined
+      ? UPCOMING_RELEASES_QUARTERS
+      : countWindowQuarters(start, end);
+
+  return { start, end, quarters };
+};
+
+const buildUpcomingGroupingStages = (
+  perQuarterLimit?: number,
+  quarters: number = UPCOMING_RELEASES_QUARTERS
+): PipelineStage[] => [
+  {
+    $addFields: {
+      _releaseDate: {
+        $toDate: { $multiply: ["$first_release", 1000] },
+      },
+    },
+  },
+  {
+    $addFields: {
+      _year: { $year: "$_releaseDate" },
+      _quarter: {
+        $ceil: { $divide: [{ $month: "$_releaseDate" }, 3] },
+      },
+    },
+  },
+  {
+    $group: {
+      _id: { year: "$_year", quarter: "$_quarter" },
+      games: { $push: "$$ROOT" },
+    },
+  },
+  { $sort: { "_id.year": 1, "_id.quarter": 1 } },
+  { $limit: quarters },
+  {
+    $project: {
+      _id: 0,
+      year: "$_id.year",
+      quarter: "$_id.quarter",
+      label: {
+        $concat: [
+          "Q",
+          { $toString: "$_id.quarter" },
+          " ",
+          { $toString: "$_id.year" },
+        ],
+      },
+      games: {
+        $map: {
+          input: perQuarterLimit
+            ? { $slice: ["$games", perQuarterLimit] }
+            : "$games",
+          as: "game",
+          in: {
+            $unsetField: {
+              field: "_releaseDate",
+              input: {
+                $unsetField: {
+                  field: "_year",
+                  input: {
+                    $unsetField: { field: "_quarter", input: "$$game" },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+];
+
+const UPCOMING_CALENDAR_MAX_COVERS = 3;
+const UPCOMING_DAY_MAX_GAMES = 500;
+const UPCOMING_DAY_SECONDS = 24 * 60 * 60;
+
+const UPCOMING_RELEASE_LABEL_STAGE = {
+  $addFields: {
+    _releaseHuman: {
+      $let: {
+        vars: { dates: { $ifNull: ["$release_dates", []] } },
+        in: {
+          $let: {
+            vars: {
+              matched: {
+                $arrayElemAt: [
+                  {
+                    $filter: {
+                      input: "$$dates",
+                      cond: { $eq: ["$$this.date", "$first_release"] },
+                    },
+                  },
+                  0,
+                ],
+              },
+              soonest: {
+                $arrayElemAt: [
+                  { $sortArray: { input: "$$dates", sortBy: { date: 1 } } },
+                  0,
+                ],
+              },
+            },
+            in: { $ifNull: ["$$matched.human", "$$soonest.human"] },
+          },
+        },
+      },
+    },
+    _releaseDay: {
+      $dateToString: {
+        format: "%Y-%m-%d",
+        date: { $toDate: { $multiply: ["$first_release", 1000] } },
+        timezone: "UTC",
+      },
+    },
+  },
+};
+
+const UPCOMING_EXACT_RELEASE_DAY_MATCH = {
+  $match: {
+    $expr: {
+      $and: [
+        {
+          $or: [
+            { $eq: [{ $ifNull: ["$_releaseHuman", null] }, null] },
+            {
+              $regexMatch: {
+                input: "$_releaseHuman",
+                regex: "^[A-Z][a-z]{2} \\d{1,2}, \\d{4}$",
+              },
+            },
+          ],
+        },
+        {
+          $or: [
+            { $eq: [{ $ifNull: ["$_releaseHuman", null] }, null] },
+            {
+              $not: [
+                {
+                  $regexMatch: {
+                    input: "$_releaseHuman",
+                    regex: "^Dec 31, ",
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  },
+};
 
 const COMBINED_RATING_FIELD = "_combinedRating";
 const COMBINED_RATINGS_COUNT_FIELD = "_combinedRatingsCount";
@@ -1005,7 +1227,8 @@ export class GamesService implements OnModuleInit {
   async getUpcomingReleases(
     perQuarter: number = UPCOMING_RELEASES_PER_QUARTER,
     includeCancelled = false,
-    months?: number
+    months?: number,
+    fromMonth?: number
   ) {
     try {
       const now = Date.now();
@@ -1014,88 +1237,182 @@ export class GamesService implements OnModuleInit {
         Math.max(perQuarter, 1),
         MAX_UPCOMING_RELEASES_PER_QUARTER
       );
-      const windowEnd = months ? new Date(now) : undefined;
-
-      if (windowEnd) windowEnd.setUTCMonth(windowEnd.getUTCMonth() + months);
+      const window = getUpcomingWindow(now, months, fromMonth);
 
       const groups = await this.Games.aggregate([
         {
           $match: {
             first_release: {
-              $gt: nowSeconds,
-              ...(windowEnd
-                ? { $lte: Math.floor(windowEnd.getTime() / 1000) }
-                : {}),
+              ...(window.start === undefined
+                ? { $gt: nowSeconds }
+                : { $gte: window.start }),
+              ...(window.end === undefined
+                ? {}
+                : window.start === undefined
+                  ? { $lte: window.end }
+                  : { $lt: window.end }),
             },
             cover: { $ne: null },
             ...(includeCancelled ? {} : { status: { $ne: "Cancelled" } }),
           },
         },
         { $sort: { "igdb.hypes": -1, first_release: 1 } },
-        TRIM_IGDB_STAGE,
-        STRIP_CHARACTERS_STAGE,
-        {
-          $addFields: {
-            _releaseDate: {
-              $toDate: { $multiply: ["$first_release", 1000] },
-            },
-          },
-        },
-        {
-          $addFields: {
-            _year: { $year: "$_releaseDate" },
-            _quarter: {
-              $ceil: { $divide: [{ $month: "$_releaseDate" }, 3] },
-            },
-          },
-        },
-        {
-          $group: {
-            _id: { year: "$_year", quarter: "$_quarter" },
-            games: { $push: "$$ROOT" },
-          },
-        },
-        { $sort: { "_id.year": 1, "_id.quarter": 1 } },
-        { $limit: UPCOMING_RELEASES_QUARTERS },
-        {
-          $project: {
-            _id: 0,
-            year: "$_id.year",
-            quarter: "$_id.quarter",
-            label: {
-              $concat: [
-                "Q",
-                { $toString: "$_id.quarter" },
-                " ",
-                { $toString: "$_id.year" },
-              ],
-            },
-            games: {
-              $map: {
-                input: { $slice: ["$games", limit] },
-                as: "game",
-                in: {
-                  $unsetField: {
-                    field: "_releaseDate",
-                    input: {
-                      $unsetField: {
-                        field: "_year",
-                        input: {
-                          $unsetField: { field: "_quarter", input: "$$game" },
-                        },
-                      },
-                    },
-                  },
-                },
-              },
-            },
-          },
-        },
+        UPCOMING_RELEASES_PROJECTION_STAGE,
+        ...buildUpcomingGroupingStages(limit, window.quarters),
       ]);
 
       return groups;
     } catch (err) {
       this.logger.error(err, `Failed to get upcoming releases`);
+      throw err;
+    }
+  }
+
+  async getWishlistUpcomingReleases(
+    userId: string,
+    months: number = CALENDAR_RELEASES_MONTHS,
+    fromMonth: number = -CALENDAR_RELEASES_MONTHS_BEFORE
+  ) {
+    try {
+      const window = getUpcomingWindow(Date.now(), months, fromMonth);
+      const userForms = [
+        userId,
+        ...(mongoose.isValidObjectId(userId)
+          ? [new mongoose.Types.ObjectId(userId)]
+          : []),
+      ];
+      const plays = await this.playthroughs
+        .find({
+          userId: { $in: userForms },
+          category: "wishlist",
+        } as mongoose.FilterQuery<IPlaythroughDocument>)
+        .select("gameId")
+        .lean();
+      const gameForms = new Set<mongoose.Types.ObjectId | string>();
+
+      for (const play of plays) {
+        if (!play.gameId) continue;
+
+        const text = String(play.gameId);
+
+        gameForms.add(text);
+
+        if (mongoose.isValidObjectId(text)) {
+          gameForms.add(new mongoose.Types.ObjectId(text));
+        }
+      }
+
+      if (!gameForms.size) return [];
+
+      const groups = await this.Games.aggregate([
+        {
+          $match: {
+            _id: { $in: [...gameForms] },
+            first_release: { $gte: window.start, $lt: window.end },
+          },
+        },
+        { $sort: { first_release: 1, name: 1 } },
+        UPCOMING_RELEASES_PROJECTION_STAGE,
+        ...buildUpcomingGroupingStages(undefined, window.quarters),
+      ]);
+
+      return groups;
+    } catch (err) {
+      this.logger.error(err, `Failed to get wishlist upcoming releases`);
+      throw err;
+    }
+  }
+
+  async getUpcomingCalendar(
+    months: number = CALENDAR_RELEASES_MONTHS,
+    fromMonth: number = -CALENDAR_RELEASES_MONTHS_BEFORE
+  ) {
+    try {
+      const window = getUpcomingWindow(Date.now(), months, fromMonth);
+      const [days, cancelled] = await Promise.all([
+        this.Games.aggregate([
+          {
+            $match: {
+              first_release: { $gte: window.start, $lt: window.end },
+              status: { $ne: "Cancelled" },
+            },
+          },
+          UPCOMING_RELEASE_LABEL_STAGE,
+          UPCOMING_EXACT_RELEASE_DAY_MATCH,
+          { $sort: { "igdb.hypes": -1, first_release: 1, name: 1 } },
+          {
+            $group: {
+              _id: "$_releaseDay",
+              count: { $sum: 1 },
+              covers: {
+                $push: {
+                  $cond: [
+                    { $ne: ["$cover", null] },
+                    "$cover",
+                    "$$REMOVE",
+                  ],
+                },
+              },
+            },
+          },
+          {
+            $project: {
+              _id: 0,
+              date: "$_id",
+              count: 1,
+              covers: { $slice: ["$covers", UPCOMING_CALENDAR_MAX_COVERS] },
+            },
+          },
+          { $sort: { date: 1 } },
+        ]),
+        this.Games.aggregate([
+          {
+            $match: {
+              first_release: { $gte: window.start, $lt: window.end },
+              status: "Cancelled",
+              cover: { $ne: null },
+            },
+          },
+          UPCOMING_RELEASES_PROJECTION_STAGE,
+          { $sort: { first_release: 1, name: 1 } },
+        ]),
+      ]);
+
+      return { days, cancelled };
+    } catch (err) {
+      this.logger.error(err, `Failed to get upcoming calendar`);
+      throw err;
+    }
+  }
+
+  async getUpcomingDayGames(date: string) {
+    try {
+      const dayStart = Math.floor(Date.parse(`${date}T00:00:00.000Z`) / 1000);
+
+      if (Number.isNaN(dayStart)) {
+        throw new BadRequestException("date must be a UTC day, YYYY-MM-DD");
+      }
+
+      const games = await this.Games.aggregate([
+        {
+          $match: {
+            first_release: {
+              $gte: dayStart,
+              $lt: dayStart + UPCOMING_DAY_SECONDS,
+            },
+            status: { $ne: "Cancelled" },
+          },
+        },
+        UPCOMING_RELEASE_LABEL_STAGE,
+        UPCOMING_EXACT_RELEASE_DAY_MATCH,
+        { $sort: { "igdb.hypes": -1, name: 1 } },
+        { $limit: UPCOMING_DAY_MAX_GAMES },
+        UPCOMING_RELEASES_PROJECTION_STAGE,
+      ]);
+
+      return games;
+    } catch (err) {
+      this.logger.error(err, `Failed to get upcoming day games`);
       throw err;
     }
   }

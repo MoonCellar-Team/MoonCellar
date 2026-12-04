@@ -10,6 +10,7 @@ import {
   Post,
   Put,
   Query,
+  Req,
   UploadedFile,
   UseGuards,
   UseInterceptors,
@@ -43,7 +44,10 @@ import {
   GetGamesDto,
   GetGamesResponseDto,
   GetGameSlugsDto,
+  GetUpcomingCalendarDto,
+  GetUpcomingDayGamesDto,
   GetUpcomingReleasesDto,
+  GetWishlistUpcomingReleasesDto,
   GetGameSlugsResponseDto,
   GetRandomGameSlugResponseDto,
   GetRelatedGamesResponseDto,
@@ -237,11 +241,127 @@ export class GamesController {
     required: false,
     description: "Keep only releases within this many months from now",
   })
+  @ApiQuery({
+    name: "fromMonth",
+    required: false,
+    description:
+      "Start the window this many months before the current month; months then counts from that start",
+  })
   async getUpcomingReleases(@Query() dto: GetUpcomingReleasesDto) {
     return this.games.getUpcomingReleases(
       dto.perQuarter,
       dto.includeCancelled,
-      dto.months
+      dto.months,
+      dto.fromMonth
+    );
+  }
+
+  @Get("/upcoming/calendar")
+  @UseInterceptors(CacheInterceptor)
+  @CacheTTL(HOUR)
+  @ApiOperation({
+    summary: "Count the upcoming releases of every day in the window",
+    description:
+      "Returns one entry per day that has a release with an exact date, with its game count and up to three covers, plus the cancelled games of the window. The games of a single day come from GET /games/upcoming/day.",
+  })
+  @ApiOkResponse({
+    description: "Per-day counts and the cancelled games of the window",
+    schema: {
+      type: "object",
+      properties: {
+        days: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              date: { type: "string" },
+              count: { type: "number" },
+              covers: { type: "array", items: { type: "string" } },
+            },
+          },
+        },
+        cancelled: { type: "array", items: { type: "object" } },
+      },
+    },
+  })
+  @ApiQuery({
+    name: "months",
+    required: false,
+    description: "End the window this many months from now",
+  })
+  @ApiQuery({
+    name: "fromMonth",
+    required: false,
+    description:
+      "Start the window this many months before the current month; months then counts from that start",
+  })
+  async getUpcomingCalendar(@Query() dto: GetUpcomingCalendarDto) {
+    return this.games.getUpcomingCalendar(dto.months, dto.fromMonth);
+  }
+
+  @Get("/upcoming/day")
+  @UseInterceptors(CacheInterceptor)
+  @CacheTTL(HOUR)
+  @ApiOperation({
+    summary: "Get the games released on one day",
+    description:
+      "Every game whose release label is that exact day, most anticipated first, without the per-quarter hype limit.",
+  })
+  @ApiOkResponse({
+    description: "Games of the day",
+    schema: { type: "array", items: { type: "object" } },
+  })
+  @ApiQuery({
+    name: "date",
+    required: true,
+    description: "UTC day of the releases, YYYY-MM-DD",
+  })
+  async getUpcomingDayGames(@Query() dto: GetUpcomingDayGamesDto) {
+    return this.games.getUpcomingDayGames(dto.date);
+  }
+
+  @Get("/upcoming/wishlist")
+  @UseGuards(AuthGuard("jwt"))
+  @ApiCookieAuth()
+  @ApiOperation({
+    summary: "Get the signed-in user's wished releases grouped by quarter",
+    description:
+      "Returns every game on the viewer's wishlist that releases within the given month window, without the per-quarter hype limit.",
+  })
+  @ApiOkResponse({
+    description: "Array of quarter groups with the wished games",
+    schema: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          label: { type: "string" },
+          year: { type: "number" },
+          quarter: { type: "number" },
+          games: { type: "array", items: { type: "object" } },
+        },
+      },
+    },
+  })
+  @ApiQuery({
+    name: "months",
+    required: false,
+    description: "End the window this many months from now",
+  })
+  @ApiQuery({
+    name: "fromMonth",
+    required: false,
+    description:
+      "Start the window this many months before the current month; months then counts from that start",
+  })
+  async getWishlistUpcomingReleases(
+    @Query() dto: GetWishlistUpcomingReleasesDto,
+    @Req() req: { user?: { _id: mongoose.Types.ObjectId } }
+  ) {
+    return this.games.getWishlistUpcomingReleases(
+      req.user._id.toString(),
+      dto.months,
+      dto.fromMonth
     );
   }
 
