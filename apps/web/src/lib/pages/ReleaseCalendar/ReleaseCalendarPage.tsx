@@ -22,6 +22,8 @@ import { SectionTitle } from "@/src/lib/shared/ui/SectionTitle";
 import { Tabs } from "@/src/lib/shared/ui/Tabs";
 import { ToggleSwitch } from "@/src/lib/shared/ui/ToggleSwitch";
 import { CALENDAR_PATH } from "@/src/lib/shared/constants";
+import { useIsAuthHydrated } from "@/src/lib/shared/hooks/useIsAuthHydrated";
+import { useAuthStore } from "@/src/lib/shared/store/auth.store";
 import { CalendarCancelled } from "@/src/lib/widgets/calendar/CalendarCancelled";
 import { CalendarDay } from "@/src/lib/widgets/calendar/CalendarDay";
 import { CalendarMonth } from "@/src/lib/widgets/calendar/CalendarMonth";
@@ -110,6 +112,9 @@ export const ReleaseCalendarPage: FC<IReleaseCalendarPageProps> = ({
       ),
     [days, cancelled, todayGames, now]
   );
+  const isAuthHydrated = useIsAuthHydrated();
+  const isAuth = useAuthStore((state) => state.isAuth);
+  const canShowMyGames = isAuthHydrated && isAuth && !!wishlistGroups;
   const wishlistCalendar = useMemo(
     () =>
       wishlistGroups ? buildReleaseCalendar(wishlistGroups, now) : undefined,
@@ -119,7 +124,7 @@ export const ReleaseCalendarPage: FC<IReleaseCalendarPageProps> = ({
   const [selection, setSelection] = useState<ICalendarSelection>(() =>
     getDefaultSelection(allCalendar)
   );
-  const isWishlist = isMyGames && !!wishlistCalendar;
+  const isWishlist = isMyGames && canShowMyGames && !!wishlistCalendar;
   const calendar =
     isWishlist && wishlistCalendar ? wishlistCalendar : allCalendar;
   const monthIndex = Math.min(
@@ -191,7 +196,7 @@ export const ReleaseCalendarPage: FC<IReleaseCalendarPageProps> = ({
                   <dd>{calendar.cancelled.length}</dd>
                 </div>
               </dl>
-              {!!wishlistCalendar && (
+              {canShowMyGames && !!wishlistCalendar && (
                 <ToggleSwitch
                   isColorless
                   leftContent={CALENDAR_MY_GAMES_ANY}

@@ -67,10 +67,12 @@ clicks is fetched on the client. Nothing else is fetched on the client.
   wished game whose `first_release` falls in that window, with no per-quarter cut, so a wished game
   the hype ranking would keep below a ceiling is still on the grid; a wished game without a cover
   is kept, and the grid and the card already render without one.
-- **`wishlistGroups === undefined` means "no session", and the switch is not rendered at all.** A
-  failed or 401 answer is treated as signed out, so a dead cookie cannot leave a control that does
-  nothing; an empty array is a signed-in visitor with nothing wished, and gets the switch plus
-  `CALENDAR_MY_GAMES_EMPTY_TITLE`/`_DESCRIPTION`.
+- **The switch is rendered only for a visitor the app already shows as signed in.** The page reads
+  `useAuthStore().isAuth` through `useIsAuthHydrated()`, the pair the header's avatar uses, so a
+  request cookie on its own never leaves a control for an account the visitor is not signed in to
+  (the cookie outlives a logout until it expires). `wishlistGroups === undefined` is the other half:
+  a failed or 401 answer means no data to switch to. An empty array is a signed-in visitor with
+  nothing wished, and gets the switch plus `CALENDAR_MY_GAMES_EMPTY_TITLE`/`_DESCRIPTION`.
 - The page builds both calendars with `useMemo` and picks one; the header `ToggleSwitch`
   (`isColorless`, `labelPosition="end"`, label "Show my games", sides "All"/"Mine") only switches
   the source. Both the stats and the cancelled block follow the active calendar, and switching
