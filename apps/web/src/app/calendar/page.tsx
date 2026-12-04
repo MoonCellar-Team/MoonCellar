@@ -9,7 +9,11 @@ import {
   CALENDAR_RELEASES_PER_QUARTER,
 } from "@/src/lib/pages/ReleaseCalendar/ReleaseCalendarPage.constants";
 import { gamesApi } from "@/src/lib/shared/api";
-import { ACCESS_TOKEN } from "@/src/lib/shared/constants";
+import {
+  ACCESS_TOKEN,
+  CALENDAR_MONTHS_BEFORE,
+  CALENDAR_RELEASES_MONTHS,
+} from "@/src/lib/shared/constants";
 import { JsonLd } from "@/src/lib/shared/ui/JsonLd";
 import { getBreadcrumbJsonLd } from "@/src/lib/shared/utils/json-ld.utils";
 
@@ -24,11 +28,13 @@ export const metadata: Metadata = {
   },
 };
 
-const getGroups = () =>
+const getReleaseWindow = (months: number, fromMonth: number) =>
   gamesApi
     .getUpcomingReleases({
       perQuarter: CALENDAR_RELEASES_PER_QUARTER,
       includeCancelled: true,
+      fromMonth,
+      months,
     })
     .then(({ data }) => data)
     .catch((error: unknown) => {
@@ -37,11 +43,20 @@ const getGroups = () =>
       return [] as IUpcomingReleaseGroup[];
     });
 
+const getGroups = () =>
+  Promise.all([
+    getReleaseWindow(CALENDAR_MONTHS_BEFORE, -CALENDAR_MONTHS_BEFORE),
+    getReleaseWindow(CALENDAR_RELEASES_MONTHS - CALENDAR_MONTHS_BEFORE, 0),
+  ]).then(([past, upcoming]) => [...past, ...upcoming]);
+
 const getWishlistGroups = async (cookieHeader: string) => {
   if (!cookieHeader) return undefined;
 
   return gamesApi
-    .getWishlistUpcomingReleases(cookieHeader)
+    .getWishlistUpcomingReleases(cookieHeader, {
+      fromMonth: -CALENDAR_MONTHS_BEFORE,
+      months: CALENDAR_RELEASES_MONTHS,
+    })
     .then(({ data }) => data)
     .catch((error: unknown) => {
       console.error("Failed to load the wished releases:", error);

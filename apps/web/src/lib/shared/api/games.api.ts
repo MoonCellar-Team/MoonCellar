@@ -162,10 +162,14 @@ export const gamesApi = {
     });
   },
 
-  getWishlistUpcomingReleases: async (cookieHeader?: string) => {
+  getWishlistUpcomingReleases: async (
+    cookieHeader?: string,
+    params?: IGetUpcomingReleasesRequest
+  ) => {
     return agent.get<IUpcomingReleaseGroup[]>(
       `${GAMES_URL}/upcoming/wishlist`,
       {
+        params,
         headers: cookieHeader ? { Cookie: cookieHeader } : undefined,
         isSilent: true,
       }

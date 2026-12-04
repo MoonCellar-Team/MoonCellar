@@ -127,21 +127,61 @@ const UPCOMING_RELEASES_PROJECTION_STAGE = {
   },
 };
 
-const getUpcomingWindowEndSeconds = (nowMs: number): number => {
+const CALENDAR_RELEASES_MONTHS_BEFORE = 2;
+const CALENDAR_RELEASES_MONTHS = 12;
+
+const getMonthStartSeconds = (nowMs: number, monthOffset = 0): number => {
   const now = new Date(nowMs);
-  const quarterStartMonth = Math.floor(now.getUTCMonth() / 3) * 3;
 
   return Math.floor(
-    Date.UTC(
-      now.getUTCFullYear(),
-      quarterStartMonth + UPCOMING_RELEASES_QUARTERS * 3,
-      1
-    ) / 1000
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + monthOffset, 1) / 1000
   );
 };
 
+const countWindowQuarters = (
+  startSeconds: number,
+  endSeconds: number
+): number => {
+  const start = new Date(startSeconds * 1000);
+  const end = new Date(endSeconds * 1000 - 1);
+  const startIndex = start.getUTCFullYear() * 12 + start.getUTCMonth();
+  const endIndex = end.getUTCFullYear() * 12 + end.getUTCMonth();
+
+  return Math.floor(endIndex / 3) - Math.floor(startIndex / 3) + 1;
+};
+
+interface IUpcomingWindow {
+  start?: number;
+  end?: number;
+  quarters: number;
+}
+
+const getUpcomingWindow = (
+  nowMs: number,
+  months?: number,
+  fromMonth?: number
+): IUpcomingWindow => {
+  const start =
+    fromMonth === undefined
+      ? undefined
+      : getMonthStartSeconds(nowMs, fromMonth);
+  const end =
+    fromMonth === undefined
+      ? months === undefined
+        ? undefined
+        : getMonthStartSeconds(nowMs, months)
+      : getMonthStartSeconds(nowMs, fromMonth + (months ?? 1));
+  const quarters =
+    start === undefined || end === undefined
+      ? UPCOMING_RELEASES_QUARTERS
+      : countWindowQuarters(start, end);
+
+  return { start, end, quarters };
+};
+
 const buildUpcomingGroupingStages = (
-  perQuarterLimit?: number
+  perQuarterLimit?: number,
+  quarters: number = UPCOMING_RELEASES_QUARTERS
 ): PipelineStage[] => [
   {
     $addFields: {
@@ -165,7 +205,7 @@ const buildUpcomingGroupingStages = (
     },
   },
   { $sort: { "_id.year": 1, "_id.quarter": 1 } },
-  { $limit: UPCOMING_RELEASES_QUARTERS },
+  { $limit: quarters },
   {
     $project: {
       _id: 0,
@@ -1107,7 +1147,8 @@ export class GamesService implements OnModuleInit {
   async getUpcomingReleases(
     perQuarter: number = UPCOMING_RELEASES_PER_QUARTER,
     includeCancelled = false,
-    months?: number
+    months?: number,
+    fromMonth?: number
   ) {
     try {
       const now = Date.now();
@@ -1116,18 +1157,20 @@ export class GamesService implements OnModuleInit {
         Math.max(perQuarter, 1),
         MAX_UPCOMING_RELEASES_PER_QUARTER
       );
-      const windowEnd = months ? new Date(now) : undefined;
-
-      if (windowEnd) windowEnd.setUTCMonth(windowEnd.getUTCMonth() + months);
+      const window = getUpcomingWindow(now, months, fromMonth);
 
       const groups = await this.Games.aggregate([
         {
           $match: {
             first_release: {
-              $gt: nowSeconds,
-              ...(windowEnd
-                ? { $lte: Math.floor(windowEnd.getTime() / 1000) }
-                : {}),
+              ...(window.start === undefined
+                ? { $gt: nowSeconds }
+                : { $gte: window.start }),
+              ...(window.end === undefined
+                ? {}
+                : window.start === undefined
+                  ? { $lte: window.end }
+                  : { $lt: window.end }),
             },
             cover: { $ne: null },
             ...(includeCancelled ? {} : { status: { $ne: "Cancelled" } }),
@@ -1135,7 +1178,7 @@ export class GamesService implements OnModuleInit {
         },
         { $sort: { "igdb.hypes": -1, first_release: 1 } },
         UPCOMING_RELEASES_PROJECTION_STAGE,
-        ...buildUpcomingGroupingStages(limit),
+        ...buildUpcomingGroupingStages(limit, window.quarters),
       ]);
 
       return groups;
@@ -1145,10 +1188,13 @@ export class GamesService implements OnModuleInit {
     }
   }
 
-  async getWishlistUpcomingReleases(userId: string) {
+  async getWishlistUpcomingReleases(
+    userId: string,
+    months: number = CALENDAR_RELEASES_MONTHS,
+    fromMonth: number = -CALENDAR_RELEASES_MONTHS_BEFORE
+  ) {
     try {
-      const nowSeconds = Math.floor(Date.now() / 1000);
-      const windowEnd = getUpcomingWindowEndSeconds(Date.now());
+      const window = getUpcomingWindow(Date.now(), months, fromMonth);
       const userForms = [
         userId,
         ...(mongoose.isValidObjectId(userId)
@@ -1182,12 +1228,12 @@ export class GamesService implements OnModuleInit {
         {
           $match: {
             _id: { $in: [...gameForms] },
-            first_release: { $gt: nowSeconds, $lt: windowEnd },
+            first_release: { $gte: window.start, $lt: window.end },
           },
         },
         { $sort: { first_release: 1, name: 1 } },
         UPCOMING_RELEASES_PROJECTION_STAGE,
-        ...buildUpcomingGroupingStages(),
+        ...buildUpcomingGroupingStages(undefined, window.quarters),
       ]);
 
       return groups;

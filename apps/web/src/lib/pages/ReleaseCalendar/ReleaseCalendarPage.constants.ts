@@ -1,10 +1,10 @@
 export const CALENDAR_PAGE_TITLE = "Release calendar";
 
 export const CALENDAR_PAGE_LEDE =
-  "Every upcoming game with a known release date, month by month. Pick a day to see what comes out on it.";
+  "Every game with a known release date in the twelve months around today, month by month. Pick a day to see what is out or coming out on it.";
 
 export const CALENDAR_PAGE_META_DESCRIPTION =
-  "The MoonCellar release calendar: every upcoming game with a known release date, month by month. Pick a day to see what comes out on it.";
+  "The MoonCellar release calendar: every game with a known release date in the twelve months around today, month by month. Pick a day to see what is out or coming out on it.";
 
 export const CALENDAR_PAGE_META_KEYWORDS = [
   "game release calendar",
@@ -18,7 +18,7 @@ export const CALENDAR_RELEASES_PER_QUARTER = 200;
 
 export const CALENDAR_CANCELLED_TITLE = "Cancelled";
 
-export const CALENDAR_EMPTY_TITLE = "No upcoming releases";
+export const CALENDAR_EMPTY_TITLE = "No releases";
 export const CALENDAR_EMPTY_DESCRIPTION =
   "The calendar fills itself from the games the catalogue knows a release date for.";
 

@@ -60,7 +60,7 @@ const getMonthSelection = (
     monthIndex: index,
     selectedDay: month.days.some((day) => day.dateTime === selectedDay)
       ? selectedDay
-      : month.days[0].dateTime,
+      : month.days[0]?.dateTime ?? `${month.key}-01`,
   };
 };
 
@@ -145,7 +145,7 @@ export const ReleaseCalendarPage: FC<IReleaseCalendarPageProps> = ({
             <div className={styles.head__aside}>
               <dl className={styles.stats}>
                 <div className={styles.stat}>
-                  <dt>Upcoming</dt>
+                  <dt>Releases</dt>
                   <dd>{calendar.dated}</dd>
                 </div>
                 <div className={styles.stat}>
@@ -168,7 +168,7 @@ export const ReleaseCalendarPage: FC<IReleaseCalendarPageProps> = ({
           </div>
         </Box>
 
-        {month ? (
+        {month && calendar.dated ? (
           <>
             <Box title={month.label} titleCount={month.count}>
               <div className={styles.months}>

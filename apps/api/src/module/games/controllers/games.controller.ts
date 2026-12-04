@@ -45,6 +45,7 @@ import {
   GetGamesResponseDto,
   GetGameSlugsDto,
   GetUpcomingReleasesDto,
+  GetWishlistUpcomingReleasesDto,
   GetGameSlugsResponseDto,
   GetRandomGameSlugResponseDto,
   GetRelatedGamesResponseDto,
@@ -238,11 +239,18 @@ export class GamesController {
     required: false,
     description: "Keep only releases within this many months from now",
   })
+  @ApiQuery({
+    name: "fromMonth",
+    required: false,
+    description:
+      "Start the window this many months before the current month; months then counts from that start",
+  })
   async getUpcomingReleases(@Query() dto: GetUpcomingReleasesDto) {
     return this.games.getUpcomingReleases(
       dto.perQuarter,
       dto.includeCancelled,
-      dto.months
+      dto.months,
+      dto.fromMonth
     );
   }
 
@@ -252,7 +260,7 @@ export class GamesController {
   @ApiOperation({
     summary: "Get the signed-in user's wished releases grouped by quarter",
     description:
-      "Returns every game on the viewer's wishlist that releases within the same four quarters as GET /games/upcoming, without the per-quarter hype limit.",
+      "Returns every game on the viewer's wishlist that releases within the given month window, without the per-quarter hype limit.",
   })
   @ApiOkResponse({
     description: "Array of quarter groups with the wished games",
@@ -269,10 +277,26 @@ export class GamesController {
       },
     },
   })
+  @ApiQuery({
+    name: "months",
+    required: false,
+    description: "End the window this many months from now",
+  })
+  @ApiQuery({
+    name: "fromMonth",
+    required: false,
+    description:
+      "Start the window this many months before the current month; months then counts from that start",
+  })
   async getWishlistUpcomingReleases(
+    @Query() dto: GetWishlistUpcomingReleasesDto,
     @Req() req: { user?: { _id: mongoose.Types.ObjectId } }
   ) {
-    return this.games.getWishlistUpcomingReleases(req.user._id.toString());
+    return this.games.getWishlistUpcomingReleases(
+      req.user._id.toString(),
+      dto.months,
+      dto.fromMonth
+    );
   }
 
   @Get("/slugs")

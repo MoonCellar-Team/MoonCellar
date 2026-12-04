@@ -1,4 +1,8 @@
 import { IGameResponse, IUpcomingReleaseGroup } from "@mooncellar/schemas";
+import {
+  CALENDAR_MONTHS_BEFORE,
+  CALENDAR_RELEASES_MONTHS,
+} from "@/src/lib/shared/constants/common";
 import { getMoonPhase } from "@/src/lib/shared/utils/moon.utils";
 import { formatReleaseDate, isExactReleaseDay } from "./release-date.utils";
 
@@ -102,12 +106,29 @@ export const buildReleaseCalendar = (
   nowMs: number
 ): IReleaseCalendar => {
   const todayMs = startOfUtcDay(nowMs);
+  const now = new Date(nowMs);
+  const windowStartMs = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth() - CALENDAR_MONTHS_BEFORE,
+    1
+  );
+  const windowEndMs = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth() - CALENDAR_MONTHS_BEFORE + CALENDAR_RELEASES_MONTHS,
+    1
+  );
   const nights = new Map<number, IGameResponse[]>();
   const cancelled: ICalendarCancelled[] = [];
+  const seen = new Set<string>();
   let total = 0;
 
   for (const group of groups) {
     for (const game of group.games) {
+      const id = String(game._id);
+
+      if (seen.has(id)) continue;
+
+      seen.add(id);
       total += 1;
 
       const release = formatReleaseDate(game);
@@ -121,7 +142,12 @@ export const buildReleaseCalendar = (
         continue;
       }
 
-      const dayMs = Math.max(startOfUtcDay(game.first_release * 1000), todayMs);
+      const dayMs = Math.max(
+        startOfUtcDay(game.first_release * 1000),
+        windowStartMs
+      );
+
+      if (dayMs >= windowEndMs) continue;
 
       nights.set(dayMs, [...(nights.get(dayMs) ?? []), game]);
     }
@@ -132,22 +158,34 @@ export const buildReleaseCalendar = (
     .map(([dayMs, games]) => createDay(dayMs, games));
 
   const months: ICalendarMonth[] = [];
+  const monthsByKey = new Map<string, ICalendarMonth>();
+
+  for (let offset = 0; offset < CALENDAR_RELEASES_MONTHS; offset += 1) {
+    const key = toMonthKey(
+      Date.UTC(
+        now.getUTCFullYear(),
+        now.getUTCMonth() - CALENDAR_MONTHS_BEFORE + offset,
+        1
+      )
+    );
+    const month: ICalendarMonth = {
+      key,
+      label: getMonthLabel(key),
+      days: [],
+      count: 0,
+    };
+
+    months.push(month);
+    monthsByKey.set(key, month);
+  }
 
   for (const day of days) {
-    const current = months.find((month) => month.key === day.monthKey);
+    const month = monthsByKey.get(day.monthKey);
 
-    if (current) {
-      current.days.push(day);
-      current.count += day.games.length;
-      continue;
-    }
+    if (!month) continue;
 
-    months.push({
-      key: day.monthKey,
-      label: getMonthLabel(day.monthKey),
-      days: [day],
-      count: day.games.length,
-    });
+    month.days.push(day);
+    month.count += day.games.length;
   }
 
   cancelled.sort(
@@ -157,9 +195,6 @@ export const buildReleaseCalendar = (
   );
 
   const dated = days.reduce((sum, day) => sum + day.games.length, 0);
-  const lastDayMs = days.length
-    ? Date.parse(days[days.length - 1].dateTime)
-    : todayMs;
 
   return {
     months,
@@ -177,8 +212,8 @@ export const buildReleaseCalendar = (
     total,
     dated,
     cancelled,
-    from: toDateTime(todayMs),
-    to: toDateTime(lastDayMs),
+    from: toDateTime(windowStartMs),
+    to: toDateTime(windowEndMs - DAY_MS),
   };
 };
 

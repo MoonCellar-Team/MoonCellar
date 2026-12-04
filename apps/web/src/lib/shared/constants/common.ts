@@ -21,6 +21,9 @@ export const REFRESH_TOKEN = "refreshMoonToken";
 
 export const CALENDAR_PATH = "/calendar";
 
+export const CALENDAR_MONTHS_BEFORE = 2;
+export const CALENDAR_RELEASES_MONTHS = 12;
+
 export const accentColor = "#6951ee";
 export const accentColorRGB = "105,81,238";
 

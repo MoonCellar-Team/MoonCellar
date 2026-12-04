@@ -27,8 +27,8 @@ All fetched in the route and passed as props; nothing is fetched on the client.
   (`MAIN_PAGE_CALENDAR_MONTHS` in `MainPage.constants.ts`, sent as `months` and cut on
   `first_release` in the API). The API keeps up to 40 games per quarter and the rail renders every
   one of them, so all four quarters meant twelve months of cards — about 1.5 MB of HTML for a
-  landing-page preview. The full year belongs to `/calendar`, which asks for the API's ceiling of
-  200 games per quarter and keeps `includeCancelled`.
+  landing-page preview. The twelve months around today belong to `/calendar`, which asks for the
+  API's ceiling of 200 games per quarter in two windows and keeps `includeCancelled`.
 - `getCatalogue` — `unstable_cache` (key `main-catalogue-v8`, `revalidate: 3600`): the catalogue
   totals the banner and the "Explore the cellar" box print, and the cards themselves —
   `platformsAPI.getAll` (also the platform total), `getTotalGamesByCount` (also the genre total),

@@ -28,6 +28,9 @@ export class GetGameSlugsDto extends createZodDto(GetGameSlugsRequestSchema) {}
 export class GetUpcomingReleasesDto extends createZodDto(
   GetUpcomingReleasesRequestSchema
 ) {}
+export class GetWishlistUpcomingReleasesDto extends createZodDto(
+  GetUpcomingReleasesRequestSchema.pick({ months: true, fromMonth: true })
+) {}
 export class AddGameDto extends createZodDto(AddGameRequestSchema) {}
 
 export class PossibleDuplicatesResponseDto extends createZodDto(

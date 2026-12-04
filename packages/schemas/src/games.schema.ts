@@ -618,6 +618,15 @@ export const GetUpcomingReleasesRequestSchema = z.object({
     .max(12)
     .describe("Keep only releases within this many months from now")
     .optional(),
+  fromMonth: z.coerce
+    .number()
+    .int()
+    .min(-3)
+    .max(0)
+    .describe(
+      "Start the window this many months before the current month; months then counts from that start"
+    )
+    .optional(),
 });
 
 export const GetGameSlugsRequestSchema = z.object({
