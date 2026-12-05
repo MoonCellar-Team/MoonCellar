@@ -778,6 +778,19 @@ d)`), never `new Date("2026-09-20")` — the latter is parsed as UTC midnight an
   shows; a selection in it would turn a shared link into someone else's checkboxes. It lives in
   `games-selection.store`, which is deliberately not persisted, and turning the mode off clears it.
 
+## Game card rails
+
+- **The favourite heart is the third bottom-left chip of `GameCard`, after the rating and the
+  playthrough, and it is left out on a stacked card.** `isInfoDisabled` cards already show
+  `FavoriteButton` in the row under the card, so a rail chip there would be the same action twice.
+  A signed-out visitor gets no chip at all — the bottom-left rail only exists for a profile.
+- **`.card` is the container the rails measure, and the port chip is hidden below 180 px because
+  the bottom rails are 90 px each.** Rating, playthrough and heart plus port, Steam and
+  RetroAchievements is 180 px of chips on a 160 px card; dropping the port chip is what keeps the
+  two rails from meeting at the smallest width. `container-type: inline-size` on `.card` is also
+  what `GameCardInfo`'s own `@container` rule reads now, so the info panel follows the card rather
+  than the grid around it.
+
 ## Reordering
 
 - **Every drag-and-drop reorder editor is `shared/ui/SortableGrid`** — favourite games, favourite

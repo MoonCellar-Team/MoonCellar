@@ -14,6 +14,8 @@ import {
   SvgClock,
   SvgClose,
   SvgFlag,
+  SvgHeart,
+  SvgHeartFilled,
   SvgMore,
   SvgPlayTriangle,
   SvgPlus,
@@ -43,6 +45,7 @@ import { GameAchievementsPopover } from "@/src/lib/features/game/ui/GameAchievem
 import { GameSteamPopover } from "@/src/lib/features/game/ui/GameSteamPopover";
 import { useGameSteamProgress } from "@/src/lib/features/game/model/useGameSteamProgress";
 import { useRoyalGames } from "@/src/lib/entities/royal/model/useRoyalGames";
+import { useFavoriteGame } from "@/src/lib/features/favorites/model/useFavoriteGame";
 import { Checkbox } from "@/src/lib/shared/ui/Checkbox";
 import { EXPAND_KEEP_OPEN_ATTRIBUTE } from "@/src/lib/shared/ui/ExpandMenu";
 import { usePortGameProgress } from "@/src/lib/entities/port-achievement/api";
@@ -106,6 +109,8 @@ export const GameCard = memo(
     const { parsedPlaythroughs, parsedRatings } = useUserStore();
     const { royalGames, addRoyalGame, removeRoyalGame } = useRoyalGames();
     const profile = useAuthStore((s) => s.profile);
+    const { isFavorite, canToggle, tooltip: favoriteTooltip, toggleFavorite } =
+      useFavoriteGame(game);
 
     const filteredPlaythroughs = useMemo(
       () => parsedPlaythroughs?.[game._id],
@@ -325,6 +330,33 @@ export const GameCard = memo(
                   )}
                 </div>
               </Tooltip>
+              {!isInfoDisabled && canToggle && (
+                <Tooltip content={favoriteTooltip}>
+                  <div
+                    role="button"
+                    aria-label={
+                      isFavorite ? "Remove from favourites" : "Add to favourites"
+                    }
+                    aria-pressed={isFavorite}
+                    data-prevent-progress
+                    className={classNames(styles.card__favorite, {
+                      [styles.card__favorite_on]: isFavorite,
+                    })}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+
+                      toggleFavorite();
+                    }}
+                  >
+                    {isFavorite ? (
+                      <SvgHeartFilled size="16" style={{ color: "inherit" }} />
+                    ) : (
+                      <SvgHeart size="16" style={{ color: "inherit" }} />
+                    )}
+                  </div>
+                </Tooltip>
+              )}
             </div>
           )}
           {(!!game.retroachievements?.length || !!steamTotal || !!port) && (
@@ -345,7 +377,10 @@ export const GameCard = memo(
                   <div
                     role="button"
                     aria-label={`${port.name} achievements`}
-                    className={styles.card__achievement}
+                    className={classNames(
+                      styles.card__achievement,
+                      styles.card__achievement_port
+                    )}
                     data-prevent-progress
                     onClick={(event) => {
                       event.preventDefault();
