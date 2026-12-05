@@ -2,6 +2,7 @@
 
 import { Box } from "@/src/lib/shared/ui/Box";
 import { Breadcrumbs } from "@/src/lib/shared/ui/Breadcrumbs";
+import { STREAM_PATH, STREAM_WATCH_PATH } from "@/src/lib/shared/constants";
 import { StreamViewer } from "@/src/lib/widgets/stream/StreamViewer";
 import styles from "./StreamWatchPage.module.scss";
 
@@ -14,9 +15,8 @@ export const StreamWatchPage = ({ code }: IStreamWatchPageProps) => (
     <Breadcrumbs
       items={[
         { name: "Home", href: "/" },
-        { name: "Admin", href: "/admin" },
-        { name: "MoonStream", href: "/admin/stream" },
-        { name: "Watch", href: "/admin/stream/watch" },
+        { name: "MoonStream", href: STREAM_PATH },
+        { name: "Watch", href: STREAM_WATCH_PATH },
       ]}
     />
 

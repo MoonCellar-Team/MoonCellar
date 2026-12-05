@@ -9,7 +9,7 @@ MoonCellar keeps six real-time channels open over Socket.IO, all served by the A
 | `/notifications` | Every signed-in user, on every page | **Notifications only.** Pushes a new or regrouped notification and the unread count to the user's tabs. The list and every change go through REST. |
 | `/activity` | Anyone with a profile's activity feed open | **Notifications only.** Tells open feeds that the user's activity log changed, so they refetch it. |
 | `/conflicts` | Admins with the Conflicts tab open | **Notifications only.** Tells other admins that a conflict was matched, skipped or undone, and when queued decisions were written to games. |
-| `/stream` | Admins on `/admin/stream` | **Signalling.** Carries the room code, SDP offers/answers and ICE candidates of MoonStream screen sharing. Media never reaches the server; see [stream.md](stream.md). |
+| `/stream` | Admins on `/stream` | **Signalling.** Carries the room code, SDP offers/answers and ICE candidates of MoonStream screen sharing. Media never reaches the server; see [stream.md](stream.md). |
 
 This document describes how they work, every event on the wire, what depends on the sockets and
 what deliberately does not.

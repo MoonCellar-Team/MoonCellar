@@ -41,6 +41,25 @@ const nextConfig = {
       ],
     };
   },
+  async redirects() {
+    return [
+      {
+        source: "/admin/stream/watch/:code",
+        destination: "/stream/watch/:code",
+        permanent: true,
+      },
+      {
+        source: "/admin/stream/watch",
+        destination: "/stream/watch",
+        permanent: true,
+      },
+      {
+        source: "/admin/stream",
+        destination: "/stream",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

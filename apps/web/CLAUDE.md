@@ -463,6 +463,16 @@ break silently when ignored:
 
 ## Auth
 
+- **`src/proxy.ts` is the first admin gate, and an optimistic one: it decodes `accessMoonToken`
+  (no signature check, no API call) and rewrites to `/404` when its `roles` lack `admin`.** It
+  matches `/admin/:path*` and `/stream/:path*`, so an ordinary account is answered with the 404
+  page before the segment layouts render. Next 16 renamed `middleware` to `proxy` — the file must
+  stay `src/proxy.ts` exporting `proxy`, or the gate silently stops running. Keep it a cookie
+  read: a fetch there would run on every admin navigation, and the API already guards every admin
+  request. A request with no access cookie but a `refreshMoonToken` passes so the client can
+  refresh an expired session, which is why the server layouts and the client `isAdmin` checks
+  remain. `/404` exists only as this rewrite target; its page calls `notFound()`.
+
 - **The auth cookies are `httpOnly` and set by the API, so only an API response can remove
   them.** `deleteCookie` writes `document.cookie`, which cannot touch an `httpOnly` cookie —
   every call on `accessMoonToken`/`refreshMoonToken` is a no-op. A session ends only through

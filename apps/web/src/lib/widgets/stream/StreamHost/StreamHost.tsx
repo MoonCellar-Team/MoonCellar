@@ -7,7 +7,7 @@ import { Checkbox } from "@/src/lib/shared/ui/Checkbox";
 import { Dropdown } from "@/src/lib/shared/ui/Dropdown";
 import { Tabs } from "@/src/lib/shared/ui/Tabs";
 import { SvgOpenWindow, SvgVideoPlay } from "@/src/lib/shared/ui/svg";
-import { FRONT_URL } from "@/src/lib/shared/constants";
+import { FRONT_URL, STREAM_WATCH_PATH } from "@/src/lib/shared/constants";
 import { PAGE_SCROLL_ID } from "@/src/lib/shared/utils/common.utils";
 import { toast } from "@/src/lib/shared/utils/toast.utils";
 import {
@@ -27,7 +27,6 @@ import styles from "./StreamHost.module.scss";
 
 const NO_AUDIO = "none";
 const SCREEN_AUDIO = "screen";
-const WATCH_PATH = "/admin/stream/watch";
 
 const statusOf = (
   status: ReturnType<typeof useStreamHost>["status"],
@@ -122,8 +121,8 @@ export const StreamHost: FC = () => {
     };
   }, []);
 
-  const link = code ? `${FRONT_URL}${WATCH_PATH}/${code}` : "";
-  const watchHref = code ? `${WATCH_PATH}/${code}` : WATCH_PATH;
+  const link = code ? `${FRONT_URL}${STREAM_WATCH_PATH}/${code}` : "";
+  const watchHref = code ? `${STREAM_WATCH_PATH}/${code}` : STREAM_WATCH_PATH;
   const badge = statusOf(status, viewerPresent, stream, connection);
   const selectedQuality =
     STREAM_QUALITIES.find((option) => option.id === quality) ??

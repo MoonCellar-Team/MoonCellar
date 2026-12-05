@@ -21,6 +21,9 @@ export const REFRESH_TOKEN = "refreshMoonToken";
 
 export const CALENDAR_PATH = "/calendar";
 
+export const STREAM_PATH = "/stream";
+export const STREAM_WATCH_PATH = `${STREAM_PATH}/watch`;
+
 export const CALENDAR_MONTHS_BEFORE = 2;
 export const CALENDAR_RELEASES_MONTHS = 12;
 

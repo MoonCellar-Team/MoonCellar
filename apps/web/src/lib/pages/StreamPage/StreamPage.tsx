@@ -4,6 +4,7 @@ import { Badge } from "@/src/lib/shared/ui/Badge";
 import { Box } from "@/src/lib/shared/ui/Box";
 import { Breadcrumbs } from "@/src/lib/shared/ui/Breadcrumbs";
 import { Button, ButtonColor } from "@/src/lib/shared/ui/Button";
+import { STREAM_PATH, STREAM_WATCH_PATH } from "@/src/lib/shared/constants";
 import { StreamHost } from "@/src/lib/widgets/stream/StreamHost";
 import styles from "./StreamPage.module.scss";
 
@@ -12,8 +13,7 @@ export const StreamPage = () => (
     <Breadcrumbs
       items={[
         { name: "Home", href: "/" },
-        { name: "Admin", href: "/admin" },
-        { name: "MoonStream", href: "/admin/stream" },
+        { name: "MoonStream", href: STREAM_PATH },
       ]}
     />
 
@@ -31,7 +31,7 @@ export const StreamPage = () => (
         <Badge tone="accent">Admins only</Badge>
         <Button
           color={ButtonColor.DEFAULT}
-          href="/admin/stream/watch"
+          href={STREAM_WATCH_PATH}
           target="_blank"
           rel="noreferrer"
         >

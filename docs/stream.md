@@ -1,20 +1,21 @@
 # MoonStream
 
-MoonStream shares one admin's screen with another admin's browser. The host opens
-`/admin/stream`, gets a six-character code, and picks a screen, a window or a tab. The viewer opens
-`/admin/stream/watch/<code>` (or `/admin/stream/watch` and types the code), enters it and watches.
+MoonStream shares one admin's screen with another admin's browser. An admin opens it from the
+**MoonStream** button in the header, which is rendered only for accounts with the admin role. The
+host opens `/stream`, gets a six-character code, and picks a screen, a window or a tab. The viewer opens
+`/stream/watch/<code>` (or `/stream/watch` and types the code), enters it and watches.
 
 The invite panel carries both ways to use the link: **Copy link** copies the absolute
 `FRONT_URL` URL to send to the other admin, and **Open viewer** opens the same page in a **new
-tab** at `/admin/stream/watch/<code>`. The new tab is not cosmetic — leaving the host page ends
+tab** at `/stream/watch/<code>`. The new tab is not cosmetic — leaving the host page ends
 the room (`stream:leave`), so a same-tab navigation would close the stream the host is about to
 watch. Opening the page only prefills the code; joining is still a click of "Watch stream" there,
 and that click takes the room's single viewer slot. The design alternatives are recorded in
 [`docs/mockups/stream-viewer-entry.html`](mockups/stream-viewer-entry.html).
 
 An admin who was given a code rather than a link reaches the form through **Watch a stream** in the
-host page header. It opens `/admin/stream/watch` with no code in a new tab: the invite panel's link
-only exists once this host has a room, and a same-tab navigation away from `/admin/stream` would end
+host page header. It opens `/stream/watch` with no code in a new tab: the invite panel's link
+only exists once this host has a room, and a same-tab navigation away from `/stream` would end
 that room.
 
 There is no agent to install and no media server in the middle: the browsers exchange SDP and ICE
@@ -23,8 +24,17 @@ impossible, the existing MoonCellar coturn relay carries the session.
 
 ## Access
 
-- The pages live under `/admin`, so `apps/web/src/app/admin/layout.tsx` gates them on the server
-  with `GET /admin/access`; everyone else gets a 404.
+- `apps/web/src/proxy.ts` (Next 16's `proxy.ts`, the renamed middleware) filters `/admin/:path*`
+  and `/stream/:path*` before the render: it decodes the `accessMoonToken` cookie and rewrites to
+  `/404` — the route that only calls `notFound()` — when its `roles` do not include `admin`. The
+  decode is not a signature check and the API is the real guard; the proxy is there to answer 404
+  before the page renders, including while the API is unreachable.
+- The pages live at `/stream`, so `apps/web/src/app/stream/layout.tsx` gates them on the server
+  with `GET /admin/access`; everyone else gets a 404. The old `/admin/stream*` paths redirect to
+  them, so an invite link already sent to a colleague keeps working.
+- The proxy lets a request through when the access cookie is gone but `refreshMoonToken` is
+  present: the session is one refresh away from valid, and the layout answers for the roles once
+  the client refreshes.
 - The `/stream` namespace repeats the check on the handshake, as `/conflicts` does: the
   `accessMoonToken` cookie must verify, the account must exist and its `roles` must include
   `admin`. A missing or expired token
@@ -260,7 +270,7 @@ the `/stream` namespace uses the same path. The API image and the `HOST_ENV_API`
    workflow does the same automatically when the repository secret exists.
 2. Deploy the API (`gh workflow run ci.yml --ref main` with the `api` path changed). `bun --filter
 api build` runs the typecheck and the boot check, which catches a missing provider.
-3. Sign in as an admin and open `https://mooncellar.space/admin/stream`.
+3. Sign in as an admin and open `https://mooncellar.space/stream`.
 4. On a second computer, open the viewer link from the host page. Both computers need a browser
    with WebRTC; both accounts need the admin role.
 
