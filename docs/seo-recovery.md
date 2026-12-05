@@ -6,6 +6,38 @@ What changes the outcome is the site itself, so the work is watched instead of g
 read every week, one report written down, and a rule about the one lever that feels like action and
 is not.
 
+## Where the site stands
+
+Measured on 2026-12-06, five weeks after the first wave of pages was published:
+
+- **No manual action and no security issue.** Search Console reports neither, so the loss is an
+  algorithmic re-evaluation of the host, not something that can be appealed or reviewed.
+- **1,396 pages are indexed and 10,175 are not**, against roughly 11,570 URLs Google knows. The
+  indexed count fell from 4,663 on 2026-10-20 to 1,396 on 2026-11-30, and the URLs behind it keep
+  draining — they are legacy URLs, not the pages this plan published.
+- **One of the 229 URLs in the sitemap is indexed.** The 198 pages reported as "Discovered —
+  currently not indexed" have never been crawled at all: their last crawl date is 1970-01-01, five
+  weeks after the sitemap listed them.
+- **8,408 pages are "Crawled — currently not indexed".** Google reads the catalogue and refuses it,
+  so crawl requests are not the missing piece; the host's evaluation is.
+- **Impressions fell from 663 on 2026-10-27 to 3 on 2026-10-31** and have stayed between 0 and 10 a
+  day since.
+
+The 31 game cards that carry a hand-written MoonCellar record are no exception: the whole sitemap
+contributes one indexed URL. A page-level fix therefore moves nothing while the host is suppressed,
+and every further page only adds a row to the same bucket.
+
+## Publishing is frozen
+
+No new page is published in this state. A new URL is discovered and then left uncrawled exactly like
+the 198 above, and every generated list adds to the thin footprint the re-evaluation is about. The
+collections and the game cards already published stay as they are: they are not the reason for the
+demotion, and removing them would not lift it.
+
+Work on new pages resumes when a marker moves — a "Discovered" URL is crawled, or impressions climb
+back above 50–100 a day. Until then the effort goes into the product and into external signals,
+because a demoted host does not recover without them.
+
 ## What is watched
 
 | Measurement      | Where it comes from                                                        | Target            |
