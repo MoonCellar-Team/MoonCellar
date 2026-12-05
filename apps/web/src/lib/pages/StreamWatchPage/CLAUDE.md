@@ -1,13 +1,16 @@
 # StreamWatchPage
 
-The viewer side of MoonStream. It lives under `/admin`, so it is admin-only like the host page;
-the `/stream` socket checks the role again on the handshake.
+The viewer side of MoonStream. It lives under `/stream`, which `src/proxy.ts` filters before the
+render and whose server layout gates it on the `admin` role; the `/stream` socket checks the role
+again on the handshake. The host page is reached from the header navigation, where the MoonStream
+button is rendered only for admins.
 
 ## Routes
 
-- `/admin/stream/watch/[code]` — `src/app/admin/stream/watch/[code]/page.tsx` reads the code and
+- `/stream/watch/[code]` — `src/app/stream/watch/[code]/page.tsx` reads the code and
   renders `<StreamWatchPage code={code} />`.
-- `/admin/stream` — the host page, `pages/StreamPage`.
+- `/stream` — the host page, `pages/StreamPage`. The old `/admin/stream*` paths redirect here
+  from `next.config.mjs`, so an invite link keeps working.
 
 ## Data
 
@@ -19,7 +22,7 @@ the `/stream` socket checks the role again on the handshake.
 
 ## Composition
 
-- `Box` → `Breadcrumbs` (Home / Admin / MoonStream / Watch).
+- `Box` → `Breadcrumbs` (Home / MoonStream / Watch).
 - No room yet: intro, six-character `StreamCodeInput`, "Watch stream".
 - Joined: stage with video, live/waiting badge, mute, fullscreen, leave, stats.
 - Host stopped, left or removed the viewer: `EmptyState` with the reason and a way to join another

@@ -1,14 +1,18 @@
 # StreamPage
 
-The host side of MoonStream, the admin-only screen-sharing module. It lives at `/admin/stream`,
-under the admin segment, so the server layout already gates it on the `admin` role; the
-`/stream` Socket.IO namespace checks the role again on the handshake.
+The host side of MoonStream, the admin-only screen-sharing module. It lives at `/stream`, its
+own top-level segment that `src/proxy.ts` filters before the render and whose server layout gates
+it on the `admin` role; the `/stream` Socket.IO namespace checks the role again on the handshake.
+Admins reach it from the header navigation, where the MoonStream button is rendered only for them.
 
 ## Routes
 
-- `/admin/stream` — `src/app/admin/stream/page.tsx` renders `<StreamPage />`.
-- `/admin/stream/watch/[code]` — the viewer side, `pages/StreamWatchPage`; `/admin/stream/watch`
-  renders the same page without a code, ready for one to be typed.
+- `/stream` — `src/app/stream/page.tsx` renders `<StreamPage />`.
+- `/stream/watch/[code]` — the viewer side, `pages/StreamWatchPage`; `/stream/watch` renders the
+  same page without a code, ready for one to be typed.
+- `src/app/stream/layout.tsx` gates the segment with the same `GET /admin/access` check as the
+  admin layout (`isAdminAccessAllowed`). The old `/admin/stream*` paths redirect here from
+  `next.config.mjs`, so invite links already sent to a colleague keep working.
 
 ## Data
 
@@ -22,7 +26,7 @@ under the admin segment, so the server layout already gates it on the `admin` ro
 
 ## Composition
 
-1. `Box` → `Breadcrumbs` (Home / Admin / MoonStream).
+1. `Box` → `Breadcrumbs` (Home / MoonStream).
 2. Page header: eyebrow, title, description, "Admins only" badge and a "Watch a stream" link to
    the viewer page.
 3. `StreamHost`:
@@ -59,7 +63,7 @@ under the admin segment, so the server layout already gates it on the `admin` ro
   not belong to any stream yet. The mute toggle is `!!stream && audioShared` — before a capture
   there is nothing to mute and the button must not claim otherwise.
 - **"Open viewer" is an `isOnlyIcon` link-mode `Button` in the link row, with `target="_blank"`
-  and the relative href `/admin/stream/watch/<code>`.** Leaving the host page ends the room, so a
+  and the relative href `/stream/watch/<code>`.** Leaving the host page ends the room, so a
   same-tab navigation closes the stream the host opened the page to watch; the href stays relative
   while the copied link keeps `FRONT_URL`, so the button opens the host's own origin in development
   and the copy stays pasteable for a colleague. The tooltip is its only accessible name, so it
@@ -67,7 +71,7 @@ under the admin segment, so the server layout already gates it on the `admin` ro
   [`docs/mockups/stream-viewer-entry.html`](../../../../../../docs/mockups/stream-viewer-entry.html).
 - **"Watch a stream" in the page header is the way to the code form for an admin who was given a
   code by someone else.** The invite panel's link exists only once this host has a room, so without
-  it `/admin/stream` has no path to `/admin/stream/watch`; the header link always points there,
+  it `/stream` has no path to `/stream/watch`; the header link always points there,
   with no code, and opens in a new tab for the same reason as "Open viewer" — a same-tab
   navigation would end the host's room. It is a link-mode `Button`, not an `onClick` with the
   router.
@@ -86,8 +90,9 @@ under the admin segment, so the server layout already gates it on the `admin` ro
   `silenceAudio()`, which stops the device track and sends `replaceTrack(null)`; the mute toggle
   keeps the track and only flips `enabled`. Collapsing the two would make "no audio" and "muted
   audio" impossible to tell apart, and `audioSilent` is what the field reads to show the item.
-- **The link row is measured by the viewer URL, not by taste.** `https://mooncellar.space/admin/stream/watch/<code>`
-  needs ~310 px of text at 12 px, and the field adds 26 px of padding and borders on top. That is
+- **The link row is measured by the viewer URL, not by taste.** The sidebar was sized against
+  `https://mooncellar.space/stream/watch/<code>` when it still carried the `/admin` prefix
+  (~310 px of text at 12 px), and the field adds 26 px of padding and borders on top. That is
   why the sidebar is `minmax(340px, 1fr)` against `minmax(0, 1.5fr)` for the preview — narrowing it
   breaks the URL, not just its look. The field keeps `flex: 1 1 320px` and the two actions travel
   as one `.link__actions` group, so below ~1300 px they move to a second line together instead of

@@ -7,3 +7,12 @@ export const getAdminAccessStatus = async (cookie: string) => {
   }).catch(() => null);
   return response?.status ?? null;
 };
+
+export const isAdminAccessAllowed = async (
+  cookie: string,
+  hasRefreshToken: boolean
+) => {
+  const status = await getAdminAccessStatus(cookie);
+
+  return status !== 403 && !(status === 401 && !hasRefreshToken);
+};

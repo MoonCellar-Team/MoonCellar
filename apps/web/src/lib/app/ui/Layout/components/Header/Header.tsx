@@ -15,8 +15,9 @@ import {
   SvgListBullet,
   SvgNews,
   SvgCalendar,
+  SvgVideoPlay,
 } from "@/src/lib/shared/ui/svg";
-import { CALENDAR_PATH } from "@/src/lib/shared/constants";
+import { CALENDAR_PATH, STREAM_PATH } from "@/src/lib/shared/constants";
 import Link from "next/link";
 import Image from "next/image";
 import { FC, useCallback, useMemo, useRef, useState } from "react";
@@ -31,6 +32,7 @@ import { useCloseEvents } from "@/src/lib/shared/hooks/useCloseEvents";
 export const Header: FC = () => {
   const isAuthHydrated = useIsAuthHydrated();
   const isAuth = useAuthStore((state) => state.isAuth);
+  const isAdmin = useAuthStore((state) => state.isAdmin);
 
   const router = useRouter();
 
@@ -109,8 +111,21 @@ export const Header: FC = () => {
           color: ButtonColor.TRANSPARENT,
           onClick: closeMenu,
         },
+        ...(isAuthHydrated && isAdmin
+          ? [
+              {
+                title: [
+                  <SvgVideoPlay key="icon" className={styles.svg} />,
+                  <span key="label">MoonStream</span>,
+                ],
+                link: STREAM_PATH,
+                color: ButtonColor.TRANSPARENT,
+                onClick: closeMenu,
+              },
+            ]
+          : []),
       ] as IButtonGroupItem[],
-    [randomClickHandler, closeMenu]
+    [randomClickHandler, closeMenu, isAuthHydrated, isAdmin]
   );
 
   const buttons = useMemo(

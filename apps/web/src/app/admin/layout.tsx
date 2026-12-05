@@ -1,11 +1,8 @@
 import { ReactNode } from "react";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
-import {
-  ACCESS_TOKEN,
-  API_URL,
-  REFRESH_TOKEN,
-} from "@/src/lib/shared/constants";
+import { ACCESS_TOKEN, REFRESH_TOKEN } from "@/src/lib/shared/constants";
+import { isAdminAccessAllowed } from "@/src/lib/shared/utils/admin-access.utils";
 
 export default async function AdminLayout({
   children,
@@ -13,20 +10,13 @@ export default async function AdminLayout({
   children: ReactNode;
 }) {
   const cookieStore = await cookies();
+  const hasRefreshToken = cookieStore.has(REFRESH_TOKEN);
 
-  if (!cookieStore.has(ACCESS_TOKEN) && !cookieStore.has(REFRESH_TOKEN)) {
+  if (!cookieStore.has(ACCESS_TOKEN) && !hasRefreshToken) {
     notFound();
   }
 
-  const response = await fetch(`${API_URL}/admin/access`, {
-    headers: { Cookie: cookieStore.toString() },
-    cache: "no-store",
-  }).catch(() => null);
-
-  if (
-    response?.status === 403 ||
-    (response?.status === 401 && !cookieStore.has(REFRESH_TOKEN))
-  ) {
+  if (!(await isAdminAccessAllowed(cookieStore.toString(), hasRefreshToken))) {
     notFound();
   }
 
