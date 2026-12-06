@@ -105,8 +105,8 @@ Rules that apply to the Next.js app. Repository-wide rules live in the root
   `icon`). A doubled selector such as `.x.x` or `& &__x` is the tell: it exists only to out-rank
   the component's own rule, so it breaks silently the next time that rule changes, and the same
   control ends up looking different on every screen. When a consumer-owned look is really the
-  consumer's own element (`GameCard`'s rail chips), render a native element from its module
-  instead of a restyled `Button`.
+  consumer's own element, give it its own component in that slice (`GameCard`'s rail chips are
+  one `GameCardChip`) instead of restyling a `Button`.
 - **A component's own default for anything a consumer may place — `width`, margins, flex or grid
   sizing — goes in `:where(.root)`, not in `.root`.** The consumer's `.parent__child` and the
   component's `.root` have the same specificity, so the stylesheet loaded last wins, and production
@@ -780,6 +780,15 @@ d)`), never `new Date("2026-09-20")` — the latter is parsed as UTC midnight an
 
 ## Game card rails
 
+- **Every rail chip is one `GameCardChip` (`GameCard/GameCardChip.tsx`), and the chip never
+  decides its own corner.** The component owns the 30 px cell, the 2 px border, the tone
+  (`neutral`, `accent`, `positive`, `favorite`, through `--chip-*` variables set per tone) and the
+  hover; the content stays with the card — the rank and the combined rating keep their own
+  font-size, the playthrough chip passes its status class for the icon colour, and the info chip
+  adds the glow. The corner is the rail's: a chip's radius depends on its position in the rail and
+  on which chips are rendered at all (a signed-out visitor has no heart, a card below 180 px has no
+  port chip), so a `corner` prop would re-derive the `:first-child`/`:last-child` cascade in JS and
+  break as soon as one chip disappears.
 - **The favourite heart is the third bottom-left chip of `GameCard`, after the rating and the
   playthrough, and it is left out on a stacked card.** `isInfoDisabled` cards already show
   `FavoriteButton` in the row under the card, so a rail chip there would be the same action twice.

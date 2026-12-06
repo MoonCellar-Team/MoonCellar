@@ -46,6 +46,7 @@ import { GameSteamPopover } from "@/src/lib/features/game/ui/GameSteamPopover";
 import { useGameSteamProgress } from "@/src/lib/features/game/model/useGameSteamProgress";
 import { useRoyalGames } from "@/src/lib/entities/royal/model/useRoyalGames";
 import { useFavoriteGame } from "@/src/lib/features/favorites/model/useFavoriteGame";
+import { GameCardChip } from "@/src/lib/widgets/game/GameCard/GameCardChip";
 import { Checkbox } from "@/src/lib/shared/ui/Checkbox";
 import { EXPAND_KEEP_OPEN_ATTRIBUTE } from "@/src/lib/shared/ui/ExpandMenu";
 import { usePortGameProgress } from "@/src/lib/entities/port-achievement/api";
@@ -234,21 +235,23 @@ export const GameCard = memo(
           <div
             className={classNames(styles.card__rail, styles.card__rail_topLeft)}
           >
-            {!!rank && <div className={styles.card__rank}>{rank}</div>}
+            {!!rank && (
+              <GameCardChip padding="tight" className={styles.card__rank}>
+                {rank}
+              </GameCardChip>
+            )}
             <Tooltip
               content={
                 isRoyal ? "Remove from royal games" : "Add to royal games"
               }
             >
-              <div
+              <GameCardChip
                 role="button"
                 aria-label={
                   isRoyal ? "Remove from royal games" : "Add to royal games"
                 }
-                data-prevent-progress
-                className={classNames(styles.card__royal, {
-                  [styles.card__royal_empty]: !isRoyal,
-                })}
+                padding="tight"
+                tone={isRoyal ? "positive" : "neutral"}
                 onClick={(event) => {
                   event.preventDefault();
                   event.stopPropagation();
@@ -260,7 +263,7 @@ export const GameCard = memo(
                   size="16"
                   color={isRoyal ? "contrast-reverse" : "secondary"}
                 />
-              </div>
+              </GameCardChip>
             </Tooltip>
           </div>
           {!!profile?._id && (
@@ -274,15 +277,13 @@ export const GameCard = memo(
               <Tooltip
                 content={!!rating ? `Your rating: ${rating}` : "Rate the game"}
               >
-                <div
+                <GameCardChip
                   role="button"
                   aria-label={
                     !!rating ? `Your rating: ${rating}` : "Rate the game"
                   }
-                  data-prevent-progress
-                  className={classNames(styles.card__rating, {
-                    [styles.card__rating_empty]: !rating,
-                  })}
+                  tone={!!rating ? "accent" : "neutral"}
+                  padding={!!rating ? "loose" : "default"}
                   onClick={(event) => {
                     event.preventDefault();
                     event.stopPropagation();
@@ -290,7 +291,7 @@ export const GameCard = memo(
                   }}
                 >
                   {!!rating ? <p>{rating}</p> : <SvgStar size="16" />}
-                </div>
+                </GameCardChip>
               </Tooltip>
               <Tooltip
                 content={
@@ -299,20 +300,16 @@ export const GameCard = memo(
                     : "Add a playthrough"
                 }
               >
-                <div
+                <GameCardChip
                   role="button"
                   aria-label={
                     status
                       ? `Status: ${status}. Open playthroughs`
                       : "Add a playthrough"
                   }
-                  data-prevent-progress
-                  className={classNames(
-                    styles.card__status,
-                    status
-                      ? styles[`card__status_${status}`]
-                      : styles.card__status_empty
-                  )}
+                  className={
+                    status ? styles[`card__status_${status}`] : undefined
+                  }
                   onClick={(event) => {
                     event.preventDefault();
                     event.stopPropagation();
@@ -328,20 +325,17 @@ export const GameCard = memo(
                   ) : (
                     <SvgPlus size="16" style={{ color: "inherit" }} />
                   )}
-                </div>
+                </GameCardChip>
               </Tooltip>
               {!isInfoDisabled && canToggle && (
                 <Tooltip content={favoriteTooltip}>
-                  <div
+                  <GameCardChip
                     role="button"
                     aria-label={
                       isFavorite ? "Remove from favourites" : "Add to favourites"
                     }
                     aria-pressed={isFavorite}
-                    data-prevent-progress
-                    className={classNames(styles.card__favorite, {
-                      [styles.card__favorite_on]: isFavorite,
-                    })}
+                    tone={isFavorite ? "favorite" : "neutral"}
                     onClick={(event) => {
                       event.preventDefault();
                       event.stopPropagation();
@@ -354,7 +348,7 @@ export const GameCard = memo(
                     ) : (
                       <SvgHeart size="16" style={{ color: "inherit" }} />
                     )}
-                  </div>
+                  </GameCardChip>
                 </Tooltip>
               )}
             </div>
@@ -374,14 +368,10 @@ export const GameCard = memo(
                       : `${port.name}: ${port.achievements} achievements`
                   }
                 >
-                  <div
+                  <GameCardChip
                     role="button"
                     aria-label={`${port.name} achievements`}
-                    className={classNames(
-                      styles.card__achievement,
-                      styles.card__achievement_port
-                    )}
-                    data-prevent-progress
+                    className={styles.card__achievement_port}
                     onClick={(event) => {
                       event.preventDefault();
                       event.stopPropagation();
@@ -397,7 +387,7 @@ export const GameCard = memo(
                       width={16}
                       height={16}
                     />
-                  </div>
+                  </GameCardChip>
                 </Tooltip>
               )}
               {!!steamTotal && (
@@ -410,13 +400,11 @@ export const GameCard = memo(
                         : `Steam: ${steamTotal} achievements`
                   }
                 >
-                  <div
+                  <GameCardChip
                     role="button"
                     ref={steamRef}
                     aria-label="Steam achievements"
                     aria-expanded={isSteamOpen}
-                    className={styles.card__achievement}
-                    data-prevent-progress
                     onClick={(event) => {
                       event.preventDefault();
                       event.stopPropagation();
@@ -428,7 +416,7 @@ export const GameCard = memo(
                       size="16"
                       color={isSteamMastered ? "attention" : "secondary"}
                     />
-                  </div>
+                  </GameCardChip>
                 </Tooltip>
               )}
               {!!game.retroachievements?.length && (
@@ -441,13 +429,11 @@ export const GameCard = memo(
                         : "RetroAchievements"
                   }
                 >
-                  <div
+                  <GameCardChip
                     role="button"
                     ref={achievementsRef}
                     aria-label="RetroAchievements"
                     aria-expanded={isAchievementsOpen}
-                    className={styles.card__achievement}
-                    data-prevent-progress
                     onClick={(event) => {
                       event.preventDefault();
                       event.stopPropagation();
@@ -464,7 +450,7 @@ export const GameCard = memo(
                             : "secondary"
                       }
                     />
-                  </div>
+                  </GameCardChip>
                 </Tooltip>
               )}
             </div>
@@ -478,15 +464,14 @@ export const GameCard = memo(
             >
               {!isInfoDisabled && (
                 <Tooltip content={isActive ? "Close" : "Game info"}>
-                  <button
-                    type="button"
+                  <GameCardChip
+                    as="button"
                     aria-label={isActive ? "Close" : "Game info"}
                     aria-expanded={isActive}
                     className={classNames(
                       styles.card__more,
                       isActive && styles[`card__more_${status}`]
                     )}
-                    data-prevent-progress
                     onClick={(e) => {
                       e.stopPropagation();
                       e.preventDefault();
@@ -495,18 +480,19 @@ export const GameCard = memo(
                     }}
                   >
                     {isActive ? <SvgClose size="16" /> : <SvgMore />}
-                  </button>
+                  </GameCardChip>
                 </Tooltip>
               )}
               {!!combinedRating && !isActive && (
                 <Tooltip content="Average of IGDB, HowLongToBeat and user ratings">
-                  <div
+                  <GameCardChip
+                    isWide
                     aria-label={`Average rating: ${combinedRating}`}
                     className={styles.card__combined}
                   >
                     <SvgStar size="12" fillPercent={100} />
                     <span>{combinedRating}</span>
-                  </div>
+                  </GameCardChip>
                 </Tooltip>
               )}
             </div>
