@@ -102,6 +102,13 @@ landing page — the catalogue holds 439 455 of them and 31 are indexable.
   `media960` and below the stacks become `display: contents` so the panels flow as one column,
   and `GameLinksPanel` takes `order: 1` to stay after the scores.
 
+- **An empty sidebar gives its width back to the text column.** `GameScoreColumn` renders nothing for a
+  game with no ratings, HowLongToBeat entry or achievements, and `GameFriendsStatus` for a viewer with
+  no followings — the fixed column then left a dead strip the width of the hero's counters beside the
+  overview. `.page__overview:not(:has(> .page__sidebar > *))` collapses the grid to one column and
+  hides `page__sidebar`, so the fold follows the server render and the followings panel arriving in
+  the browser alike; do not decide it in JS, where the followings are still unknown on the server.
+
 - **Do not read `searchParams` in the route.** It turns the page dynamic and drops ISR for all
   game pages.
 - **Never call `notFound()` from `generateMetadata`, and do not put a `Suspense` boundary above

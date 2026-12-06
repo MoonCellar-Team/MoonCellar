@@ -59,7 +59,7 @@ export const GamePage: FC<IGamePageProps> = ({
           <GameOverview game={game} />
           <GameLinksPanel game={game} className={styles.page__links} />
         </div>
-        <div className={styles.page__stack}>
+        <div className={`${styles.page__stack} ${styles.page__sidebar}`}>
           <GameScoreColumn game={game} portAchievements={portAchievements} />
           <GameFriendsStatus gameId={game._id} />
         </div>
