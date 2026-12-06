@@ -784,10 +784,13 @@ d)`), never `new Date("2026-09-20")` — the latter is parsed as UTC midnight an
   playthrough, and it is left out on a stacked card.** `isInfoDisabled` cards already show
   `FavoriteButton` in the row under the card, so a rail chip there would be the same action twice.
   A signed-out visitor gets no chip at all — the bottom-left rail only exists for a profile.
-- **The heart chip keeps the favourite tint when it is off, and the tints are opaque mixes over
-  `--color-bg-primary`, not `transparent`.** A translucent chip washes out over the cover and
-  reads as an icon with no background next to the rating's `--color-bg-accent-tint`; the chip has
-  to look like its neighbours in both states, with the filled heart as the only change.
+- **The heart chip follows the rail's own states: `--color-bg-primary-tint` off, the favourite
+  tint on, `--color-bg-tertiary` on hover.** The off state is the same chip the rating, playthrough
+  and achievement chips show when they are empty — painting it with the favourite colour even when
+  the game is not a favourite gives a red chip next to neutral ones and reads as an error, not as
+  an inactive control. `--favorite-color-tint` is a `color-mix` over `--color-bg-primary`, not over
+  `transparent`, so the chip has the same body as its neighbours; mixed with transparent it washed
+  out over the cover.
 - **`.card` is the container the rails measure, and the port chip is hidden below 180 px because
   the bottom rails are 90 px each.** Rating, playthrough and heart plus port, Steam and
   RetroAchievements is 180 px of chips on a 160 px card; dropping the port chip is what keeps the

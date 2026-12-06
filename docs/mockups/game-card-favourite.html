@@ -247,7 +247,6 @@
   --not-found-backdrop-size: 400px;
   --favorite-color: var(--color-pink);
   --favorite-color-tint: color-mix(in srgb, var(--favorite-color) 22%, var(--color-bg-primary));
-  --favorite-color-tint-hover: color-mix(in srgb, var(--favorite-color) 34%, var(--color-bg-primary));
   --moon-phase-lit-color: var(--color-neutral-95);
   --moon-phase-dark-color: var(--color-bg-hover);
   --moon-phase-unknown-color: var(--color-text-muted);
@@ -513,11 +512,11 @@
   .c-playing { color: var(--game-playing-color); }
   .c-backlog { color: var(--game-backlog-color); }
 
-  .cell_heart { background: var(--favorite-color-tint); cursor: pointer; transition: background-color var(--duration-fast) var(--easing-out); }
+  .cell_heart { background: var(--color-bg-primary-tint); cursor: pointer; transition: background-color var(--duration-fast) var(--easing-out); }
   .cell_heart svg { color: var(--color-text-secondary); }
-  .cell_heart_on { background: var(--favorite-color-tint-hover); }
+  .cell_heart_on { background: var(--favorite-color-tint); }
   .cell_heart_on svg { color: var(--favorite-color); }
-  .cell_heart:hover { background: var(--favorite-color-tint-hover); }
+  .cell_heart:hover { background: var(--color-bg-tertiary); }
   .cell_heart_on:hover { background: var(--favorite-color); }
   .cell_heart_on:hover svg { color: var(--color-text-primary); }
 
@@ -868,7 +867,7 @@ document.querySelectorAll('.panel[data-variant]').forEach(function (el) {
 });
 
 var stateCards = [
-  { title: 'Hades', bg: 'linear-gradient(160deg,#4a1414,#c2410c 55%,#1f0a0a)', favorite: false, cap: '<b>Signed in, not favourite.</b> Outline heart, muted on the tinted chip.' },
+  { title: 'Hades', bg: 'linear-gradient(160deg,#4a1414,#c2410c 55%,#1f0a0a)', favorite: false, cap: '<b>Signed in, not favourite.</b> Outline heart on the same neutral chip as an empty rating.' },
   { title: 'Stardew Valley', bg: 'linear-gradient(160deg,#052e16,#22c55e 45%,#14532d)', favorite: true, cap: '<b>Signed in, favourite.</b> Filled heart in <code class="t">--favorite-color</code> on a pink tint.' },
   { title: 'Outer Wilds', bg: 'linear-gradient(160deg,#0b1b3a,#f59e0b 55%,#1c1917)', favorite: null, cap: '<b>Signed out.</b> No chip; tooltip and click are not offered at all.' }
 ];
