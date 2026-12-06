@@ -128,10 +128,20 @@ an instance of Module)`. Use a default import; tsc reports the call as `TS2349`.
 - **Keep the direct `socket.io` dependency on the version `@nestjs/platform-socket.io` resolves.**
   When the two differ, `socket-io.adapter.ts` fails typecheck with two unrelated `AdapterConstructor`
   types and every socket type has a second declaration from the nested copy.
-- **Global `APP_PIPE`/`APP_INTERCEPTOR` providers never reach a gateway handler.** Nest builds the
-  WebSocket context creators without the application config, so `ZodValidationPipe` does not
-  validate a `@MessageBody()` DTO and `HttpMetricsInterceptor` does not run. Validate a socket
-  payload inside the handler (`DiscussionRoomRequestSchema.safeParse`) and answer through the ack.
+- **A global `APP_PIPE`, `APP_GUARD` or `APP_INTERCEPTOR` runs for a gateway handler; an
+  `APP_FILTER` does not.** `WsContextCreator` builds its exception handler from
+  `ExceptionFiltersContext`, whose `getGlobalMetadata()` returns `[]`, while guards, pipes and
+  interceptors come from the application config like HTTP's. So `HttpMetricsInterceptor` used to
+  call `context.switchToHttp().getRequest()` on every socket message: `stream:host`,
+  `discussion:join` and `royal:sync` threw before their handler ran, the client received an
+  `exception` event it does not listen to and **no ack at all**, and the MoonStream host page sat
+  on "Creating…" for as long as the user was willing to wait. Any global provider that assumes a
+  request/response pair must start with `if (context.getType() !== "http") return next.handle();`
+  (interceptor) or `if (context.getType() !== "http") return;` (guard), and a socket call that
+  waits for an ack needs its own deadline on the client — see the `stream` rule in
+  [`StreamPage`](../../apps/web/src/lib/pages/StreamPage/CLAUDE.md). Validate a socket payload
+  inside the handler (`DiscussionRoomRequestSchema.safeParse`), never through the global pipe, and
+  answer through the ack.
 - **Never broadcast a decorated `IComment`.** `decorate()` fills `isLiked`, `isReported` and the
   admin-only `reportsCount` for one viewer and keeps hidden bodies for admins, while a discussion
   room is anonymous — every subscriber would receive that one viewer's flags and the moderators'

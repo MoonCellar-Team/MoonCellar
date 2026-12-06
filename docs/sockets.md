@@ -36,11 +36,16 @@ Verified on 2026-09-15 with Bun 1.4.2, NestJS 11.2, Socket.IO 4.8.3, MongoDB 8.2
   `https://mooncellar.space`) and `credentials: true`, which `/royal` needs to receive the session
   cookie over polling. Only polling requests are subject to CORS; a foreign origin gets no
   `Access-Control-Allow-Origin` header.
-- **Global enhancers do not apply to gateway handlers.** Nest creates the WebSocket context
-  creators without the application config, so neither `ZodValidationPipe` (`APP_PIPE`) nor
-  `HttpMetricsInterceptor` (`APP_INTERCEPTOR`) runs for socket messages. Every handler validates
-  its payload with the zod schema from the contract and reports problems through the ack instead
-  of throwing.
+- **A global `APP_FILTER` does not apply to gateway handlers; a global `APP_PIPE`, `APP_GUARD`
+  and `APP_INTERCEPTOR` do.** `WsContextCreator` takes its exception handler from
+  `ExceptionFiltersContext`, whose `getGlobalMetadata()` is empty, while the other three come from
+  the application config exactly as for HTTP. `HttpMetricsInterceptor` therefore ran on every
+  socket message, called `switchToHttp().getRequest()` on a socket context, threw before the
+  handler, and Socket.IO emitted `exception` to a client that does not listen for it — with no
+  ack, so every gateway in the app answered nothing and `/stream` sat on "Creating…" forever. A
+  global provider that assumes a request/response pair returns early on
+  `context.getType() !== "http"`, and every handler validates its payload with the zod schema from
+  the contract instead of relying on the pipe, reporting problems through the ack.
 - **Pinned to Nest 12.** `@nestjs/websockets` and `@nestjs/platform-socket.io` follow the major of
   `@nestjs/core`; their npm `latest` is already 12.x.
 - **Acknowledgements.** A handler's return value is sent back as the Socket.IO ack when the client
@@ -663,7 +668,7 @@ alphabet and the TURN credentials are in `apps/api/src/module/stream/`; the cont
 | `stream:leave` | `{ ok: true }` | A viewer leaves; a host leaving closes the room for the viewer. |
 
 `stream:closed` carries `host-left`, `host-stopped`, `removed` or `idle`. The gateway validates each
-payload with the schema because the global pipe does not run for gateways, and rooms expire after
+payload with the schema rather than trusting the global pipe, and rooms expire after
 two hours without activity. Full flow and the TURN details are in [stream.md](stream.md).
 
 ## Testing and debugging
