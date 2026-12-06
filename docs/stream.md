@@ -87,8 +87,8 @@ host is still choosing a screen.
 | `stream:leave`              | —                                                       | A viewer leaves; the host gets `stream:viewer-left`. The host leaving closes the room. |
 
 Reasons on `stream:closed`: `host-left`, `host-stopped`, `removed`, `idle`. The contract lives in
-`packages/schemas/src/stream.schema.ts`, and the gateway validates every payload itself because
-Nest's global pipe does not run for sockets.
+`packages/schemas/src/stream.schema.ts`, and the gateway validates every payload itself rather than
+trusting Nest's global pipe, which a socket handler does not get a schema-checked DTO from.
 
 ## TURN
 

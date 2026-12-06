@@ -7,7 +7,10 @@ import {
 import { InjectMetric } from "@willsoto/nestjs-prometheus";
 import { Counter, Histogram } from "prom-client";
 import { Observable } from "rxjs";
-import { HTTP_REQUEST_DURATION, HTTP_REQUESTS_TOTAL } from "./metrics.constants";
+import {
+  HTTP_REQUEST_DURATION,
+  HTTP_REQUESTS_TOTAL,
+} from "./metrics.constants";
 
 @Injectable()
 export class HttpMetricsInterceptor implements NestInterceptor {
@@ -19,6 +22,8 @@ export class HttpMetricsInterceptor implements NestInterceptor {
   ) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
+    if (context.getType() !== "http") return next.handle();
+
     const http = context.switchToHttp();
     const req = http.getRequest();
     const res = http.getResponse();
