@@ -293,20 +293,21 @@ $statuses: wishlist, backlog, playing, played, completed, mastered, dropped;
   div &__favorite {
     padding: var(--padding-x1);
     color: var(--color-text-secondary);
-    background-color: var(--color-bg-primary-tint);
+    background-color: var(--favorite-color-tint);
     cursor: pointer;
     transition: 0.3s;
 
     &:hover {
-      background-color: var(--color-bg-tertiary);
+      background-color: var(--favorite-color-tint-hover);
     }
 
     &_on {
       color: var(--favorite-color);
-      background-color: var(--favorite-color-tint);
+      background-color: var(--favorite-color-tint-hover);
 
       &:hover {
-        background-color: var(--favorite-color-tint-hover);
+        color: var(--color-text-primary);
+        background-color: var(--favorite-color);
       }
     }
   }
