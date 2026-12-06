@@ -44,6 +44,14 @@ Admins reach it from the header navigation, where the MoonStream button is rende
 - **A room outlives the capture but not the tab.** Stopping the capture ends the room; the viewer
   leaves and the host keeps the page and can start a new code. Closing the tab leaves the room
   through `stream:leave`, and the viewer receives `stream:closed`.
+- **Every wait on the socket has a deadline: 15 s for the namespace handshake
+  (`STREAM_CONNECT_TIMEOUT_MS`) and 15 s for the `stream:host` / `stream:join` ack
+  (`STREAM_ACK_TIMEOUT_MS`).** Socket.IO emits `connect_error` only when the namespace rejects the
+  connection; an engine that cannot reach the API — a dead API, a blocked WebSocket, a dropped
+  network — retries in silence forever, so without the watchdog the badge sat on "Starting" and the
+  code field on "Creating…" with no error and no retry path. An unanswered ack must end in
+  `status: "error"` with a sentence the admin can act on ("Reload the page and try again"), never in
+  a promise that outlives the user's patience.
 - **`startCapture` always calls `getDisplayMedia` from a click.** Browsers require a user gesture,
   and the OS picker is the only place the host can choose a screen, a window or a tab; there is
   no source list in the page.
