@@ -46,6 +46,7 @@ $statuses: wishlist, backlog, playing, played, completed, mastered, dropped;
   justify-self: center;
   border-radius: var(--radius-x4);
   background: var(--color-bg-secondary);
+  container-type: inline-size;
   user-select: none;
   filter: drop-shadow(0 0 0.2rem var(--color-neutral-10));
 
@@ -176,89 +177,8 @@ $statuses: wishlist, backlog, playing, played, completed, mastered, dropped;
     }
   }
 
-  div &__rating,
-  div &__more,
-  div &__royal,
-  div &__achievement,
-  div &__status,
-  div &__rank,
-  div &__combined {
-    width: 30px;
-    height: 30px;
-    flex-shrink: 0;
-    border: var(--padding-x05) solid var(--color-bg-secondary);
-
-    @include flexCenter;
-  }
-
-  div &__rating {
-    font-weight: 700;
-    padding: var(--padding-x2);
-    background-color: var(--color-bg-accent-tint);
-    cursor: pointer;
-    transition: 0.3s;
-
-    &:hover {
-      background-color: var(--color-bg-accent);
-    }
-
-    &_empty {
-      padding: var(--padding-x1);
-      color: var(--color-text-secondary);
-      background-color: var(--color-bg-primary-tint);
-
-      &:hover {
-        background-color: var(--color-bg-tertiary);
-      }
-    }
-  }
-
-  div &__royal {
-    font-weight: 700;
-    padding: var(--padding-x05);
-    background-color: var(--color-bg-positive-tint);
-    cursor: pointer;
-    transition: 0.3s;
-
-    &:hover {
-      background-color: var(--color-bg-positive);
-    }
-
-    &_empty {
-      background-color: var(--color-bg-primary-tint);
-
-      &:hover {
-        background-color: var(--color-bg-tertiary);
-      }
-    }
-  }
-
-  div &__rank {
-    font-weight: 700;
-    font-size: 13px;
-    font-variant-numeric: tabular-nums;
-    padding: var(--padding-x05);
-    color: var(--color-text-secondary);
-    background-color: var(--color-bg-primary-tint);
-  }
-
-  div &__combined {
-    width: auto;
-    min-width: 30px;
-    gap: var(--gap-x1);
-    font-weight: 700;
-    font-size: 13px;
-    font-variant-numeric: tabular-nums;
-    padding-inline: var(--padding-x2);
-    color: var(--color-text-secondary);
-    background-color: var(--color-bg-primary-tint);
-  }
-
   div &__more {
-    padding: var(--padding-x1);
     color: inherit;
-    background-color: var(--color-bg-primary-tint);
-    transition: 0.3s;
 
     &:hover {
       background-color: var(--color-bg-hover);
@@ -268,19 +188,6 @@ $statuses: wishlist, backlog, playing, played, completed, mastered, dropped;
   }
 
   div &__status {
-    padding: var(--padding-x1);
-    background-color: var(--color-bg-primary-tint);
-    cursor: pointer;
-    transition: 0.3s;
-
-    &:hover {
-      background-color: var(--color-bg-tertiary);
-    }
-
-    &_empty {
-      color: var(--color-text-secondary);
-    }
-
     @each $status in $statuses {
       &_#{$status} {
         color: var(--game-#{$status}-color);
@@ -288,14 +195,14 @@ $statuses: wishlist, backlog, playing, played, completed, mastered, dropped;
     }
   }
 
-  div &__achievement {
-    padding: var(--padding-x1);
-    background-color: var(--color-bg-primary-tint);
-    cursor: pointer;
-    transition: 0.3s;
+  div &__rank,
+  div &__combined {
+    font-size: 13px;
+  }
 
-    &:hover {
-      background-color: var(--color-bg-tertiary);
+  @container (width < 180px) {
+    div &__achievement_port {
+      display: none;
     }
   }
 
