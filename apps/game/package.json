@@ -23,7 +23,7 @@
     "@nestjs/throttler": "^6.8.0",
     "@willsoto/nestjs-prometheus": "^6.1.0",
     "express": "^5.3.0",
-    "mongoose": "8.24.7",
+    "mongoose": "8.24.10",
     "nestjs-pino": "^5.3.2",
     "nestjs-zod": "^5.4.0",
     "pino-http": "^11.0.0",
