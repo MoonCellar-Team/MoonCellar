@@ -271,9 +271,10 @@ Two keys were set in production but referenced nowhere in the code — `NEXT_PUB
 | `LOKI_HOST` | no | Loki push endpoint for the `/api/logs` route handler — `http://loki:3100`. Server-side only — it must not become `NEXT_PUBLIC_*`, or the endpoint ends up in the browser bundle. Must be set: in a production build the fallback is `http://host.containers.internal:3100` (`LOKI_HOST` in `apps/web/src/lib/shared/utils/logger.utils.ts`), and Loki no longer publishes a port on the host. In development there is no fallback: unset, the server logger and `/api/logs` ship nothing and the logs stay in the console |
 | `GEO_BLOCK_COUNTRIES` | no | Comma-separated ISO country codes for which adult content is hidden, e.g. `RU,BY`. Unset or empty falls back to `RU`; it cannot be switched off this way. The country comes from `/app/geo/GeoLite2-Country.mmdb`, downloaded by the web `Dockerfile`, and the client IP from `X-Real-IP` / `X-Forwarded-For`. Outside `next dev` an unknown country — no IP header, no match, or a missing database — counts as blocked, so a proxy that does not forward the client IP blocks every visitor |
 | `REVALIDATE_SECRET` | **yes** | Shared secret for `POST /api/revalidate`, compared against the `x-revalidate-secret` header. Server-side only — never `NEXT_PUBLIC_*`, or the secret ships in the browser bundle. Unset disables the endpoint: it answers 503 instead of falling back to an unguarded default |
+| `METRICS_TOKEN` | **yes** | Bearer token guarding `GET /metrics`, which Prometheus scrapes as the job `mooncellar-frontend`. Must equal `METRICS_TOKEN` of `HOST_ENV_INFRA`, because Prometheus sends the same credentials file to every job. Unset disables the endpoint: it answers 401 |
 
-Everything the frontend needs is public by design except `REVALIDATE_SECRET`; the file also
-pins the internal API address, so it stays a secret on both counts.
+Everything the frontend needs is public by design except `REVALIDATE_SECRET` and
+`METRICS_TOKEN`; the file also pins the internal API address, so it stays a secret on both counts.
 
 ---
 
