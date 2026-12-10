@@ -11,6 +11,7 @@ import {
   type IConflictDecidedEvent,
   type IConflictsAppliedEvent,
   type IConflictsClientEvents,
+  type IConflictsReparsedEvent,
   type IConflictsServerEvents,
   RolesEnum,
   CONFLICTS_SOCKET_NAMESPACE,
@@ -55,6 +56,10 @@ export class ConflictsGateway implements OnGatewayInit {
 
   conflictsApplied(event: IConflictsAppliedEvent) {
     this.server?.emit(ConflictsSocketEvent.CONFLICTS_APPLIED, event);
+  }
+
+  conflictsReparsed(event: IConflictsReparsedEvent) {
+    this.server?.emit(ConflictsSocketEvent.CONFLICTS_REPARSED, event);
   }
 
   private async authenticate(socket: IConflictsSocket) {

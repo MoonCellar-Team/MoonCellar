@@ -79,6 +79,11 @@ const undoAiDecisions = (
   items?: IUndoAiMatchesRequest["items"]
 ) => agent.post<{ message: string }>(`${aiUrl(source)}/undo`, { items });
 
+const reparse = (source?: IConflictSource) =>
+  agent.post<{ message: string }>(
+    `${CONFLICTS_URL}/${source ? `${source}/` : ""}reparse`
+  );
+
 const getAiMatches = (source?: IConflictSource) =>
   agent.get<IConflictAiMatch[]>(`${CONFLICTS_URL}/ai/matches`, {
     params: { source },
@@ -98,6 +103,7 @@ export const adminConflictsApi = {
   decide,
   addCandidate,
   undo,
+  reparse,
   reviewWithAi,
   createWithAi,
   undoAiDecisions,
