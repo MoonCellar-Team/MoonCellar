@@ -104,7 +104,7 @@ refuses to start rather than fall back to `admin`.
 | `GRAFANA_ADMIN_USER` | **yes** | Grafana admin login |
 | `GRAFANA_ADMIN_PASSWORD` | **yes** | Grafana admin password |
 | `PROMETHEUS_DATA_DIR` | no | Host directory bind-mounted as `/prometheus` — `/home/admin/prometheus` on the old host. Seven days of metrics history; losing it is survivable, keeping it is one line |
-| `METRICS_TOKEN` | **yes** | Bearer token Prometheus sends when scraping the API's `/metrics`. Must be byte-identical to the API's own `METRICS_TOKEN`, or every scrape is a 401 |
+| `METRICS_TOKEN` | **yes** | Bearer token Prometheus sends when scraping a `/metrics` route. The API, the game and the frontend each check it, so it must be byte-identical to every one of their own `METRICS_TOKEN` values, or that scrape is a 401 |
 | `SEARXNG_SECRET` | **yes** | SearXNG's `server.secret_key` (`openssl rand -hex 32`). `infra/searxng/settings.yml` is committed without it, so the key never lands in git |
 | `MAIL_DKIM_DIR` | no | Host directory bind-mounted as the mail container's `/etc/opendkim/keys` — `/opt/mooncellar/mail-dkim`, which is also the default, so an infra deploy whose `HOST_ENV_INFRA` has not been updated yet still starts. The DKIM private key lives there and never enters the repository; the directory must exist **before the first infra deploy**, because the mount sets `create_host_path: false` and compose refuses to start on a missing path. Generate the key with `infra/mail/generate-dkim.sh`, see [Mail](mail.md) |
 | `MAIL_RELAY_DIR` | no | Host directory bind-mounted as the mail container's `/secrets`, holding Resend's API key in a file named `password` — `/opt/mooncellar/mail-relay`, which is also the default. `create_host_path: false`, so the container refuses to start until the key exists; that is deliberate, because starting without it silently reverts to direct delivery from an address with no PTR. See [Mail](mail.md) |
@@ -480,7 +480,7 @@ GRAFANA_ADMIN_USER=
 GRAFANA_ADMIN_PASSWORD=
 # Host directory bind-mounted as /prometheus
 PROMETHEUS_DATA_DIR=
-# Bearer token Prometheus sends to the API's /metrics — identical to the API's METRICS_TOKEN
+# Bearer token Prometheus sends to the API's, game's and frontend's /metrics — identical to theirs
 METRICS_TOKEN=
 # SearXNG server.secret_key
 SEARXNG_SECRET=
