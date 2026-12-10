@@ -21,24 +21,25 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           command_timeout: 10m
           script: |
-            set -e
-            echo "== host"
-            date -u
-            uptime
-            free -m
-            echo "== container"
-            docker inspect -f 'started={{.State.StartedAt}} restarted={{.RestartCount}} image={{.Config.Image}} id={{.Id}}' mooncellar-frontend
-            docker stats --no-stream --format 'rss={{.MemUsage}} cpu={{.CPUPerc}} pids={{.PIDs}}' mooncellar-frontend
-            echo "== cgroup"
-            docker exec mooncellar-frontend sh -c 'echo current=$(cat /sys/fs/cgroup/memory.current 2>/dev/null); echo peak=$(cat /sys/fs/cgroup/memory.peak 2>/dev/null); echo max=$(cat /sys/fs/cgroup/memory.max 2>/dev/null)' || true
-            echo "== processes"
-            docker exec mooncellar-frontend sh -c 'ps -eo pid,ppid,rss,pcpu,etime,args' || true
-            echo "== smaps_rollup"
-            docker exec mooncellar-frontend sh -c 'cat /proc/1/smaps_rollup' || true
-            echo "== samples (cpu mem)"
-            for i in $(seq 1 24); do
-              docker stats --no-stream --format '{{.CPUPerc}} {{.MemUsage}}' mooncellar-frontend
-              sleep 5
-            done
-            echo "== connections"
-            docker exec mooncellar-frontend sh -c 'ss -tn 2>/dev/null | wc -l' || true
+            echo "== proc tree"
+            docker top mooncellar-frontend -o pid,ppid,rss,vsz,pcpu,etime,cmd || true
+            echo "== per-proc status"
+            docker exec mooncellar-frontend sh -c 'for d in /proc/[0-9]*; do p=${d#/proc/}; cmd=$(tr "\0" " " < $d/cmdline 2>/dev/null | cut -c1-80); rss=$(awk "/^VmRSS/{print \$2}" $d/status 2>/dev/null); echo "$p $rss $cmd"; done' || true
+            echo "== bun smaps"
+            docker exec mooncellar-frontend sh -c 'for d in /proc/[0-9]*; do if tr "\0" " " < $d/cmdline 2>/dev/null | grep -q bun; then echo PID=${d#/proc/}; grep -E "^(Rss|Pss|Private_Dirty|Anonymous):" $d/smaps_rollup; fi; done' || true
+            echo "== nginx logs"
+            sudo ls -la /var/log/nginx/ 2>/dev/null || ls -la /var/log/nginx/ 2>/dev/null || true
+            echo "== last 10k requests by path"
+            (sudo tail -10000 /var/log/nginx/access.log 2>/dev/null || tail -10000 /var/log/nginx/access.log 2>/dev/null) | awk '{print $7}' | sed 's/?.*//' | sort | uniq -c | sort -rn | head -25 || true
+            echo "== requests per minute (last 10k)"
+            (sudo tail -10000 /var/log/nginx/access.log 2>/dev/null || tail -10000 /var/log/nginx/access.log 2>/dev/null) | awk '{print $4}' | cut -c14-19 | sort | uniq -c | tail -15 || true
+            echo "== user agents"
+            (sudo tail -5000 /var/log/nginx/access.log 2>/dev/null || tail -5000 /var/log/nginx/access.log 2>/dev/null) | grep -o '"[^"]*"$' | sort | uniq -c | sort -rn | head -12 || true
+            echo "== frontend errors"
+            docker logs --tail 120 mooncellar-frontend 2>&1 | tail -60 || true
+            echo "== cpu by thread sample"
+            docker exec mooncellar-frontend sh -c 'for d in /proc/[0-9]*; do if tr "\0" " " < $d/cmdline 2>/dev/null | grep -q bun; then echo PID=${d#/proc/}; awk "{print \$1, \$14+\$15}" $d/task/*/stat; fi; done' > /tmp/t1 2>/dev/null || true
+            sleep 10
+            docker exec mooncellar-frontend sh -c 'for d in /proc/[0-9]*; do if tr "\0" " " < $d/cmdline 2>/dev/null | grep -q bun; then echo PID=${d#/proc/}; awk "{print \$1, \$14+\$15}" $d/task/*/stat; fi; done' > /tmp/t2 2>/dev/null || true
+            if [ -s /tmp/t1 ]; then join /tmp/t1 /tmp/t2 2>/dev/null | awk '{if ($2!=$3) print $1, $3-$2}' | sort -k2 -rn | head -12; fi
+            echo "== done"
