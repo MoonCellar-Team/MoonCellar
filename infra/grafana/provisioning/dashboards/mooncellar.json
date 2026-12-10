@@ -126,6 +126,60 @@
           "legendFormat": "{{event_data_route}}"
         }
       ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Frontend memory",
+      "description": "RSS of the Next.js server process and the in-memory ISR cache it holds, against the 1 GiB container limit. The cache budget is counted in payload bytes, not Next's estimate.",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 40 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "custom": { "spanNulls": 600000, "showPoints": "never", "lineInterpolation": "smooth" }
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "mooncellar_web_process_resident_memory_bytes",
+          "legendFormat": "RSS"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "mooncellar_web_process_heap_used_bytes",
+          "legendFormat": "Heap used"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "mooncellar_web_isr_cache_bytes",
+          "legendFormat": "ISR cache"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "mooncellar_web_isr_cache_max_bytes",
+          "legendFormat": "ISR cache budget"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Frontend CPU",
+      "description": "CPU of the Next.js server process as a fraction of one core. /games is dynamic, so catalogue crawlers raise it.",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 40 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "custom": { "spanNulls": 600000, "showPoints": "never", "lineInterpolation": "smooth" }
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "sum by (mode) (rate(mooncellar_web_process_cpu_seconds_total[$__rate_interval]))",
+          "legendFormat": "{{mode}}"
+        }
+      ]
     }
+
   ]
 }

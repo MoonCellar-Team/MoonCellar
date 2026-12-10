@@ -272,6 +272,19 @@ before:
   nothing on a dynamic segment without `generateStaticParams` — the hub and game routes export
   `generateStaticParams() { return []; }` so nothing is prerendered at build time (the build must
   not depend on the API) while the route still opts into caching.
+- **The on-demand ISR cache is memory-only and its budget is counted in bytes, not estimated.**
+  `cache-handler.cjs` replaces Next's LRU size function — which charged `html.length` as one byte
+  per character and ignored the rest of the entry — with a byte count over the whole value, and
+  `cacheMaxMemorySize` in `next.config.mjs` (64 MB) is that budget. The difference is not
+  academic: with the estimate at 256 MB the process held 1.2 GB RSS and the container peaked at
+  2.2 GB, because a JS string is two bytes per character and the estimate missed `rscData`,
+  segment buffers, keys and headers. Keep the budget in the tens of megabytes; the container runs
+  under `--memory 1g` (`run_app mooncellar-frontend 3111 1g` in `ci.yml`), so a regression that
+  grows past it is OOM-killed and restarted instead of taking the host's swap. `/metrics`
+  (Prometheus job `mooncellar-frontend`, Grafana "Frontend memory") reports the process RSS and
+  the cache size, so the plateau is measured, not guessed. The image proxy fetches
+  `cache: "no-store"` for the same reason: image bodies would evict rendered pages from the
+  shared budget, and the `next/image` optimizer already disk-caches them.
 - **`router.refresh()` does not clear the ISR cache.** Game pages are cached for an hour
   (`revalidate = 3600`), and a refresh only drops the client Router Cache — the server answers
   from the same cached entry, so a game edited from the browser keeps showing the old data until
