@@ -143,6 +143,10 @@ GameDatabaseSchema.index({ first_release: -1 });
 GameDatabaseSchema.index({ name: 1 });
 GameDatabaseSchema.index({ nameNormalized: 1 });
 GameDatabaseSchema.index({ characters: 1 });
+GameDatabaseSchema.index({ genres: 1 });
+GameDatabaseSchema.index({ keywords: 1 });
+GameDatabaseSchema.index({ themes: 1 });
+GameDatabaseSchema.index({ platformIds: 1 });
 
 GameDatabaseSchema.pre("save", function (next) {
   if (this.isModified("name")) {

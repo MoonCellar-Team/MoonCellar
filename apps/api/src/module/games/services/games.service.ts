@@ -51,6 +51,7 @@ import {
   normalizeTitle,
   replaceRomanNumerals,
 } from "../utils/title-match.utils";
+import { buildSimilarGamesPipeline } from "../utils/similar-games.utils";
 import { pickFollowingsStatus } from "../utils/followings-status.utils";
 import { parseS3ImageUrl, S3_FOLDERS, type S3Folder } from "../../../shared/s3";
 
@@ -1933,12 +1934,13 @@ export class GamesService implements OnModuleInit {
 
     try {
       const game = await this.Games.findById(gameId)
-        .select("relatedGames")
+        .select("relatedGames genres keywords themes platformIds")
         .lean();
 
       if (!game) throw new NotFoundException(`Game not found: ${gameId}`);
 
       const idsByKey = Object.entries(game.relatedGames ?? {})
+        .filter(([key]) => key !== "similar_games")
         .map(
           ([key, value]) =>
             [
@@ -1953,26 +1955,57 @@ export class GamesService implements OnModuleInit {
         .filter(([, ids]) => ids.length);
 
       const ids = [...new Set(idsByKey.flatMap(([, ids]) => ids))];
+      const similarPipeline = buildSimilarGamesPipeline(game);
 
-      if (!ids.length) return {};
-
-      const games = await this.Games.aggregate([
-        {
-          $match: {
-            _id: { $in: ids.map((id) => new mongoose.Types.ObjectId(id)) },
-          },
-        },
-        TRIM_IGDB_STAGE,
-        STRIP_CHARACTERS_STAGE,
+      const [games, similarIds] = await Promise.all([
+        ids.length
+          ? this.Games.aggregate([
+              {
+                $match: {
+                  _id: {
+                    $in: ids.map((id) => new mongoose.Types.ObjectId(id)),
+                  },
+                },
+              },
+              TRIM_IGDB_STAGE,
+              STRIP_CHARACTERS_STAGE,
+            ])
+          : [],
+        similarPipeline.length
+          ? this.Games.aggregate<{ _id: mongoose.Types.ObjectId }>(similarPipeline)
+          : [],
       ]);
+
+      const similarGames = similarIds.length
+        ? await this.Games.aggregate([
+            {
+              $match: { _id: { $in: similarIds.map(({ _id }) => _id) } },
+            },
+            TRIM_IGDB_STAGE,
+            STRIP_CHARACTERS_STAGE,
+          ])
+        : [];
 
       const byId = new Map(games.map((item) => [item._id.toString(), item]));
 
-      return Object.fromEntries(
+      const related: IRelatedGamesResponse = Object.fromEntries(
         idsByKey
           .map(([key, ids]) => [key, ids.flatMap((id) => byId.get(id) ?? [])])
           .filter(([, items]) => items.length)
       );
+
+      const similarById = new Map(
+        similarGames.map((item) => [item._id.toString(), item])
+      );
+      const orderedSimilarGames = similarIds.flatMap(
+        ({ _id }) => similarById.get(_id.toString()) ?? []
+      );
+
+      if (orderedSimilarGames.length) {
+        related.similar_games = orderedSimilarGames;
+      }
+
+      return related;
     } catch (err) {
       this.logger.error(err, `Failed to get related games: ${gameId}`);
       throw err;

@@ -735,6 +735,17 @@ Module` before a single test runs. `comments.controller.spec.ts` mocks it with `
   no related games at all. `buildEditionLinks` sets `relatedGames.version_parent` (the original)
   and `relatedGames.editions` (the original's other editions, or on the original every edition);
   the web shows both in the Versions tab. Requests cannot set either: the nightly run recomputes them.
+- **The Similar tab is computed per request, not read from `relatedGames.similar_games`.** IGDB's
+  stored similar ids are ignored by `GamesService.getRelatedGames`; it runs
+  `buildSimilarGamesPipeline` (`utils/similar-games.utils.ts`) over the game's own keywords, genres,
+  themes and platform ids and returns the twelve games with the highest weighted count of shared
+  values — keywords 8, genres 4, themes 2, platforms 1, then IGDB vote count. The `$match` is an
+  `$or` over keywords, genres and themes only: a platform is on most of the catalogue, so matching
+  on it would rank the whole catalogue, and it contributes to the score instead; a game with no
+  keywords, genres or themes falls back to a platforms match. The pipeline projects the scoring
+  fields before the `$sort`/`$limit` and fetches the full twelve documents afterwards, and the four
+  multikey indexes in `game.schema.ts` keep it off a collection scan; a new scored dimension needs
+  its index in the same change.
 - `linkGameCharacters()` loads every game to reconcile both sides, so it must only write rows
   that actually changed — `isSameObjectIdList` guards each `bulkWrite` op. Without that guard a
   nightly re-run rewrites all ~376k game documents and bumps their `updatedAt`, which

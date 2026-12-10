@@ -77,7 +77,11 @@ landing page — the catalogue holds 439 455 of them and 31 are indexable.
 4. `entities/game/ui/GameMedia` and `widgets/game/GameCharacters` (`game.characters`, ordered by role in `getGameBySlug` / `getGameById` with `sortCharactersByRole`: an admin's role, else VNDB's, else Protagonist from the description; `GET /characters?gameId=` uses the same order) — hidden for adult games
    when `useHideAdult()` is true.
 5. `entities/game/ui/GameDetails` — the remaining catalogue facts.
-6. `widgets/game/GameRelated`.
+6. `widgets/game/GameRelated` — five groups of related games from `GET /games/:gameId/related`
+   (Story, Add-ons, Versions, Universe, Similar); the API fills the first four from the game's
+   stored IGDB relations and computes Similar per request from shared keywords, genres, themes and
+   platforms, so the tab always ranks by what the two games have in common rather than by IGDB's
+   stored similar ids.
 7. `widgets/game/GameLists` — "Lists that include it": the public lists and generated collections
    that hold the game, one `ListCard` tile each inside `ListCardsGrid isDense` (proposal:
    `docs/mockups/game-page-own-text.html`). It sits after the related games, so it closes the
