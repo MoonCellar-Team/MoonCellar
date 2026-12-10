@@ -702,6 +702,7 @@ export class GamesService implements OnModuleInit {
     votes,
     excludeGames,
     genreDepth,
+    themeDepth,
     sortBy,
     sortOrder = "desc",
   }: IGetGamesRequest) {
@@ -719,6 +720,7 @@ export class GamesService implements OnModuleInit {
         rating,
         votes,
         genreDepth,
+        themeDepth,
       };
 
       let searchedIds: mongoose.Types.ObjectId[] | undefined;
@@ -1346,11 +1348,7 @@ export class GamesService implements OnModuleInit {
               count: { $sum: 1 },
               covers: {
                 $push: {
-                  $cond: [
-                    { $ne: ["$cover", null] },
-                    "$cover",
-                    "$$REMOVE",
-                  ],
+                  $cond: [{ $ne: ["$cover", null] }, "$cover", "$$REMOVE"],
                 },
               },
             },
@@ -1608,6 +1606,39 @@ export class GamesService implements OnModuleInit {
       return result;
     } catch (err) {
       this.logger.error(err, `Failed to get total games count by genre`);
+      throw err;
+    }
+  }
+
+  async getTotalGamesCountByTheme() {
+    try {
+      const result = (await this.Games.aggregate([
+        {
+          $match: {
+            themes: { $exists: true, $ne: [] },
+          },
+        },
+        {
+          $group: {
+            _id: { $arrayElemAt: ["$themes", 0] },
+            count: { $sum: 1 },
+          },
+        },
+        {
+          $sort: { count: -1 },
+        },
+        {
+          $project: {
+            _id: 0,
+            theme: "$_id",
+            count: 1,
+          },
+        },
+      ])) as unknown as { theme: string; count: number }[];
+
+      return result;
+    } catch (err) {
+      this.logger.error(err, `Failed to get total games count by theme`);
       throw err;
     }
   }

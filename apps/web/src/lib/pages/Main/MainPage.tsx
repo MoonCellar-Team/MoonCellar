@@ -48,11 +48,16 @@ export interface IMainPagePlatform extends IMainPageHighlight {
   cover: string | null;
 }
 
+export interface IMainPageTheme extends IMainPageHighlight {
+  cover: string | null;
+}
+
 export interface IMainPageCatalogue {
   gamesTotal: number;
   genresTotal: number;
   platformsTotal: number;
   genres: IMainPageGenre[];
+  themes: IMainPageTheme[];
   platforms: IMainPagePlatform[];
 }
 
@@ -225,32 +230,60 @@ export const MainPage: FC<MainPageProps> = ({ games, catalogue, now }) => {
             )
           )}
         </div>
-        {!!catalogue.genres.length && (
+        {(!!catalogue.genres.length || !!catalogue.themes.length) && (
           <Box title={MAIN_PAGE_CELLAR_TITLE} classNameContent={styles.cellar}>
-            <ul className={styles.genres}>
-              {catalogue.genres.map(({ name, href, count, cover }) => (
-                <li key={href}>
-                  <Link href={href} className={styles.genre}>
-                    {cover ? (
-                      <Image
-                        className={styles.tile__cover}
-                        src={cover}
-                        alt=""
-                        width={320}
-                        height={160}
-                        sizes="(max-width: 900px) 50vw, 33vw"
-                      />
-                    ) : null}
-                    <span className={styles.tile__text}>
-                      <span className={styles.tile__name}>{name}</span>
-                      <span className={styles.tile__count}>
-                        {formatCount(count)} games
+            {!!catalogue.genres.length && (
+              <ul className={styles.genres}>
+                {catalogue.genres.map(({ name, href, count, cover }) => (
+                  <li key={href}>
+                    <Link href={href} className={styles.genre}>
+                      {cover ? (
+                        <Image
+                          className={styles.tile__cover}
+                          src={cover}
+                          alt=""
+                          width={320}
+                          height={160}
+                          sizes="(max-width: 900px) 50vw, 33vw"
+                        />
+                      ) : null}
+                      <span className={styles.tile__text}>
+                        <span className={styles.tile__name}>{name}</span>
+                        <span className={styles.tile__count}>
+                          {formatCount(count)} games
+                        </span>
                       </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {!!catalogue.themes.length && (
+              <ul className={styles.themes}>
+                {catalogue.themes.map(({ name, href, count, cover }) => (
+                  <li key={href}>
+                    <Link href={href} className={styles.genre}>
+                      {cover ? (
+                        <Image
+                          className={styles.tile__cover}
+                          src={cover}
+                          alt=""
+                          width={320}
+                          height={160}
+                          sizes="(max-width: 900px) 50vw, 16vw"
+                        />
+                      ) : null}
+                      <span className={styles.tile__text}>
+                        <span className={styles.tile__name}>{name}</span>
+                        <span className={styles.tile__count}>
+                          {formatCount(count)} games
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
             {!!catalogue.platforms.length && (
               <ul className={styles.platforms}>
                 {catalogue.platforms.map(({ name, href, count, cover }) => (

@@ -457,6 +457,14 @@ export const GetGamesRequestSchema = z.object({
       "How deep in a game's genre list a selected genre may sit: 1 matches only the first genre, 2 the first two, and so on. Without it a genre matches anywhere in the list"
     )
     .optional(),
+  themeDepth: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .describe(
+      "How deep in a game's theme list a selected theme may sit: 1 matches only the first theme, 2 the first two, and so on. Without it a theme matches anywhere in the list"
+    )
+    .optional(),
   rating: z
     .number()
     .min(0)
@@ -735,6 +743,7 @@ export type IGetRandomGameSlugResponse = z.infer<
 >;
 
 export type IGenreResponse = { genre: string; count: number };
+export type IThemeResponse = { theme: string; count: number };
 export type IPlatformCountResponse = { platform: string; count: number };
 export type IGameImageKind = (typeof GAME_IMAGE_KINDS)[number];
 export type IFindGameImagesRequest = z.infer<

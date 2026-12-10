@@ -52,27 +52,27 @@ describe("gamesFilters genres", () => {
   });
 
   it("matches the first two genres at depth 2", () => {
-    expect(match({ selected: { genres: ["Strategy"] }, genreDepth: 2 })).toEqual(
-      {
-        $and: [
-          {
-            $expr: {
-              $gt: [
-                {
-                  $size: {
-                    $setIntersection: [
-                      { $slice: [{ $ifNull: ["$genres", []] }, 2] },
-                      ["Strategy"],
-                    ],
-                  },
+    expect(
+      match({ selected: { genres: ["Strategy"] }, genreDepth: 2 })
+    ).toEqual({
+      $and: [
+        {
+          $expr: {
+            $gt: [
+              {
+                $size: {
+                  $setIntersection: [
+                    { $slice: [{ $ifNull: ["$genres", []] }, 2] },
+                    ["Strategy"],
+                  ],
                 },
-                0,
-              ],
-            },
+              },
+              0,
+            ],
           },
-        ],
-      }
-    );
+        },
+      ],
+    });
   });
 
   it("accepts a single genre as a string", () => {
@@ -89,6 +89,57 @@ describe("gamesFilters genres", () => {
       })
     ).toEqual({
       $and: [{ genres: { $all: ["Strategy", "Simulator"] } }],
+    });
+  });
+});
+
+describe("gamesFilters themes", () => {
+  it("matches a theme anywhere in the list by default", () => {
+    expect(match({ selected: { themes: ["Fantasy"] } })).toEqual({
+      $and: [{ themes: { $in: ["Fantasy"] } }],
+    });
+  });
+
+  it("matches only the first theme at depth 1", () => {
+    expect(match({ selected: { themes: ["Fantasy"] }, themeDepth: 1 })).toEqual(
+      {
+        $and: [{ "themes.0": { $in: ["Fantasy"] } }],
+      }
+    );
+  });
+
+  it("matches the first two themes at depth 2", () => {
+    expect(match({ selected: { themes: ["Fantasy"] }, themeDepth: 2 })).toEqual(
+      {
+        $and: [
+          {
+            $expr: {
+              $gt: [
+                {
+                  $size: {
+                    $setIntersection: [
+                      { $slice: [{ $ifNull: ["$themes", []] }, 2] },
+                      ["Fantasy"],
+                    ],
+                  },
+                },
+                0,
+              ],
+            },
+          },
+        ],
+      }
+    );
+  });
+
+  it("keeps the all mode without a depth", () => {
+    expect(
+      match({
+        selected: { themes: ["Fantasy", "Sci-fi"] },
+        mode: { themes: "all" },
+      })
+    ).toEqual({
+      $and: [{ themes: { $all: ["Fantasy", "Sci-fi"] } }],
     });
   });
 });

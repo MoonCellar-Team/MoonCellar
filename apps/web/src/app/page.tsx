@@ -7,7 +7,10 @@ import {
 import { gamesApi } from "@/src/lib/shared/api";
 import { platformsAPI } from "@/src/lib/shared/api/platforms.api";
 import { unstable_cache } from "next/cache";
-import { getGenreTopGames } from "@/src/lib/shared/utils/genre-hub.utils";
+import {
+  getGenreTopGames,
+  getThemeTopGames,
+} from "@/src/lib/shared/utils/genre-hub.utils";
 import { toSlug } from "@/src/lib/shared/utils/slug.utils";
 import { Metadata } from "next";
 import {
@@ -38,6 +41,8 @@ export const metadata: Metadata = {
 
 const GENRE_TILE_COUNT = 9;
 const GENRE_TILE_CANDIDATES = 4;
+const THEME_TILE_COUNT = 6;
+const THEME_TILE_CANDIDATES = 4;
 const PLATFORM_TILE_VOTES = 20;
 const PLATFORM_TILE_CANDIDATES = 4;
 
@@ -46,17 +51,23 @@ const EMPTY_CATALOGUE: IMainPageCatalogue = {
   genresTotal: 0,
   platformsTotal: 0,
   genres: [],
+  themes: [],
   platforms: [],
 };
 
 const getCatalogue = unstable_cache(
   async (): Promise<IMainPageCatalogue> => {
-    const [{ data: platforms }, { data: genres }, { data: catalogue }] =
-      await Promise.all([
-        platformsAPI.getAll(),
-        gamesApi.getTotalGamesByCount(),
-        gamesApi.getAll({ take: 1, page: 1 }),
-      ]);
+    const [
+      { data: platforms },
+      { data: genres },
+      { data: themes },
+      { data: catalogue },
+    ] = await Promise.all([
+      platformsAPI.getAll(),
+      gamesApi.getTotalGamesByCount(),
+      gamesApi.getTotalGamesByThemeCount(),
+      gamesApi.getAll({ take: 1, page: 1 }),
+    ]);
 
     const featured = FEATURED_PLATFORM_SLUGS.map((slug) =>
       platforms.find((platform) => platform.slug === slug)
@@ -78,6 +89,24 @@ const getCatalogue = unstable_cache(
       if (game?._id) usedGames.add(game._id);
 
       genreCovers.push(
+        game?.bannerImage ?? game?.artworks?.[0] ?? game?.cover ?? null
+      );
+    }
+
+    const themeTiles = themes.slice(0, THEME_TILE_COUNT);
+    const themeCovers: (string | null)[] = [];
+
+    for (const { theme, count } of themeTiles) {
+      const { results } = await getThemeTopGames(
+        theme,
+        count,
+        THEME_TILE_CANDIDATES
+      );
+      const game = results.find(({ _id }) => !usedGames.has(_id));
+
+      if (game?._id) usedGames.add(game._id);
+
+      themeCovers.push(
         game?.bannerImage ?? game?.artworks?.[0] ?? game?.cover ?? null
       );
     }
@@ -126,6 +155,12 @@ const getCatalogue = unstable_cache(
         count,
         cover: genreCovers[index],
       })),
+      themes: themeTiles.map(({ theme, count }, index) => ({
+        name: theme,
+        href: `/games/theme/${toSlug(theme)}`,
+        count,
+        cover: themeCovers[index],
+      })),
       platforms: platformTiles.map(({ name, slug, count, cover }) => ({
         name,
         href: `/games/platform/${slug}`,
@@ -134,7 +169,7 @@ const getCatalogue = unstable_cache(
       })),
     };
   },
-  ["main-catalogue-v8"],
+  ["main-catalogue-v9"],
   { revalidate: 3600 }
 );
 

@@ -91,14 +91,21 @@ export const GameFacts: FC<IGameFactsProps> = ({
         : [];
     });
 
+    const themes = (game.themes ?? []).map((theme) => ({
+      key: `theme-${theme}`,
+      label: theme,
+      href: `/games/theme/${toSlug(theme)}`,
+    }));
+
     return [
       { label: genres.length > 1 ? "Genres" : "Genre", chips: genres },
       {
         label: platforms.length > 1 ? "Platforms" : "Platform",
         chips: platforms,
       },
+      { label: themes.length > 1 ? "Themes" : "Theme", chips: themes },
     ].filter((list) => list.chips.length);
-  }, [game.genres, game.platformIds, systems]);
+  }, [game.genres, game.platformIds, game.themes, systems]);
 
   if (!facts.length && !lists.length) return null;
 

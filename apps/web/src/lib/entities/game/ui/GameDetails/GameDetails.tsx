@@ -4,6 +4,7 @@ import styles from "./GameDetails.module.scss";
 import { Box } from "@/src/lib/shared/ui/Box";
 import { Tooltip } from "@/src/lib/shared/ui/Tooltip";
 import { IGameResponse } from "@mooncellar/schemas";
+import { toSlug } from "@/src/lib/shared/utils/slug.utils";
 
 interface IGameDetailsProps {
   game: IGameResponse;
@@ -58,10 +59,7 @@ export const GameDetails: FC<IGameDetailsProps> = ({ game }) => {
       },
       {
         label: "Themes",
-        values: toValues(
-          game.themes,
-          (item) => `/games?selectedThemes[]=${item}`
-        ),
+        values: toValues(game.themes, (item) => `/games/theme/${toSlug(item)}`),
       },
       {
         label: "Game engines",
@@ -100,11 +98,7 @@ export const GameDetails: FC<IGameDetailsProps> = ({ game }) => {
   if (!rows.length) return null;
 
   return (
-    <Box
-      title="Details"
-      isTitleStart
-      classNameContent={styles.details}
-    >
+    <Box title="Details" isTitleStart classNameContent={styles.details}>
       {rows.map((row) => (
         <div key={row.label} className={styles.details__row}>
           <p className={styles.details__label}>{row.label}:</p>

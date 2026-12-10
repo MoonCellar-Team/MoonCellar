@@ -68,6 +68,7 @@ export const parseQueryFilters = (pathWithQuery: string): IGetGamesRequest => {
     isOnlySteam: filters?.isOnlySteam,
     rating: filters?.rating,
     votes: filters?.votes,
+    themeDepth: filters?.themeDepth,
     sortBy: filters?.sortBy,
     sortOrder: filters?.sortOrder,
     selected: {
@@ -180,6 +181,7 @@ const FILTER_QUERY_KEYS = new Set([
   "achievements",
   "rating",
   "votes",
+  "themeDepth",
   "sortBy",
   "sortOrder",
   "excludeGames",
