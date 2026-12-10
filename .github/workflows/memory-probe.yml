@@ -1,6 +1,9 @@
 name: Memory probe
 
 on:
+  push:
+    paths:
+      - .github/workflows/memory-probe.yml
   workflow_dispatch:
 
 permissions:
