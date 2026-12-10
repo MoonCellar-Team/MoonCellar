@@ -1,0 +1,41 @@
+name: Memory probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe the running frontend container
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          command_timeout: 10m
+          script: |
+            set -e
+            echo "== host"
+            date -u
+            uptime
+            free -m
+            echo "== container"
+            docker inspect -f 'started={{.State.StartedAt}} restarted={{.RestartCount}} image={{.Config.Image}} id={{.Id}}' mooncellar-frontend
+            docker stats --no-stream --format 'rss={{.MemUsage}} cpu={{.CPUPerc}} pids={{.PIDs}}' mooncellar-frontend
+            echo "== cgroup"
+            docker exec mooncellar-frontend sh -c 'echo current=$(cat /sys/fs/cgroup/memory.current 2>/dev/null); echo peak=$(cat /sys/fs/cgroup/memory.peak 2>/dev/null); echo max=$(cat /sys/fs/cgroup/memory.max 2>/dev/null)' || true
+            echo "== processes"
+            docker exec mooncellar-frontend sh -c 'ps -eo pid,ppid,rss,pcpu,etime,args' || true
+            echo "== smaps_rollup"
+            docker exec mooncellar-frontend sh -c 'cat /proc/1/smaps_rollup' || true
+            echo "== samples (cpu mem)"
+            for i in $(seq 1 24); do
+              docker stats --no-stream --format '{{.CPUPerc}} {{.MemUsage}}' mooncellar-frontend
+              sleep 5
+            done
+            echo "== connections"
+            docker exec mooncellar-frontend sh -c 'ss -tn 2>/dev/null | wc -l' || true
