@@ -30,6 +30,10 @@ export const charactersApi = {
     agent.delete(`${CHARACTERS_URL}/ai-drafts/${id}`),
   search: (params: IGetCharactersRequest) =>
     agent.get<ICharacterResponse[]>(CHARACTERS_URL, { params }),
+  getBySlug: (slug: string) =>
+    agent.get<ICharacterResponse>(
+      `${CHARACTERS_URL}/${encodeURIComponent(slug)}`
+    ),
   getAdminList: (params: IGetAdminCharacters) =>
     agent.get<IGetAdminCharactersResponse>(`${CHARACTERS_URL}/admin`, {
       params,

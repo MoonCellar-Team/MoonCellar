@@ -23,8 +23,6 @@ export const CharacterCard: FC<ICharacterCardProps> = ({
     .filter(Boolean)
     .join(" · ");
 
-  console.log(isSpoiler);
-
   return (
     <button
       type="button"
