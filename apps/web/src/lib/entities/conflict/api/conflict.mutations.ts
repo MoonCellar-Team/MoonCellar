@@ -81,3 +81,8 @@ export const useUndoConflictMutation = () => {
   });
 };
 
+export const useReparseConflictsMutation = () =>
+  useMutation({
+    mutationFn: (source?: IConflictSource) =>
+      adminConflictsApi.reparse(source).then(({ data }) => data),
+  });

@@ -30,6 +30,12 @@ export interface IConflictDecision {
   winnerEntryId: string | null;
 }
 
+export interface IConflictReparseOutcome {
+  checked: number;
+  changed: number;
+  externalIds: string[];
+}
+
 export interface IConflictSourceHandler {
   source: IConflictSource;
   direction: IConflictDirection;
@@ -42,6 +48,7 @@ export interface IConflictSourceHandler {
   apply(
     decisions: IConflictDecision[]
   ): Promise<Map<string, Types.ObjectId | null>>;
+  reparse?(): Promise<IConflictReparseOutcome>;
   undo?(
     decision: Pick<IConflictDecision, "externalId" | "externalData" | "winners">
   ): Promise<void>;

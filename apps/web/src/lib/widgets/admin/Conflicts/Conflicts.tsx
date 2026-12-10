@@ -29,6 +29,7 @@ import { CandidateSearch } from "./CandidateSearch";
 import { ConflictList } from "./ConflictList";
 import { EntryCard } from "./EntryCard";
 import { AiControls } from "./AiControls";
+import { ReparseControls } from "./ReparseControls";
 import {
   aiVerdictTone,
   CONFLICT_SOURCES,
@@ -456,6 +457,7 @@ export const Conflicts: FC = () => {
               })),
             ]}
           />
+          <ReparseControls source={source} />
           <AiControls source={source} isApplying={applying > 0} />
           <ConflictList source={source} />
         </>

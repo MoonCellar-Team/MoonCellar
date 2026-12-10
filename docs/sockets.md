@@ -8,7 +8,7 @@ MoonCellar keeps six real-time channels open over Socket.IO, all served by the A
 | `/royal` | Every signed-in user, on every page | **State.** Royal games — the user's list of games for the royal wheel — are read and changed over this socket and pushed to the user's other tabs and devices. |
 | `/notifications` | Every signed-in user, on every page | **Notifications only.** Pushes a new or regrouped notification and the unread count to the user's tabs. The list and every change go through REST. |
 | `/activity` | Anyone with a profile's activity feed open | **Notifications only.** Tells open feeds that the user's activity log changed, so they refetch it. |
-| `/conflicts` | Admins with the Conflicts tab open | **Notifications only.** Tells other admins that a conflict was matched, skipped or undone, and when queued decisions were written to games. |
+| `/conflicts` | Admins with the Conflicts tab open | **Notifications only.** Tells other admins that a conflict was matched, skipped or undone, when queued decisions were written to games, and when a re-parse of a source's waiting conflicts finished. |
 | `/stream` | Admins on `/stream` | **Signalling.** Carries the room code, SDP offers/answers and ICE candidates of MoonStream screen sharing. Media never reaches the server; see [stream.md](stream.md). |
 
 This document describes how they work, every event on the wire, what depends on the sockets and
@@ -555,6 +555,9 @@ open gets a toast and loses the Skip and Match buttons. A conflict is identified
 - **Decisions still go through REST** (`POST /conflicts/:source/:externalId/decision`). The
   decider's own tab receives its event too, which keeps its cached item correct if the admin goes
   back to it.
+- **A re-parse answers `202` and is announced, never polled.** `POST /conflicts/reparse` (or
+  `/conflicts/:source/reparse`) starts the pass and returns at once, so the tab learns that it
+  finished — and what it rewrote — only from `conflicts:reparsed`.
 - **Lifecycle.** The socket opens when the Conflicts tab mounts and closes when it unmounts. It
   runs on its own `Manager` with credentials and loads `socket.io-client` with a dynamic import, for
   the same reasons as `/royal`. On `Unauthorized` the client refreshes the session once and
@@ -592,6 +595,21 @@ Emitted by `ConflictsService.applyBatch` after a batch is written.
 | `externalIds` | string[] | Entries of the batch — written to games, or returned to review because nothing could be written |
 
 Client: invalidates those conflict items, the summaries and the list.
+
+#### `conflicts:reparsed`
+
+Emitted by `ConflictsService.startReparse` when the background re-parse of one source finishes or
+stops. Only the request that started it carries the answer; this event is how every open Conflicts
+tab hears about it.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `source` | `"vndb"` \| `"igdb"` \| `"hltb"` \| `"ra"` \| `"steam"` | Parser whose waiting conflicts were re-matched |
+| `externalIds` | string[] | Conflicts whose candidates the pass rewrote; empty when it failed |
+| `error` | string \| null | Why the pass stopped; `null` when it finished |
+
+Client: invalidates those conflict items, the summaries and the list. On `error` it shows a toast
+instead of refetching, because the `202` that started the pass is long gone by then.
 
 ---
 

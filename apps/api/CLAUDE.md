@@ -819,6 +819,20 @@ Module` before a single test runs. `comments.controller.spec.ts` mocks it with `
   review screen) and `apply` (writes the decided batch, returns the game id per entry).
   `ConflictsService` owns statuses, the socket and the queue, so it never imports a parser, and
   a parser can write conflicts without a cycle. A source with no registered handler answers 400.
+- **A re-parse re-matches a source's waiting conflicts against the catalogue and never touches a
+  decision; it is the handler's `reparse` pass, not a rebuild of the queue.** `POST
+  /conflicts/reparse` and `/conflicts/:source/reparse` answer `202` and run in the background,
+  reporting through `conflicts:reparsed`. A source without the pass answers `400` naming the ones
+  that have it, and a pass already running answers `409` — the guard is an in-process `Set`,
+  because the route must refuse before it touches the database.
+  `ConflictsService.refresh` writes the result: only `status: "pending"` with no decision is
+  refreshed, `isManual` candidates are kept, and `candidates`, `reason` and `externalName` are what
+  change.
+- **Steam is the source that has a re-match pass, and `run()` is why it needs one.** A run skips
+  every app that already has a conflict, whatever its status, so a game created from another
+  source's Skip never reaches that app's candidates on its own; the pass runs under
+  `steam-games-sync`, so it cannot race the weekly sync and refuses with the lock holder's host and
+  pid while one holds it.
 - **`scripts/migrate-vndb-candidates-to-conflicts.ts --apply` runs once, right after the API
   that reads `conflicts` is deployed.** Until then the running API still reads
   `vndbcandidates`, and the migration only inserts records that are missing, so a decision

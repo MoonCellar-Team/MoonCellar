@@ -15,6 +15,7 @@ const query = (value: unknown) => ({
 const createEvents = () => ({
   conflictDecided: jest.fn(),
   conflictsApplied: jest.fn(),
+  conflictsReparsed: jest.fn(),
 });
 
 const createHandler = (
@@ -819,5 +820,99 @@ describe("ConflictsService", () => {
       added,
       expect.objectContaining({ slug: "akira", score: 10, breakdown }),
     ]);
+  });
+
+  describe("reparse", () => {
+    const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+    it("starts a background run and reports what it rewrote", async () => {
+      const events = createEvents();
+      const reparse = jest.fn().mockResolvedValue({
+        checked: 4,
+        changed: 2,
+        externalIds: ["10", "20"],
+      });
+      const service = createService({
+        events,
+        handler: { ...createHandler(), reparse },
+      });
+
+      const { message } = service.startReparse("vndb");
+
+      expect(message).toContain("VNDB");
+      await flush();
+
+      expect(reparse).toHaveBeenCalledTimes(1);
+      expect(events.conflictsReparsed).toHaveBeenCalledWith({
+        source: "vndb",
+        externalIds: ["10", "20"],
+        error: null,
+      });
+    });
+
+    it("refuses a source whose conflicts cannot be re-parsed", () => {
+      const service = createService({ handler: createHandler() });
+
+      expect(() => service.startReparse("vndb")).toThrow(
+        "VNDB has no re-parse pass"
+      );
+      expect(() => service.startReparse()).toThrow(
+        "No source has a re-parse pass"
+      );
+    });
+
+    it("refuses a second run of the same source until the first finishes", async () => {
+      const events = createEvents();
+      let finish: (outcome: {
+        checked: number;
+        changed: number;
+        externalIds: string[];
+      }) => void = () => undefined;
+      const reparse = jest
+        .fn()
+        .mockImplementation(
+          () => new Promise((resolve) => (finish = resolve))
+        );
+      const service = createService({
+        events,
+        handler: { ...createHandler(), reparse },
+      });
+
+      service.startReparse("vndb");
+
+      expect(() => service.startReparse("vndb")).toThrow(
+        "already being re-parsed"
+      );
+
+      finish({ checked: 0, changed: 0, externalIds: [] });
+      await flush();
+
+      expect(() => service.startReparse("vndb")).not.toThrow();
+      await flush();
+    });
+
+    it("reports a failed run through the socket instead of throwing", async () => {
+      const events = createEvents();
+      const service = createService({
+        events,
+        handler: {
+          ...createHandler(),
+          reparse: jest
+            .fn()
+            .mockRejectedValue(new Error("Steam matching is already running")),
+        },
+      });
+
+      expect(() => service.startReparse("vndb")).not.toThrow();
+      await flush();
+
+      expect(events.conflictsReparsed).toHaveBeenCalledWith({
+        source: "vndb",
+        externalIds: [],
+        error: "Steam matching is already running",
+      });
+      expect(() => service.startReparse("vndb")).not.toThrow();
+      await flush();
+    });
   });
 });

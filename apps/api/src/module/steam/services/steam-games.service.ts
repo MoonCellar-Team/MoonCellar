@@ -1,5 +1,6 @@
 import {
   BadGatewayException,
+  ConflictException,
   Injectable,
   type OnModuleInit,
 } from "@nestjs/common";
@@ -32,6 +33,7 @@ import { ConflictsService } from "../../conflicts/services/conflicts.service";
 import type {
   IConflictDecision,
   IConflictRecord,
+  IConflictReparseOutcome,
 } from "../../conflicts/types/conflicts.types";
 import { BusinessMetricsService } from "../../metrics/business-metrics.service";
 import { runInCronLogContext } from "../../../shared/cron-logging";
@@ -196,6 +198,7 @@ export class SteamGamesService implements OnModuleInit {
       linkField: "steam.appId",
       describe: (appId, data) => this.describeConflict(appId, data),
       apply: (decisions) => this.applyConflictDecisions(decisions),
+      reparse: () => this.reparse(),
     });
   }
 
@@ -225,6 +228,78 @@ export class SteamGamesService implements OnModuleInit {
     }
 
     return lock.result;
+  }
+
+  async reparse(): Promise<IConflictReparseOutcome> {
+    const lock = await withDbLock(this.games.db, "steam-games-sync", () =>
+      this.reparseWaitingConflicts()
+    );
+
+    if (lock.locked) return lock.result;
+
+    const { holder } = lock;
+
+    throw new ConflictException(
+      `Steam matching is already running${holder ? ` on ${holder.host}${holder.pid === null ? "" : ` (pid ${holder.pid})`}` : ""}, so its conflicts cannot be re-parsed now; try again when it stops.`
+    );
+  }
+
+  private async reparseWaitingConflicts(): Promise<IConflictReparseOutcome> {
+    const waiting = await this.conflicts.findUndecided("steam", { limit: 0 });
+
+    if (!waiting.length) return { checked: 0, changed: 0, externalIds: [] };
+
+    const games: TCatalogueGame[] = await this.games
+      .find()
+      .select("_id name slug nameNormalized")
+      .lean();
+    const byName = new Map<string, TCatalogueGame[]>();
+
+    for (const game of games) {
+      const key = game.nameNormalized || normalizeTitle(game.name ?? "");
+
+      if (key) byName.set(key, [...(byName.get(key) ?? []), game]);
+    }
+
+    const records: IConflictRecord[] = [];
+
+    for (const conflict of waiting) {
+      const data = conflict.externalData;
+      const name =
+        typeof data?.name === "string" ? data.name : conflict.externalName;
+      const appId = Number(conflict.externalId);
+
+      if (!name || !Number.isInteger(appId)) continue;
+
+      const candidates = byName.get(normalizeTitle(name)) ?? [];
+      const before = new Set(
+        conflict.candidates
+          .filter(({ isManual }) => !isManual)
+          .map(({ gameId }) => String(gameId))
+      );
+      const after = new Set(candidates.map(({ _id }) => String(_id)));
+
+      if (!after.size) continue;
+      if (after.size === before.size && [...after].every((id) => before.has(id)))
+        continue;
+
+      records.push(this.toConflictRecord({ appid: appId, name }, candidates));
+    }
+
+    await this.conflicts.refresh("steam", records);
+
+    this.logger.info(
+      `Steam conflicts re-parse finished: ${JSON.stringify({
+        checked: waiting.length,
+        changed: records.length,
+      })}`
+    );
+
+    return {
+      checked: waiting.length,
+      changed: records.length,
+      externalIds: records.map(({ externalId }) => externalId),
+    };
   }
 
   private async fetchCatalogue(): Promise<TSteamApp[]> {
