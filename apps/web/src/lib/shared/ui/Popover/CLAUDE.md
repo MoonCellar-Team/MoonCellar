@@ -31,6 +31,7 @@ backdrop, a drag handle and, when `title` is set, a heading. Both portal into `#
 | `className`        | `string`                         | —                                             | Class on the positioned root / the sheet.                                |
 | `classNameContent` | `string`                         | —                                             | Class on the content element.                                            |
 | `contentStyle`     | `CSSProperties`                  | `{ padding: "var(--padding-x4)" }` on desktop | Style on the content element.                                            |
+| `templateStyle`    | `CSSProperties`                  | —                                             | Style on the `Box` template; an opaque `backgroundColor` removes the blur. |
 | `matchAnchorWidth` | `boolean`                        | —                                             | Panel width follows the anchor's width (overrides `width`).              |
 | `isSheetDisabled`  | `boolean`                        | —                                             | Never switch to the bottom sheet: stays anchored on mobile, no backdrop. |
 | `reservedHeight`   | `number`                         | `0`                                           | Height in px the below/above choice assumes, if larger than the panel.   |

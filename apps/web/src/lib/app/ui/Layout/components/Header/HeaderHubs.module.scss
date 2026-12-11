@@ -47,7 +47,11 @@
 }
 
 .fade {
-  background: linear-gradient(180deg, transparent 0%, rgba($bgAlt, 0.9) 100%);
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--color-bg-secondary) 100%
+  );
 }
 
 .items {

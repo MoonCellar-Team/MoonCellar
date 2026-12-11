@@ -33,6 +33,7 @@ interface IPopoverProps {
   matchAnchorWidth?: boolean;
   isSheetDisabled?: boolean;
   reservedHeight?: number;
+  templateStyle?: CSSProperties;
 }
 
 const GAP = 8;
@@ -51,6 +52,7 @@ const AnchoredPopover: FC<IPopoverProps> = ({
   width,
   matchAnchorWidth,
   reservedHeight = 0,
+  templateStyle,
 }) => {
   const [coords, setCoords] = useState<{
     top?: number;
@@ -161,6 +163,7 @@ const AnchoredPopover: FC<IPopoverProps> = ({
         isTitleStart={!!title}
         classNameContent={classNameContent}
         contentStyle={contentStyle}
+        templateStyle={templateStyle}
       >
         {children}
       </Box>

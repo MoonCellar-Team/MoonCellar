@@ -381,6 +381,10 @@ export const Header: FC = () => {
             onClose={closeHubs}
             width="720px"
             contentStyle={{ padding: 0 }}
+            templateStyle={{
+              backgroundColor: "var(--color-bg-secondary)",
+              backdropFilter: "none",
+            }}
             reservedHeight={HUB_PANEL_RESERVED_HEIGHT}
           >
             <div
