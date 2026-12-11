@@ -380,7 +380,7 @@ export const Header: FC = () => {
             isOpen={isHubsOpen}
             onClose={closeHubs}
             width="720px"
-            contentStyle={{ padding: "var(--padding-x3)" }}
+            contentStyle={{ padding: 0 }}
             reservedHeight={HUB_PANEL_RESERVED_HEIGHT}
           >
             <div
