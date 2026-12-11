@@ -74,9 +74,11 @@ HTTP-01 challenge that certbot writes into the nginx config. SSH is untouched.
   infra deploy.
 - `cloudflare-origin.service` (oneshot, enabled) reapplies the table on boot.
 - A proxied host whose certificate is incomplete is the failure this exposes: the edge answers
-  `526` only after Full (strict) is on, so add the host to
-  `/etc/letsencrypt/live/mooncellar.space` with `certbot certonly --nginx --expand` before proxying
-  it. `www` was missing from the certificate until 2026-12-11 and the same run added it.
+  `526` only after Full (strict) is on. The infra deploy derives the certificate domain list from
+  the `server_name` lines of `infra/nginx/mooncellar.conf` and runs
+  `certbot --renew-with-new-domains`, which replaces the SAN list, so a host missing from that file
+  loses its name on the next deploy. `www` was missing until 2026-12-11 and answered `526` after
+  the switch to Full (strict); declare the host in `server_name` before proxying it.
 
 ## Verification
 
