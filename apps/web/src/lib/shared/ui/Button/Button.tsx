@@ -41,6 +41,8 @@ export interface IButtonProps extends Pick<
   | "aria-label"
   | "aria-pressed"
   | "aria-expanded"
+  | "aria-haspopup"
+  | "aria-controls"
 > {
   color?: IButtonColor;
   active?: boolean;

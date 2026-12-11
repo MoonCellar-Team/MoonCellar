@@ -121,6 +121,26 @@ export const useGameFiltersQuery = () =>
     gcTime: Infinity,
   });
 
+const HUB_COUNTS_STALE_MS = 60 * 60 * 1000;
+
+export const useHubCountsQuery = (enabled = true) =>
+  useQuery({
+    queryKey: gameQueryKeys.hubCounts(),
+    queryFn: async () => {
+      const [{ data: genres }, { data: platforms }, { data: themes }] =
+        await Promise.all([
+          gamesApi.getTotalGamesByCount(),
+          gamesApi.getTotalGamesByPlatformCount(),
+          gamesApi.getTotalGamesByThemeCount(),
+        ]);
+
+      return { genres, platforms, themes };
+    },
+    enabled,
+    staleTime: HUB_COUNTS_STALE_MS,
+    gcTime: Infinity,
+  });
+
 const AI_DRAFTS_REFRESH_MS = 3000;
 
 export const useGameAiDraftsQuery = () =>

@@ -33,6 +33,21 @@
     }
   }
 
+  .hubs {
+    display: flex;
+    align-items: center;
+
+    &__chevron {
+      transition: transform var(--duration-fast) ease;
+    }
+
+    &__chevron_open {
+      transform: rotate(180deg);
+    }
+
+  }
+
+
   .nav_mobile {
     display: none;
     align-items: center;
@@ -47,16 +62,18 @@
     position: relative;
 
     &__dropdown {
-      position: absolute;
-      top: calc(100% + var(--gap-x2));
-      left: 0;
+      position: fixed;
+      top: calc(#{$headerHeight} + var(--gap-x2));
+      left: var(--padding-x3);
       z-index: 51;
-      width: 200px;
+      width: min(300px, calc(100vw - 2 * var(--padding-x3)));
+      max-height: calc(100dvh - #{$headerHeight} - var(--gap-x4));
+      overflow-y: auto;
       animation: appearOpacity 0.2s forwards 1 ease;
     }
 
     &__content {
-      min-width: 200px;
+      min-width: 0;
     }
 
     &__buttons {
@@ -71,13 +88,7 @@
         justify-content: flex-start;
       }
     }
-  }
 
-  &__right {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: var(--gap-x2);
   }
 
   .title {
@@ -100,7 +111,59 @@
     }
   }
 
+  &__right {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--gap-x2);
+  }
+
   .svg {
     color: var(--color-neutral-100);
+  }
+}
+
+.sheet {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+
+  &__scroll {
+    flex: 1;
+    min-height: 0;
+  }
+
+  &__fade {
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      var(--color-bg-primary) 100%
+    );
+  }
+
+  &__cta {
+    flex: none;
+    padding: var(--padding-x3) var(--padding-x4);
+    border-top: 1px solid var(--color-border-primary);
+    background-color: var(--color-bg-primary);
+
+    & a {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+}
+
+.hubs__content {
+  position: relative;
+  width: 100%;
+  padding: var(--padding-x3);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -8px 0 auto;
+    height: 8px;
   }
 }

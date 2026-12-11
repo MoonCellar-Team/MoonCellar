@@ -1,0 +1,1249 @@
+<title>Hub navigation in the header</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* mooncellar-tokens:start */
+/* Generated from apps/web/src/lib/app/styles/vars by
+   `bun --filter web sync:tokens`. Do not edit by hand. */
+:root {
+  /* vars/_colors.scss */
+  --color-neutral-5: #080a0b;
+  --color-neutral-10: #0d1011;
+  --color-neutral-15: #121516;
+  --color-neutral-20: #161b1d;
+  --color-neutral-25: #1a2022;
+  --color-neutral-30: #1f2628;
+  --color-neutral-35: #262d2f;
+  --color-neutral-40: #2f3537;
+  --color-neutral-45: #383e40;
+  --color-neutral-50: #3f4750;
+  --color-neutral-55: #50575d;
+  --color-neutral-60: #5e6a6e;
+  --color-neutral-70: #747d82;
+  --color-neutral-80: #9192a1;
+  --color-neutral-85: #b0b2bc;
+  --color-neutral-90: #d9d9d9;
+  --color-neutral-95: #eaeaea;
+  --color-neutral-100: #ffffff;
+  --color-blue: #3d6bff;
+  --color-blue-light: #00d4ff;
+  --color-cyan: #48cae4;
+  --color-gray: #afb3b9;
+  --color-white: #e8edf5;
+  --color-yellow: #ffc451;
+  --color-yellow-light: #f9f871;
+  --color-orange: #ff8862;
+  --color-pink: #ff4b8f;
+  --color-violet: #9b5de5;
+  --color-green: #2dc653;
+  --color-red: #e5383b;
+  --color-positive: #00c292;
+  --color-negative: #d02729;
+  --color-primary: var(--color-neutral-30);
+  --color-secondary: var(--color-neutral-90);
+  --color-contrast: var(--color-neutral-100);
+  --color-contrast-reverse: var(--color-neutral-5);
+  --color-attention: #ffc451;
+  --color-text-primary: var(--color-neutral-100);
+  --color-text-secondary: var(--color-neutral-90);
+  --color-text-muted: var(--color-neutral-85);
+  --color-accent: #6951ee;
+  --color-bg-primary: #191d24;
+  --color-bg-secondary: #212731;
+  --color-bg-tertiary: #2c3340;
+  --color-bg-accent: #6951ee;
+  --color-bg-hover: #374151;
+  --color-bg-positive: #00c292;
+  --color-bg-primary-tint: #191d24ee;
+  --color-bg-secondary-tint: #212731ee;
+  --color-bg-tertiary-tint: #2c3340ee;
+  --color-bg-accent-tint: #6951eeee;
+  --color-bg-positive-tint: #00c292ee;
+  --color-border-primary: var(--color-neutral-35);
+  --color-scrollbar-track: var(--color-neutral-15);
+  --color-scrollbar-thumb: var(--color-neutral-80);
+  --color-border-secondary: var(--color-neutral-85);
+
+  /* vars/_common.scss */
+  --padding-x05: calc(var(--padding-x1) * 0.5);
+  --padding-x1: 4px;
+  --padding-x2: calc(var(--padding-x1) * 2);
+  --padding-x3: calc(var(--padding-x1) * 3);
+  --padding-x4: calc(var(--padding-x1) * 4);
+  --padding-x5: calc(var(--padding-x1) * 5);
+  --padding-x6: calc(var(--padding-x1) * 6);
+  --padding-x7: calc(var(--padding-x1) * 7);
+  --padding-x8: calc(var(--padding-x1) * 8);
+  --padding-x9: calc(var(--padding-x1) * 9);
+  --padding-x10: calc(var(--padding-x1) * 10);
+  --padding-x11: calc(var(--padding-x1) * 11);
+  --padding-x12: calc(var(--padding-x1) * 12);
+  --padding-x13: calc(var(--padding-x1) * 13);
+  --padding-x14: calc(var(--padding-x1) * 14);
+  --padding-x15: calc(var(--padding-x1) * 15);
+  --padding-x16: calc(var(--padding-x1) * 16);
+  --padding-x17: calc(var(--padding-x1) * 17);
+  --padding-x18: calc(var(--padding-x1) * 18);
+  --padding-x19: calc(var(--padding-x1) * 19);
+  --padding-x20: calc(var(--padding-x1) * 20);
+  --padding-x25: calc(var(--padding-x1) * 25);
+  --radius-x1: 4px;
+  --radius-x2: calc(var(--radius-x1) * 2);
+  --radius-x3: calc(var(--radius-x1) * 3);
+  --radius-x4: calc(var(--radius-x1) * 4);
+  --radius-x5: calc(var(--radius-x1) * 5);
+  --radius-x6: calc(var(--radius-x1) * 6);
+  --radius-x7: calc(var(--radius-x1) * 7);
+  --radius-x8: calc(var(--radius-x1) * 8);
+  --radius-x9: calc(var(--radius-x1) * 9);
+  --radius-x10: calc(var(--radius-x1) * 10);
+  --radius-control: var(--radius-x4);
+  --radius-button: var(--radius-x3);
+  --gap-x05: calc(var(--gap-x1) * 0.5);
+  --gap-x1: 4px;
+  --gap-x2: calc(var(--gap-x1) * 2);
+  --gap-x3: calc(var(--gap-x1) * 3);
+  --gap-x4: calc(var(--gap-x1) * 4);
+  --gap-x5: calc(var(--gap-x1) * 5);
+  --gap-x6: calc(var(--gap-x1) * 6);
+  --gap-x7: calc(var(--gap-x1) * 7);
+  --gap-x8: calc(var(--gap-x1) * 8);
+  --gap-x9: calc(var(--gap-x1) * 9);
+  --gap-x10: calc(var(--gap-x1) * 10);
+  --gap-x11: calc(var(--gap-x1) * 11);
+  --gap-x12: calc(var(--gap-x1) * 12);
+  --blur-x1: 6px;
+  --rich-text-gap: 8px;
+  --duration-instant: 1ms;
+  --duration-fast: 160ms;
+  --duration-base: 280ms;
+  --duration-slow: 400ms;
+  --delay-stagger: 90ms;
+  --easing-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --easing-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --reveal-offset: 12px;
+  --reveal-scale: 0.96;
+  --header-height: 45px;
+  --page-width: 1400px;
+  --text-measure: 65ch;
+  --container-padding-top: calc(var(--header-height) + var(--padding-x3));
+  --container-padding-bottom: var(--padding-x3);
+  --page-height-available: calc(
+    100dvh - var(--container-padding-top) - var(--container-padding-bottom)
+  );
+
+  /* vars/_components.scss */
+  --game-completed-color: var(--color-green);
+  --game-dropped-color: var(--color-red);
+  --game-playing-color: var(--color-blue);
+  --game-wishlist-color: var(--color-violet);
+  --game-backlog-color: var(--color-white);
+  --game-played-color: var(--color-cyan);
+  --game-mastered-color: var(--color-yellow);
+  --cover-ratio: 528/704;
+  --shadow-basic: 0px 4px 4px var(--color-neutral-5);
+  --shadow-text: drop-shadow(0 1px 2px var(--color-neutral-5))
+    drop-shadow(0 0 6px var(--color-neutral-5));
+  --glow-accent: 0 0 0.4rem var(--color-accent);
+  --glow-accent-sm: 0 0 0.15rem var(--color-accent);
+  --avatar-size-sm: var(--padding-x6);
+  --navigation-progress-height: 1px;
+  --navigation-progress-z-index: 1002;
+  --bprogress-color: var(--color-accent) !important;
+  --bprogress-height: var(--navigation-progress-height) !important;
+  --bprogress-box-shadow: var(--glow-accent) !important;
+  --bprogress-z-index: var(--navigation-progress-z-index) !important;
+  --modal-text-width: min(720px, calc(100vw - var(--padding-x10)));
+  --rich-editor-image-width: 400px;
+  --rich-editor-separator-height: 18px;
+  --playthrough-modal-width: min(80vw, 400px);
+  --header-logo-height: 85%;
+  --header-logo-height-sm: 72%;
+  --tab-count-color: color-mix(in srgb, currentColor 60%, transparent);
+  --playthrough-modal-height: min(70dvh, 500px);
+  --playthrough-modal-width-lg: min(88vw, 760px);
+  --playthrough-modal-height-lg: min(86dvh, 780px);
+  --games-card-min-width: 180px;
+  --list-card-min-width: 180px;
+  --range-track-height: 6px;
+  --progress-bar-height: 6px;
+  --progress-bar-sweep-duration: 1200ms;
+  --range-thumb-size: 20px;
+  --range-thumb-width: 44px;
+  --range-thumb-height: 24px;
+  --scrollbar-horizontal-size: 6px;
+  --scrollbar-arrow-width: 32px;
+  --scrollbar-fade-width: 48px;
+  --game-keywords-collapsed-height: 66px;
+  --game-hero-artwork-height: 300px;
+  --game-hero-artwork-height-sm: 180px;
+  --game-hero-cover-width: 200px;
+  --game-hero-cover-offset: 104px;
+  --game-hero-counters-width: 360px;
+  --game-facts-label-width: 84px;
+  --game-rating-popover-width: 320px;
+  --popover-width: 320px;
+  --achievements-icon-size: 44px;
+  --achievements-icon-size-sm: 48px;
+  --port-achievement-icon-size-sm: 32px;
+  --port-game-card-width: 140px;
+  --port-game-card-width-sm: 96px;
+  --popover-max-height: 320px;
+  --popover-sheet-max-height: 85dvh;
+  --textarea-handle-size: 20px;
+  --image-generator-preview-width: 160px;
+  --ai-drafts-count-width: 88px;
+  --image-finder-portrait-width: 216px;
+  --image-finder-landscape-width: 320px;
+  --site-sessions-modal-width: min(560px, calc(100vw - var(--padding-x8)));
+  --image-generator-elements-width: min(640px, calc(100vw - var(--padding-x8)));
+  --popover-sheet-grabber-width: 40px;
+  --popover-sheet-grabber-height: 5px;
+  --drawer-width: max(20vw, 460px);
+  --drawer-z-index: 5;
+  --expandable-scroll-height: 132px;
+  --expandable-fade-height: 32px;
+  --date-picker-width: 300px;
+  --date-picker-field-min-width: 140px;
+  --game-card-min-width: 160px;
+  --playthrough-platform-min-width: 200px;
+  --playthrough-time-min-width: 120px;
+  --date-picker-cell-size: 34px;
+  --emoji-picker-width: 328px;
+  --emoji-picker-cell-size: 34px;
+  --emoji-picker-group-size: 28px;
+  --emoji-picker-grid-height: 238px;
+  --game-hero-scrim: linear-gradient(
+    180deg,
+    #191d248c 0%,
+    #191d2400 30%,
+    #212731d1 72%,
+    var(--color-bg-secondary) 100%
+  );
+  --spoiler-blur: 7px;
+  --community-avatar-size: 36px;
+  --community-reply-avatar-size: 28px;
+  --community-review-clamp-height: 132px;
+  --community-distribution-height: 8px;
+  --community-distribution-min-width: 240px;
+  --community-dot-size: 7px;
+  --community-loading-height: 96px;
+  --user-review-card-width: 170px;
+  --user-review-card-width-sm: 140px;
+  --user-review-rating-filter-width: 260px;
+  --vndb-review-height: max(360px, calc(100vh - 420px));
+  --vndb-cover-width: 120px;
+  --vndb-search-width: 320px;
+  --conflicts-state-filter-width: 240px;
+  --conflicts-ai-limit-width: 96px;
+  --vndb-candidate-cover-width: 64px;
+  --empty-state-image-size: 180px;
+  --empty-state-image-size-sm: 96px;
+  --empty-state-inline-text-min-width: 200px;
+  --empty-state-page-content-width: 420px;
+  --badge-negative-color: var(--color-orange);
+  --badge-tint-strength: 16%;
+  --stat-tile-bg: var(--color-bg-primary);
+  --not-found-image-height: 240px;
+  --not-found-backdrop-size: 400px;
+  --favorite-color: var(--color-pink);
+  --favorite-color-tint: color-mix(in srgb, var(--favorite-color) 22%, var(--color-bg-primary));
+  --moon-phase-lit-color: var(--color-neutral-95);
+  --moon-phase-dark-color: var(--color-bg-hover);
+  --moon-phase-unknown-color: var(--color-text-muted);
+  --moon-phase-unknown-fill: var(--color-bg-secondary);
+  --release-calendar-card-width: 172px;
+  --release-calendar-card-width-sm: var(--game-card-min-width);
+  --release-calendar-month-height: 16px;
+  --release-calendar-node-size: 28px;
+  --release-calendar-axis-color: var(--color-bg-hover);
+  --game-controls-icon-size: 24px;
+  --game-controls-icon-size-sm: 20px;
+  --game-controls-badge-size: 15px;
+  --list-card-row-mosaic-size: 44px;
+  --list-card-count-height: 20px;
+  --list-search-width: 320px;
+  --list-row-cover-width: 40px;
+  --profile-hero-height: 168px;
+  --profile-avatar-size: 112px;
+  --profile-avatar-size-sm: 72px;
+  --activity-cover-width: 80px;
+  --people-avatar-size: 22px;
+  --character-card-width: 128px;
+  --character-card-width-sm: 104px;
+  --character-profile-portrait-width: 200px;
+  --character-editor-portrait-width: 150px;
+  --image-picker-thumb-width: 160px;
+  --game-images-modal-width: min(92vw, 960px);
+  --game-port-achievements-modal-width: min(92vw, 960px);
+  --requests-queue-width: 440px;
+  --game-link-form-width: 420px;
+  --list-sort-width: 280px;
+  --field-control-height: 40px;
+  --gauntlet-mode-cards-width: 300px;
+  --gauntlet-winner-cover-width: 200px;
+  --gauntlet-winner-cover-width-mobile: 220px;
+  --gauntlet-wheel-max-width: 50vw;
+  --gauntlet-fact-label-width: 110px;
+  --object-field-min-width: 160px;
+  --requests-panel-min-height: 240px;
+  --page-skeleton-crumbs-width: 160px;
+  --page-skeleton-title-width: 240px;
+  --search-modal-width: 900px;
+  --search-tab-height: 36px;
+  --news-sidebar-width: 300px;
+  --article-row-thumb-width: 176px;
+  --article-row-thumb-width-sm: 96px;
+  --article-row-game-cover-width: 14px;
+  --article-game-cover-width: 92px;
+  --article-game-cover-width-sm: 64px;
+  --article-text-gap: 16px;
+  --article-box-padding: var(--padding-x6);
+  --game-stats-bar-height: 8px;
+  --game-stats-dot-size: 7px;
+  --reaction-active-color: var(--color-accent);
+  --tabs-muted-opacity: 0.55;
+  --burger-animation-duration: 600ms;
+  --status-menu-width: 248px;
+  --status-menu-row-height: 24px;
+  --status-menu-dot-size: 6px;
+  --status-menu-active-bg: color-mix(
+    in srgb,
+    var(--color-accent) 16%,
+    transparent
+  );
+  --status-pending-color: color-mix(
+    in srgb,
+    var(--color-positive) 38%,
+    var(--color-bg-primary)
+  );
+  --status-map-cell: 9px;
+  --status-card-width: min(380px, 100%);
+  --status-edit-modal-width: min(560px, calc(100vw - var(--padding-x8)));
+}
+/* mooncellar-tokens:end */
+
+  :root {
+    --mock-ui: "Hanken Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mock-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --mock-ground: var(--color-neutral-10);
+    --mock-hairline: var(--color-neutral-30);
+    --mock-hdr-bg: color-mix(in srgb, var(--color-bg-secondary) 90%, transparent);
+    --mock-pop-bg: var(--color-bg-secondary);
+    --mock-sheet-width: 280px;
+    --mock-rail-height: 32px;
+    --mock-phone-body: 140px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--mock-ground);
+    color: var(--color-text-primary);
+    font-family: var(--mock-ui);
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .shell {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding-inline: var(--padding-x6);
+    padding-block: var(--padding-x14) var(--padding-x20);
+  }
+
+  @media (max-width: 520px) {
+    .shell {
+      padding-inline: var(--padding-x4);
+      padding-block: var(--padding-x9) var(--padding-x14);
+    }
+  }
+
+  h1, h2 { margin: 0; text-wrap: balance; }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-gray);
+    margin: 0;
+  }
+
+  .masthead { display: flex; flex-direction: column; gap: var(--gap-x4); }
+  .masthead h1 { font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -0.5px; }
+  .lede { color: var(--color-text-secondary); max-width: 62ch; margin: 0; }
+
+  .built {
+    display: flex;
+    gap: var(--gap-x2);
+    max-width: 62ch;
+    margin: var(--gap-x3) 0 0;
+    padding: var(--padding-x2) var(--padding-x3);
+    border: 1px solid color-mix(in oklab, var(--color-accent) 45%, transparent);
+    border-radius: var(--radius-x3);
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .built__tag {
+    flex: none;
+    color: var(--color-accent);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .box {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x5);
+    padding: var(--padding-x5);
+  }
+
+  .box + .box { margin-top: var(--padding-x5); }
+
+  .note {
+    margin-top: var(--padding-x6);
+    font-size: 13px;
+    color: var(--color-gray);
+    border-left: 2px solid var(--color-border-primary);
+    padding-left: var(--padding-x3);
+  }
+
+  code.t { font-family: var(--mock-mono); font-size: 12px; color: var(--color-yellow); }
+
+  /* ---------- page furniture ---------- */
+
+  .part {
+    margin-top: var(--padding-x14);
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x2);
+  }
+
+  .part__head { display: flex; align-items: baseline; gap: var(--gap-x3); flex-wrap: wrap; }
+  .part__head h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.2px; }
+
+  .vbadge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    flex: none;
+    border-radius: var(--radius-x2);
+    background: var(--color-bg-tertiary);
+    border: 1px solid var(--color-border-primary);
+    font-family: var(--mock-mono);
+    font-size: 13px;
+    color: var(--color-text-primary);
+  }
+
+  .tradeoff { margin: 0; color: var(--color-text-secondary); max-width: 78ch; }
+  .caption { margin: 0; font-size: 13px; color: var(--color-gray); }
+
+  .frame {
+    position: relative;
+    margin-top: var(--padding-x2);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x5);
+    background: var(--mock-ground);
+    overflow: hidden;
+    container-type: inline-size;
+  }
+
+  .frame--current { min-height: 96px; }
+  .frame--mega { min-height: 384px; }
+  .frame--rail { min-height: 432px; }
+  .frame--browse { min-height: 548px; }
+
+  .frame__narrow {
+    display: none;
+    padding: var(--padding-x6);
+    padding-top: var(--padding-x9);
+    font-size: 13px;
+    color: var(--color-gray);
+  }
+
+  .frame__filler { padding: var(--padding-x5); display: flex; flex-direction: column; gap: var(--gap-x3); }
+  .frame__line { height: 10px; border-radius: var(--radius-x1); background: var(--color-bg-secondary); }
+  .frame__line--wide { width: 62%; }
+  .frame__line--short { width: 38%; }
+
+  /* ---------- header replica ---------- */
+
+  .hdr {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-x2);
+    height: var(--header-height);
+    padding-inline: var(--padding-x5);
+    background: var(--mock-hdr-bg);
+    border-bottom: 2px solid var(--color-bg-hover);
+  }
+
+  .hdr__left { display: flex; align-items: center; gap: var(--gap-x2); min-width: 0; height: 70%; }
+  .hdr__left > * { flex: none; }
+
+  .hdr__logo { display: flex; align-items: center; height: 100%; padding-inline: var(--padding-x2); }
+  .hdr__logo img { height: 32px; width: auto; display: block; }
+
+  .hdr__sep { width: 2px; height: 100%; border-radius: var(--radius-x2); background: var(--color-bg-hover); }
+
+  .hdr__nav { display: flex; align-items: center; gap: var(--gap-x1); }
+
+  .hbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-x2);
+    padding: var(--padding-x05) var(--padding-x1);
+    border: 1px solid transparent;
+    border-radius: var(--radius-button);
+    background: transparent;
+    color: var(--color-text-primary);
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: nowrap;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color var(--duration-fast);
+  }
+
+  .hbtn:hover { background: var(--color-bg-hover); }
+  .hbtn[aria-expanded="true"] { background: var(--color-bg-hover); }
+
+  .hbtn__ico { width: 20px; height: 20px; flex: none; color: var(--color-neutral-100); }
+  .hbtn__chev { width: 13px; height: 13px; flex: none; margin-inline-start: calc(var(--gap-x1) * -1); color: var(--color-text-muted); transition: transform var(--duration-fast); }
+  .hbtn[aria-expanded="true"] .hbtn__chev { transform: rotate(180deg); }
+
+  .hbtn--icon { padding: var(--padding-x2); }
+  .hbtn--burger { display: none; }
+
+  @container (max-width: 768px) {
+    .hdr__nav { display: none; }
+    .hbtn--burger { display: inline-flex; }
+    .hbtn--bell { display: none; }
+    .frame .pop { display: none; }
+    .frame .frame__narrow { display: block; }
+  }
+
+  .hdr__right { display: flex; align-items: center; gap: var(--gap-x2); }
+  .avatar { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--color-border-primary); background: color-mix(in srgb, var(--color-accent) 34%, var(--color-bg-tertiary)); }
+
+  /* ---------- the second rail (variant B) ---------- */
+
+  .rail {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-x1);
+    height: var(--mock-rail-height);
+    padding-inline: var(--padding-x5);
+    background: var(--mock-hdr-bg);
+    border-bottom: 2px solid var(--color-bg-hover);
+  }
+
+  .rail__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-x1);
+    padding: 2px var(--padding-x2);
+    border: 0;
+    border-radius: var(--radius-button);
+    background: transparent;
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .rail__btn:hover { background: var(--color-bg-hover); color: var(--color-text-primary); }
+  .rail__btn[aria-expanded="true"] { background: var(--color-bg-hover); color: var(--color-text-primary); }
+  .rail__label { margin-inline-end: var(--padding-x3); font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-gray); }
+
+  /* ---------- panels ---------- */
+
+  .pop {
+    position: absolute;
+    top: calc(var(--header-height) + var(--gap-x2));
+    z-index: 3;
+    background: var(--mock-pop-bg);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x5);
+    box-shadow: var(--shadow-basic);
+    padding: var(--padding-x4);
+  }
+
+  .pop--mega {
+    left: var(--padding-x5);
+    width: 720px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap-x6);
+  }
+
+  .pop--narrow { left: 100px; width: 268px; }
+  .pop--rail { top: calc(var(--header-height) + var(--mock-rail-height) + var(--padding-x1) * 2); left: 84px; width: 268px; }
+  .pop--browse { left: 200px; width: 568px; }
+
+  .pop__col { min-width: 0; }
+  .pop__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--gap-x2); margin-bottom: var(--padding-x2); }
+  .pop__title { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-gray); }
+  .pop__meta { font-family: var(--mock-mono); font-size: 11px; color: var(--color-text-muted); }
+
+  .pop__list { display: flex; flex-direction: column; gap: var(--gap-x05); }
+
+  .hubrow {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--gap-x2);
+    padding: var(--padding-x1) var(--padding-x2);
+    margin-inline: calc(var(--padding-x2) * -1);
+    border-radius: var(--radius-x3);
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .hubrow:hover { background: var(--color-bg-hover); color: var(--color-text-primary); }
+  .hubrow:focus-visible, .hubrow--focus {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+    background: var(--color-bg-hover);
+    color: var(--color-text-primary);
+  }
+
+  .hubrow__name { min-width: 0; }
+  .hubrow__n { flex: none; font-family: var(--mock-mono); font-size: 11.5px; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+
+  .pop__all {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-x1);
+    margin-top: var(--padding-x2);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+
+  .pop__all:hover { color: var(--color-accent); }
+
+  .search {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-x2);
+    padding: var(--padding-x2) var(--padding-x3);
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-control);
+    margin-bottom: var(--padding-x3);
+  }
+
+  .search:focus-within { border-color: var(--color-accent); }
+  .search__ico { width: 18px; height: 18px; flex: none; color: var(--color-text-muted); }
+  .search__input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: var(--color-text-primary); font: inherit; font-size: 14px; }
+  .search__input::placeholder { color: var(--color-text-muted); }
+  .search__kbd { flex: none; font-family: var(--mock-mono); font-size: 11px; color: var(--color-text-muted); border: 1px solid var(--color-border-primary); border-radius: var(--radius-x2); padding: 0 var(--padding-x1); }
+
+  .pop__section + .pop__section { margin-top: var(--padding-x3); padding-top: var(--padding-x3); border-top: 1px solid var(--color-border-primary); }
+  .pop__scroll { max-height: 340px; overflow: hidden; }
+
+  .pop__empty { padding: var(--padding-x3) 0; font-size: 13px; color: var(--color-text-muted); }
+  .pop__empty strong { color: var(--color-text-secondary); font-weight: 600; }
+
+  .skeleton-row { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-x2); padding: var(--padding-x1) 0; }
+  .skeleton-row span { display: block; height: 10px; border-radius: var(--radius-x1); background: var(--color-bg-tertiary); }
+  .skeleton-row span:first-child { width: 58%; }
+  .skeleton-row span:last-child { width: 22%; }
+
+  /* ---------- phones ---------- */
+
+  .phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--gap-x5); margin-top: var(--padding-x4); }
+  .phone { position: relative; display: flex; flex-direction: column; min-height: 590px; border: 1px solid var(--color-border-primary); border-radius: var(--radius-x5); overflow: hidden; background: var(--mock-ground); container-type: inline-size; }
+  .phone__sheet {
+    position: absolute;
+    top: calc(var(--header-height) + var(--padding-x2));
+    left: var(--padding-x2);
+    z-index: 2;
+    width: var(--mock-sheet-width);
+    max-width: calc(100% - var(--padding-x4));
+    background: var(--mock-pop-bg);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x5);
+    padding: var(--padding-x2);
+    box-shadow: var(--shadow-basic);
+  }
+
+  .sheet__item {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-x2);
+    width: 100%;
+    padding: var(--padding-x2);
+    border: 0;
+    border-radius: var(--radius-x3);
+    background: transparent;
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: 14px;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .sheet__item:hover { background: var(--color-bg-hover); color: var(--color-text-primary); }
+  .sheet__item--plain { padding-inline-start: calc(var(--padding-x2) + 20px + var(--gap-x2)); }
+  .sheet__item--open { background: var(--color-bg-hover); color: var(--color-text-primary); }
+  .sheet__ico { width: 20px; height: 20px; flex: none; color: var(--color-neutral-100); }
+  .sheet__chev { width: 13px; height: 13px; flex: none; margin-inline-start: auto; color: var(--color-text-muted); transition: transform var(--duration-fast); }
+  .sheet__item[aria-expanded="true"] .sheet__chev { transform: rotate(180deg); }
+
+  .sheet__sub {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x05);
+    margin: 0 0 var(--padding-x2) var(--padding-x3);
+    padding-left: var(--padding-x4);
+    border-left: 2px solid var(--color-border-primary);
+  }
+
+  .sheet__label { padding: var(--padding-x2) var(--padding-x2) var(--padding-x1); font-size: 10.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-gray); }
+
+  .sheet__hub {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--gap-x2);
+    padding: var(--padding-x1) var(--padding-x2);
+    border-radius: var(--radius-x2);
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+  }
+
+  .sheet__hub:hover { background: var(--color-bg-hover); color: var(--color-text-primary); }
+  .sheet__hub .hubrow__n { font-size: 11px; }
+
+  .phone__browse .sheet__label {
+    margin-top: var(--padding-x3);
+    padding-top: var(--padding-x2);
+    border-top: 1px solid var(--color-border-primary);
+  }
+
+  .phone__body { flex: 1; min-height: var(--mock-phone-body); padding: var(--padding-x4); display: flex; flex-direction: column; gap: var(--gap-x2); }
+  .phone__bar { height: 8px; border-radius: var(--radius-x1); background: var(--color-bg-secondary); }
+  .phone__bar--short { width: 56%; }
+  .phone__browse { padding: var(--padding-x2); }
+  .phone__browse-title { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-x2); padding: var(--padding-x2); font-size: 13px; color: var(--color-text-muted); }
+  .phone__browse-title strong { color: var(--color-text-primary); font-size: 14px; }
+
+  /* ---------- comparison and states ---------- */
+
+  .compare { width: 100%; border-collapse: collapse; margin-top: var(--padding-x4); font-size: 14px; }
+  .compare th, .compare td { text-align: start; vertical-align: top; padding: var(--padding-x2) var(--padding-x3); border-bottom: 1px solid var(--color-border-primary); }
+  .compare thead th { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-gray); font-weight: 600; }
+  .compare tbody th { font-weight: 600; color: var(--color-text-secondary); white-space: nowrap; }
+  .compare td { color: var(--color-text-secondary); }
+  .compare tbody tr:last-child th, .compare tbody tr:last-child td { border-bottom: 0; }
+
+  .states { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--gap-x4); margin-top: var(--padding-x4); }
+  .state { padding: var(--padding-x4); background: var(--color-bg-secondary); border: 1px solid var(--color-border-primary); border-radius: var(--radius-x5); }
+  .state h3 { margin: 0 0 var(--padding-x2); font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-gray); }
+
+  .rules { margin: 0; padding-left: var(--padding-x5); color: var(--color-text-secondary); }
+  .rules li + li { margin-top: var(--padding-x2); }
+  .rules strong { color: var(--color-text-primary); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition-duration: var(--duration-instant) !important; }
+  }
+</style>
+
+<svg class="sprite" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="i-games" viewBox="0 0 20 20"><path fill="currentColor" d="M15.9 5.5C15.3 4.5 14.2 4 13 4H7c-1.2 0-2.3.5-2.9 1.5c-2.3 3.5-2.8 8.8-1.2 9.9s5.2-3.7 7.1-3.7s5.4 4.8 7.1 3.7c1.6-1.1 1.1-6.4-1.2-9.9M8 9H7v1H6V9H5V8h1V7h1v1h1zm5.4.5c0 .5-.4.9-.9.9s-.9-.4-.9-.9s.4-.9.9-.9s.9.4.9.9m1.9-2c0 .5-.4.9-.9.9s-.9-.4-.9-.9s.4-.9.9-.9s.9.4.9.9"/></symbol>
+  <symbol id="i-gauntlet" viewBox="0 0 256 256"><path fill="currentColor" d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m39.11 25.19C170.24 83.71 155 99.44 135 113.61c-2.25-24.48-8.44-49.8-38.37-67.82a87.9 87.9 0 0 1 70.5 3.4ZM40.18 133.54c28.34-20 49.57-14.68 71.87-4.39c-20.05 14.19-38.86 32.21-39.53 67.11a87.92 87.92 0 0 1-32.34-62.72m136.5 67.73c-31.45-14.55-37.47-35.58-39.71-60c12.72 5.86 26.31 10.75 41.3 10.75c11.33 0 23.46-2.8 36.63-10.08a88.2 88.2 0 0 1-38.22 59.33"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M6.5 5.5h11a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3Z M3.5 10h17M8 3.5v4M16 3.5v4"/></symbol>
+  <symbol id="i-random" viewBox="0 0 640 512"><path fill="currentColor" d="M274.9 34.3c-28.1-28.1-73.7-28.1-101.8 0L34.3 173.1c-28.1 28.1-28.1 73.7 0 101.8l138.8 138.8c28.1 28.1 73.7 28.1 101.8 0l138.8-138.8c28.1-28.1 28.1-73.7 0-101.8zM200 224a24 24 0 1 1 48 0a24 24 0 1 1-48 0M96 200a24 24 0 1 1 0 48a24 24 0 1 1 0-48m128 176a24 24 0 1 1 0-48a24 24 0 1 1 0 48m128-176a24 24 0 1 1 0 48a24 24 0 1 1 0-48m-128-80a24 24 0 1 1 0-48a24 24 0 1 1 0 48m96 328c0 35.3 28.7 64 64 64h192c35.3 0 64-28.7 64-64V256c0-35.3-28.7-64-64-64H461.7c11.6 36 3.1 77-25.4 105.5L320 413.8z"/></symbol>
+  <symbol id="i-lists" viewBox="0 0 18 18"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M6 4.5h10M6 9h10M6 13.5h10M2.6 4.5h.01M2.6 9h.01M2.6 13.5h.01"/></symbol>
+  <symbol id="i-characters" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M9 11a4 4 0 1 0 0-8a4 4 0 0 0 0 8"/><path d="M2 21v-1a7 7 0 0 1 14 0v1"/><path d="M16 3.5a4 4 0 0 1 0 7.5M18 14a6 6 0 0 1 4 6v1"/></g></symbol>
+  <symbol id="i-news" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M5 4.5h10.5V18a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2V5.5a1 1 0 0 1 1-1Zm10.5 5H19V18a2 2 0 0 1-4 0M7.5 8.5H12M7.5 12H12M7.5 15.5h3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0m18 11l-6-6"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6M9 17v1a3 3 0 0 0 6 0v-1"/></symbol>
+  <symbol id="i-burger" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 512 512"><path fill="currentColor" d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></symbol>
+</svg>
+
+<div class="shell">
+  <header class="masthead">
+    <p class="eyebrow">MoonCellar · navigation</p>
+    <h1>Genre, platform and theme hubs in the header</h1>
+    <p class="lede">
+      The three hub families exist and nothing in the header leads to them: a genre is reachable
+      only from a game's chips or from a home page tile. Every variant below opens
+      <code class="t">/games/genre/&lt;slug&gt;</code>,
+      <code class="t">/games/platform/&lt;slug&gt;</code> and
+      <code class="t">/games/theme/&lt;slug&gt;</code> from the header; they differ in what the nav
+      spends to get there — width, vertical space, or a click. Counts are the live ones.
+    </p>
+
+    <p class="built">
+      <span class="built__tag">Built</span>
+      <span>
+        Variant A, on the shared popover: the <code class="t">Games</code> button opens the panel on
+        hover or on click, and on a phone the same list opens in a <code class="t">PopoverSheet</code>
+        from the burger, with a pinned “Browse games” button.
+      </span>
+    </p>
+  </header>
+
+  <!-- ============ current ============ -->
+  <section class="part">
+    <div class="part__head"><h2>Today</h2></div>
+    <div class="frame frame--current">
+      <div class="hdr">
+        <div class="hdr__left">
+          <a class="hdr__logo" href="#" aria-label="MoonCellar"><img src="../../apps/web/public/images/logo-text.png" alt="MoonCellar"></a>
+          <span class="hdr__sep" aria-hidden="true"></span>
+          <nav class="hdr__nav" aria-label="Main">
+            <a class="hbtn" href="#"><svg class="hbtn__ico"><use href="#i-games"/></svg><span>Games</span></a>
+            <a class="hbtn" href="#"><svg class="hbtn__ico"><use href="#i-gauntlet"/></svg><span>Gauntlet</span></a>
+            <a class="hbtn" href="#"><svg class="hbtn__ico"><use href="#i-calendar"/></svg><span>Calendar</span></a>
+            <button class="hbtn" type="button"><svg class="hbtn__ico"><use href="#i-random"/></svg><span>Random</span></button>
+            <a class="hbtn" href="#"><svg class="hbtn__ico"><use href="#i-lists"/></svg><span>Lists</span></a>
+            <a class="hbtn" href="#"><svg class="hbtn__ico"><use href="#i-characters"/></svg><span>Characters</span></a>
+            <a class="hbtn" href="#"><svg class="hbtn__ico"><use href="#i-news"/></svg><span>News</span></a>
+          </nav>
+          <button class="hbtn hbtn--burger" type="button" aria-label="Menu"><svg class="hbtn__ico"><use href="#i-burger"/></svg></button>
+        </div>
+        <div class="hdr__right">
+          <button class="hbtn hbtn--icon" type="button" aria-label="Search"><svg class="hbtn__ico"><use href="#i-search"/></svg></button>
+          <button class="hbtn hbtn--icon hbtn--bell" type="button" aria-label="Notifications"><svg class="hbtn__ico"><use href="#i-bell"/></svg></button>
+          <button class="avatar" type="button" aria-label="Account menu"></button>
+        </div>
+      </div>
+      <div class="frame__filler">
+        <div class="frame__line frame__line--wide"></div>
+        <div class="frame__line"></div>
+        <div class="frame__line frame__line--short"></div>
+      </div>
+    </div>
+    <p class="caption">Seven links, none of them a hub. The genre, platform and theme hubs are built and indexed; the header is the only place a visitor can enter them.</p>
+  </section>
+
+  <!-- ============ A ============ -->
+  <section class="part">
+    <div class="part__head"><span class="vbadge">A</span><h2>One “Games” menu, three columns</h2></div>
+    <p class="tradeoff">
+      Games gains a chevron and opens one panel holding all three lists side by side, with the
+      count of hubs and the count of games in each row. Nothing is added to the nav and nothing is
+      removed; <code class="t">/games</code> becomes the panel's own first link. A genre is two
+      clicks away, and the panel is wide enough that long names wrap instead of truncating.
+    </p>
+    <div class="frame frame--mega">
+      <div class="hdr">
+        <div class="hdr__left">
+          <a class="hdr__logo" href="#" aria-label="MoonCellar"><img src="../../apps/web/public/images/logo-text.png" alt="MoonCellar"></a>
+          <span class="hdr__sep" aria-hidden="true"></span>
+          <nav class="hdr__nav" aria-label="Main">
+            <button class="hbtn" type="button" aria-expanded="true" aria-controls="menu-a"><svg class="hbtn__ico"><use href="#i-games"/></svg><span>Games</span><svg class="hbtn__chev"><use href="#i-chevron"/></svg></button>
+            <a class="hbtn" href="#"><svg class="hbtn__ico"><use href="#i-gauntlet"/></svg><span>Gauntlet</span></a>
+            <a class="hbtn" href="#"><svg class="hbtn__ico"><use href="#i-calendar"/></svg><span>Calendar</span></a>
+            <button class="hbtn" type="button"><svg class="hbtn__ico"><use href="#i-random"/></svg><span>Random</span></button>
+            <a class="hbtn" href="#"><svg class="hbtn__ico"><use href="#i-lists"/></svg><span>Lists</span></a>
+            <a class="hbtn" href="#"><svg class="hbtn__ico"><use href="#i-characters"/></svg><span>Characters</span></a>
+            <a class="hbtn" href="#"><svg class="hbtn__ico"><use href="#i-news"/></svg><span>News</span></a>
+          </nav>
+          <button class="hbtn hbtn--burger" type="button" aria-label="Menu"><svg class="hbtn__ico"><use href="#i-burger"/></svg></button>
+        </div>
+        <div class="hdr__right">
+          <button class="hbtn hbtn--icon" type="button" aria-label="Search"><svg class="hbtn__ico"><use href="#i-search"/></svg></button>
+          <button class="hbtn hbtn--icon hbtn--bell" type="button" aria-label="Notifications"><svg class="hbtn__ico"><use href="#i-bell"/></svg></button>
+          <button class="avatar" type="button" aria-label="Account menu"></button>
+        </div>
+      </div>
+      <div class="frame__narrow">The open menu is drawn at desktop width. On a phone it becomes the accordion in the last section.</div>
+      <div class="frame__filler">
+        <div class="frame__line frame__line--wide"></div>
+        <div class="frame__line"></div>
+        <div class="frame__line frame__line--short"></div>
+      </div>
+      <div class="pop pop--mega" id="menu-a" aria-label="Browse games">
+        <div class="pop__col">
+          <div class="pop__head"><h3 class="pop__title">Genres</h3><span class="pop__meta">23</span></div>
+          <div class="pop__list">
+            <a class="hubrow" href="#" aria-current="true"><span class="hubrow__name">Indie</span><span class="hubrow__n">148,268</span></a>
+            <a class="hubrow hubrow--focus" href="#"><span class="hubrow__name">Adventure</span><span class="hubrow__n">110,766</span></a>
+            <a class="hubrow" href="#"><span class="hubrow__name">Visual Novel</span><span class="hubrow__n">75,359</span></a>
+            <a class="hubrow" href="#"><span class="hubrow__name">Simulator</span><span class="hubrow__n">64,263</span></a>
+            <a class="hubrow" href="#"><span class="hubrow__name">Strategy</span><span class="hubrow__n">55,136</span></a>
+            <a class="hubrow" href="#"><span class="hubrow__name">Role-playing (RPG)</span><span class="hubrow__n">50,411</span></a>
+            <a class="hubrow" href="#"><span class="hubrow__name">Puzzle</span><span class="hubrow__n">39,481</span></a>
+          </div>
+          <a class="pop__all" href="#">All 23 genres →</a>
+        </div>
+        <div class="pop__col">
+          <div class="pop__head"><h3 class="pop__title">Platforms</h3><span class="pop__meta">220</span></div>
+          <div class="pop__list">
+            <a class="hubrow" href="#"><span class="hubrow__name">PC (Microsoft Windows)</span><span class="hubrow__n">270,545</span></a>
+            <a class="hubrow" href="#"><span class="hubrow__name">Mac</span><span class="hubrow__n">55,065</span></a>
+            <a class="hubrow" href="#"><span class="hubrow__name">Linux</span><span class="hubrow__n">40,781</span></a>
+            <a class="hubrow" href="#"><span class="hubrow__name">Android</span><span class="hubrow__n">32,172</span></a>
+            <a class="hubrow" href="#"><span class="hubrow__name">Nintendo Switch</span><span class="hubrow__n">30,600</span></a>
+            <a class="hubrow" href="#"><span class="hubrow__name">Web browser</span><span class="hubrow__n">24,581</span></a>
+            <a class="hubrow" href="#"><span class="hubrow__name">iOS</span><span class="hubrow__n">24,429</span></a>
+          </div>
+          <a class="pop__all" href="#">All 220 platforms →</a>
+        </div>
+        <div class="pop__col">
+          <div class="pop__head"><h3 class="pop__title">Themes</h3><span class="pop__meta">22</span></div>
+          <div class="pop__list">
+            <a class="hubrow" href="#"><span class="hubrow__name">Action</span><span class="hubrow__n">141,757</span></a>
+            <a class="hubrow" href="#"><span class="hubrow__name">Fantasy</span><span class="hubrow__n">29,358</span></a>
+            <a class="hubrow" href="#"><span class="hubrow__name">Horror</span><span class="hubrow__n">13,847</span></a>
+            <a class="hubrow" href="#"><span class="hubrow__name">Science fiction</span><span class="hubrow__n">10,973</span></a>
+            <a class="hubrow" href="#"><span class="hubrow__name">Comedy</span><span class="hubrow__n">8,279</span></a>
+            <a class="hubrow" href="#"><span class="hubrow__name">Romance</span><span class="hubrow__n">7,753</span></a>
+            <a class="hubrow" href="#"><span class="hubrow__name">Drama</span><span class="hubrow__n">6,742</span></a>
+          </div>
+          <a class="pop__all" href="#">All 22 themes →</a>
+        </div>
+      </div>
+    </div>
+    <p class="caption">Panels are drawn open. The outlined <em>Adventure</em> row is the keyboard focus, not a hover.</p>
+  </section>
+
+  <!-- ============ B ============ -->
+  <section class="part">
+    <div class="part__head"><span class="vbadge">B</span><h2>A second rail of three triggers</h2></div>
+    <p class="tradeoff">
+      Each family gets its own trigger in a 32 px rail under the nav, so a genre is one click away
+      and the three families are named out loud instead of hidden behind Games. The price is
+      vertical space on every page: <code class="t">--header-height</code> goes from 45 px to
+      77 px, and the container's top padding follows it. The rail is the only row here that can
+      grow — the nav itself is already full.
+    </p>
+    <div class="frame frame--rail">
+      <div class="hdr">
+        <div class="hdr__left">
+          <a class="hdr__logo" href="#" aria-label="MoonCellar"><img src="../../apps/web/public/images/logo-text.png" alt="MoonCellar"></a>
+          <span class="hdr__sep" aria-hidden="true"></span>
+          <nav class="hdr__nav" aria-label="Main">
+            <a class="hbtn" href="#"><svg class="hbtn__ico"><use href="#i-games"/></svg><span>Games</span></a>
+            <a class="hbtn" href="#"><svg class="hbtn__ico"><use href="#i-gauntlet"/></svg><span>Gauntlet</span></a>
+            <a class="hbtn" href="#"><svg class="hbtn__ico"><use href="#i-calendar"/></svg><span>Calendar</span></a>
+            <button class="hbtn" type="button"><svg class="hbtn__ico"><use href="#i-random"/></svg><span>Random</span></button>
+            <a class="hbtn" href="#"><svg class="hbtn__ico"><use href="#i-lists"/></svg><span>Lists</span></a>
+            <a class="hbtn" href="#"><svg class="hbtn__ico"><use href="#i-characters"/></svg><span>Characters</span></a>
+            <a class="hbtn" href="#"><svg class="hbtn__ico"><use href="#i-news"/></svg><span>News</span></a>
+          </nav>
+          <button class="hbtn hbtn--burger" type="button" aria-label="Menu"><svg class="hbtn__ico"><use href="#i-burger"/></svg></button>
+        </div>
+        <div class="hdr__right">
+          <button class="hbtn hbtn--icon" type="button" aria-label="Search"><svg class="hbtn__ico"><use href="#i-search"/></svg></button>
+          <button class="hbtn hbtn--icon hbtn--bell" type="button" aria-label="Notifications"><svg class="hbtn__ico"><use href="#i-bell"/></svg></button>
+          <button class="avatar" type="button" aria-label="Account menu"></button>
+        </div>
+      </div>
+      <div class="rail" aria-label="Browse hubs">
+        <span class="rail__label">Browse</span>
+        <button class="rail__btn" type="button" aria-expanded="true" aria-controls="menu-b">Genres<svg class="hbtn__chev"><use href="#i-chevron"/></svg></button>
+        <button class="rail__btn" type="button">Platforms<svg class="hbtn__chev"><use href="#i-chevron"/></svg></button>
+        <button class="rail__btn" type="button">Themes<svg class="hbtn__chev"><use href="#i-chevron"/></svg></button>
+      </div>
+      <div class="frame__narrow">The open menu is drawn at desktop width. On a phone the rail folds into the burger and its three lists become rows — see the last section.</div>
+      <div class="frame__filler">
+        <div class="frame__line frame__line--wide"></div>
+        <div class="frame__line"></div>
+        <div class="frame__line frame__line--short"></div>
+      </div>
+      <div class="pop pop--rail" id="menu-b" aria-label="Genres">
+        <div class="pop__head"><h3 class="pop__title">Genres</h3><span class="pop__meta">23</span></div>
+        <div class="pop__list">
+          <a class="hubrow" href="#"><span class="hubrow__name">Indie</span><span class="hubrow__n">148,268</span></a>
+          <a class="hubrow" href="#"><span class="hubrow__name">Adventure</span><span class="hubrow__n">110,766</span></a>
+          <a class="hubrow" href="#"><span class="hubrow__name">Visual Novel</span><span class="hubrow__n">75,359</span></a>
+          <a class="hubrow" href="#"><span class="hubrow__name">Simulator</span><span class="hubrow__n">64,263</span></a>
+          <a class="hubrow" href="#"><span class="hubrow__name">Strategy</span><span class="hubrow__n">55,136</span></a>
+          <a class="hubrow" href="#"><span class="hubrow__name">Role-playing (RPG)</span><span class="hubrow__n">50,411</span></a>
+          <a class="hubrow" href="#"><span class="hubrow__name">Puzzle</span><span class="hubrow__n">39,481</span></a>
+        </div>
+        <a class="pop__all" href="#">All 23 genres →</a>
+      </div>
+    </div>
+    <p class="caption">One rail menu is drawn open; the other two are the same panel with the other list. Below 768 px the rail folds into the burger — no extra header height on a phone.</p>
+  </section>
+
+  <!-- ============ C ============ -->
+  <section class="part">
+    <div class="part__head"><span class="vbadge">C</span><h2>One “Games” menu with a search</h2></div>
+    <p class="tradeoff">
+      Games gains a chevron and opens one searchable list of all 265 hubs. The field is focused on
+      open, so typing narrows the three sections at once; this is the only variant that stays
+      readable with 220 platforms, and the only one where a visitor who knows the name skips the
+      scrolling. It adds no nav slot and no header height; like A it gives up the direct
+      <code class="t">/games</code> link, and a visitor who does not know the name has to read
+      instead of scan three columns.
+    </p>
+    <div class="frame frame--browse">
+      <div class="hdr">
+        <div class="hdr__left">
+          <a class="hdr__logo" href="#" aria-label="MoonCellar"><img src="../../apps/web/public/images/logo-text.png" alt="MoonCellar"></a>
+          <span class="hdr__sep" aria-hidden="true"></span>
+          <nav class="hdr__nav" aria-label="Main">
+            <button class="hbtn" type="button" aria-expanded="true" aria-controls="menu-c"><svg class="hbtn__ico"><use href="#i-games"/></svg><span>Games</span><svg class="hbtn__chev"><use href="#i-chevron"/></svg></button>
+            <a class="hbtn" href="#"><svg class="hbtn__ico"><use href="#i-gauntlet"/></svg><span>Gauntlet</span></a>
+            <a class="hbtn" href="#"><svg class="hbtn__ico"><use href="#i-calendar"/></svg><span>Calendar</span></a>
+            <button class="hbtn" type="button"><svg class="hbtn__ico"><use href="#i-random"/></svg><span>Random</span></button>
+            <a class="hbtn" href="#"><svg class="hbtn__ico"><use href="#i-lists"/></svg><span>Lists</span></a>
+            <a class="hbtn" href="#"><svg class="hbtn__ico"><use href="#i-characters"/></svg><span>Characters</span></a>
+            <a class="hbtn" href="#"><svg class="hbtn__ico"><use href="#i-news"/></svg><span>News</span></a>
+          </nav>
+          <button class="hbtn hbtn--burger" type="button" aria-label="Menu"><svg class="hbtn__ico"><use href="#i-burger"/></svg></button>
+        </div>
+        <div class="hdr__right">
+          <button class="hbtn hbtn--icon" type="button" aria-label="Search"><svg class="hbtn__ico"><use href="#i-search"/></svg></button>
+          <button class="hbtn hbtn--icon hbtn--bell" type="button" aria-label="Notifications"><svg class="hbtn__ico"><use href="#i-bell"/></svg></button>
+          <button class="avatar" type="button" aria-label="Account menu"></button>
+        </div>
+      </div>
+      <div class="frame__narrow">The open menu is drawn at desktop width. On a phone it becomes the browse screen in the last section.</div>
+      <div class="frame__filler">
+        <div class="frame__line frame__line--wide"></div>
+        <div class="frame__line"></div>
+        <div class="frame__line frame__line--short"></div>
+      </div>
+      <div class="pop pop--browse" id="menu-c" aria-label="Browse games">
+        <div class="search">
+          <svg class="search__ico"><use href="#i-search"/></svg>
+          <input class="search__input" type="search" placeholder="Search 23 genres, 220 platforms, 22 themes" aria-label="Search hubs">
+          <span class="search__kbd">Esc</span>
+        </div>
+        <div class="pop__scroll">
+          <div class="pop__section">
+            <div class="pop__head"><h3 class="pop__title">Genres</h3><span class="pop__meta">23</span></div>
+            <div class="pop__list">
+              <a class="hubrow" href="#"><span class="hubrow__name">Indie</span><span class="hubrow__n">148,268</span></a>
+              <a class="hubrow" href="#"><span class="hubrow__name">Adventure</span><span class="hubrow__n">110,766</span></a>
+              <a class="hubrow" href="#"><span class="hubrow__name">Visual Novel</span><span class="hubrow__n">75,359</span></a>
+              <a class="hubrow" href="#"><span class="hubrow__name">Simulator</span><span class="hubrow__n">64,263</span></a>
+            </div>
+            <a class="pop__all" href="#">All 23 genres →</a>
+          </div>
+          <div class="pop__section">
+            <div class="pop__head"><h3 class="pop__title">Platforms</h3><span class="pop__meta">220</span></div>
+            <div class="pop__list">
+              <a class="hubrow" href="#"><span class="hubrow__name">PC (Microsoft Windows)</span><span class="hubrow__n">270,545</span></a>
+              <a class="hubrow" href="#"><span class="hubrow__name">Mac</span><span class="hubrow__n">55,065</span></a>
+              <a class="hubrow" href="#"><span class="hubrow__name">Linux</span><span class="hubrow__n">40,781</span></a>
+              <a class="hubrow" href="#"><span class="hubrow__name">Nintendo Switch</span><span class="hubrow__n">30,600</span></a>
+            </div>
+            <a class="pop__all" href="#">All 220 platforms →</a>
+          </div>
+          <div class="pop__section">
+            <div class="pop__head"><h3 class="pop__title">Themes</h3><span class="pop__meta">22</span></div>
+            <div class="pop__list">
+              <a class="hubrow" href="#"><span class="hubrow__name">Action</span><span class="hubrow__n">141,757</span></a>
+              <a class="hubrow" href="#"><span class="hubrow__name">Fantasy</span><span class="hubrow__n">29,358</span></a>
+              <a class="hubrow" href="#"><span class="hubrow__name">4X (explore, expand, exploit, and exterminate)</span><span class="hubrow__n">190</span></a>
+            </div>
+            <a class="pop__all" href="#">All 22 themes →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="caption">The last theme is the longest name in the catalogue; it wraps to two lines and the count stays on one. The scroll area is capped at 340 px, which is where the third section starts; the panel is drawn open to that cap.</p>
+  </section>
+
+  <!-- ============ mobile ============ -->
+  <section class="part">
+    <div class="part__head"><h2>On a phone</h2></div>
+    <p class="tradeoff">
+      Below 768 px the nav is replaced by the burger, and the panel is a 200 px column — too
+      narrow for a name and a count. It grows to 280 px and the hub lists become an accordion:
+      one row per family, expanded in place, with the count right-aligned.
+    </p>
+    <div class="phones">
+      <div class="phone">
+        <div class="hdr">
+          <div class="hdr__left">
+            <a class="hdr__logo" href="#" aria-label="MoonCellar"><img src="../../apps/web/public/images/logo-text.png" alt="MoonCellar"></a>
+            <button class="hbtn hbtn--burger" type="button" aria-label="Menu" aria-expanded="true"><svg class="hbtn__ico"><use href="#i-burger"/></svg></button>
+          </div>
+          <div class="hdr__right">
+            <button class="hbtn hbtn--icon" type="button" aria-label="Search"><svg class="hbtn__ico"><use href="#i-search"/></svg></button>
+            <button class="avatar" type="button" aria-label="Account menu"></button>
+          </div>
+        </div>
+        <div class="phone__sheet">
+          <button class="sheet__item sheet__item--open" type="button" aria-expanded="true">
+            <svg class="sheet__ico"><use href="#i-games"/></svg><span>Games</span><svg class="sheet__chev"><use href="#i-chevron"/></svg>
+          </button>
+          <div class="sheet__sub">
+            <span class="sheet__label">Genres</span>
+            <a class="sheet__hub" href="#"><span>Indie</span><span class="hubrow__n">148,268</span></a>
+            <a class="sheet__hub" href="#"><span>Adventure</span><span class="hubrow__n">110,766</span></a>
+            <a class="sheet__hub" href="#"><span>Visual Novel</span><span class="hubrow__n">75,359</span></a>
+            <a class="sheet__hub" href="#"><span>Strategy</span><span class="hubrow__n">55,136</span></a>
+            <span class="sheet__label">Platforms</span>
+            <a class="sheet__hub" href="#"><span>PC (Microsoft Windows)</span><span class="hubrow__n">270,545</span></a>
+            <a class="sheet__hub" href="#"><span>Nintendo Switch</span><span class="hubrow__n">30,600</span></a>
+            <span class="sheet__label">Themes</span>
+            <a class="sheet__hub" href="#"><span>Action</span><span class="hubrow__n">141,757</span></a>
+            <a class="sheet__hub" href="#"><span>Fantasy</span><span class="hubrow__n">29,358</span></a>
+          </div>
+          <button class="sheet__item" type="button"><svg class="sheet__ico"><use href="#i-gauntlet"/></svg><span>Gauntlet</span></button>
+          <button class="sheet__item" type="button"><svg class="sheet__ico"><use href="#i-calendar"/></svg><span>Calendar</span></button>
+          <button class="sheet__item" type="button"><svg class="sheet__ico"><use href="#i-lists"/></svg><span>Lists</span></button>
+        </div>
+        <div class="phone__body"><div class="phone__bar"></div><div class="phone__bar phone__bar--short"></div><div class="phone__bar"></div><div class="phone__bar"></div><div class="phone__bar phone__bar--short"></div><div class="phone__bar"></div></div>
+      </div>
+
+      <div class="phone">
+        <div class="hdr">
+          <div class="hdr__left">
+            <a class="hdr__logo" href="#" aria-label="MoonCellar"><img src="../../apps/web/public/images/logo-text.png" alt="MoonCellar"></a>
+            <button class="hbtn hbtn--burger" type="button" aria-label="Menu" aria-expanded="true"><svg class="hbtn__ico"><use href="#i-burger"/></svg></button>
+          </div>
+          <div class="hdr__right">
+            <button class="hbtn hbtn--icon" type="button" aria-label="Search"><svg class="hbtn__ico"><use href="#i-search"/></svg></button>
+            <button class="avatar" type="button" aria-label="Account menu"></button>
+          </div>
+        </div>
+        <div class="phone__sheet">
+          <button class="sheet__item" type="button"><svg class="sheet__ico"><use href="#i-games"/></svg><span>Games</span></button>
+          <button class="sheet__item sheet__item--plain sheet__item--open" type="button" aria-expanded="true">
+            <span>Genres</span><svg class="sheet__chev"><use href="#i-chevron"/></svg>
+          </button>
+          <div class="sheet__sub">
+            <a class="sheet__hub" href="#"><span>Indie</span><span class="hubrow__n">148,268</span></a>
+            <a class="sheet__hub" href="#"><span>Adventure</span><span class="hubrow__n">110,766</span></a>
+            <a class="sheet__hub" href="#"><span>Visual Novel</span><span class="hubrow__n">75,359</span></a>
+            <a class="sheet__hub" href="#"><span>Simulator</span><span class="hubrow__n">64,263</span></a>
+            <a class="sheet__hub" href="#"><span>Strategy</span><span class="hubrow__n">55,136</span></a>
+          </div>
+          <button class="sheet__item sheet__item--plain" type="button" aria-expanded="false">
+            <span>Platforms</span><svg class="sheet__chev"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="sheet__item sheet__item--plain" type="button" aria-expanded="false">
+            <span>Themes</span><svg class="sheet__chev"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="sheet__item" type="button"><svg class="sheet__ico"><use href="#i-gauntlet"/></svg><span>Gauntlet</span></button>
+        </div>
+        <div class="phone__body"><div class="phone__bar"></div><div class="phone__bar phone__bar--short"></div><div class="phone__bar"></div><div class="phone__bar"></div><div class="phone__bar phone__bar--short"></div><div class="phone__bar"></div></div>
+      </div>
+
+      <div class="phone">
+        <div class="hdr">
+          <div class="hdr__left">
+            <a class="hdr__logo" href="#" aria-label="MoonCellar"><img src="../../apps/web/public/images/logo-text.png" alt="MoonCellar"></a>
+            <button class="hbtn hbtn--burger" type="button" aria-label="Menu" aria-expanded="true"><svg class="hbtn__ico"><use href="#i-burger"/></svg></button>
+          </div>
+          <div class="hdr__right">
+            <button class="hbtn hbtn--icon" type="button" aria-label="Search"><svg class="hbtn__ico"><use href="#i-search"/></svg></button>
+            <button class="avatar" type="button" aria-label="Account menu"></button>
+          </div>
+        </div>
+        <div class="phone__sheet phone__browse">
+          <div class="phone__browse-title">
+            <strong>Games</strong>
+            <span>Close</span>
+          </div>
+          <div class="search">
+            <svg class="search__ico"><use href="#i-search"/></svg>
+            <input class="search__input" type="search" placeholder="Search all hubs" aria-label="Search hubs">
+          </div>
+          <span class="sheet__label">Genres</span>
+          <a class="sheet__hub" href="#"><span>Indie</span><span class="hubrow__n">148,268</span></a>
+          <a class="sheet__hub" href="#"><span>Adventure</span><span class="hubrow__n">110,766</span></a>
+          <span class="sheet__label">Platforms</span>
+          <a class="sheet__hub" href="#"><span>PC (Microsoft Windows)</span><span class="hubrow__n">270,545</span></a>
+          <a class="sheet__hub" href="#"><span>Mac</span><span class="hubrow__n">55,065</span></a>
+          <span class="sheet__label">Themes</span>
+          <a class="sheet__hub" href="#"><span>Action</span><span class="hubrow__n">141,757</span></a>
+        </div>
+        <div class="phone__body"><div class="phone__bar"></div><div class="phone__bar phone__bar--short"></div><div class="phone__bar"></div><div class="phone__bar"></div><div class="phone__bar phone__bar--short"></div><div class="phone__bar"></div></div>
+      </div>
+    </div>
+    <p class="caption">Left to right: A (one Games row, three sections inside), B (three rows, one open), C (the sheet becomes a full browse screen with its own search).</p>
+  </section>
+
+  <!-- ============ rules ============ -->
+  <section class="part">
+    <div class="part__head"><h2>What the build must do, whichever variant wins</h2></div>
+    <div class="box">
+      <ul class="rules">
+        <li><strong>The trigger is a button, not a link.</strong> It carries <code class="t">aria-expanded</code> and <code class="t">aria-controls</code>, and the panel's id is the target. Enter and Space toggle; ArrowDown opens it and moves focus to the first hub; Esc closes it and returns focus to the trigger; Tab out of the panel closes it without stealing the keypress.</li>
+        <li><strong>It closes on navigation.</strong> The header already runs on the client: a panel closed only by an outside click stays open behind a hub the visitor just opened. Close on every pathname change and on every link's own activation, so Back and Forward cannot resurrect it.</li>
+        <li><strong>The lists load when a menu first opens, not on every page.</strong> Three queries behind <code class="t">enabled: hasOpenedOnce</code>, then cached for the session — the header lives in the root layout, so fetching on mount would put three API calls on every visitor of every page.</li>
+        <li><strong>The theme list follows the adult-content gate.</strong> Erotic is the third theme by count (22,487) and must not be listed unless the visitor has "Show adult content" on, the same gate the catalogue and the hub pages use.</li>
+        <li><strong>Rows never truncate a hub name.</strong> <em>PC (Microsoft Windows)</em> and <em>4X (explore, expand, exploit, and exterminate)</em> wrap; the count is a flex-none column in tabular figures so the numbers stay aligned down the column.</li>
+        <li><strong>The panel is a scroll area with a cap</strong> (<code class="t">--popover-max-height</code>), not a page-height list: 220 platforms is a scrolling menu, not 220 rows pushing the page.</li>
+      </ul>
+    </div>
+    <div class="states">
+      <div class="state">
+        <h3>Loading</h3>
+        <div class="skeleton-row"><span></span><span></span></div>
+        <div class="skeleton-row"><span></span><span></span></div>
+        <div class="skeleton-row"><span></span><span></span></div>
+        <p class="caption">Three skeleton rows per section, a fixed height so the panel does not jump when the counts arrive.</p>
+      </div>
+      <div class="state">
+        <h3>No results</h3>
+        <div class="search">
+          <svg class="search__ico"><use href="#i-search"/></svg>
+          <input class="search__input" type="search" value="zork" aria-label="Search hubs">
+        </div>
+        <p class="pop__empty">No hubs match <strong>“zork”</strong>. Try a genre, a platform or a theme.</p>
+        <p class="caption">C only. A and B never search, so they never reach this state.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ comparison ============ -->
+  <section class="part">
+    <div class="part__head"><h2>How they compare</h2></div>
+    <table class="compare">
+      <thead>
+        <tr><th></th><th>A · Games menu</th><th>B · second rail</th><th>C · Games + search</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Click to a genre</th><td>2</td><td>2</td><td>2, with typing instead of scrolling</td></tr>
+        <tr><th>Nav slots added</th><td>0 (Games becomes a menu)</td><td>0, plus 32 px of header</td><td>0 (Games becomes a menu)</td></tr>
+        <tr><th>Header height</th><td>45 px</td><td>77 px on every page</td><td>45 px</td></tr>
+        <tr><th>220 platforms</th><td>Scrolls inside the column</td><td>Scrolls inside the menu</td><td>Search narrows it</td></tr>
+        <tr><th>Mobile</th><td>One Games row, three sections</td><td>Three rows in the burger</td><td>The same sheet with its search</td></tr>
+        <tr><th>Cost</th><td>A wide panel over the page; Games no longer navigates directly</td><td>Permanent vertical space; the rail is a second reading order</td><td>Games no longer navigates directly; browsing now starts with typing</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ============ open decisions ============ -->
+  <section class="part">
+    <div class="part__head"><h2>Decisions this mockup does not make</h2></div>
+    <div class="box">
+      <ul class="rules">
+        <li><strong>Counts in the rows.</strong> The three counts are the same cached endpoints the home page uses (a week of TTL). If a stale count in a menu is worse than no count, drop the column — the names and links are the same.</li>
+        <li><strong>Order.</strong> Shown by game count, which is what the hubs and the home page tiles already do. A curated order (PC, PlayStation, Xbox, Switch first) reads better for platforms but disagrees with the hub pages' own order.</li>
+        <li><strong>Where the <code class="t">/games</code> link goes once Games is a menu (A and C).</strong> The panel's header row, the wordmark's neighbour, or the first row of a fourth "All games" column.</li>
+      </ul>
+    </div>
+  </section>
+
+  <p class="note">
+    Counts, hub names and game numbers are read from the live API (genres, platforms, leading
+    themes). Colours, spacing and radii are the project's own tokens: the
+    <code class="t">:root</code> block above is generated from
+    <code class="t">apps/web/src/lib/app/styles/vars</code> by
+    <code class="t">bun --filter web sync:tokens</code>. The typeface is substituted — Hanken
+    Grotesk stands in for ApercuPro, whose licensed file cannot be served from a third-party
+    host. The wordmark is the real <code class="t">logo-text.png</code>.
+  </p>
+</div>
