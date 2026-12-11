@@ -1,13 +1,29 @@
 .grid {
-  display: grid;
-  grid-template-columns: repeat(
-    auto-fill,
-    minmax(var(--character-card-min-width, 138px), 1fr)
-  );
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  justify-content: center;
   gap: var(--gap-x2);
   width: 100%;
+  --character-card-min-width: 138px;
 
   @include mediaSm {
     --character-card-min-width: 110px;
   }
+
+  &_balanced .cell {
+    flex: 1 1 var(--character-card-basis);
+    max-width: calc(var(--character-card-basis) * 1.6);
+  }
+}
+
+.cell {
+  display: flex;
+  flex: 0 0 var(--character-card-min-width);
+  min-width: 0;
+  max-width: 100%;
+  --character-card-basis: calc(
+    (100% - (var(--character-columns) - 1) * var(--gap-x2)) /
+      var(--character-columns)
+  );
 }
