@@ -11,9 +11,7 @@ export const useAdultContentState = (): TAdultContentState => {
   const setting = useAuthStore(
     (s) => s.profile?.settings?.showAdultContent ?? false
   );
-  const isAdmin = useAuthStore((s) => s.isAdmin);
 
-  if (isAdmin) return "allowed";
   if (!hydrated || !resolved) return "pending";
   return !setting || blockedCountry ? "hidden" : "allowed";
 };
