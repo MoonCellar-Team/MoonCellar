@@ -33,12 +33,14 @@ when the viewer may not see it.
   safe catalogue.** `AdultConsentSync` cannot change that; it only affects requests made from the
   browser after the store hydrates. A page whose content is adult has to gate itself instead of
   relying on the fetch.
-- **`useHideAdult()` fails closed and stays true until the auth store hydrates**, so a gated page
-  briefly shows `ContentUnavailable` for a consenting viewer during hydration, then resolves. Do
-  not replace it with a `typeof window` check to avoid that flash — that is how the profile page
-  ended up rendering differently on the server and the client.
-- **Admins pass the gate.** `AdultGate` reads `useAuthStore((s) => s.isAdmin)`, which is what keeps
-  `/admin` previews usable; `GamePage` applies the same exception inline.
+- **The gate has three states, and `Restricted` is only the last one.** `useAdultContentState()`
+  returns `pending` until the auth store hydrates and `/api/geo` answers, `hidden` after that when
+  the setting is off or the region is blocked, and `allowed` otherwise (admins always). A `pending`
+  page renders `AdultGateLoading`, never `ContentUnavailable`: `useHideAdult()` fails closed, so
+  gating on it directly put the "Restricted" block on a consenting viewer's screen for a moment
+  before the store hydrated — the flash users reported.
+- **Admins pass the gate.** `useAdultContentState()` returns `allowed` for them, which is what keeps
+  `/admin` previews usable.
 - `AdultConsentSync` invalidates every query when content becomes visible, because the first
   responses of a session were fetched without consent.
 

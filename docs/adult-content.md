@@ -42,6 +42,11 @@ and ships `robots: noindex, follow`, because the URL stays reachable for a viewe
 allow it and must not be indexed either way. `AdultGate` does the same for a character page and
 lets an admin through.
 
+The decision has three states (`useAdultContentState`): `pending` until the auth store hydrates and
+`/api/geo` answers, then `hidden` or `allowed`. A pending page shows a loader, never the
+"Restricted" block — `useHideAdult()` fails closed, so rendering it directly put the block on a
+consenting viewer's screen until the store hydrated.
+
 ## Known limits
 
 - Server-rendered lists and the sitemap never contain adult games, even for a consenting viewer;
