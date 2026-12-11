@@ -110,7 +110,7 @@ export const GamesPage: FC<IGamesPageProps> = ({
           ]}
         />
         <SectionTitle as="h1">Games</SectionTitle>
-        <AppliedGameFilters />
+        <AppliedGameFilters isSingleLine />
         {!isLoading && !games?.length ? (
           <EmptyState
             as="h2"

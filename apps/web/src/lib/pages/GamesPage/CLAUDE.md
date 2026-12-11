@@ -37,8 +37,10 @@ for adding games to lists and selecting several at once. Public.
 2. Left `ExpandMenu` "Filters" → `features/filters/ui/Filters`.
 3. Right `ExpandMenu` "Manage" → `widgets/main/GamesListMenu` (Controls with select mode, Royal list).
 4. `Pagination` (fixed, `take={takeGames}`).
-5. `Box`: `Breadcrumbs`, `SectionTitle as="h1"` "Games", `AppliedGameFilters` chips, then
-   an `EmptyState` "Games not found" or `widgets/game/GamesCards` (6 columns, selectable in select
+5. `Box`: `Breadcrumbs`, `SectionTitle as="h1"` "Games", `AppliedGameFilters isSingleLine` —
+   the chips stay on one row and scroll sideways under faded edges, with Clear all outside the
+   scroller on the right, because a game's twenty keywords would otherwise turn the row into
+   several lines — then an `EmptyState` "Games not found" or `widgets/game/GamesCards` (6 columns, selectable in select
    mode). While loading, the same `GamesCards` gets `isLoading` and renders `takeGames` (60)
    `GameCardSkeleton`s in the same grid, so the cards land where the placeholders were.
 
