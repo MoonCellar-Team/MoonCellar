@@ -1,8 +1,21 @@
 import mongoose from "mongoose";
 import {
+  ADULT_THEME_NAME,
   type IAchievementsFilter,
   type IGetGamesRequest,
 } from "@mooncellar/schemas";
+import { isAdultAllowed } from "./adult-consent";
+
+export const ADULT_GAMES_MATCH = { themes: { $ne: ADULT_THEME_NAME } };
+
+export const adultGamesCondition = () =>
+  isAdultAllowed() ? [] : [ADULT_GAMES_MATCH];
+
+export const adultGamesMatch = (): Record<string, unknown> =>
+  isAdultAllowed() ? {} : ADULT_GAMES_MATCH;
+
+export const withAdultMatch = <T extends Record<string, unknown>>(match: T) =>
+  isAdultAllowed() ? match : { $and: [match, ADULT_GAMES_MATCH] };
 
 const avgIgnoringNulls = (input: unknown[]) => ({
   $avg: {
@@ -477,6 +490,7 @@ export const gamesFilters = (
           },
         ]
       : []),
+    ...adultGamesCondition(),
   ];
 
   return {

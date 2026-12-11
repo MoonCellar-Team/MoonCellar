@@ -10,6 +10,11 @@ import { cleanupOpenApiDoc } from "nestjs-zod";
 import { Logger } from "nestjs-pino";
 import { getCorsOrigins } from "./shared/cors";
 import { SocketIoAdapter } from "./shared/socket-io.adapter";
+import {
+  ADULT_CONSENT_HEADER,
+  getAdultConsent,
+  runWithAdultConsent,
+} from "./shared/adult-consent";
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -22,6 +27,9 @@ async function bootstrap() {
     origin: getCorsOrigins(),
   });
   app.useWebSocketAdapter(new SocketIoAdapter(app));
+  app.use((req, _res, next) =>
+    runWithAdultConsent(getAdultConsent(req.headers[ADULT_CONSENT_HEADER]), next)
+  );
   app.useGlobalPipes(new ValidationPipe());
   app.use(json({ limit: "2mb" }));
   app.useLogger(app.get(Logger));

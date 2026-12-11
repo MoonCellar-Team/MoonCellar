@@ -7,6 +7,7 @@ import { Metadata, Viewport } from "next";
 import { FaroInit } from "@/src/lib/shared/ui/FaroInit";
 import { FaroRouteTracker } from "@/src/lib/shared/ui/FaroRouteTracker";
 import { GeoInit } from "@/src/lib/shared/ui/GeoInit";
+import { AdultConsentSync } from "@/src/lib/shared/ui/AdultConsent";
 import "@/src/lib/app/styles/reset.scss";
 import "@/src/lib/app/styles/root.scss";
 import { QueryProvider } from "@/src/lib/app/providers/QueryProvider";
@@ -108,6 +109,7 @@ export default function App({ children }: { children: ReactNode }) {
         <QueryProvider>
           <FaroInit />
           <GeoInit />
+          <AdultConsentSync />
           <FaroRouteTracker />
           <Providers>
             <Layout className={classNames(general.variable, pentagra.variable)}>

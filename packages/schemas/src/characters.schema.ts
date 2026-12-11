@@ -131,6 +131,11 @@ export type IGetCharacterFilterOptionsResponse = z.infer<
 export type ICharacterIGDBField = z.infer<typeof CharacterIGDBSchema>;
 export type ICharacterVndbField = z.infer<typeof CharacterVndbSchema>;
 export type ICharacterTrait = z.infer<typeof CharacterTraitSchema>;
+export const CharacterDetailSchema = CharacterSchema.extend({
+  isAdult: z.boolean().optional(),
+});
+
+export type ICharacterDetailResponse = z.infer<typeof CharacterDetailSchema>;
 export type ICharacterResponse = z.infer<typeof CharacterSchema>;
 export type IGetCharactersRequest = z.infer<typeof GetCharactersRequestSchema>;
 export type IGetCharacterBySlugRequest = z.infer<

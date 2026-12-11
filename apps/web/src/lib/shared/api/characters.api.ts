@@ -1,4 +1,5 @@
 import {
+  ICharacterDetailResponse,
   IFindCharacterPortraitsRequest,
   IFindCharacterPortraitsResponse,
   ICharacterAiDraftRequest,
@@ -42,7 +43,7 @@ export const charactersApi = {
       `${CHARACTERS_URL}/filters`
     ),
   getBySlug: (slug: string) =>
-    agent.get<ICharacterResponse>(
+    agent.get<ICharacterDetailResponse>(
       `${CHARACTERS_URL}/${encodeURIComponent(slug)}`
     ),
   getAdminList: (params: IGetAdminCharacters) =>

@@ -37,7 +37,11 @@ import {
   gamesFilters,
   combinedRatingsCountExpr,
   weightedRatingExpr,
+  adultGamesCondition,
+  adultGamesMatch,
+  withAdultMatch,
 } from "../../../shared/games";
+import { isAdultAllowed } from "../../../shared/adult-consent";
 import { GameMatcherService } from "../matching/game-matcher.service";
 import { ConflictsService } from "../../conflicts/services/conflicts.service";
 import { FileService } from "../../user/services/file-upload.service";
@@ -68,6 +72,7 @@ import { parseS3ImageUrl, S3_FOLDERS, type S3Folder } from "../../../shared/s3";
 const SEARCH_CANDIDATES_LIMIT = 1000;
 const SEARCH_SCORE_THRESHOLD = 0.3;
 const SEARCH_INDEX_TTL_MS = 10 * 60 * 1000;
+const COUNTS_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 const SEARCH_RELEVANCE_FALLBACK_TIER = 4;
 const SEARCH_RELEVANCE_FIELD = "_searchRelevanceTier";
@@ -677,6 +682,7 @@ export class GamesService implements OnModuleInit {
         return await this.Games.aggregate([
           {
             $match: {
+              ...adultGamesMatch(),
               _id: { $in: ids.map((id) => new mongoose.Types.ObjectId(id)) },
             },
           },
@@ -697,7 +703,7 @@ export class GamesService implements OnModuleInit {
       const matchedIds = matches.map((match) => match._id);
 
       return await this.Games.aggregate([
-        { $match: { _id: { $in: matchedIds } } },
+        { $match: withAdultMatch({ _id: { $in: matchedIds } }) },
         SEARCH_PROJECTION_STAGE,
       ]);
     } catch (err) {
@@ -1276,6 +1282,7 @@ export class GamesService implements OnModuleInit {
       const games = await this.Games.aggregate([
         {
           $match: {
+            ...adultGamesMatch(),
             "igdb.total_rating": { $exists: true, $gt: 80 },
             "igdb.total_rating_count": { $exists: true, $gt: 100 },
           },
@@ -1312,6 +1319,7 @@ export class GamesService implements OnModuleInit {
       const groups = await this.Games.aggregate([
         {
           $match: {
+            ...adultGamesMatch(),
             first_release: {
               ...(window.start === undefined
                 ? { $gt: nowSeconds }
@@ -1377,6 +1385,7 @@ export class GamesService implements OnModuleInit {
       const groups = await this.Games.aggregate([
         {
           $match: {
+            ...adultGamesMatch(),
             _id: { $in: [...gameForms] },
             first_release: { $gte: window.start, $lt: window.end },
           },
@@ -1403,6 +1412,7 @@ export class GamesService implements OnModuleInit {
         this.Games.aggregate([
           {
             $match: {
+              ...adultGamesMatch(),
               first_release: { $gte: window.start, $lt: window.end },
               status: { $ne: "Cancelled" },
             },
@@ -1434,6 +1444,7 @@ export class GamesService implements OnModuleInit {
         this.Games.aggregate([
           {
             $match: {
+              ...adultGamesMatch(),
               first_release: { $gte: window.start, $lt: window.end },
               status: "Cancelled",
               cover: { $ne: null },
@@ -1462,6 +1473,7 @@ export class GamesService implements OnModuleInit {
       const games = await this.Games.aggregate([
         {
           $match: {
+            ...adultGamesMatch(),
             first_release: {
               $gte: dayStart,
               $lt: dayStart + UPCOMING_DAY_SECONDS,
@@ -1490,7 +1502,7 @@ export class GamesService implements OnModuleInit {
 
       const [popular, upcoming] = await Promise.all([
         this.Games.aggregate([
-          { $match: { "igdb.total_rating": { $gt: 0 } } },
+          { $match: withAdultMatch({ "igdb.total_rating": { $gt: 0 } }) },
           { $sort: { "igdb.total_rating_count": -1 } },
           { $limit: count * 5 },
           {
@@ -1510,6 +1522,7 @@ export class GamesService implements OnModuleInit {
         this.Games.aggregate([
           {
             $match: {
+              ...adultGamesMatch(),
               first_release: {
                 $gt: nowSeconds,
                 $lte: nowSeconds + 365 * 86400,
@@ -1537,6 +1550,7 @@ export class GamesService implements OnModuleInit {
   async getRandomSlug() {
     try {
       const [game] = await this.Games.aggregate([
+        ...adultGamesCondition().map((match) => ({ $match: match })),
         { $sample: { size: 1 } },
         { $project: { _id: 0, slug: 1 } },
       ]);
@@ -1558,6 +1572,7 @@ export class GamesService implements OnModuleInit {
       const games = await this.Games.aggregate([
         {
           $match: {
+            ...adultGamesMatch(),
             first_release: { $gte: windowStart, $lte: nowSeconds },
             cover: { $ne: null },
           },
@@ -1642,11 +1657,37 @@ export class GamesService implements OnModuleInit {
     }
   }
 
+  private readonly countsCache = new Map<
+    string,
+    { value: unknown; until: number }
+  >();
+
+  private async cacheCounts<T>(key: string, factory: () => Promise<T>) {
+    const cacheKey = `${key}:${isAdultAllowed() ? "all" : "safe"}`;
+    const cached = this.countsCache.get(cacheKey);
+
+    if (cached && cached.until > Date.now()) return cached.value as T;
+
+    const value = await factory();
+
+    this.countsCache.set(cacheKey, {
+      value,
+      until: Date.now() + COUNTS_CACHE_TTL_MS,
+    });
+
+    return value;
+  }
+
   async getTotalGamesCountByGenre() {
+    return this.cacheCounts("genres", () => this.computeGenreCounts());
+  }
+
+  private async computeGenreCounts() {
     try {
       const result = (await this.Games.aggregate([
         {
           $match: {
+            ...adultGamesMatch(),
             genres: { $exists: true, $ne: [] },
           },
         },
@@ -1679,12 +1720,14 @@ export class GamesService implements OnModuleInit {
   }
 
   async getTotalGamesCountByTheme() {
+    return this.cacheCounts("themes", () => this.computeThemeCounts());
+  }
+
+  private async computeThemeCounts() {
     try {
       const result = (await this.Games.aggregate([
         {
-          $match: {
-            themes: { $exists: true, $ne: [] },
-          },
+          $match: withAdultMatch({ themes: { $exists: true, $ne: [] } }),
         },
         {
           $group: {
@@ -1712,10 +1755,15 @@ export class GamesService implements OnModuleInit {
   }
 
   async getTotalGamesCountByPlatform() {
+    return this.cacheCounts("platforms", () => this.computePlatformCounts());
+  }
+
+  private async computePlatformCounts() {
     try {
       const result = (await this.Games.aggregate([
         {
           $match: {
+            ...adultGamesMatch(),
             platformIds: { $exists: true, $ne: [] },
           },
         },

@@ -2,11 +2,13 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import {
+  ICharacterDetailResponse,
   ICharacterResponse,
   IGameResponse,
   stripBbcode,
 } from "@mooncellar/schemas";
 import { CharacterPage } from "@/src/lib/pages/CharacterPage";
+import { AdultGate } from "@/src/lib/shared/ui/AdultConsent";
 import { charactersApi, gamesApi } from "@/src/lib/shared/api";
 import { FRONT_URL } from "@/src/lib/shared/constants";
 import { JsonLd } from "@/src/lib/shared/ui/JsonLd";
@@ -33,7 +35,9 @@ const getCharacter = cache(async (slug: string) =>
   fetchOrNull(charactersApi.getBySlug(slug))
 );
 
-const getGames = async (character: ICharacterResponse) => {
+const getGames = async (
+  character: ICharacterResponse | ICharacterDetailResponse
+) => {
   const ids = [
     ...new Set([
       ...(character.gameIds ?? []),
@@ -59,7 +63,9 @@ const getGames = async (character: ICharacterResponse) => {
   });
 };
 
-const getDescription = (character: ICharacterResponse) => {
+const getDescription = (
+  character: ICharacterResponse | ICharacterDetailResponse
+) => {
   const text = character.description
     ? stripBbcode(character.description).replace(/\s+/g, " ").trim()
     : "";
@@ -73,7 +79,7 @@ const getDescription = (character: ICharacterResponse) => {
   return `${character.name} on MoonCellar — the games they appear in, their roles and their story.`;
 };
 
-const getImage = (character: ICharacterResponse) =>
+const getImage = (character: ICharacterResponse | ICharacterDetailResponse) =>
   character.mugShot
     ? `/img/image-proxy?url=${encodeURIComponent(character.mugShot)}`
     : DEFAULT_OG_IMAGE;
@@ -86,7 +92,7 @@ export async function generateMetadata({
   const { slug: encodedSlug } = await params;
   const slug = decodeSlug(encodedSlug);
 
-  let character: ICharacterResponse | null;
+  let character: ICharacterDetailResponse | null;
 
   try {
     character = await getCharacter(slug);
@@ -107,6 +113,9 @@ export async function generateMetadata({
   return {
     title: character.name,
     description,
+    ...(character.isAdult
+      ? { robots: { index: false, follow: true } }
+      : {}),
     keywords: [
       character.name,
       ...(character.akas ?? []),
@@ -160,7 +169,7 @@ const CharacterRoute = async ({
   const path = `/characters/${character.slug}`;
 
   return (
-    <>
+    <AdultGate isAdult={!!character.isAdult}>
       <JsonLd
         data={getBreadcrumbJsonLd([
           { name: "Home", path: "/" },
@@ -171,7 +180,7 @@ const CharacterRoute = async ({
       <JsonLd data={getCharacterJsonLd(character, description)} />
       <JsonLd data={getItemListJsonLd(visibleGames)} />
       <CharacterPage character={character} games={games} />
-    </>
+    </AdultGate>
   );
 };
 

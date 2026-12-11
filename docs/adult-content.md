@@ -1,0 +1,50 @@
+# Adult content
+
+Adult content is a game whose `themes` contain `Erotic` (the exact IGDB spelling), and every
+character that appears in such a game. The web app decides whether a request may see it; the API
+enforces that decision on everything it returns.
+
+## Who decides
+
+`useHideAdult()` in `apps/web/src/lib/shared/hooks/useHideAdult.ts` is the single answer, and it
+fails closed: content is hidden unless the geo lookup says the country is allowed, the viewer's
+`showAdultContent` setting is on, and the auth store has hydrated. Outside `next dev` an unknown
+country — no client IP, a missing `GeoLite2-Country.mmdb`, a failed `/api/geo` — counts as blocked
+(`GEO_BLOCK_COUNTRIES`, `RU` by default).
+
+## How the decision travels
+
+`AdultConsentSync` (mounted once in `src/app/layout.tsx`) mirrors `useHideAdult()` into
+`shared/api/adult-consent.api.ts`, and the request interceptor in `shared/api/agent.api.ts` sends
+`x-adult-consent: 1` on every request while content is allowed. The API reads it from an
+`AsyncLocalStorage` context set by a middleware in `apps/api/src/main.ts`.
+
+A request without the header is filtered. That is deliberate: server-side renders, the sitemap,
+crawlers and internal callers never carry a viewer's consent, so they must see the safe catalogue.
+
+## What the API filters
+
+- **Games**: `adultGamesMatch()` in `apps/api/src/shared/games.ts` becomes
+  `{ themes: { $nin: ["Erotic"] } }` and is spread into the list aggregates, the search, the
+  rating-sorted queries and the count endpoints.
+- **Characters**: `adultCharactersFilter()` in `characters.service.ts` excludes every character
+  whose `gameIds` or `spoilerGameIds` point at an adult game; the id set is cached for five
+  minutes.
+- **Counts**: `/games/count-by-genre|-platform|-theme` no longer use `CacheInterceptor` — its key
+  is the URL, so it served one consent group's numbers to the other. They use the service's
+  `countsCache`, keyed by consent and refreshed weekly.
+- **Character detail** always returns `isAdult`, whatever the consent, so the page can decide.
+
+## What the pages do
+
+A hidden adult game or character renders `ContentUnavailable` — "This content is unavailable." —
+and ships `robots: noindex, follow`, because the URL stays reachable for a viewer whose settings
+allow it and must not be indexed either way. `AdultGate` does the same for a character page and
+lets an admin through.
+
+## Known limits
+
+- Server-rendered lists and the sitemap never contain adult games, even for a consenting viewer;
+  their client-side queries do.
+- A consent flip reaches the API's count cache key immediately, but the character id cache keeps
+  its five-minute window, and React Query invalidates on the change.
