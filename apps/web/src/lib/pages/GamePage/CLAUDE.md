@@ -81,8 +81,9 @@ landing page — the catalogue holds 439 455 of them and 31 are indexable.
    (Story, Add-ons, Versions, Universe, Similar); the API fills the first four from the game's
    stored IGDB relations and computes Similar per request from shared keywords, genres, themes and
    platforms, so the tab always ranks by what the two games have in common rather than by IGDB's
-   stored similar ids. Under the Similar cards, "More games with these tags" opens `/games` with
-   the game's genres, themes and first ten keywords selected (`mode: any`) and
+   stored similar ids. In the "Related games" header, left of the group tabs and only while
+   Similar is open, "More games" opens `/games` with the game's genres, themes and first ten
+   keywords selected (`mode: any`) and
    `sortBy=similarity&similarTo=<game id>`, so the catalogue orders by the same weights as the
    tab; platforms are left out because a filter on them would return most of the catalogue, and
    the keyword cap keeps the URL and the applied-filter row readable.

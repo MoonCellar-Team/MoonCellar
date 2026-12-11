@@ -14,9 +14,10 @@
     @include font(12px, 16px, 500);
   }
 
-  &__footer {
+  &__actions {
     display: flex;
-    justify-content: flex-end;
-    padding-top: var(--padding-x4);
+    align-items: center;
+    gap: var(--gap-x2);
+    flex-wrap: wrap;
   }
 }

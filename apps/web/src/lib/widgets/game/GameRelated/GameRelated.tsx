@@ -135,11 +135,24 @@ export const GameRelated: FC<IGameRelatedProps> = ({ game, related }) => {
       />
     ) : undefined;
 
+  const isSimilar = currentKey === "similar";
+  const similarButton =
+    isSimilar && similarHref ? (
+      <Button href={similarHref}>More games</Button>
+    ) : undefined;
+
   return (
     <Box
       title={panels.length > 1 ? "Related games" : panels[0].label}
       isTitleStart
-      titleAction={tabs}
+      titleAction={
+        similarButton || tabs ? (
+          <div className={styles.related__actions}>
+            {similarButton}
+            {tabs}
+          </div>
+        ) : undefined
+      }
       contentStyle={{ padding: "var(--padding-x4)" }}
     >
       {panels.map((panel) => (
@@ -163,11 +176,6 @@ export const GameRelated: FC<IGameRelatedProps> = ({ game, related }) => {
                 : undefined
             }
           />
-          {panel.key === "similar" && similarHref && (
-            <div className={styles.related__footer}>
-              <Button href={similarHref}>More games with these tags</Button>
-            </div>
-          )}
         </div>
       ))}
     </Box>
