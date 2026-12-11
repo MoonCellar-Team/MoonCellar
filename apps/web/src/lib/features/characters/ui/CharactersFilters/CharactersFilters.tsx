@@ -50,7 +50,7 @@ const FilterSelect: FC<IFilterSelectProps> = ({
   return (
     <FilterGroup title={title}>
       <Dropdown
-        isThroughPortal
+        isThroughPortal={false}
         isWithReset
         isWithSearch={isWithSearch}
         overflowRootId={FILTERS_ID}
@@ -90,6 +90,7 @@ export const CharactersFilters: FC = () => {
         sortOrder={filters.sortOrder ?? "asc"}
         placeholder="Name"
         overflowRootId={FILTERS_ID}
+        isThroughPortal={false}
         onChange={(sortBy, sortOrder) =>
           setFilters((current) => ({
             ...current,

@@ -48,6 +48,10 @@ back to.
   recalculated on resize.
 - **Do not slice the list on the client.** Paging is the URL's `page`, the API's `total` drives
   `Pagination`, and the grid renders exactly what the response returns.
+- **The filter dropdowns render inline, `isThroughPortal={false}`.** The expand menu closes on
+  an outside mousedown, and a portalled list would count as outside, so picking an option shut
+  the whole menu. Keep every `Dropdown` and `SortControl` in this menu inline, as the games
+  filters do.
 - **Filter values are exact matches**, so a chip label and a query value are the same string;
   the "Any" option must never be sent as a filter.
 - **`/characters` is in `TOP_MENU_ROUTES` and `BOTTOM_BAR_ROUTES`** because the page has a left
