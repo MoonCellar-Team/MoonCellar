@@ -30,7 +30,7 @@ All fetched in the route and passed as props; nothing is fetched on the client.
   landing-page preview. The twelve months around today belong to `/calendar`, which asks for the
   per-day counts of the whole window and loads the games of one day at a time, so it is not
   limited by this rail's per-quarter cut.
-- `getCatalogue` — `unstable_cache` (key `main-catalogue-v9`, `revalidate: 3600`): the catalogue
+- `getCatalogue` — `unstable_cache` (key `main-catalogue-v10`, `revalidate: 3600`): the catalogue
   totals the banner and the "Explore the cellar" box print, and the cards themselves —
   `platformsAPI.getAll` (also the platform total), `getTotalGamesByCount` (also the genre total),
   `getTotalGamesByThemeCount` (the theme tiles), `getAll({ take: 1 })` for the game total, a
@@ -177,8 +177,10 @@ All fetched in the route and passed as props; nothing is fetched on the client.
   game already pictured on the page, to `main-catalogue-v6` when the platform ordering began to
   survive a rating sort, to `main-catalogue-v7` when "made for the platform" stopped counting a
   simultaneous multiplatform release, to `main-catalogue-v8` when PC joined the Xbox family
-  (each time the cards kept showing the old picks for an hour), and to `main-catalogue-v9` when the
-  theme tiles were added, for that reason.
+  (each time the cards kept showing the old picks for an hour), to `main-catalogue-v9` when the
+  theme tiles were added, and to `main-catalogue-v10` when the tile count went from six to
+  twelve — the cached value carries the sliced tiles, not the whole catalogue, so without the bump
+  the page kept rendering one row of themes for an hour.
 - **Keep the page's content in the server HTML.** The calendar, rails and link lists render from
   props; do not move them behind a client-only flag or a DOM-measuring list.
 - **The `<h1>` is the banner title.** `docs/seo.md` lists it as the home page's single `h1`; the
