@@ -748,11 +748,22 @@ export class GamesService implements OnModuleInit {
       const isDefaultSearchSort = !!search && !sortBy;
       const effectiveSortBy = sortBy ?? (search ? "ratingsCount" : undefined);
 
+      const toSelectedList = (value?: string[] | string | null) =>
+        Array.isArray(value) ? value : value ? [value] : [];
+
+      const selectedSimilaritySource: ISimilarGamesSource = {
+        keywords: toSelectedList(selected?.keywords),
+        genres: toSelectedList(selected?.genres),
+        themes: toSelectedList(selected?.themes),
+      };
+
       const similaritySource =
-        sortBy === "similarity" && similarTo && mongoose.isValidObjectId(similarTo)
-          ? ((await this.Games.findById(similarTo)
-              .select("keywords genres themes platformIds")
-              .lean()) as ISimilarGamesSource | null)
+        sortBy === "similarity"
+          ? similarTo && mongoose.isValidObjectId(similarTo)
+            ? ((await this.Games.findById(similarTo)
+                .select("keywords genres themes platformIds")
+                .lean()) as ISimilarGamesSource | null)
+            : selectedSimilaritySource
           : null;
       const similarityMatch = similaritySource
         ? buildSimilarGamesMatch(similaritySource)

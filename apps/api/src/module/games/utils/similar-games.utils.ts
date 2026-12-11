@@ -12,7 +12,7 @@ export const SIMILAR_GAMES_WEIGHTS = {
 } as const;
 
 export interface ISimilarGamesSource {
-  _id: mongoose.Types.ObjectId;
+  _id?: mongoose.Types.ObjectId;
   keywords?: string[] | null;
   genres?: string[] | null;
   themes?: string[] | null;
@@ -84,7 +84,9 @@ export const buildSimilarGamesMatch = (
   if (!matchClauses.length) return undefined;
 
   return {
-    _id: { $ne: new mongoose.Types.ObjectId(String(source._id)) },
+    ...(source._id
+      ? { _id: { $ne: new mongoose.Types.ObjectId(String(source._id)) } }
+      : {}),
     $or: matchClauses,
   };
 };

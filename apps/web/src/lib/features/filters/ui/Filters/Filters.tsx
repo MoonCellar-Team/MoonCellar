@@ -305,9 +305,7 @@ export const Filters: FC<{
 
   const availableSortOptions: ISortControlOption<
     NonNullable<IGetGamesRequest["sortBy"]>
-  >[] = filters?.similarTo
-    ? [...sortOptions, { value: "similarity", label: "By similarity" }]
-    : sortOptions;
+  >[] = [...sortOptions, { value: "similarity", label: "By similarity" }];
 
   return (
     <div className={styles.filters} id="filters">

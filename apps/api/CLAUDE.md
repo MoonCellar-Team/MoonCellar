@@ -750,7 +750,9 @@ Module` before a single test runs. `comments.controller.spec.ts` mocks it with `
   and `similarTo` names the game to compare against.** The query is narrowed to games sharing at
   least one tag with `similarTo` (the same `$or` and self-exclusion as the Similar tab), so an
   unfiltered similarity request cannot scan the whole catalogue with a sort on a computed field.
-  Without a valid `similarTo` the request falls back to the default vote-count sort.
+  Without `similarTo` the selected genres, themes and keywords are the source instead, so the
+  catalogue's own Filters drawer can rank a filtered list by how much of each tag it carries; a
+  request with neither `similarTo` nor any selected tag falls back to the vote-count sort.
 - `linkGameCharacters()` loads every game to reconcile both sides, so it must only write rows
   that actually changed — `isSameObjectIdList` guards each `bulkWrite` op. Without that guard a
   nightly re-run rewrites all ~376k game documents and bumps their `updatedAt`, which

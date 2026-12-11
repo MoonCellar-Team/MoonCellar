@@ -170,6 +170,12 @@ describe("buildSimilarGamesMatch", () => {
     });
   });
 
+  it("omits the self-exclusion when the source is the filtered catalogue", () => {
+    expect(buildSimilarGamesMatch({ keywords: ["Fantasy"] })).toEqual({
+      $or: [{ keywords: { $in: ["Fantasy"] } }],
+    });
+  });
+
   it("returns nothing for a game with no tags to match on", () => {
     expect(buildSimilarGamesMatch({ _id: objectId() })).toBeUndefined();
   });

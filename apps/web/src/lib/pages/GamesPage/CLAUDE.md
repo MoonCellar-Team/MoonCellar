@@ -24,11 +24,12 @@ for adding games to lists and selecting several at once. Public.
 - URL state: every filter, `sortBy`/`sortOrder`, `similarTo` and `page`. Pagination writes with
   `window.history.pushState`; `Filters` and `AppliedGameFilters` write through
   `pushFiltersToQuery`, also `pushState`.
-- `similarTo` is a game id the API only reads with `sortBy=similarity`: the Filters drawer shows
-  a "By similarity" option when the URL carries it, and the game page's "More games with these
-  tags" link sets both. It travels through `parseQueryFilters`/`pushFiltersToQuery` like a
-  filter, so it survives a sort change and a page switch; without it the API falls back to the
-  vote-count sort.
+- The Filters drawer always offers "By similarity" in the sort list. With `similarTo` (the game
+  page's "More games" link) the API compares against that game; without it the selected genres,
+  themes and keywords are the source, so a filtered catalogue can be ordered by how much of each
+  tag a game carries. With neither the API falls back to the vote-count sort. `similarTo`
+  travels through `parseQueryFilters`/`pushFiltersToQuery` like a filter, so it survives a sort
+  change and a page switch.
 
 ## Composition
 
