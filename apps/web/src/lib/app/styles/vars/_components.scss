@@ -123,6 +123,7 @@
   --not-found-backdrop-size: 400px;
 
   --favorite-color: var(--color-pink);
+  --favorite-color-tint: color-mix(in srgb, var(--favorite-color) 22%, var(--color-bg-primary));
 
   --moon-phase-lit-color: var(--color-neutral-95);
   --moon-phase-dark-color: var(--color-bg-hover);

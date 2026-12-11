@@ -74,6 +74,13 @@
     gap: var(--gap-x2);
   }
 
+  &__head_start {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-x3);
+    min-width: 0;
+  }
+
   &__close {
     flex-shrink: 0;
     padding: var(--padding-x1);

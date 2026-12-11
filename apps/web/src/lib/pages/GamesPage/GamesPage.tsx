@@ -109,8 +109,10 @@ export const GamesPage: FC<IGamesPageProps> = ({
             { name: "Games", href: "/games" },
           ]}
         />
-        <SectionTitle as="h1">Games</SectionTitle>
-        <AppliedGameFilters />
+        <SectionTitle as="h1" count={data?.total}>
+          Games
+        </SectionTitle>
+        <AppliedGameFilters isSingleLine />
         {!isLoading && !games?.length ? (
           <EmptyState
             as="h2"

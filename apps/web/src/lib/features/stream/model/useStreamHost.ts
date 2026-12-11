@@ -64,6 +64,8 @@ const errorMessage = (error: unknown): string =>
     : "Something went wrong. Try again.";
 
 const REAUTHENTICATE = "Unauthorized";
+const STREAM_CONNECT_TIMEOUT_MS = 15_000;
+const STREAM_ACK_TIMEOUT_MS = 15_000;
 
 export const useStreamHost = (): StreamHostSession & {
   stats: ReturnType<typeof useStreamStats>;
@@ -297,20 +299,34 @@ export const useStreamHost = (): StreamHostSession & {
 
     setStatus("connecting");
     setError(null);
-    socket.emit(StreamSocketEvent.HOST, {}, (response: IStreamHostResponse) => {
-      if (closedRef.current) return;
-      if (!response.ok) {
-        needsRoomRef.current = false;
-        setStatus("error");
-        setError(response.error);
-        return;
-      }
-      networkRef.current = response.network;
-      setNetwork(response.network);
-      setCode(response.code);
-      setStatus("ready");
-      needsRoomRef.current = false;
-    });
+    socket
+      .timeout(STREAM_ACK_TIMEOUT_MS)
+      .emit(
+        StreamSocketEvent.HOST,
+        {},
+        (timeoutError, response: IStreamHostResponse) => {
+          if (closedRef.current) return;
+          if (timeoutError || !response) {
+            needsRoomRef.current = false;
+            setStatus("error");
+            setError(
+              "The signalling server did not answer. Reload the page and try again."
+            );
+            return;
+          }
+          if (!response.ok) {
+            needsRoomRef.current = false;
+            setStatus("error");
+            setError(response.error);
+            return;
+          }
+          networkRef.current = response.network;
+          setNetwork(response.network);
+          setCode(response.code);
+          setStatus("ready");
+          needsRoomRef.current = false;
+        }
+      );
   }, []);
 
   const start = useCallback(() => {
@@ -450,6 +466,29 @@ export const useStreamHost = (): StreamHostSession & {
   useEffect(() => {
     closedRef.current = false;
     let disposed = false;
+    let watchdog: ReturnType<typeof setTimeout> | undefined;
+
+    const failConnection = () => {
+      needsRoomRef.current = false;
+      setStatus("error");
+      setError(
+        "Could not reach the signalling server. Reload the page and try again."
+      );
+    };
+
+    const clearWatchdog = () => {
+      if (watchdog === undefined) return;
+      clearTimeout(watchdog);
+      watchdog = undefined;
+    };
+
+    const armWatchdog = (socket: IStreamSocket) => {
+      clearWatchdog();
+      watchdog = setTimeout(() => {
+        if (disposed || closedRef.current || socket.connected) return;
+        failConnection();
+      }, STREAM_CONNECT_TIMEOUT_MS);
+    };
 
     const connect = async () => {
       const socket = await getStreamSocket();
@@ -457,15 +496,18 @@ export const useStreamHost = (): StreamHostSession & {
       socketRef.current = socket;
 
       socket.on("connect", () => {
+        clearWatchdog();
         if (needsRoomRef.current) createRoom();
       });
 
       socket.on("connect_error", async (socketError) => {
+        clearWatchdog();
         if (disposed || closedRef.current) return;
         if (socketError.message === REAUTHENTICATE && !refreshedRef.current) {
           refreshedRef.current = true;
           try {
             await refreshAuth();
+            armWatchdog(socket);
             socket.connect();
             return;
           } catch {
@@ -527,14 +569,22 @@ export const useStreamHost = (): StreamHostSession & {
       });
 
       if (socket.connected) createRoom();
-      else socket.connect();
+      else {
+        armWatchdog(socket);
+        socket.connect();
+      }
     };
 
-    void connect();
+    void connect().catch(() => {
+      clearWatchdog();
+      if (disposed) return;
+      failConnection();
+    });
 
     return () => {
       disposed = true;
       closedRef.current = true;
+      clearWatchdog();
       const socket = socketRef.current;
       if (socket) {
         socket.emit(StreamSocketEvent.LEAVE, {});

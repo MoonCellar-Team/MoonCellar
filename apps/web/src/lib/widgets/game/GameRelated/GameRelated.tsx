@@ -1,11 +1,16 @@
 "use client";
 
-import { FC, useState } from "react";
+import { FC, useMemo, useState } from "react";
 import classNames from "classnames";
 import styles from "./GameRelated.module.scss";
-import { RELATION_LABELS } from "@/src/lib/shared/constants/related-games.const";
+import {
+  RELATION_LABELS,
+  SIMILAR_GAMES_LINK_KEYWORDS_LIMIT,
+} from "@/src/lib/shared/constants/related-games.const";
 import { getGameCardRedirect } from "@/src/lib/shared/constants/games.const";
+import { getFiltersForQuery } from "@/src/lib/shared/utils/filters.utils";
 import { Box } from "@/src/lib/shared/ui/Box";
+import { Button } from "@/src/lib/shared/ui/Button";
 import { Tabs } from "@/src/lib/shared/ui/Tabs";
 import { GamesCards } from "@/src/lib/widgets/game/GamesCards";
 import {
@@ -59,10 +64,11 @@ const RELATED_GROUPS: {
 ];
 
 interface IGameRelatedProps {
+  game: IGameResponse;
   related?: IRelatedGamesResponse;
 }
 
-export const GameRelated: FC<IGameRelatedProps> = ({ related }) => {
+export const GameRelated: FC<IGameRelatedProps> = ({ game, related }) => {
   const panels = RELATED_GROUPS.map((group) => {
     const relationById = new Map<string, IRelatedGameKey>();
     const games: IGameResponse[] = [];
@@ -86,6 +92,28 @@ export const GameRelated: FC<IGameRelatedProps> = ({ related }) => {
 
   const [activeKey, setActiveKey] = useState(panels[0]?.key);
 
+  const similarHref = useMemo(() => {
+    const selected = {
+      genres: game.genres,
+      themes: game.themes,
+      keywords: game.keywords?.slice(0, SIMILAR_GAMES_LINK_KEYWORDS_LIMIT),
+    };
+
+    if (
+      !selected.genres?.length &&
+      !selected.themes?.length &&
+      !selected.keywords?.length
+    ) {
+      return undefined;
+    }
+
+    return `/games?${getFiltersForQuery({
+      selected,
+      similarTo: game._id,
+      sortBy: "similarity",
+    })}`;
+  }, [game]);
+
   if (!panels.length) return null;
 
   const currentKey = panels.some((panel) => panel.key === activeKey)
@@ -107,11 +135,20 @@ export const GameRelated: FC<IGameRelatedProps> = ({ related }) => {
       />
     ) : undefined;
 
+  const isSimilar = currentKey === "similar";
+  const similarButton =
+    isSimilar && similarHref ? (
+      <Button href={similarHref}>More games</Button>
+    ) : undefined;
+
   return (
     <Box
       title={panels.length > 1 ? "Related games" : panels[0].label}
       isTitleStart
-      titleAction={tabs}
+      titleActionStart={similarButton}
+      titleAction={
+        tabs ? <div className={styles.related__actions}>{tabs}</div> : undefined
+      }
       contentStyle={{ padding: "var(--padding-x4)" }}
     >
       {panels.map((panel) => (

@@ -36,6 +36,9 @@ import {
   CharacterAiDraftRunDto,
   CharacterResponseDto,
   GetCharacterBySlugDto,
+  GetCharacterFilterOptionsResponseDto,
+  GetCharactersCatalogueDto,
+  GetCharactersCatalogueResponseDto,
   GetCharactersDto,
   GetCharactersResponseDto,
 } from "../../../shared/zod/dto/characters.dto";
@@ -58,6 +61,22 @@ export class CharactersController {
   @ApiCreatedResponse({ type: GetCharactersResponseDto })
   async getCharacters(@Query() query: GetCharactersDto) {
     return this.characters.getCharacters(query);
+  }
+
+  @Get("/catalogue")
+  @ApiOperation({
+    summary: "Get the character catalogue with filters, sorting and a total",
+  })
+  @ApiOkResponse({ type: GetCharactersCatalogueResponseDto })
+  async getCatalogue(@Query() query: GetCharactersCatalogueDto) {
+    return this.characters.getCharactersCatalogue(query);
+  }
+
+  @Get("/filters")
+  @ApiOperation({ summary: "Get the values the character filters offer" })
+  @ApiOkResponse({ type: GetCharacterFilterOptionsResponseDto })
+  async getFilters() {
+    return this.characters.getCharacterFilterOptions();
   }
 
   @Get("/admin")

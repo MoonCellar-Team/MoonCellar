@@ -5,6 +5,7 @@ import {
   IConflictDecidedEvent,
   IConflictItemResponse,
   IConflictsAppliedEvent,
+  IConflictsReparsedEvent,
 } from "@mooncellar/schemas";
 import { refreshAuth } from "@/src/lib/shared/hooks/useAuthRefresh";
 import {
@@ -80,6 +81,24 @@ export const useConflictsSocket = (openExternalId: string | null) => {
       refreshOverview();
     };
 
+    const onReparsed = ({
+      source,
+      externalIds,
+      error,
+    }: IConflictsReparsedEvent) => {
+      if (error) {
+        toast.error({ title: "Re-parse stopped", description: error });
+        return;
+      }
+
+      externalIds.forEach((externalId) =>
+        queryClient.invalidateQueries({
+          queryKey: conflictQueryKeys.item(source, externalId),
+        })
+      );
+      refreshOverview();
+    };
+
     const onReconnect = () =>
       queryClient.invalidateQueries({ queryKey: conflictQueryKeys.all });
 
@@ -100,6 +119,7 @@ export const useConflictsSocket = (openExternalId: string | null) => {
         socket = conflictsSocket;
         conflictsSocket.on(ConflictsSocketEvent.CONFLICT_DECIDED, onDecided);
         conflictsSocket.on(ConflictsSocketEvent.CONFLICTS_APPLIED, onApplied);
+        conflictsSocket.on(ConflictsSocketEvent.CONFLICTS_REPARSED, onReparsed);
         conflictsSocket.on("connect_error", onConnectError);
         conflictsSocket.io.on("reconnect", onReconnect);
         conflictsSocket.connect();

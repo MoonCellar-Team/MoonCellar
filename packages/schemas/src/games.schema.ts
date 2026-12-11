@@ -457,6 +457,14 @@ export const GetGamesRequestSchema = z.object({
       "How deep in a game's genre list a selected genre may sit: 1 matches only the first genre, 2 the first two, and so on. Without it a genre matches anywhere in the list"
     )
     .optional(),
+  themeDepth: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .describe(
+      "How deep in a game's theme list a selected theme may sit: 1 matches only the first theme, 2 the first two, and so on. Without it a theme matches anywhere in the list"
+    )
+    .optional(),
   rating: z
     .number()
     .min(0)
@@ -493,6 +501,12 @@ export const GetGamesRequestSchema = z.object({
     "Per-filter match mode: whether each selected filter should match any or all of its values"
   ).optional(),
   excludeGames: z.string().array().describe("Game ids to exclude").optional(),
+  similarTo: z
+    .string()
+    .describe(
+      "Game id to rank by similarity to; only read when sortBy is similarity"
+    )
+    .optional(),
   sortBy: z
     .enum([
       "total_rating",
@@ -502,6 +516,7 @@ export const GetGamesRequestSchema = z.object({
       "rating",
       "ratingsCount",
       "createdAt",
+      "similarity",
     ])
     .describe("Field to sort games by")
     .optional(),
@@ -735,6 +750,7 @@ export type IGetRandomGameSlugResponse = z.infer<
 >;
 
 export type IGenreResponse = { genre: string; count: number };
+export type IThemeResponse = { theme: string; count: number };
 export type IPlatformCountResponse = { platform: string; count: number };
 export type IGameImageKind = (typeof GAME_IMAGE_KINDS)[number];
 export type IFindGameImagesRequest = z.infer<

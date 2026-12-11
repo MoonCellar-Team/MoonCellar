@@ -3,7 +3,14 @@ import { FRONT_URL } from "@/src/lib/shared/constants";
 
 // Filter combinations on /games and request forms link to each other
 // endlessly and let crawlers reach the whole catalog.
-const disallow = ["/admin", "/stream", "/api", "/games?", "/requests"];
+const disallow = [
+  "/admin",
+  "/stream",
+  "/api",
+  "/metrics",
+  "/games?",
+  "/requests",
+];
 
 // Crawlers that hammered /games and /_next/image hard enough to fill the
 // server disk with ISR and image caches.

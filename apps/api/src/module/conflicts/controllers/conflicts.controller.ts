@@ -134,6 +134,18 @@ export class ConflictsController {
     );
   }
 
+  @Post(["reparse", ":source/reparse"])
+  @HttpCode(HttpStatus.ACCEPTED)
+  @ApiOperation({
+    summary:
+      "Match the catalogue again in the background against the waiting conflicts of a source, or of each source that can re-parse, without touching decisions",
+  })
+  reparse(@Param("source") source?: string) {
+    return this.conflictsService.startReparse(
+      source === undefined ? undefined : parseSource(source)
+    );
+  }
+
   @Post(["ai", ":source/ai"])
   @HttpCode(HttpStatus.OK)
   @ApiOperation({

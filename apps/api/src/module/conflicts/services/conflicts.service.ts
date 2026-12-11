@@ -42,6 +42,14 @@ const APPLY_BATCH_SIZE = 100;
 
 const UNDECIDED_FILTER = { status: "pending", decision: null } as const;
 
+const SOURCE_NAMES: Record<IConflictSource, string> = {
+  vndb: "VNDB",
+  igdb: "IGDB",
+  hltb: "HowLongToBeat",
+  ra: "RetroAchievements",
+  steam: "Steam",
+};
+
 const STATE_FILTERS: Record<IConflictState, object> = {
   waiting: UNDECIDED_FILTER,
   "queued-match": { status: "pending", decision: "match" },
@@ -186,6 +194,7 @@ export class ConflictsService {
     IConflictSourceHandler
   >();
   private readonly applying = new Set<IConflictSource>();
+  private readonly reparsing = new Set<IConflictSource>();
   private readonly hasNewDecisions = new Set<IConflictSource>();
   private deleteGame?: (gameId: Types.ObjectId) => Promise<unknown>;
 
@@ -293,6 +302,43 @@ export class ConflictsService {
     await this.record(source, records);
   }
 
+  startReparse(source?: IConflictSource) {
+    const supported = ConflictSourceSchema.options.filter(
+      (next) => !!this.handlers.get(next)?.reparse
+    );
+
+    if (source && !supported.includes(source)) {
+      throw new BadRequestException(
+        `${SOURCE_NAMES[source]} has no re-parse pass: its conflicts are rebuilt by the ${SOURCE_NAMES[source]} sync, and re-parsing them on demand is not supported. Sources that can be re-parsed: ${supported.map((next) => SOURCE_NAMES[next]).join(", ") || "none"}.`
+      );
+    }
+
+    const sources = source ? [source] : supported;
+
+    if (!sources.length) {
+      throw new BadRequestException(
+        "No source has a re-parse pass: none of the parsers can match its waiting conflicts against the catalogue again."
+      );
+    }
+
+    const running = sources.filter((next) => this.reparsing.has(next));
+
+    if (running.length) {
+      throw new ConflictException(
+        `${running.map((next) => SOURCE_NAMES[next]).join(", ")} conflicts are already being re-parsed; wait for that run to finish.`
+      );
+    }
+
+    sources.forEach((next) => this.startReparseOf(next));
+
+    return {
+      message:
+        sources.length === 1
+          ? `${SOURCE_NAMES[sources[0]]} conflicts are being re-parsed against the catalogue; the list refreshes when the run finishes`
+          : `The conflicts of ${sources.map((next) => SOURCE_NAMES[next]).join(", ")} are being re-parsed against the catalogue; the list refreshes as each run finishes`,
+    };
+  }
+
   async findUndecidedIds(source: IConflictSource): Promise<string[]> {
     return this.conflictsModel.distinct("externalId", {
       source,
@@ -380,7 +426,7 @@ export class ConflictsService {
         ],
       })
       .select(
-        "externalId externalData reason candidates.gameId candidates.isManual"
+        "externalId externalName externalData reason candidates.gameId candidates.isManual"
       )
       .sort({ _id: 1 })
       .limit(limit)
@@ -1131,6 +1177,36 @@ export class ConflictsService {
     return new BadRequestException(
       `The game is not a candidate for ${externalId}`
     );
+  }
+
+  private startReparseOf(source: IConflictSource) {
+    this.reparsing.add(source);
+
+    const handler = this.getHandler(source);
+    const run = handler.reparse;
+
+    if (!run) {
+      this.reparsing.delete(source);
+      return;
+    }
+
+    run
+      .call(handler)
+      .then(({ changed, checked, externalIds }) => {
+        this.logger.log(
+          `${source} conflict re-parse checked ${checked} waiting conflicts and rewrote ${changed}`
+        );
+        this.events.conflictsReparsed({ source, externalIds, error: null });
+      })
+      .catch((error) => {
+        this.logger.error(error, `${source} conflict re-parse failed`);
+        this.events.conflictsReparsed({
+          source,
+          externalIds: [],
+          error: (error as Error)?.message ?? String(error),
+        });
+      })
+      .finally(() => this.reparsing.delete(source));
   }
 
   private startApplying(source: IConflictSource) {

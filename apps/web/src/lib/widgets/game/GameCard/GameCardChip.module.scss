@@ -1,0 +1,69 @@
+.chip {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  padding: var(--padding-x1);
+  border: var(--padding-x05) solid var(--color-bg-secondary);
+  border-radius: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: 0.3s;
+
+  @include flexCenter;
+
+  &_tight {
+    padding: var(--padding-x05);
+  }
+
+  &_loose {
+    padding: var(--padding-x2);
+  }
+
+  &_wide {
+    width: auto;
+    min-width: 30px;
+    padding-inline: var(--padding-x2);
+    gap: var(--gap-x1);
+  }
+
+  &_clickable {
+    cursor: pointer;
+  }
+
+  &_neutral {
+    --chip-bg: var(--color-bg-primary-tint);
+    --chip-color: var(--color-text-secondary);
+    --chip-bg-hover: var(--color-bg-tertiary);
+  }
+
+  &_accent {
+    --chip-bg: var(--color-bg-accent-tint);
+    --chip-color: var(--color-text-primary);
+    --chip-bg-hover: var(--color-bg-accent);
+  }
+
+  &_positive {
+    --chip-bg: var(--color-bg-positive-tint);
+    --chip-bg-hover: var(--color-bg-positive);
+  }
+
+  &_favorite {
+    --chip-bg: var(--favorite-color-tint);
+    --chip-color: var(--favorite-color);
+    --chip-bg-hover: var(--favorite-color);
+    --chip-color-hover: var(--color-text-primary);
+  }
+}
+
+.chip {
+  color: var(--chip-color, inherit);
+  background-color: var(--chip-bg, var(--color-bg-primary-tint));
+}
+
+.chip_clickable:hover {
+  color: var(--chip-color-hover, var(--chip-color, inherit));
+  background-color: var(
+    --chip-bg-hover,
+    var(--chip-bg, var(--color-bg-primary-tint))
+  );
+}

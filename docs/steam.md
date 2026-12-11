@@ -31,6 +31,16 @@ sits only in `websites`; `steam` takes the app whose name equals the game's, or 
 first one still on Steam. Each run deletes the undecided conflicts of apps that turned out to be
 linked already.
 
+**Re-parsing the waiting conflicts.** `POST /conflicts/steam/reparse` (admin, or the Re-parse button
+on the Conflicts tab) matches the catalogue as it stands against the apps still waiting for a
+decision. The weekly run never does that — it skips every app that already has a conflict, whatever
+its status — so a game created from another source's Skip never becomes a candidate on its own. The
+pass runs under the sync's lock (`steam-games-sync`) and rewrites `candidates` and `reason` of the
+waiting conflicts, keeping candidates an admin added by hand; decisions, skipped and postponed
+conflicts are untouched. `POST /conflicts/reparse` does the same for every source that has such a
+pass (Steam today). Both answer `202`; the Conflicts tab refreshes when `conflicts:reparsed`
+arrives.
+
 **Store page check.** After the weekly run, `verifyConflicts` reads the store page (`appdetails`)
 of up to 1,000 undecided conflicts that were never checked, one every 1.6 seconds (the store API
 allows about 200 requests per 5 minutes), and scores the candidates with the shared matcher

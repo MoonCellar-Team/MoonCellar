@@ -5,6 +5,7 @@ export const LARGE_GENRE_SIZE = 5000;
 export const GENRE_TOP_COUNT = 5;
 export const GENRE_TOP_VOTES_LARGE = 100;
 export const GENRE_TOP_VOTES_SMALL = 20;
+export const THEME_TOP_COUNT = 5;
 
 export const getGenreTopRequest = (
   genre: string,
@@ -13,16 +14,29 @@ export const getGenreTopRequest = (
   selected: { genres: [genre], types: ["Main Game"] },
   sortBy: "rating",
   sortOrder: "desc",
-  votes: count >= LARGE_GENRE_SIZE ? GENRE_TOP_VOTES_LARGE : GENRE_TOP_VOTES_SMALL,
+  votes:
+    count >= LARGE_GENRE_SIZE ? GENRE_TOP_VOTES_LARGE : GENRE_TOP_VOTES_SMALL,
 });
 
-export const getGenreTopGames = async (
-  genre: string,
-  count: number,
+export const getThemeTopRequest = (
+  theme: string,
+  count: number
+): Omit<IGetGamesRequest, "take" | "page"> => ({
+  selected: { themes: [theme], types: ["Main Game"] },
+  themeDepth: 1,
+  sortBy: "rating",
+  sortOrder: "desc",
+  votes:
+    count >= LARGE_GENRE_SIZE ? GENRE_TOP_VOTES_LARGE : GENRE_TOP_VOTES_SMALL,
+});
+
+const getTopGames = async (
+  request: Omit<IGetGamesRequest, "take" | "page">,
   take: number
 ) => {
-  const request = getGenreTopRequest(genre, count);
-  const thresholds = [...new Set([request.votes ?? 0, GENRE_TOP_VOTES_SMALL, 0])];
+  const thresholds = [
+    ...new Set([request.votes ?? 0, GENRE_TOP_VOTES_SMALL, 0]),
+  ];
 
   let data = await gamesApi
     .getAll({ ...request, take, page: 1 })
@@ -40,3 +54,15 @@ export const getGenreTopGames = async (
 
   return data;
 };
+
+export const getGenreTopGames = async (
+  genre: string,
+  count: number,
+  take: number
+) => getTopGames(getGenreTopRequest(genre, count), take);
+
+export const getThemeTopGames = async (
+  theme: string,
+  count: number,
+  take: number
+) => getTopGames(getThemeTopRequest(theme, count), take);

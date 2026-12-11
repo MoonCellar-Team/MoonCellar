@@ -105,8 +105,8 @@ Rules that apply to the Next.js app. Repository-wide rules live in the root
   `icon`). A doubled selector such as `.x.x` or `& &__x` is the tell: it exists only to out-rank
   the component's own rule, so it breaks silently the next time that rule changes, and the same
   control ends up looking different on every screen. When a consumer-owned look is really the
-  consumer's own element (`GameCard`'s rail chips), render a native element from its module
-  instead of a restyled `Button`.
+  consumer's own element, give it its own component in that slice (`GameCard`'s rail chips are
+  one `GameCardChip`) instead of restyling a `Button`.
 - **A component's own default for anything a consumer may place — `width`, margins, flex or grid
   sizing — goes in `:where(.root)`, not in `.root`.** The consumer's `.parent__child` and the
   component's `.root` have the same specificity, so the stylesheet loaded last wins, and production
@@ -272,6 +272,19 @@ before:
   nothing on a dynamic segment without `generateStaticParams` — the hub and game routes export
   `generateStaticParams() { return []; }` so nothing is prerendered at build time (the build must
   not depend on the API) while the route still opts into caching.
+- **The on-demand ISR cache is memory-only and its budget is counted in bytes, not estimated.**
+  `cache-handler.cjs` replaces Next's LRU size function — which charged `html.length` as one byte
+  per character and ignored the rest of the entry — with a byte count over the whole value, and
+  `cacheMaxMemorySize` in `next.config.mjs` (64 MB) is that budget. The difference is not
+  academic: with the estimate at 256 MB the process held 1.2 GB RSS and the container peaked at
+  2.2 GB, because a JS string is two bytes per character and the estimate missed `rscData`,
+  segment buffers, keys and headers. Keep the budget in the tens of megabytes; the container runs
+  under `--memory 1g` (`run_app mooncellar-frontend 3111 1g` in `ci.yml`), so a regression that
+  grows past it is OOM-killed and restarted instead of taking the host's swap. `/metrics`
+  (Prometheus job `mooncellar-frontend`, Grafana "Frontend memory") reports the process RSS and
+  the cache size, so the plateau is measured, not guessed. The image proxy fetches
+  `cache: "no-store"` for the same reason: image bodies would evict rendered pages from the
+  shared budget, and the `next/image` optimizer already disk-caches them.
 - **`router.refresh()` does not clear the ISR cache.** Game pages are cached for an hour
   (`revalidate = 3600`), and a refresh only drops the client Router Cache — the server answers
   from the same cached entry, so a game edited from the browser keeps showing the old data until
@@ -777,6 +790,35 @@ d)`), never `new Date("2026-09-20")` — the latter is parsed as UTC midnight an
 - **The selection never reaches the URL.** The query string is what decides which games the page
   shows; a selection in it would turn a shared link into someone else's checkboxes. It lives in
   `games-selection.store`, which is deliberately not persisted, and turning the mode off clears it.
+
+## Game card rails
+
+- **Every rail chip is one `GameCardChip` (`GameCard/GameCardChip.tsx`), and the chip never
+  decides its own corner.** The component owns the 30 px cell, the 2 px border, the tone
+  (`neutral`, `accent`, `positive`, `favorite`, through `--chip-*` variables set per tone) and the
+  hover; the content stays with the card — the rank and the combined rating keep their own
+  font-size, the playthrough chip passes its status class for the icon colour, and the info chip
+  adds the glow. The corner is the rail's: a chip's radius depends on its position in the rail and
+  on which chips are rendered at all (a signed-out visitor has no heart, a card below 180 px has no
+  port chip), so a `corner` prop would re-derive the `:first-child`/`:last-child` cascade in JS and
+  break as soon as one chip disappears.
+- **The favourite heart is the third bottom-left chip of `GameCard`, after the rating and the
+  playthrough, and it is left out on a stacked card.** `isInfoDisabled` cards already show
+  `FavoriteButton` in the row under the card, so a rail chip there would be the same action twice.
+  A signed-out visitor gets no chip at all — the bottom-left rail only exists for a profile.
+- **The heart chip follows the rail's own states: `--color-bg-primary-tint` off, the favourite
+  tint on, `--color-bg-tertiary` on hover.** The off state is the same chip the rating, playthrough
+  and achievement chips show when they are empty — painting it with the favourite colour even when
+  the game is not a favourite gives a red chip next to neutral ones and reads as an error, not as
+  an inactive control. `--favorite-color-tint` is a `color-mix` over `--color-bg-primary`, not over
+  `transparent`, so the chip has the same body as its neighbours; mixed with transparent it washed
+  out over the cover.
+- **`.card` is the container the rails measure, and the port chip is hidden below 180 px because
+  the bottom rails are 90 px each.** Rating, playthrough and heart plus port, Steam and
+  RetroAchievements is 180 px of chips on a 160 px card; dropping the port chip is what keeps the
+  two rails from meeting at the smallest width. `container-type: inline-size` on `.card` is also
+  what `GameCardInfo`'s own `@container` rule reads now, so the info panel follows the card rather
+  than the grid around it.
 
 ## Reordering
 

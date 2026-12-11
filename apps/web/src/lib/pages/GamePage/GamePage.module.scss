@@ -28,6 +28,14 @@
     align-items: start;
     gap: var(--gap-x6);
 
+    &:not(:has(> .page__sidebar > *)) {
+      grid-template-columns: minmax(0, 1fr);
+
+      > .page__sidebar {
+        display: none;
+      }
+    }
+
     @include media960 {
       grid-template-columns: minmax(0, 1fr);
     }

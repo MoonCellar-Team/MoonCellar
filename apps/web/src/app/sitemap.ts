@@ -52,6 +52,16 @@ const getPlatformCounts = unstable_cache(
   { revalidate: 3600 }
 );
 
+const getThemeCounts = unstable_cache(
+  async () => {
+    const { data } = await gamesApi.getTotalGamesByThemeCount();
+
+    return data;
+  },
+  ["sitemap-theme-counts"],
+  { revalidate: 3600 }
+);
+
 const getCollections = unstable_cache(
   async () => {
     const { data } = await collectionsAPI.getAll();
@@ -66,6 +76,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const gameSlugs = await getAllGameSlugs().catch(() => []);
   const genres = await getGenreCounts().catch(() => []);
   const platformCounts = await getPlatformCounts().catch(() => []);
+  const themeCounts = await getThemeCounts().catch(() => []);
   const articleSlugs = await getArticleSlugs().catch(() => []);
   const collections = await getCollections().catch(() => []);
   const listedGames = new Set(gameSlugs.map(({ slug }) => slug));
@@ -101,6 +112,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter(({ count }) => count >= MIN_GAMES_FOR_INDEX)
       .map(({ platform }) => ({
         url: `${FRONT_URL}/games/platform/${platform}`,
+      })),
+    ...themeCounts
+      .filter(({ count }) => count >= MIN_GAMES_FOR_INDEX)
+      .map(({ theme }) => ({
+        url: `${FRONT_URL}/games/theme/${toSlug(theme)}`,
       })),
     ...articleSlugs.map(({ slug, updatedAt }) => ({
       url: `${FRONT_URL}/news/${slug}`,

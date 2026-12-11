@@ -35,6 +35,7 @@ export type StreamViewerSession = {
 };
 
 const REAUTHENTICATE = "Unauthorized";
+const STREAM_ACK_TIMEOUT_MS = 15_000;
 
 const closedMessage = (reason: IStreamClosedEvent["reason"]): string => {
   switch (reason) {
@@ -200,22 +201,32 @@ export const useStreamViewer = (): StreamViewerSession & {
       }
       if (!socket.connected) socket.connect();
 
-      socket.emit(
-        StreamSocketEvent.JOIN,
-        { code },
-        (response: IStreamJoinResponse) => {
-          if (!joiningRef.current || closedRef.current) return;
-          if (!response.ok) {
-            joiningRef.current = false;
-            setStatus("error");
-            setError(response.error);
-            return;
+      socket
+        .timeout(STREAM_ACK_TIMEOUT_MS)
+        .emit(
+          StreamSocketEvent.JOIN,
+          { code },
+          (timeoutError, response: IStreamJoinResponse) => {
+            if (!joiningRef.current || closedRef.current) return;
+            if (timeoutError || !response) {
+              joiningRef.current = false;
+              setStatus("error");
+              setError(
+                "The signalling server did not answer. Reload the page and try again."
+              );
+              return;
+            }
+            if (!response.ok) {
+              joiningRef.current = false;
+              setStatus("error");
+              setError(response.error);
+              return;
+            }
+            networkRef.current = response.network;
+            setStatus("waiting");
+            createPeer();
           }
-          networkRef.current = response.network;
-          setStatus("waiting");
-          createPeer();
-        }
-      );
+        );
     },
     [closePeer, createPeer]
   );
@@ -323,7 +334,13 @@ export const useStreamViewer = (): StreamViewerSession & {
       socket.connect();
     };
 
-    void connect();
+    void connect().catch(() => {
+      if (disposed) return;
+      setStatus("error");
+      setError(
+        "Could not reach the signalling server. Reload the page and try again."
+      );
+    });
 
     return () => {
       disposed = true;

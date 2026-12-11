@@ -85,6 +85,49 @@ export const GetCharactersRequestSchema = z.object({
 
 export const GetCharactersResponseSchema = CharacterSchema.array();
 
+export const CHARACTERS_PAGE_SIZE = 60;
+
+export const CharactersSortBySchema = z.enum(["name", "updatedAt"]);
+export const CharactersSortOrderSchema = z.enum(["asc", "desc"]);
+
+export const GetCharactersCatalogueRequestSchema = z.object({
+  search: z.string().describe("Search query for character name").optional(),
+  gender: z.string().describe("Exact gender").optional(),
+  species: z.string().describe("Exact species").optional(),
+  country: z.string().describe("Exact country name").optional(),
+  sortBy: CharactersSortBySchema.default("name").optional(),
+  sortOrder: CharactersSortOrderSchema.default("asc").optional(),
+  take: z.coerce
+    .number()
+    .min(1)
+    .max(100)
+    .describe("Amount of characters to return")
+    .default(CHARACTERS_PAGE_SIZE)
+    .optional(),
+  page: z.coerce.number().min(1).describe("Page number").default(1).optional(),
+});
+
+export const GetCharactersCatalogueResponseSchema = z.object({
+  results: CharacterSchema.array(),
+  total: z.number(),
+});
+
+export const GetCharacterFilterOptionsResponseSchema = z.object({
+  genders: z.string().array(),
+  species: z.string().array(),
+  countries: z.string().array(),
+});
+
+export type IGetCharactersCatalogueRequest = z.infer<
+  typeof GetCharactersCatalogueRequestSchema
+>;
+export type IGetCharactersCatalogueResponse = z.infer<
+  typeof GetCharactersCatalogueResponseSchema
+>;
+export type IGetCharacterFilterOptionsResponse = z.infer<
+  typeof GetCharacterFilterOptionsResponseSchema
+>;
+
 export type ICharacterIGDBField = z.infer<typeof CharacterIGDBSchema>;
 export type ICharacterVndbField = z.infer<typeof CharacterVndbSchema>;
 export type ICharacterTrait = z.infer<typeof CharacterTraitSchema>;

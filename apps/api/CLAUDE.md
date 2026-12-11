@@ -128,10 +128,20 @@ an instance of Module)`. Use a default import; tsc reports the call as `TS2349`.
 - **Keep the direct `socket.io` dependency on the version `@nestjs/platform-socket.io` resolves.**
   When the two differ, `socket-io.adapter.ts` fails typecheck with two unrelated `AdapterConstructor`
   types and every socket type has a second declaration from the nested copy.
-- **Global `APP_PIPE`/`APP_INTERCEPTOR` providers never reach a gateway handler.** Nest builds the
-  WebSocket context creators without the application config, so `ZodValidationPipe` does not
-  validate a `@MessageBody()` DTO and `HttpMetricsInterceptor` does not run. Validate a socket
-  payload inside the handler (`DiscussionRoomRequestSchema.safeParse`) and answer through the ack.
+- **A global `APP_PIPE`, `APP_GUARD` or `APP_INTERCEPTOR` runs for a gateway handler; an
+  `APP_FILTER` does not.** `WsContextCreator` builds its exception handler from
+  `ExceptionFiltersContext`, whose `getGlobalMetadata()` returns `[]`, while guards, pipes and
+  interceptors come from the application config like HTTP's. So `HttpMetricsInterceptor` used to
+  call `context.switchToHttp().getRequest()` on every socket message: `stream:host`,
+  `discussion:join` and `royal:sync` threw before their handler ran, the client received an
+  `exception` event it does not listen to and **no ack at all**, and the MoonStream host page sat
+  on "Creating…" for as long as the user was willing to wait. Any global provider that assumes a
+  request/response pair must start with `if (context.getType() !== "http") return next.handle();`
+  (interceptor) or `if (context.getType() !== "http") return;` (guard), and a socket call that
+  waits for an ack needs its own deadline on the client — see the `stream` rule in
+  [`StreamPage`](../../apps/web/src/lib/pages/StreamPage/CLAUDE.md). Validate a socket payload
+  inside the handler (`DiscussionRoomRequestSchema.safeParse`), never through the global pipe, and
+  answer through the ack.
 - **Never broadcast a decorated `IComment`.** `decorate()` fills `isLiked`, `isReported` and the
   admin-only `reportsCount` for one viewer and keeps hidden bodies for admins, while a discussion
   room is anonymous — every subscriber would receive that one viewer's flags and the moderators'
@@ -399,6 +409,12 @@ directory` while the file is sitting on the host.
   wants only leading genres, and turns the ranking off; a `first_release` sort also skips the
   ranking, because a chronological list must stay chronological. `GET /games/count-by-genre`
   counts every game per genre it carries, so a hub's number matches the search page's.
+- **A theme hub narrows to the leading theme with `themeDepth`, and `GET /games/count-by-theme`
+  counts the same way.** Unlike a genre, a theme is not an editorial order but a tag IGDB attaches
+  to dozens of games at once, so a theme hub lists the games whose first theme it is; the request
+  carries `themeDepth: 1` (the same shape `genreDepth` has, matching `themes.0`) and the count
+  aggregation groups on `$arrayElemAt: ["$themes", 0]`. The catalogue's "Show all" link keeps
+  `themeDepth=1`, so the hub's number and the filtered page agree.
 - **A platform filter puts games made for that platform family ahead of ports.** IGDB gives one
   release list for every platform a game shipped on, so a PlayStation filter used to open with
   titles that merely had a port — Euro Truck Simulator 2 sat at sixth place on the PS5, and the
@@ -725,6 +741,30 @@ Module` before a single test runs. `comments.controller.spec.ts` mocks it with `
   no related games at all. `buildEditionLinks` sets `relatedGames.version_parent` (the original)
   and `relatedGames.editions` (the original's other editions, or on the original every edition);
   the web shows both in the Versions tab. Requests cannot set either: the nightly run recomputes them.
+- **The Similar tab is computed per game and cached, not read from `relatedGames.similar_games`.**
+  IGDB's stored similar ids are ignored by `GamesService.getRelatedGames`; it runs
+  `buildSimilarGamesPipeline` (`utils/similar-games.utils.ts`) over the game's own keywords, genres,
+  themes and platform ids and returns the twelve games with the highest weighted count of shared
+  values — keywords 6, genres 4, themes 2, platforms 1, then IGDB vote count. The `$match` is an
+  `$or` over keywords, genres and themes only: a platform is on most of the catalogue, so matching
+  on it would rank the whole catalogue, and it contributes to the score instead; a game with no
+  keywords, genres or themes falls back to a platforms match. The pipeline projects the scoring
+  fields before the `$sort`/`$limit` and fetches the full twelve documents afterwards, and the four
+  multikey indexes in `game.schema.ts` keep it off a collection scan; a new scored dimension needs
+  its index in the same change.
+- **The Similar query runs with `maxTimeMS` 3.5 s, two in flight at a time and a ten-minute cache
+  per game (`SIMILAR_GAMES_*` in `similar-games.utils.ts`).** A common tag matches a huge slice of
+  the catalogue, so the sort is the expensive part; without a time budget a crawler hitting game
+  pages left dozens of multi-minute aggregations running until the database saturated. A query
+  that times out, or arrives while both slots are busy, answers without `similar_games` rather
+  than queueing behind other requests; the timeout is logged once a minute.
+- **`POST /games` with `sortBy: "similarity"` ranks the filtered catalogue by the same weights,
+  and `similarTo` names the game to compare against.** The query is narrowed to games sharing at
+  least one tag with `similarTo` (the same `$or` and self-exclusion as the Similar tab), so an
+  unfiltered similarity request cannot scan the whole catalogue with a sort on a computed field.
+  Without `similarTo` the selected genres, themes and keywords are the source instead, so the
+  catalogue's own Filters drawer can rank a filtered list by how much of each tag it carries; a
+  request with neither `similarTo` nor any selected tag falls back to the vote-count sort.
 - `linkGameCharacters()` loads every game to reconcile both sides, so it must only write rows
   that actually changed — `isSameObjectIdList` guards each `bulkWrite` op. Without that guard a
   nightly re-run rewrites all ~376k game documents and bumps their `updatedAt`, which
@@ -809,6 +849,20 @@ Module` before a single test runs. `comments.controller.spec.ts` mocks it with `
   review screen) and `apply` (writes the decided batch, returns the game id per entry).
   `ConflictsService` owns statuses, the socket and the queue, so it never imports a parser, and
   a parser can write conflicts without a cycle. A source with no registered handler answers 400.
+- **A re-parse re-matches a source's waiting conflicts against the catalogue and never touches a
+  decision; it is the handler's `reparse` pass, not a rebuild of the queue.** `POST
+  /conflicts/reparse` and `/conflicts/:source/reparse` answer `202` and run in the background,
+  reporting through `conflicts:reparsed`. A source without the pass answers `400` naming the ones
+  that have it, and a pass already running answers `409` — the guard is an in-process `Set`,
+  because the route must refuse before it touches the database.
+  `ConflictsService.refresh` writes the result: only `status: "pending"` with no decision is
+  refreshed, `isManual` candidates are kept, and `candidates`, `reason` and `externalName` are what
+  change.
+- **Steam is the source that has a re-match pass, and `run()` is why it needs one.** A run skips
+  every app that already has a conflict, whatever its status, so a game created from another
+  source's Skip never reaches that app's candidates on its own; the pass runs under
+  `steam-games-sync`, so it cannot race the weekly sync and refuses with the lock holder's host and
+  pid while one holds it.
 - **`scripts/migrate-vndb-candidates-to-conflicts.ts --apply` runs once, right after the API
   that reads `conflicts` is deployed.** Until then the running API still reads
   `vndbcandidates`, and the migration only inserts records that are missing, so a decision

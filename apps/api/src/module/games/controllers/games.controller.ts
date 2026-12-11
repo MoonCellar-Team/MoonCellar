@@ -4,6 +4,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Param,
@@ -150,6 +151,10 @@ export class GamesController {
   }
 
   @Get("/:gameId/related")
+  @Header(
+    "Cache-Control",
+    "public, max-age=60, s-maxage=600, stale-while-revalidate=600"
+  )
   @ApiOperation({ summary: "Get related games grouped by relation" })
   @ApiCreatedResponse({ type: GetRelatedGamesResponseDto })
   async getRelatedGames(@Param("gameId") gameId: string) {
@@ -205,6 +210,30 @@ export class GamesController {
   })
   async getTotalGamesCountByPlatform() {
     return this.games.getTotalGamesCountByPlatform();
+  }
+
+  @Get("/count-by-theme")
+  @UseInterceptors(CacheInterceptor)
+  @CacheTTL(WEEK)
+  @ApiOperation({
+    summary: "Get total games count grouped by leading theme",
+  })
+  @ApiCreatedResponse({
+    description:
+      "Array of objects with theme and count, counting each game under its first theme only",
+    schema: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          theme: { type: "string" },
+          count: { type: "number" },
+        },
+      },
+    },
+  })
+  async getTotalGamesCountByTheme() {
+    return this.games.getTotalGamesCountByTheme();
   }
 
   @Get("/upcoming")

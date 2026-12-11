@@ -8,7 +8,7 @@ MoonCellar keeps six real-time channels open over Socket.IO, all served by the A
 | `/royal` | Every signed-in user, on every page | **State.** Royal games — the user's list of games for the royal wheel — are read and changed over this socket and pushed to the user's other tabs and devices. |
 | `/notifications` | Every signed-in user, on every page | **Notifications only.** Pushes a new or regrouped notification and the unread count to the user's tabs. The list and every change go through REST. |
 | `/activity` | Anyone with a profile's activity feed open | **Notifications only.** Tells open feeds that the user's activity log changed, so they refetch it. |
-| `/conflicts` | Admins with the Conflicts tab open | **Notifications only.** Tells other admins that a conflict was matched, skipped or undone, and when queued decisions were written to games. |
+| `/conflicts` | Admins with the Conflicts tab open | **Notifications only.** Tells other admins that a conflict was matched, skipped or undone, when queued decisions were written to games, and when a re-parse of a source's waiting conflicts finished. |
 | `/stream` | Admins on `/stream` | **Signalling.** Carries the room code, SDP offers/answers and ICE candidates of MoonStream screen sharing. Media never reaches the server; see [stream.md](stream.md). |
 
 This document describes how they work, every event on the wire, what depends on the sockets and
@@ -36,11 +36,16 @@ Verified on 2026-09-15 with Bun 1.4.2, NestJS 11.2, Socket.IO 4.8.3, MongoDB 8.2
   `https://mooncellar.space`) and `credentials: true`, which `/royal` needs to receive the session
   cookie over polling. Only polling requests are subject to CORS; a foreign origin gets no
   `Access-Control-Allow-Origin` header.
-- **Global enhancers do not apply to gateway handlers.** Nest creates the WebSocket context
-  creators without the application config, so neither `ZodValidationPipe` (`APP_PIPE`) nor
-  `HttpMetricsInterceptor` (`APP_INTERCEPTOR`) runs for socket messages. Every handler validates
-  its payload with the zod schema from the contract and reports problems through the ack instead
-  of throwing.
+- **A global `APP_FILTER` does not apply to gateway handlers; a global `APP_PIPE`, `APP_GUARD`
+  and `APP_INTERCEPTOR` do.** `WsContextCreator` takes its exception handler from
+  `ExceptionFiltersContext`, whose `getGlobalMetadata()` is empty, while the other three come from
+  the application config exactly as for HTTP. `HttpMetricsInterceptor` therefore ran on every
+  socket message, called `switchToHttp().getRequest()` on a socket context, threw before the
+  handler, and Socket.IO emitted `exception` to a client that does not listen for it — with no
+  ack, so every gateway in the app answered nothing and `/stream` sat on "Creating…" forever. A
+  global provider that assumes a request/response pair returns early on
+  `context.getType() !== "http"`, and every handler validates its payload with the zod schema from
+  the contract instead of relying on the pipe, reporting problems through the ack.
 - **Pinned to Nest 12.** `@nestjs/websockets` and `@nestjs/platform-socket.io` follow the major of
   `@nestjs/core`; their npm `latest` is already 12.x.
 - **Acknowledgements.** A handler's return value is sent back as the Socket.IO ack when the client
@@ -550,6 +555,9 @@ open gets a toast and loses the Skip and Match buttons. A conflict is identified
 - **Decisions still go through REST** (`POST /conflicts/:source/:externalId/decision`). The
   decider's own tab receives its event too, which keeps its cached item correct if the admin goes
   back to it.
+- **A re-parse answers `202` and is announced, never polled.** `POST /conflicts/reparse` (or
+  `/conflicts/:source/reparse`) starts the pass and returns at once, so the tab learns that it
+  finished — and what it rewrote — only from `conflicts:reparsed`.
 - **Lifecycle.** The socket opens when the Conflicts tab mounts and closes when it unmounts. It
   runs on its own `Manager` with credentials and loads `socket.io-client` with a dynamic import, for
   the same reasons as `/royal`. On `Unauthorized` the client refreshes the session once and
@@ -587,6 +595,21 @@ Emitted by `ConflictsService.applyBatch` after a batch is written.
 | `externalIds` | string[] | Entries of the batch — written to games, or returned to review because nothing could be written |
 
 Client: invalidates those conflict items, the summaries and the list.
+
+#### `conflicts:reparsed`
+
+Emitted by `ConflictsService.startReparse` when the background re-parse of one source finishes or
+stops. Only the request that started it carries the answer; this event is how every open Conflicts
+tab hears about it.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `source` | `"vndb"` \| `"igdb"` \| `"hltb"` \| `"ra"` \| `"steam"` | Parser whose waiting conflicts were re-matched |
+| `externalIds` | string[] | Conflicts whose candidates the pass rewrote; empty when it failed |
+| `error` | string \| null | Why the pass stopped; `null` when it finished |
+
+Client: invalidates those conflict items, the summaries and the list. On `error` it shows a toast
+instead of refetching, because the `202` that started the pass is long gone by then.
 
 ---
 
@@ -663,7 +686,7 @@ alphabet and the TURN credentials are in `apps/api/src/module/stream/`; the cont
 | `stream:leave` | `{ ok: true }` | A viewer leaves; a host leaving closes the room for the viewer. |
 
 `stream:closed` carries `host-left`, `host-stopped`, `removed` or `idle`. The gateway validates each
-payload with the schema because the global pipe does not run for gateways, and rooms expire after
+payload with the schema rather than trusting the global pipe, and rooms expire after
 two hours without activity. Full flow and the TURN details are in [stream.md](stream.md).
 
 ## Testing and debugging

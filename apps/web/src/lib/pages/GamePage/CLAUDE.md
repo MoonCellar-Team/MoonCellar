@@ -77,7 +77,16 @@ landing page — the catalogue holds 439 455 of them and 31 are indexable.
 4. `entities/game/ui/GameMedia` and `widgets/game/GameCharacters` (`game.characters`, ordered by role in `getGameBySlug` / `getGameById` with `sortCharactersByRole`: an admin's role, else VNDB's, else Protagonist from the description; `GET /characters?gameId=` uses the same order) — hidden for adult games
    when `useHideAdult()` is true.
 5. `entities/game/ui/GameDetails` — the remaining catalogue facts.
-6. `widgets/game/GameRelated`.
+6. `widgets/game/GameRelated` — five groups of related games from `GET /games/:gameId/related`
+   (Story, Add-ons, Versions, Universe, Similar); the API fills the first four from the game's
+   stored IGDB relations and computes Similar per request from shared keywords, genres, themes and
+   platforms, so the tab always ranks by what the two games have in common rather than by IGDB's
+   stored similar ids. In the "Related games" header, right after the heading and before the
+   group tabs, and only while Similar is open, "More games" opens `/games` with the game's
+   genres, themes and first twenty keywords selected (`mode: any`) and
+   `sortBy=similarity&similarTo=<game id>`, so the catalogue orders by the same weights as the
+   tab; platforms are left out because a filter on them would return most of the catalogue, and
+   the keyword cap keeps the URL and the applied-filter row readable.
 7. `widgets/game/GameLists` — "Lists that include it": the public lists and generated collections
    that hold the game, one `ListCard` tile each inside `ListCardsGrid isDense` (proposal:
    `docs/mockups/game-page-own-text.html`). It sits after the related games, so it closes the
@@ -101,6 +110,13 @@ landing page — the catalogue holds 439 455 of them and 31 are indexable.
   the shorter panels whenever one block was long. Each column is a stack aligned to the top. At
   `media960` and below the stacks become `display: contents` so the panels flow as one column,
   and `GameLinksPanel` takes `order: 1` to stay after the scores.
+
+- **An empty sidebar gives its width back to the text column.** `GameScoreColumn` renders nothing for a
+  game with no ratings, HowLongToBeat entry or achievements, and `GameFriendsStatus` for a viewer with
+  no followings — the fixed column then left a dead strip the width of the hero's counters beside the
+  overview. `.page__overview:not(:has(> .page__sidebar > *))` collapses the grid to one column and
+  hides `page__sidebar`, so the fold follows the server render and the followings panel arriving in
+  the browser alike; do not decide it in JS, where the followings are still unknown on the server.
 
 - **Do not read `searchParams` in the route.** It turns the page dynamic and drops ISR for all
   game pages.
