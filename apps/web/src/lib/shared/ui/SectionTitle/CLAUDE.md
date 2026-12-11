@@ -20,7 +20,7 @@ does not dictate the document outline.
 | `children`           | `ReactNode`                    | —       | Heading content                                                |
 | `as`                 | `"h1" \| "h2" \| "h3" \| "h4"` | `"h2"`  | Rendered tag                                                   |
 | `variant`            | `"bar" \| "pill" \| "display"` | `"bar"` | Accent bar, pill strip or Pentagra headline                    |
-| `count`              | `number`                       | —       | Muted `(n)` after the text; shown for any number, `0` included |
+| `count`              | `number`                       | —       | Muted `(n)` after the text, grouped as `1,234`; shown for any number, `0` included |
 | `action`             | `ReactNode`                    | —       | Right-aligned slot next to the heading                         |
 | `isWithMarginBottom` | `boolean`                      | `false` | Adds `--padding-x5` below                                      |
 | `className`          | `string`                       | —       | Extra class on the outermost element                           |

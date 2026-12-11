@@ -176,7 +176,7 @@ with its "Collections" button, and the hub links back to every ranking.
 | `/user/[name]/lists/[slug]`          | dynamic: it reads `cookies()` (forwarded to `by-slug` for private lists) and `searchParams` (`page`, sort)                                                            |
 | `/requests`, `/gauntlet`             | static: no server fetch, no `revalidate`; the client page reads the query string inside its `Suspense`                                                                |
 | `sitemap.xml`                        | `force-dynamic`, with each upstream call wrapped in `unstable_cache` at 3600 s                                                                                        |
-| `/img/image-proxy`                   | `force-dynamic`; the upstream fetch revalidates hourly and the response carries `public, max-age=3600, s-maxage=86400`                                                |
+| `/img/image-proxy`                   | `force-dynamic`; the upstream fetch is not kept in the data cache and the response carries `public, max-age=3600, s-maxage=86400`                                     |
 
 A route that reads `searchParams` cannot be statically cached, which is why the two hubs take no
 query parameters.
@@ -315,7 +315,9 @@ counted towards it; raising it back means writing longer notes, not restoring th
   `https`, matches the hostname against an allowlist (IGDB, the S3 and DigitalOcean Spaces
   buckets), verifies that the upstream content type starts with `image/`, and answers 400, 403
   or 502 otherwise. It sits outside `/api` so that `robots.txt` does not block the images the
-  sitemap and Open Graph tags reference.
+  sitemap and Open Graph tags reference. The upstream `fetch` is `cache: "no-store"`: image
+  bodies in the shared ISR data cache evict rendered pages, while repeat views of in-page covers
+  go through the `next/image` optimizer and its 2 GB disk cache anyway.
 - `next.config.mjs` lists the same hosts in `images.remotePatterns` for `next/image`, plus
   RetroAchievements, YouTube thumbnails, VNDB, Alphacoders, the API host and `localhost`.
 - `/_next/static/media/*` is served with `X-Robots-Tag: noindex`.

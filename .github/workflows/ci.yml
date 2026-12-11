@@ -276,6 +276,10 @@ jobs:
 
             run_app() {
               docker rm -f "$1" 2>/dev/null || true
+              memory_args=""
+              if [ -n "${3:-}" ]; then
+                memory_args="--memory $3 --memory-swap $3"
+              fi
               docker run -d \
                 --name "$1" \
                 --restart always \
@@ -283,6 +287,7 @@ jobs:
                 -p "127.0.0.1:$2:$2" \
                 --add-host host.docker.internal:host-gateway \
                 --add-host host.containers.internal:host-gateway \
+                $memory_args \
                 "$1:latest"
             }
 
@@ -292,7 +297,7 @@ jobs:
             fi
 
             if [ "$DEPLOY_WEB" = "true" ]; then
-              run_app mooncellar-frontend 3111
+              run_app mooncellar-frontend 3111 1g
             fi
 
             if [ "$DEPLOY_API" = "true" ]; then

@@ -225,6 +225,11 @@ This project uses **bun** exclusively. Using `npm` is forbidden.
   `Connection` and reads for 15 s, so WebSockets never connect and every long-polling GET ends as a
   504 that the browser shows as a CORS error on `socket.io/?EIO=4&transport=polling`, followed by
   `400` on the next POST. Details in `docs/sockets.md`.
+- **The `mooncellar.space` `location /` reads for 30 s, not 15 s, because a cold home page render
+  takes about twelve seconds.** `getCatalogue` makes a dozen rating-sorted API calls on an empty
+  cache; at a 15 s timeout every such request was cut off before it could finish, so the cache
+  never filled and the front page answered 504 to everyone until the API got faster. Raising it is
+  a shelter, not the cure — the rating-sorted query in `apps/api` is still the slow part.
 - **Every `location` in that file that proxies to the API or the game service keeps
   `include proxy_params`.** It sets `X-Forwarded-For`, and both apps treat a request without it as
   a call from inside the stack that is never rate-limited (`docs/rate-limits.md`), so a location

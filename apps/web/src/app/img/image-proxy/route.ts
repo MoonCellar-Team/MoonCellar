@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
   }
 
   const upstreamResponse = await fetch(parsedUrl, {
-    next: { revalidate: 3600 },
+    cache: "no-store",
   });
 
   if (!upstreamResponse.ok || !upstreamResponse.body) {

@@ -104,7 +104,7 @@ refuses to start rather than fall back to `admin`.
 | `GRAFANA_ADMIN_USER` | **yes** | Grafana admin login |
 | `GRAFANA_ADMIN_PASSWORD` | **yes** | Grafana admin password |
 | `PROMETHEUS_DATA_DIR` | no | Host directory bind-mounted as `/prometheus` — `/home/admin/prometheus` on the old host. Seven days of metrics history; losing it is survivable, keeping it is one line |
-| `METRICS_TOKEN` | **yes** | Bearer token Prometheus sends when scraping the API's `/metrics`. Must be byte-identical to the API's own `METRICS_TOKEN`, or every scrape is a 401 |
+| `METRICS_TOKEN` | **yes** | Bearer token Prometheus sends when scraping a `/metrics` route. The API, the game and the frontend each check it, so it must be byte-identical to every one of their own `METRICS_TOKEN` values, or that scrape is a 401 |
 | `SEARXNG_SECRET` | **yes** | SearXNG's `server.secret_key` (`openssl rand -hex 32`). `infra/searxng/settings.yml` is committed without it, so the key never lands in git |
 | `MAIL_DKIM_DIR` | no | Host directory bind-mounted as the mail container's `/etc/opendkim/keys` — `/opt/mooncellar/mail-dkim`, which is also the default, so an infra deploy whose `HOST_ENV_INFRA` has not been updated yet still starts. The DKIM private key lives there and never enters the repository; the directory must exist **before the first infra deploy**, because the mount sets `create_host_path: false` and compose refuses to start on a missing path. Generate the key with `infra/mail/generate-dkim.sh`, see [Mail](mail.md) |
 | `MAIL_RELAY_DIR` | no | Host directory bind-mounted as the mail container's `/secrets`, holding Resend's API key in a file named `password` — `/opt/mooncellar/mail-relay`, which is also the default. `create_host_path: false`, so the container refuses to start until the key exists; that is deliberate, because starting without it silently reverts to direct delivery from an address with no PTR. See [Mail](mail.md) |
@@ -271,9 +271,10 @@ Two keys were set in production but referenced nowhere in the code — `NEXT_PUB
 | `LOKI_HOST` | no | Loki push endpoint for the `/api/logs` route handler — `http://loki:3100`. Server-side only — it must not become `NEXT_PUBLIC_*`, or the endpoint ends up in the browser bundle. Must be set: in a production build the fallback is `http://host.containers.internal:3100` (`LOKI_HOST` in `apps/web/src/lib/shared/utils/logger.utils.ts`), and Loki no longer publishes a port on the host. In development there is no fallback: unset, the server logger and `/api/logs` ship nothing and the logs stay in the console |
 | `GEO_BLOCK_COUNTRIES` | no | Comma-separated ISO country codes for which adult content is hidden, e.g. `RU,BY`. Unset or empty falls back to `RU`; it cannot be switched off this way. The country comes from `/app/geo/GeoLite2-Country.mmdb`, downloaded by the web `Dockerfile`, and the client IP from `X-Real-IP` / `X-Forwarded-For`. Outside `next dev` an unknown country — no IP header, no match, or a missing database — counts as blocked, so a proxy that does not forward the client IP blocks every visitor |
 | `REVALIDATE_SECRET` | **yes** | Shared secret for `POST /api/revalidate`, compared against the `x-revalidate-secret` header. Server-side only — never `NEXT_PUBLIC_*`, or the secret ships in the browser bundle. Unset disables the endpoint: it answers 503 instead of falling back to an unguarded default |
+| `METRICS_TOKEN` | **yes** | Bearer token guarding `GET /metrics`, which Prometheus scrapes as the job `mooncellar-frontend`. Must equal `METRICS_TOKEN` of `HOST_ENV_INFRA`, because Prometheus sends the same credentials file to every job. Unset disables the endpoint: it answers 401 |
 
-Everything the frontend needs is public by design except `REVALIDATE_SECRET`; the file also
-pins the internal API address, so it stays a secret on both counts.
+Everything the frontend needs is public by design except `REVALIDATE_SECRET` and
+`METRICS_TOKEN`; the file also pins the internal API address, so it stays a secret on both counts.
 
 ---
 
@@ -479,7 +480,7 @@ GRAFANA_ADMIN_USER=
 GRAFANA_ADMIN_PASSWORD=
 # Host directory bind-mounted as /prometheus
 PROMETHEUS_DATA_DIR=
-# Bearer token Prometheus sends to the API's /metrics — identical to the API's METRICS_TOKEN
+# Bearer token Prometheus sends to the API's, game's and frontend's /metrics — identical to theirs
 METRICS_TOKEN=
 # SearXNG server.secret_key
 SEARXNG_SECRET=
