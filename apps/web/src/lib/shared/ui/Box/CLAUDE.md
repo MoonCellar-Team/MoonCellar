@@ -18,7 +18,8 @@ close button, custom scroll area, blur and resize handle. Every content block on
 | `children`              | `ReactNode`                   | required | Panel content                                                                 |
 | `title`                 | `ReactNode`                   | –        | Heading (`h2`); no title means no header at all                               |
 | `titleCount`            | `number`                      | –        | Muted `(n)` after the title, like `SectionTitle`'s `count` (`0` is shown)     |
-| `titleAction`           | `ReactNode`                   | –        | Element rendered next to the title                                            |
+| `titleAction`           | `ReactNode`                   | –        | Element at the far end of the header, opposite the title                      |
+| `titleActionStart`      | `ReactNode`                   | –        | Element immediately after the title, before `titleAction`                     |
 | `onClose`               | `() => void`                  | –        | Adds a transparent close button with a "Close" tooltip to the header          |
 | `closeButtonRef`        | `Ref<HTMLButtonElement>`      | –        | Ref to that close button (focus management in modals)                         |
 | `headStyle`             | `CSSProperties`               | –        | Inline style on the padded header row; match a custom `contentStyle` padding  |
@@ -96,4 +97,5 @@ import { Box } from "@/src/lib/shared/ui/Box";
 ## Storybook
 
 `Shared/Box`: Default, WithTitle, WithTitleCount, WithNodeTitle, WithClose, WithHeadStyle, WithTitleAction,
+WithTitleActionStart,
 HeaderOutside, Scrollable, FillsContainer, Borderless.

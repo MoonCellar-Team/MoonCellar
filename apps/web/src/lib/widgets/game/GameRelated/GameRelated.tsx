@@ -145,13 +145,9 @@ export const GameRelated: FC<IGameRelatedProps> = ({ game, related }) => {
     <Box
       title={panels.length > 1 ? "Related games" : panels[0].label}
       isTitleStart
+      titleActionStart={similarButton}
       titleAction={
-        similarButton || tabs ? (
-          <div className={styles.related__actions}>
-            {similarButton}
-            {tabs}
-          </div>
-        ) : undefined
+        tabs ? <div className={styles.related__actions}>{tabs}</div> : undefined
       }
       contentStyle={{ padding: "var(--padding-x4)" }}
     >
