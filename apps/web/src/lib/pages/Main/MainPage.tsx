@@ -270,7 +270,7 @@ export const MainPage: FC<MainPageProps> = ({ games, catalogue, now }) => {
                           alt=""
                           width={320}
                           height={160}
-                          sizes="(max-width: 900px) 50vw, 33vw"
+                          sizes="(max-width: 900px) 50vw, (max-width: 1100px) 33vw, 16vw"
                         />
                       ) : null}
                       <span className={styles.tile__text}>

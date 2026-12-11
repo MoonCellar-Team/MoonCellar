@@ -56,10 +56,10 @@ All fetched in the route and passed as props; nothing is fetched on the client.
   pictures (an artwork, a cover) and comparing URLs let the same game in twice. Same reason the
   platform cards use the cover — artworks include letterboxes, and Elden Ring's 1920×295 one was
   cropped to a black band in a 1.6:1 card.
-- **The cellar shows six theme tiles under the genres and above the platforms**
-  (`THEME_TILE_COUNT`, `themes.slice(0, THEME_TILE_COUNT)` of the leading-theme counts), because
-  a theme has far fewer games than a genre and the six most popular ones are the only themes a
-  visitor recognises.
+- **The cellar shows twelve theme tiles under the genres and above the platforms**
+  (`THEME_TILE_COUNT`, `themes.slice(0, THEME_TILE_COUNT)` of the leading-theme counts), two rows
+  of six: a theme has far fewer games than a genre, so one row was too few to show what the
+  category holds, and twelve fits two even rows with the six most played themes on the first.
 - `now` — the request time in ms, passed to `ReleaseCalendar`.
 - No URL state.
 
@@ -88,13 +88,13 @@ All fetched in the route and passed as props; nothing is fetched on the client.
    background and font so the four links line up on one baseline. A title-less `Box` renders
    without a head, which is why the four can be panels of their own.
 6. `Box` "Explore the cellar" — the genre tiles (a 3-column grid, each a link
-   to `/games/genre/<toSlug>` with its count), six theme tiles (the genre grid's 3 columns and
-   2.1:1 shape, `/games/theme/<toSlug>`) and the featured platforms as cards under them (a
-   5-column grid of the same tiles at 1.6:1, `/games/platform/<slug>`), all from `getCatalogue`.
-   They share the `.genre`/`.platform` block and the `.tile__*` parts; a platform name is long, so
-   `.platform__name` clamps to three lines and the platform scrim is stronger than the genre one,
-   or white text on a bright cover (Super Mario Bros. 3) is unreadable. `.genres` and `.themes`
-   drop to two columns below `mediaMd`.
+   to `/games/genre/<toSlug>` with its count), twelve theme tiles (a 6-column grid of the same
+   tile at 1.5:1, two rows of six, `/games/theme/<toSlug>`) and the featured platforms as cards
+   under them (a 5-column grid of the same tiles at 1.6:1, `/games/platform/<slug>`), all from
+   `getCatalogue`. They share the `.genre`/`.platform` block and the `.tile__*` parts; a platform
+   name is long, so `.platform__name` clamps to three lines and the platform scrim is stronger
+   than the genre one, or white text on a bright cover (Super Mario Bros. 3) is unreadable.
+   `.themes` drops to three columns under 1100px and two below `mediaMd`.
 
 ## ReleaseCalendar
 

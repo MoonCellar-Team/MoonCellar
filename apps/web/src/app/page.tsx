@@ -41,7 +41,7 @@ export const metadata: Metadata = {
 
 const GENRE_TILE_COUNT = 9;
 const GENRE_TILE_CANDIDATES = 4;
-const THEME_TILE_COUNT = 6;
+const THEME_TILE_COUNT = 12;
 const THEME_TILE_CANDIDATES = 4;
 const PLATFORM_TILE_VOTES = 20;
 const PLATFORM_TILE_CANDIDATES = 4;
