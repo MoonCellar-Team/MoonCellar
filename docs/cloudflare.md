@@ -35,8 +35,9 @@ own country. `trust proxy` stays `1` (`apps/api/CLAUDE.md`); do not raise it.
 ## The zone as configured
 
 - Proxied hosts: `mooncellar.space`, `www`, `api`, `game`, `play`, `status`, `docs`, `storybook`,
-  `grafana`, `portainer`, `vpn`, `mail`, `git`. `cockpit` has no record on purpose — task I3 keeps
-  the admin panels off the internet.
+  `grafana`, `portainer`, `cockpit`, `vpn`, `mail`, `git`. `cockpit` and `portainer` are admin
+  panels and still answer from the internet; moving them behind Cloudflare Access or the VPN is
+  task I3, and until then they rely on their own login.
 - SSL/TLS mode **Full (strict)**, Always Use HTTPS on. Rocket Loader and HTML/CSS/JS minification
   stay off: Next's hydration is sensitive to rewritten scripts.
 - Managed WAF: the Cloudflare Managed Free Ruleset is executed from the
