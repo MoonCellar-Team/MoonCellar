@@ -55,6 +55,11 @@ import {
   buildSimilarGamesMatch,
   buildSimilarGamesPipeline,
   buildSimilarGamesScoreStage,
+  SIMILAR_GAMES_CACHE_LIMIT,
+  SIMILAR_GAMES_CACHE_TTL_MS,
+  SIMILAR_GAMES_MAX_CONCURRENT,
+  SIMILAR_GAMES_MAX_TIME_MS,
+  SIMILAR_GAMES_MAX_WAITING,
   SIMILAR_GAMES_SCORE_FIELD,
   type ISimilarGamesSource,
 } from "../utils/similar-games.utils";
@@ -425,6 +430,17 @@ export class GamesService implements OnModuleInit {
   private platformFamilyCache: Map<string, string | null> | null = null;
   private platformFamilyExtras = new Map<string, string[]>();
   private platformFamilyCachedAt = 0;
+  private similarGamesCache = new Map<
+    string,
+    { ids: mongoose.Types.ObjectId[]; expiresAt: number }
+  >();
+  private similarGamesLoads = new Map<
+    string,
+    Promise<mongoose.Types.ObjectId[]>
+  >();
+  private similarGamesSlots = SIMILAR_GAMES_MAX_CONCURRENT;
+  private similarGamesQueue: Array<() => void> = [];
+  private similarGamesTimeoutLoggedAt = 0;
 
   constructor(
     @InjectModel(Game.name)
@@ -1980,6 +1996,102 @@ export class GamesService implements OnModuleInit {
     };
   }
 
+  private async acquireSimilarGamesSlot(): Promise<boolean> {
+    if (this.similarGamesSlots > 0) {
+      this.similarGamesSlots -= 1;
+      return true;
+    }
+
+    if (this.similarGamesQueue.length >= SIMILAR_GAMES_MAX_WAITING) {
+      return false;
+    }
+
+    await new Promise<void>((resolve) => this.similarGamesQueue.push(resolve));
+
+    return true;
+  }
+
+  private releaseSimilarGamesSlot(): void {
+    const next = this.similarGamesQueue.shift();
+
+    if (next) {
+      next();
+      return;
+    }
+
+    this.similarGamesSlots += 1;
+  }
+
+  private async getSimilarGameIds(
+    gameId: string,
+    pipeline: PipelineStage[]
+  ): Promise<mongoose.Types.ObjectId[]> {
+    const cached = this.similarGamesCache.get(gameId);
+
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.ids;
+    }
+
+    const pending = this.similarGamesLoads.get(gameId);
+
+    if (pending) return pending;
+
+    const load = (async () => {
+      const acquired = await this.acquireSimilarGamesSlot();
+
+      if (!acquired) {
+        this.similarGamesLoads.delete(gameId);
+        return [];
+      }
+
+      try {
+        const rows = await this.Games.aggregate<{
+          _id: mongoose.Types.ObjectId;
+        }>(pipeline).option({ maxTimeMS: SIMILAR_GAMES_MAX_TIME_MS });
+
+        const ids = rows.map(({ _id }) => _id);
+
+        this.similarGamesCache.set(gameId, {
+          ids,
+          expiresAt: Date.now() + SIMILAR_GAMES_CACHE_TTL_MS,
+        });
+
+        if (this.similarGamesCache.size > SIMILAR_GAMES_CACHE_LIMIT) {
+          const oldestKey = this.similarGamesCache.keys().next().value;
+
+          if (oldestKey) this.similarGamesCache.delete(oldestKey);
+        }
+
+        return ids;
+      } catch (err) {
+        const code =
+          typeof err === "object" && err !== null && "code" in err
+            ? (err as { code?: number }).code
+            : undefined;
+
+        if (code === 50) {
+          if (Date.now() - this.similarGamesTimeoutLoggedAt > 60_000) {
+            this.similarGamesTimeoutLoggedAt = Date.now();
+            this.logger.warn(
+              `Similar games query exceeded ${SIMILAR_GAMES_MAX_TIME_MS}ms for game ${gameId}`
+            );
+          }
+        } else {
+          this.logger.error(err, `Failed to load similar games: ${gameId}`);
+        }
+
+        return [];
+      } finally {
+        this.releaseSimilarGamesSlot();
+        this.similarGamesLoads.delete(gameId);
+      }
+    })();
+
+    this.similarGamesLoads.set(gameId, load);
+
+    return load;
+  }
+
   async getRelatedGames(gameId: string): Promise<IRelatedGamesResponse> {
     if (!mongoose.isValidObjectId(gameId)) {
       throw new BadRequestException(`Invalid game id: ${gameId}`);
@@ -2025,14 +2137,14 @@ export class GamesService implements OnModuleInit {
             ])
           : [],
         similarPipeline.length
-          ? this.Games.aggregate<{ _id: mongoose.Types.ObjectId }>(similarPipeline)
+          ? this.getSimilarGameIds(gameId, similarPipeline)
           : [],
       ]);
 
       const similarGames = similarIds.length
         ? await this.Games.aggregate([
             {
-              $match: { _id: { $in: similarIds.map(({ _id }) => _id) } },
+              $match: { _id: { $in: similarIds } },
             },
             TRIM_IGDB_STAGE,
             STRIP_CHARACTERS_STAGE,
@@ -2051,7 +2163,7 @@ export class GamesService implements OnModuleInit {
         similarGames.map((item) => [item._id.toString(), item])
       );
       const orderedSimilarGames = similarIds.flatMap(
-        ({ _id }) => similarById.get(_id.toString()) ?? []
+        (id) => similarById.get(id.toString()) ?? []
       );
 
       if (orderedSimilarGames.length) {

@@ -735,8 +735,8 @@ Module` before a single test runs. `comments.controller.spec.ts` mocks it with `
   no related games at all. `buildEditionLinks` sets `relatedGames.version_parent` (the original)
   and `relatedGames.editions` (the original's other editions, or on the original every edition);
   the web shows both in the Versions tab. Requests cannot set either: the nightly run recomputes them.
-- **The Similar tab is computed per request, not read from `relatedGames.similar_games`.** IGDB's
-  stored similar ids are ignored by `GamesService.getRelatedGames`; it runs
+- **The Similar tab is computed per game and cached, not read from `relatedGames.similar_games`.**
+  IGDB's stored similar ids are ignored by `GamesService.getRelatedGames`; it runs
   `buildSimilarGamesPipeline` (`utils/similar-games.utils.ts`) over the game's own keywords, genres,
   themes and platform ids and returns the twelve games with the highest weighted count of shared
   values — keywords 6, genres 4, themes 2, platforms 1, then IGDB vote count. The `$match` is an
@@ -746,6 +746,12 @@ Module` before a single test runs. `comments.controller.spec.ts` mocks it with `
   fields before the `$sort`/`$limit` and fetches the full twelve documents afterwards, and the four
   multikey indexes in `game.schema.ts` keep it off a collection scan; a new scored dimension needs
   its index in the same change.
+- **The Similar query runs with `maxTimeMS` 3.5 s, two in flight at a time and a ten-minute cache
+  per game (`SIMILAR_GAMES_*` in `similar-games.utils.ts`).** A common tag matches a huge slice of
+  the catalogue, so the sort is the expensive part; without a time budget a crawler hitting game
+  pages left dozens of multi-minute aggregations running until the database saturated. A query
+  that times out, or arrives when 20 others already wait for a slot, answers without
+  `similar_games` rather than making the reader wait; the timeout is logged once a minute.
 - **`POST /games` with `sortBy: "similarity"` ranks the filtered catalogue by the same weights,
   and `similarTo` names the game to compare against.** The query is narrowed to games sharing at
   least one tag with `similarTo` (the same `$or` and self-exclusion as the Similar tab), so an
