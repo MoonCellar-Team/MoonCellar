@@ -155,26 +155,27 @@ export const gamesFilters = (
     rating,
     votes,
     genreDepth,
+    themeDepth,
   } = filters;
 
-  const genres = Array.isArray(selected?.genres)
-    ? selected.genres
-    : selected?.genres
-      ? [selected.genres]
-      : [];
-
-  const genreDepthCondition =
-    genreDepth !== undefined && genreDepth > 0 && genres.length
-      ? genreDepth === 1
-        ? { "genres.0": { $in: genres } }
+  const depthCondition = (
+    field: "genres" | "themes",
+    depth: number | undefined,
+    values: string[]
+  ) =>
+    depth !== undefined && depth > 0 && values.length
+      ? depth === 1
+        ? { [`${field}.0`]: { $in: values } }
         : {
             $expr: {
               $gt: [
                 {
                   $size: {
                     $setIntersection: [
-                      { $slice: [{ $ifNull: ["$genres", []] }, genreDepth] },
-                      genres,
+                      {
+                        $slice: [{ $ifNull: [`$${field}`, []] }, depth],
+                      },
+                      values,
                     ],
                   },
                 },
@@ -183,6 +184,21 @@ export const gamesFilters = (
             },
           }
       : undefined;
+
+  const genres = Array.isArray(selected?.genres)
+    ? selected.genres
+    : selected?.genres
+      ? [selected.genres]
+      : [];
+
+  const themes = Array.isArray(selected?.themes)
+    ? selected.themes
+    : selected?.themes
+      ? [selected.themes]
+      : [];
+
+  const genreDepthCondition = depthCondition("genres", genreDepth, genres);
+  const themeDepthCondition = depthCondition("themes", themeDepth, themes);
 
   const modeFor = (field: keyof NonNullable<IGetGamesRequest["mode"]>) =>
     mode?.[field] === "all" ? "all" : "any";
@@ -290,21 +306,11 @@ export const gamesFilters = (
           },
         ]
       : []),
-    ...(!!selected?.themes?.length
+    ...(themes.length
       ? [
-          {
+          themeDepthCondition ?? {
             themes:
-              modeFor("themes") === "any"
-                ? {
-                    $in: Array.isArray(selected.themes)
-                      ? selected.themes
-                      : [selected.themes],
-                  }
-                : {
-                    $all: Array.isArray(selected.themes)
-                      ? selected.themes
-                      : [selected.themes],
-                  },
+              modeFor("themes") === "any" ? { $in: themes } : { $all: themes },
           },
         ]
       : []),

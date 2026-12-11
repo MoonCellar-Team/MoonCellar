@@ -2,8 +2,8 @@
 
 The home page: banner with the pitch, three figures and three top-rated covers, a release calendar
 of upcoming games marked with the moon of each release night, the latest releases, four blocks
-telling what the site does with Steam, VNDB, the Gauntlet and RetroAchievements, and the genre and
-platform hubs as picture cards. Public, and an SEO entry point.
+telling what the site does with Steam, VNDB, the Gauntlet and RetroAchievements, and the genre,
+theme and platform hubs as picture cards. Public, and an SEO entry point.
 
 ## Routes
 
@@ -30,18 +30,19 @@ All fetched in the route and passed as props; nothing is fetched on the client.
   landing-page preview. The twelve months around today belong to `/calendar`, which asks for the
   per-day counts of the whole window and loads the games of one day at a time, so it is not
   limited by this rail's per-quarter cut.
-- `getCatalogue` — `unstable_cache` (key `main-catalogue-v9`, `revalidate: 3600`): the catalogue
+- `getCatalogue` — `unstable_cache` (key `main-catalogue-v10`, `revalidate: 3600`): the catalogue
   totals the banner and the "Explore the cellar" box print, and the cards themselves —
   `platformsAPI.getAll` (also the platform total), `getTotalGamesByCount` (also the genre total),
-  `getAll({ take: 1 })` for the game total, `getTotalGamesByPlatformCount` for the count on every
-  platform card, and one picture per genre and platform card. A failure falls back to
-  `EMPTY_CATALOGUE` at the call site, which drops the stats, the tiles and the box.
+  `getTotalGamesByThemeCount` (the theme tiles), `getAll({ take: 1 })` for the game total,
+  `getTotalGamesByPlatformCount` for the count on every platform card, and one picture per genre,
+  theme and platform card. A failure falls back to `EMPTY_CATALOGUE` at the call site, which drops
+  the stats, the tiles and the box.
 - **The tile pictures are one parallel batch, and every tile has a deadline.** Each picture is a
-  rating-sorted `getAll` that takes seconds on the API, so the genres and the platforms were two
-  sequential loops — thirteen-plus calls, a minute of render on a cold cache. They now run in one
-  `Promise.all` (genre lookups still step through their vote floors inside their own tile), and
-  `withDeadline` caps them at `TILE_DEADLINE_MS` so one slow query cannot hold the whole page: a
-  tile that misses it keeps its count and loses its picture. The counts come from
+  rating-sorted `getAll` that takes seconds on the API, so the genres, the themes and the platforms
+  were sequential loops — thirteen-plus calls, a minute of render on a cold cache. They now run in
+  one `Promise.all` (genre and theme lookups still step through their vote floors inside their own
+  tile), and `withDeadline` caps them at `TILE_DEADLINE_MS` so one slow query cannot hold the whole
+  page: a tile that misses it keeps its count and loses its picture. The counts come from
   `getTotalGamesByPlatformCount` (cached a week in the API) rather than a `take: 1` count per
   platform, because that count is another rating-sorted scan.
 - **The home page must render inside nginx's read timeout.** A cold `getCatalogue` takes about
@@ -49,22 +50,29 @@ All fetched in the route and passed as props; nothing is fetched on the client.
   (`infra/nginx/mooncellar.conf`), and the page was unreachable for four hours when the timeout was
   15 s and the container restarted with an empty cache. The durable fix is the API's rating-sorted
   query, not a longer timeout.
-- **A genre tile pictures one of the games its hub's "Most popular" block leads with.** The
-  picture comes from `getGenreTopGames(genre, count, GENRE_TILE_CANDIDATES)` in
-  `shared/utils/genre-hub.utils.ts` — the same request the hub makes (`types: ["Main Game"]`,
-  `sortBy: "rating"`, a vote floor by genre size, lowered stepwise when it empties the block) — so
-  sorting by votes or by hype would put a game on the tile that the hub does not show near the
-  top. The API's `_genreRank` puts games whose first genre is the tile's genre ahead of games that
-  merely carry it (Mass Effect 3 as the face of Strategy), and because the ranking never drops a
-  game, the counts beside the tiles (from `getTotalGamesByCount`, which counts every game per
-  genre) still match their hubs and the search page.
-- **No game is pictured twice on the page.** The genre tiles and the platform cards share one
-  `usedGames` set of ids, and each takes the first candidate not already on the page — Zelda was
-  the face of Puzzle and the face of the Switch at once, and Baldur's Gate III led the RPG tile and
-  three platform cards. The set holds ids, not picture URLs: a game has several pictures (an
-  artwork, a cover) and comparing URLs let the same game in twice. Same reason the platform cards
-  use the cover — artworks include letterboxes, and Elden Ring's 1920×295 one was cropped to a
-  black band in a 1.6:1 card.
+- **A genre or theme tile pictures one of the games its hub's "Most popular" block leads with.**
+  The picture comes from `getGenreTopGames(genre, count, GENRE_TILE_CANDIDATES)` or
+  `getThemeTopGames(theme, count, GENRE_TILE_CANDIDATES)` in `shared/utils/genre-hub.utils.ts` —
+  the same requests the hubs make (`types: ["Main Game"]`, `sortBy: "rating"`, a vote floor by
+  size, lowered stepwise when it empties the block, and `themeDepth: 1` for a theme) — so sorting
+  by votes or by hype would put a game on the tile that the hub does not show near the top. The
+  API's `_genreRank` puts games whose first genre is the tile's genre ahead of games that merely
+  carry it (Mass Effect 3 as the face of Strategy), and because the ranking never drops a game,
+  the counts beside the genre tiles (from `getTotalGamesByCount`, which counts every game per
+  genre) still match their hubs and the search page. A theme tile's count is
+  `getTotalGamesByThemeCount`'s leading-theme count, which is the same number the theme hub prints,
+  because the hub requests `themeDepth: 1`.
+- **No game is pictured twice on the page.** The genre tiles, the theme tiles and the platform
+  cards share one `usedGames` set of ids, and each takes the first candidate not already on the
+  page — Zelda was the face of Puzzle and the face of the Switch at once, and Baldur's Gate III led
+  the RPG tile and three platform cards. The set holds ids, not picture URLs: a game has several
+  pictures (an artwork, a cover) and comparing URLs let the same game in twice. Same reason the
+  platform cards use the cover — artworks include letterboxes, and Elden Ring's 1920×295 one was
+  cropped to a black band in a 1.6:1 card.
+- **The cellar shows twelve theme tiles under the genres and above the platforms**
+  (`THEME_TILE_COUNT`, `themes.slice(0, THEME_TILE_COUNT)` of the leading-theme counts), two rows
+  of six: a theme has far fewer games than a genre, so one row was too few to show what the
+  category holds, and twelve fits two even rows with the six most played themes on the first.
 - `now` — the request time in ms, passed to `ReleaseCalendar`.
 - No URL state.
 
@@ -93,11 +101,13 @@ All fetched in the route and passed as props; nothing is fetched on the client.
    background and font so the four links line up on one baseline. A title-less `Box` renders
    without a head, which is why the four can be panels of their own.
 6. `Box` "Explore the cellar" — the genre tiles (a 3-column grid, each a link
-   to `/games/genre/<toSlug>` with its count) and the featured platforms as cards under them (a
-   5-column grid of the same tiles at 1.6:1, `/games/platform/<slug>`), both from `getCatalogue`.
-   The two share the `.genre`/`.platform` block and the `.tile__*` parts; a platform name is long,
-   so `.platform__name` clamps to three lines and the platform scrim is stronger than the genre
-   one, or white text on a bright cover (Super Mario Bros. 3) is unreadable.
+   to `/games/genre/<toSlug>` with its count), twelve theme tiles (a 6-column grid of the same
+   tile at 1.5:1, two rows of six, `/games/theme/<toSlug>`) and the featured platforms as cards
+   under them (a 5-column grid of the same tiles at 1.6:1, `/games/platform/<slug>`), all from
+   `getCatalogue`. They share the `.genre`/`.platform` block and the `.tile__*` parts; a platform
+   name is long, so `.platform__name` clamps to three lines and the platform scrim is stronger
+   than the genre one, or white text on a bright cover (Super Mario Bros. 3) is unreadable.
+   `.themes` drops to three columns under 1100px and two below `mediaMd`.
 
 ## ReleaseCalendar
 
@@ -179,8 +189,11 @@ All fetched in the route and passed as props; nothing is fetched on the client.
   platform cards gained a picture, to `main-catalogue-v5` when the cards started skipping a
   game already pictured on the page, to `main-catalogue-v6` when the platform ordering began to
   survive a rating sort, to `main-catalogue-v7` when "made for the platform" stopped counting a
-  simultaneous multiplatform release, and to `main-catalogue-v8` when PC joined the Xbox family
-  (each time the cards kept showing the old picks for an hour), for that reason.
+  simultaneous multiplatform release, to `main-catalogue-v8` when PC joined the Xbox family
+  (each time the cards kept showing the old picks for an hour), to `main-catalogue-v9` when the
+  theme tiles were added, and to `main-catalogue-v10` when the tile count went from six to
+  twelve — the cached value carries the sliced tiles, not the whole catalogue, so without the bump
+  the page kept rendering one row of themes for an hour.
 - **Keep the page's content in the server HTML.** The calendar, rails and link lists render from
   props; do not move them behind a client-only flag or a DOM-measuring list.
 - **The `<h1>` is the banner title.** `docs/seo.md` lists it as the home page's single `h1`; the

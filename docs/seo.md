@@ -26,6 +26,7 @@ Each route adds its own metadata on top:
 | `/characters` | `Characters` | `/characters` | own `keywords`; the catalogue of every character, filterable by name, gender, species and country |
 | `/games/genre/[slug]`            | `<Genre> Games`                             | `/games/genre/<slug>`            | description carries the game count; `robots: { index: false, follow: true }` when the genre has fewer than 100 games                                                                                                                                                                                                                                                |
 | `/games/platform/[slug]`         | `<Platform> Games`                          | `/games/platform/<slug>`         | same shape as the genre hub, count fetched with a `take: 1` query                                                                                                                                                                                                                                                                                                   |
+| `/games/theme/[slug]`            | `<Theme> Games`                             | `/games/theme/<slug>`            | same shape as the genre hub, count of games led by the theme from `GET /games/count-by-theme`                                                                                                                                                                                                                                                                        |
 | `/gauntlet`                      | `Gauntlet`                                  | `/gauntlet`                      | own `keywords`                                                                                                                                                                                                                                                                                                                                                      |
 | `/collections`                   | `Collections`                               | `/collections`                   | own `keywords`; a generated list on a profile URL 308s here instead of duplicating the ranking                                                                                                                                                                                                                                                                      |
 | `/collections/[slug]`            | collection name                             | `/collections/<slug>`            | description from the generated text, `openGraph` with the first cover through `/img/image-proxy` (200×266), else `og-default.png`                                                                                                                                                                                                                                   |
@@ -118,8 +119,8 @@ the builders live in `src/lib/shared/utils/json-ld.utils.ts`.
 
 ## Hub pages
 
-`/games/genre/[slug]` and `/games/platform/[slug]` render from one component
-(`src/lib/pages/HubPage`) and read only `gamesApi.getAll`.
+`/games/genre/[slug]`, `/games/platform/[slug]` and `/games/theme/[slug]` render from one
+component (`src/lib/pages/HubPage`) and read only `gamesApi.getAll`.
 
 | Block           | Query                                                                                                           |
 | --------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -209,17 +210,19 @@ ninety days to 2026-10-31).
    its own, without `lastModified`.
 3. Genre hubs with at least `MIN_GAMES_FOR_INDEX` games (100), slugged with `toSlug`.
 4. Platform hubs with at least `MIN_GAMES_FOR_INDEX` games, from `GET /games/count-by-platform`.
-5. Every published post: `/news/<slug>` with `lastModified`, from `GET /articles/slugs`.
-6. Every generated collection: `/collections/<slug>` with `lastModified`, from `GET /collections`.
+5. Theme hubs with at least `MIN_GAMES_FOR_INDEX` games led by the theme, from
+   `GET /games/count-by-theme`.
+6. Every published post: `/news/<slug>` with `lastModified`, from `GET /articles/slugs`.
+7. Every generated collection: `/collections/<slug>` with `lastModified`, from `GET /collections`.
    They are the site's own rankings and the only pages that link to dozens of game cards at
    once, so they are listed whole rather than by a threshold.
 
-An entry is listed only while the page it points at is indexable, which is why both hubs read the
-same `MIN_GAMES_FOR_INDEX` constant their metadata uses instead of a threshold of their own. User
-profiles are not listed: they carry no editorial value, and every tab of a profile answers
+An entry is listed only while the page it points at is indexable, which is why the three hubs read
+the same `MIN_GAMES_FOR_INDEX` constant their metadata uses instead of a threshold of their own.
+User profiles are not listed: they carry no editorial value, and every tab of a profile answers
 `noindex, follow`, so `/user/<name>` is the only indexable URL of a user.
 
-Each of the five upstream calls has its own `unstable_cache` entry and falls back to an empty
+Each of the six upstream calls has its own `unstable_cache` entry and falls back to an empty
 list on error, so one failing endpoint does not empty the whole sitemap.
 
 ## Game cards: keep, merge or noindex

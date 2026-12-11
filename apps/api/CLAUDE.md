@@ -409,6 +409,12 @@ directory` while the file is sitting on the host.
   wants only leading genres, and turns the ranking off; a `first_release` sort also skips the
   ranking, because a chronological list must stay chronological. `GET /games/count-by-genre`
   counts every game per genre it carries, so a hub's number matches the search page's.
+- **A theme hub narrows to the leading theme with `themeDepth`, and `GET /games/count-by-theme`
+  counts the same way.** Unlike a genre, a theme is not an editorial order but a tag IGDB attaches
+  to dozens of games at once, so a theme hub lists the games whose first theme it is; the request
+  carries `themeDepth: 1` (the same shape `genreDepth` has, matching `themes.0`) and the count
+  aggregation groups on `$arrayElemAt: ["$themes", 0]`. The catalogue's "Show all" link keeps
+  `themeDepth=1`, so the hub's number and the filtered page agree.
 - **A platform filter puts games made for that platform family ahead of ports.** IGDB gives one
   release list for every platform a game shipped on, so a PlayStation filter used to open with
   titles that merely had a port — Euro Truck Simulator 2 sat at sixth place on the PS5, and the

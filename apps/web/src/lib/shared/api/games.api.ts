@@ -13,6 +13,7 @@ import {
   IGetGameSlugsResponse,
   IGetRandomGameSlugResponse,
   IPlatformCountResponse,
+  IThemeResponse,
   IUpcomingReleaseGroup,
   IGetUpcomingReleasesRequest,
   IUpcomingCalendar,
@@ -156,6 +157,10 @@ export const gamesApi = {
     return agent.get<IPlatformCountResponse[]>(
       `${GAMES_URL}/count-by-platform`
     );
+  },
+
+  getTotalGamesByThemeCount: async () => {
+    return agent.get<IThemeResponse[]>(`${GAMES_URL}/count-by-theme`);
   },
 
   getUpcomingReleases: async (params?: IGetUpcomingReleasesRequest) => {
