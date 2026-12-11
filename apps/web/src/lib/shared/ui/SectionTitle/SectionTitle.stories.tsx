@@ -22,6 +22,10 @@ export const WithCount: Story = { args: { children: "Reviews", count: 37 } };
 
 export const WithZeroCount: Story = { args: { children: "Lists", count: 0 } };
 
+export const WithLargeCount: Story = {
+  args: { as: "h1", children: "Games", count: 439455 },
+};
+
 export const WithAction: Story = {
   args: {
     children: "Lists",

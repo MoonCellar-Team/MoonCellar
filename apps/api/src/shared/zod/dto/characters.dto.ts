@@ -6,12 +6,18 @@ import {
   CharacterAiDraftRunSchema,
   CharacterSchema,
   GetCharacterBySlugSchema,
+  GetCharacterFilterOptionsResponseSchema,
+  GetCharactersCatalogueRequestSchema,
+  GetCharactersCatalogueResponseSchema,
   GetCharactersRequestSchema,
   GetCharactersResponseSchema,
 } from "@mooncellar/schemas";
 
 export class GetCharactersDto extends createZodDto(
   GetCharactersRequestSchema
+) {}
+export class GetCharactersCatalogueDto extends createZodDto(
+  GetCharactersCatalogueRequestSchema
 ) {}
 export class GetCharacterBySlugDto extends createZodDto(
   GetCharacterBySlugSchema
@@ -20,6 +26,12 @@ export class GetCharacterBySlugDto extends createZodDto(
 export class CharacterResponseDto extends createZodDto(CharacterSchema) {}
 export class GetCharactersResponseDto extends createZodDto(
   GetCharactersResponseSchema
+) {}
+export class GetCharactersCatalogueResponseDto extends createZodDto(
+  GetCharactersCatalogueResponseSchema
+) {}
+export class GetCharacterFilterOptionsResponseDto extends createZodDto(
+  GetCharacterFilterOptionsResponseSchema
 ) {}
 export class CharacterAiDraftRunDto extends createZodDto(
   CharacterAiDraftRunSchema

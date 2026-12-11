@@ -23,6 +23,7 @@ Each route adds its own metadata on top:
 | `/games`                         | `Games`                                     | `/games`                         | own `keywords`                                                                                                                                                                                                                                                                                                                                                      |
 | `/calendar`                      | `Release calendar`                          | `/calendar`                      | own `keywords`, breadcrumb JSON-LD; the month switcher, the selected day and the my-games switch are client state, so the canonical never carries them                                                                                                                                                                                                              |
 | `/games/[slug]`                  | game name                                   | `/games/<slug>`                  | description from `game.summary`, keywords from name + genres + themes + IGDB keywords, Open Graph block restated in full with the cover as `og:image` (200×266); `robots: { index: false, follow: true }` unless the slug is in `INDEXABLE_GAME_SLUGS`; an edition in `GAME_CARD_REDIRECTS` or a duplicate in `GAME_CARD_DUPLICATES` answers a 308 to its base card |
+| `/characters` | `Characters` | `/characters` | own `keywords`; the catalogue of every character, filterable by name, gender, species and country |
 | `/games/genre/[slug]`            | `<Genre> Games`                             | `/games/genre/<slug>`            | description carries the game count; `robots: { index: false, follow: true }` when the genre has fewer than 100 games                                                                                                                                                                                                                                                |
 | `/games/platform/[slug]`         | `<Platform> Games`                          | `/games/platform/<slug>`         | same shape as the genre hub, count fetched with a `take: 1` query                                                                                                                                                                                                                                                                                                   |
 | `/games/theme/[slug]`            | `<Theme> Games`                             | `/games/theme/<slug>`            | same shape as the genre hub, count of games led by the theme from `GET /games/count-by-theme`                                                                                                                                                                                                                                                                        |
@@ -167,6 +168,7 @@ with its "Collections" button, and the hub links back to every ranking.
 | `/`                                  | `force-dynamic`; featured platforms come from `unstable_cache` with a 3600 s revalidate                                                                               |
 | `/games`                             | dynamic, it reads `searchParams`                                                                                                                                      |
 | `/lists`                             | dynamic, it reads `searchParams` and passes page 1 to the client as `initialData`                                                                                     |
+| `/characters`                        | dynamic, it reads `searchParams` and passes page 1 to the client as `initialData`                                                                                     |
 | `/news`                              | dynamic, it reads `searchParams` and passes the page and the archive to the client as `initialData`                                                                   |
 | `/news/[slug]`                       | ISR like a game page (`revalidate = 3600`, empty `generateStaticParams`); the admin editor purges it with `revalidateArticlePage` after a save or a delete            |
 | `/collections`                       | `force-dynamic`: a static route would prerender an empty hub at build time, when the API is not reachable; the list itself is `unstable_cache`d for 3600 s            |
@@ -175,7 +177,7 @@ with its "Collections" button, and the hub links back to every ranking.
 | `/user/[name]/lists/[slug]`          | dynamic: it reads `cookies()` (forwarded to `by-slug` for private lists) and `searchParams` (`page`, sort)                                                            |
 | `/requests`, `/gauntlet`             | static: no server fetch, no `revalidate`; the client page reads the query string inside its `Suspense`                                                                |
 | `sitemap.xml`                        | `force-dynamic`, with each upstream call wrapped in `unstable_cache` at 3600 s                                                                                        |
-| `/img/image-proxy`                   | `force-dynamic`; the upstream fetch revalidates hourly and the response carries `public, max-age=3600, s-maxage=86400`                                                |
+| `/img/image-proxy`                   | `force-dynamic`; the upstream fetch is not kept in the data cache and the response carries `public, max-age=3600, s-maxage=86400`                                     |
 
 A route that reads `searchParams` cannot be statically cached, which is why the two hubs take no
 query parameters.
@@ -316,7 +318,9 @@ counted towards it; raising it back means writing longer notes, not restoring th
   `https`, matches the hostname against an allowlist (IGDB, the S3 and DigitalOcean Spaces
   buckets), verifies that the upstream content type starts with `image/`, and answers 400, 403
   or 502 otherwise. It sits outside `/api` so that `robots.txt` does not block the images the
-  sitemap and Open Graph tags reference.
+  sitemap and Open Graph tags reference. The upstream `fetch` is `cache: "no-store"`: image
+  bodies in the shared ISR data cache evict rendered pages, while repeat views of in-page covers
+  go through the `next/image` optimizer and its 2 GB disk cache anyway.
 - `next.config.mjs` lists the same hosts in `images.remotePatterns` for `next/image`, plus
   RetroAchievements, YouTube thumbnails, VNDB, Alphacoders, the API host and `localhost`.
 - `/_next/static/media/*` is served with `X-Robots-Tag: noindex`.

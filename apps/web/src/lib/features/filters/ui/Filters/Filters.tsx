@@ -303,6 +303,10 @@ export const Filters: FC<{
     !filters && setFilters(parseQueryFilters(asPath));
   }, [asPath, filters]);
 
+  const availableSortOptions: ISortControlOption<
+    NonNullable<IGetGamesRequest["sortBy"]>
+  >[] = [...sortOptions, { value: "similarity", label: "Similarity" }];
+
   return (
     <div className={styles.filters} id="filters">
       {isAuth && (
@@ -319,7 +323,7 @@ export const Filters: FC<{
           {!isGauntlet && !isSortHidden && (
             <SortControl
               label="Sort by"
-              options={sortOptions}
+              options={availableSortOptions}
               sortBy={filters?.sortBy}
               sortOrder={filters?.sortOrder ?? "desc"}
               placeholder="Default"

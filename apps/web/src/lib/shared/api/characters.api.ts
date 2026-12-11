@@ -6,6 +6,9 @@ import {
   ICharacterResponse,
   IGetAdminCharacters,
   IGetAdminCharactersResponse,
+  IGetCharacterFilterOptionsResponse,
+  IGetCharactersCatalogueRequest,
+  IGetCharactersCatalogueResponse,
   IGetCharactersRequest,
   ISaveCharacterRequest,
 } from "@mooncellar/schemas";
@@ -30,6 +33,18 @@ export const charactersApi = {
     agent.delete(`${CHARACTERS_URL}/ai-drafts/${id}`),
   search: (params: IGetCharactersRequest) =>
     agent.get<ICharacterResponse[]>(CHARACTERS_URL, { params }),
+  getCatalogue: (params: IGetCharactersCatalogueRequest) =>
+    agent.get<IGetCharactersCatalogueResponse>(`${CHARACTERS_URL}/catalogue`, {
+      params,
+    }),
+  getFilters: () =>
+    agent.get<IGetCharacterFilterOptionsResponse>(
+      `${CHARACTERS_URL}/filters`
+    ),
+  getBySlug: (slug: string) =>
+    agent.get<ICharacterResponse>(
+      `${CHARACTERS_URL}/${encodeURIComponent(slug)}`
+    ),
   getAdminList: (params: IGetAdminCharacters) =>
     agent.get<IGetAdminCharactersResponse>(`${CHARACTERS_URL}/admin`, {
       params,

@@ -1,4 +1,5 @@
 import { FC, ReactNode } from "react";
+import classNames from "classnames";
 import {
   ICharacterResponse,
   ICharacterTrait,
@@ -16,7 +17,10 @@ interface IFact {
 interface ICharacterProfileProps {
   character: ICharacterResponse;
   action?: ReactNode;
-  games: ReactNode;
+  games?: ReactNode;
+  gamesTitle?: string;
+  as?: "h1" | "h2";
+  variant?: "drawer" | "page";
 }
 
 const toTraitFacts = (traits: ICharacterTrait[]): IFact[] =>
@@ -43,8 +47,10 @@ export const CharacterProfile: FC<ICharacterProfileProps> = ({
   character,
   action,
   games,
+  gamesTitle = "Appears in:",
+  as: Heading = "h2",
+  variant = "drawer",
 }) => {
-  console.log(character.gameIds);
   const traits = character.traits ?? [];
   const facts = [
     { label: "Gender", value: character.gender },
@@ -62,25 +68,29 @@ export const CharacterProfile: FC<ICharacterProfileProps> = ({
   const description = character.description
     ? stripBbcode(character.description)
     : "";
+  const isPage = variant === "page";
 
-  console.log(character.gameIds);
   return (
-    <article className={styles.profile}>
+    <article
+      className={classNames(styles.profile, {
+        [styles.profile_page]: isPage,
+      })}
+    >
       <CharacterPortrait
         character={character}
-        sizes="200px"
+        sizes={isPage ? "(max-width: 768px) 140px, 240px" : "200px"}
         className={styles.profile__portrait}
         priority
       />
       <div className={styles.profile__head}>
-        <h2 className={styles.profile__name}>{character.name}</h2>
+        <Heading className={styles.profile__name}>{character.name}</Heading>
         {!!character.akas?.length && (
           <p className={styles.profile__akas}>
             Also known as {character.akas.join(", ")}
           </p>
         )}
       </div>
-      {action}
+      {!!action && <div className={styles.profile__action}>{action}</div>}
       {!!facts.length && <Facts facts={facts} />}
       {!!spoilerFacts.length && (
         <Spoiler className={styles.profile__spoiler} key={character._id}>
@@ -91,10 +101,12 @@ export const CharacterProfile: FC<ICharacterProfileProps> = ({
         {description || "No description yet."}
       </p>
 
-      <div className={styles.profile__games}>
-        <h3>Appears in:</h3>
-        {games}
-      </div>
+      {!!games && (
+        <div className={styles.profile__games}>
+          {!!gamesTitle && <h3>{gamesTitle}</h3>}
+          {games}
+        </div>
+      )}
     </article>
   );
 };

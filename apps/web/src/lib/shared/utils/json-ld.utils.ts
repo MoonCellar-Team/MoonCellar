@@ -1,5 +1,10 @@
 import { FRONT_URL } from "@/src/lib/shared/constants";
-import { IArticle, IGameResponse, IReview } from "@mooncellar/schemas";
+import {
+  IArticle,
+  ICharacterResponse,
+  IGameResponse,
+  IReview,
+} from "@mooncellar/schemas";
 
 const MIN_RATINGS_FOR_AGGREGATE = 10;
 
@@ -110,6 +115,19 @@ export const getVideoGameJsonLd = (
     }),
   };
 };
+
+export const getCharacterJsonLd = (
+  character: ICharacterResponse,
+  description: string
+) => ({
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: character.name,
+  url: absolute(`/characters/${character.slug}`),
+  ...(!!description && { description }),
+  ...(!!character.mugShot && { image: coverUrl(character.mugShot) }),
+  ...(!!character.akas?.length && { alternateName: character.akas }),
+});
 
 export const getArticleJsonLd = (article: IArticle, image?: string | null) => ({
   "@context": "https://schema.org",

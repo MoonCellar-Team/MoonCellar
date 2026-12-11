@@ -33,10 +33,23 @@ All fetched in the route and passed as props; nothing is fetched on the client.
 - `getCatalogue` — `unstable_cache` (key `main-catalogue-v10`, `revalidate: 3600`): the catalogue
   totals the banner and the "Explore the cellar" box print, and the cards themselves —
   `platformsAPI.getAll` (also the platform total), `getTotalGamesByCount` (also the genre total),
-  `getTotalGamesByThemeCount` (the theme tiles), `getAll({ take: 1 })` for the game total, a
-  `take: 1` count and a picture per `FEATURED_PLATFORM_SLUGS` platform, and one picture per genre
-  and per theme tile. A failure falls back to `EMPTY_CATALOGUE` at the call site, which drops the
-  stats, the tiles and the box.
+  `getTotalGamesByThemeCount` (the theme tiles), `getAll({ take: 1 })` for the game total,
+  `getTotalGamesByPlatformCount` for the count on every platform card, and one picture per genre,
+  theme and platform card. A failure falls back to `EMPTY_CATALOGUE` at the call site, which drops
+  the stats, the tiles and the box.
+- **The tile pictures are one parallel batch, and every tile has a deadline.** Each picture is a
+  rating-sorted `getAll` that takes seconds on the API, so the genres, the themes and the platforms
+  were sequential loops — thirteen-plus calls, a minute of render on a cold cache. They now run in
+  one `Promise.all` (genre and theme lookups still step through their vote floors inside their own
+  tile), and `withDeadline` caps them at `TILE_DEADLINE_MS` so one slow query cannot hold the whole
+  page: a tile that misses it keeps its count and loses its picture. The counts come from
+  `getTotalGamesByPlatformCount` (cached a week in the API) rather than a `take: 1` count per
+  platform, because that count is another rating-sorted scan.
+- **The home page must render inside nginx's read timeout.** A cold `getCatalogue` takes about
+  twelve seconds; the `mooncellar.space` `location /` therefore allows 30 s
+  (`infra/nginx/mooncellar.conf`), and the page was unreachable for four hours when the timeout was
+  15 s and the container restarted with an empty cache. The durable fix is the API's rating-sorted
+  query, not a longer timeout.
 - **A genre or theme tile pictures one of the games its hub's "Most popular" block leads with.**
   The picture comes from `getGenreTopGames(genre, count, GENRE_TILE_CANDIDATES)` or
   `getThemeTopGames(theme, count, GENRE_TILE_CANDIDATES)` in `shared/utils/genre-hub.utils.ts` —

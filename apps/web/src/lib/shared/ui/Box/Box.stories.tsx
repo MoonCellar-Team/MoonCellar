@@ -66,6 +66,19 @@ export const WithTitleAction: Story = {
   },
 };
 
+export const WithTitleActionStart: Story = {
+  args: {
+    title: "Related games",
+    isTitleStart: true,
+    titleActionStart: (
+      <Button type="button" compact color={ButtonColor.ACCENT}>
+        More games
+      </Button>
+    ),
+    titleAction: <span style={{ color: "var(--color-text-muted)" }}>Tabs</span>,
+  },
+};
+
 export const HeaderOutside: Story = {
   args: { title: "Browse by platform", isHeaderWithoutStyles: true },
 };

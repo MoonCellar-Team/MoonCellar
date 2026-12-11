@@ -1,0 +1,18 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(var(--character-card-min-width, 138px), 1fr)
+  );
+  gap: var(--gap-x2);
+  width: 100%;
+  --character-card-min-width: 138px;
+
+  @include mediaSm {
+    --character-card-min-width: 100px;
+  }
+
+  &_balanced {
+    grid-template-columns: repeat(var(--character-columns), minmax(0, 1fr));
+  }
+}

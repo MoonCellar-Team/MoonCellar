@@ -741,6 +741,30 @@ Module` before a single test runs. `comments.controller.spec.ts` mocks it with `
   no related games at all. `buildEditionLinks` sets `relatedGames.version_parent` (the original)
   and `relatedGames.editions` (the original's other editions, or on the original every edition);
   the web shows both in the Versions tab. Requests cannot set either: the nightly run recomputes them.
+- **The Similar tab is computed per game and cached, not read from `relatedGames.similar_games`.**
+  IGDB's stored similar ids are ignored by `GamesService.getRelatedGames`; it runs
+  `buildSimilarGamesPipeline` (`utils/similar-games.utils.ts`) over the game's own keywords, genres,
+  themes and platform ids and returns the twelve games with the highest weighted count of shared
+  values — keywords 6, genres 4, themes 2, platforms 1, then IGDB vote count. The `$match` is an
+  `$or` over keywords, genres and themes only: a platform is on most of the catalogue, so matching
+  on it would rank the whole catalogue, and it contributes to the score instead; a game with no
+  keywords, genres or themes falls back to a platforms match. The pipeline projects the scoring
+  fields before the `$sort`/`$limit` and fetches the full twelve documents afterwards, and the four
+  multikey indexes in `game.schema.ts` keep it off a collection scan; a new scored dimension needs
+  its index in the same change.
+- **The Similar query runs with `maxTimeMS` 3.5 s, two in flight at a time and a ten-minute cache
+  per game (`SIMILAR_GAMES_*` in `similar-games.utils.ts`).** A common tag matches a huge slice of
+  the catalogue, so the sort is the expensive part; without a time budget a crawler hitting game
+  pages left dozens of multi-minute aggregations running until the database saturated. A query
+  that times out, or arrives while both slots are busy, answers without `similar_games` rather
+  than queueing behind other requests; the timeout is logged once a minute.
+- **`POST /games` with `sortBy: "similarity"` ranks the filtered catalogue by the same weights,
+  and `similarTo` names the game to compare against.** The query is narrowed to games sharing at
+  least one tag with `similarTo` (the same `$or` and self-exclusion as the Similar tab), so an
+  unfiltered similarity request cannot scan the whole catalogue with a sort on a computed field.
+  Without `similarTo` the selected genres, themes and keywords are the source instead, so the
+  catalogue's own Filters drawer can rank a filtered list by how much of each tag it carries; a
+  request with neither `similarTo` nor any selected tag falls back to the vote-count sort.
 - `linkGameCharacters()` loads every game to reconcile both sides, so it must only write rows
   that actually changed — `isSameObjectIdList` guards each `bulkWrite` op. Without that guard a
   nightly re-run rewrites all ~376k game documents and bumps their `updatedAt`, which

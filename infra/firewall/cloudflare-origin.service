@@ -1,0 +1,13 @@
+[Unit]
+Description=Restrict the origin HTTPS port to Cloudflare edge addresses
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/cloudflare-origin-firewall
+ExecStop=-/usr/sbin/nft delete table inet cloudflare
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -25,6 +25,7 @@ const STRING_LIST_FILTERS = [
 
 const STRING_QUERY_TYPES = Object.fromEntries([
   ["search", "string"],
+  ["similarTo", "string"],
   ...STRING_LIST_FILTERS.flatMap((name) => [
     [`selected${name}`, "string[]"],
     [`excluded${name}`, "string[]"],
@@ -69,6 +70,7 @@ export const parseQueryFilters = (pathWithQuery: string): IGetGamesRequest => {
     rating: filters?.rating,
     votes: filters?.votes,
     themeDepth: filters?.themeDepth,
+    similarTo: filters?.similarTo,
     sortBy: filters?.sortBy,
     sortOrder: filters?.sortOrder,
     selected: {
@@ -182,6 +184,7 @@ const FILTER_QUERY_KEYS = new Set([
   "rating",
   "votes",
   "themeDepth",
+  "similarTo",
   "sortBy",
   "sortOrder",
   "excludeGames",
