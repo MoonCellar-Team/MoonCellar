@@ -291,6 +291,14 @@ jobs:
                 exit 1
               fi
               systemctl reload nginx
+
+              install -m 0755 /opt/mooncellar/infra/firewall/cloudflare-origin.sh \
+                /usr/local/sbin/cloudflare-origin-firewall
+              install -m 0644 /opt/mooncellar/infra/firewall/cloudflare-origin.service \
+                /etc/systemd/system/cloudflare-origin.service
+              systemctl daemon-reload
+              systemctl enable cloudflare-origin.service
+              systemctl restart cloudflare-origin.service
             fi
 
             run_app() {
