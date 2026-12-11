@@ -10,6 +10,7 @@ import styles from "./CharactersCards.module.scss";
 
 const PRIORITY_COUNT = 6;
 const SKELETON_COUNT = 18;
+const MAX_CARD_WIDTH = 300;
 
 interface ICharactersCardsProps {
   characters?: ICharacterResponse[];
@@ -46,12 +47,25 @@ export const CharactersCards: FC<ICharactersCardsProps> = ({
         1,
         Math.floor((width + gap) / (minWidth + gap))
       );
-      const next =
-        count <= maxColumns
-          ? undefined
-          : Math.ceil(count / Math.ceil(count / maxColumns));
 
-      setColumns((previous) => (previous === next ? previous : next));
+      let next = maxColumns;
+      for (let candidate = maxColumns; candidate >= 2; candidate -= 1) {
+        if (count % candidate === 0) {
+          next = candidate;
+          break;
+        }
+      }
+
+      if (count % next !== 0) {
+        next = Math.ceil(count / Math.ceil(count / maxColumns));
+      }
+
+      const cardWidth = (width - (next - 1) * gap) / next;
+      if (cardWidth > MAX_CARD_WIDTH) next = maxColumns;
+
+      setColumns((previous) =>
+        previous === next || next === maxColumns ? undefined : next
+      );
     };
 
     update();
@@ -79,20 +93,15 @@ export const CharactersCards: FC<ICharactersCardsProps> = ({
       {isLoading
         ? Array.from(
             { length: skeletonCount ?? SKELETON_COUNT },
-            (_, index) => (
-              <div className={styles.cell} key={index}>
-                <CharacterCardSkeleton />
-              </div>
-            )
+            (_, index) => <CharacterCardSkeleton key={index} />
           )
         : characters?.map((character, index) => (
-            <div className={styles.cell} key={character._id}>
-              <CharacterCard
-                character={character}
-                href={getCharacterHref(character.slug)}
-                priority={index < PRIORITY_COUNT}
-              />
-            </div>
+            <CharacterCard
+              key={character._id}
+              character={character}
+              href={getCharacterHref(character.slug)}
+              priority={index < PRIORITY_COUNT}
+            />
           ))}
     </div>
   );

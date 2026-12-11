@@ -40,11 +40,12 @@ back to.
 - **Every card is a link into the character page, not a drawer trigger.** The catalogue is for
   browsing and for search engines; `CharacterCard` takes `href` and renders a `Link` instead of
   its default button.
-- **The grid balances its columns against the number of loaded characters.** `CharactersCards`
-  measures itself, picks the column count that keeps the rows even, and lets the last row grow up
-  to 1.6× a normal card so a filtered page has no empty block at the end. Without that measure a
-  fixed `auto-fill` grid left four empty cells beside the last row. The count is recalculated on
-  resize; a handful of results stay at the minimum card width and are centred.
+- **The grid picks a column count that divides the number of loaded cards.** `CharactersCards`
+  measures itself, keeps every card the same size, and uses the largest divisor of the card
+  count that still fits the width, so the rows have no empty cells. A prime count falls back
+  to evenly balanced rows; a handful of cards stays at the minimum width. If the divisor would
+  make a card wider than 300px, the natural `auto-fill` count is used instead. The count is
+  recalculated on resize.
 - **Do not slice the list on the client.** Paging is the URL's `page`, the API's `total` drives
   `Pagination`, and the grid renders exactly what the response returns.
 - **Filter values are exact matches**, so a chip label and a query value are the same string;
