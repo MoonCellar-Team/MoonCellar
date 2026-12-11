@@ -43,18 +43,17 @@
 }
 
 .list {
+  min-height: 0;
+}
+
+.items {
   display: flex;
   flex-direction: column;
   margin: 0;
   padding: 0 var(--padding-x05);
   list-style: none;
-  max-height: var(--popover-max-height);
-  overflow-y: auto;
-  overscroll-behavior: contain;
 
   .root_stacked & {
-    max-height: none;
-    overflow-y: visible;
     padding-inline: 0;
   }
 }

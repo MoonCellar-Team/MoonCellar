@@ -131,11 +131,9 @@
   flex-direction: column;
   min-height: 0;
 
-  &__list {
+  &__scroll {
     flex: 1;
     min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
   }
 
   &__cta {

@@ -5,6 +5,7 @@ import { ADULT_THEME_NAME } from "@mooncellar/schemas";
 import { useHubCountsQuery } from "@/src/lib/entities/game/api/game.queries";
 import { usePlatformsQuery } from "@/src/lib/entities/platform/api/platform.queries";
 import { useHideAdult } from "@/src/lib/shared/hooks/useHideAdult";
+import { Scrollbar } from "@/src/lib/shared/ui/Scrollbar";
 import { toSlug } from "@/src/lib/shared/utils/slug.utils";
 import styles from "./HeaderHubs.module.scss";
 
@@ -26,6 +27,25 @@ interface IHeaderHubsProps {
 }
 
 const HUB_SKELETON_ROWS = 6;
+
+const HubList: FC<{ isStacked?: boolean; children: React.ReactNode }> = ({
+  isStacked,
+  children,
+}) => {
+  const list = <ul className={styles.items}>{children}</ul>;
+
+  if (isStacked) return list;
+
+  return (
+    <Scrollbar
+      type="absolute"
+      classNameContainer={styles.list}
+      contentStyle={{ maxHeight: "var(--popover-max-height)", padding: 0 }}
+    >
+      {list}
+    </Scrollbar>
+  );
+};
 
 const byCountDesc = <T,>(
   rows: T[],
@@ -115,7 +135,7 @@ export const HeaderHubs: FC<IHeaderHubsProps> = ({
               <span className={styles.total}>{group.items.length}</span>
             )}
           </div>
-          <ul className={styles.list}>
+          <HubList isStacked={isStacked}>
             {isPending
               ? Array.from({ length: HUB_SKELETON_ROWS }, (_, index) => (
                   <li key={index} className={styles.skeleton} aria-hidden />
@@ -134,7 +154,7 @@ export const HeaderHubs: FC<IHeaderHubsProps> = ({
                     </Link>
                   </li>
                 ))}
-          </ul>
+          </HubList>
         </section>
       ))}
     </nav>

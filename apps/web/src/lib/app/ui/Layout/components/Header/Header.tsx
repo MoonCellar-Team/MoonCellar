@@ -45,6 +45,7 @@ import { gamesApi } from "@/src/lib/shared/api";
 import { useRouter } from "next/navigation";
 import { useCloseEvents } from "@/src/lib/shared/hooks/useCloseEvents";
 import { HeaderHubs } from "./HeaderHubs";
+import { Scrollbar } from "@/src/lib/shared/ui/Scrollbar";
 
 const HUBS_PANEL_ID = "header-hubs-panel";
 const HUB_MENU_HOVER_CLOSE_MS = 180;
@@ -326,9 +327,13 @@ export const Header: FC = () => {
               contentStyle={SHEET_CONTENT_STYLE}
             >
               <div className={styles.sheet}>
-                <div className={styles.sheet__list}>
+                <Scrollbar
+                  type="absolute"
+                  classNameContainer={styles.sheet__scroll}
+                  contentStyle={{ maxHeight: "100%", padding: 0 }}
+                >
                   <HeaderHubs isStacked onNavigate={closeAll} />
-                </div>
+                </Scrollbar>
                 <div className={styles.sheet__cta}>
                   <Button
                     color={ButtonColor.ACCENT}
