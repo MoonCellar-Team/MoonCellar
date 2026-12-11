@@ -63,9 +63,8 @@ export const CharactersCards: FC<ICharactersCardsProps> = ({
       const cardWidth = (width - (next - 1) * gap) / next;
       if (cardWidth > MAX_CARD_WIDTH) next = maxColumns;
 
-      setColumns((previous) =>
-        previous === next || next === maxColumns ? undefined : next
-      );
+      const value = next === maxColumns ? undefined : next;
+      setColumns((previous) => (previous === value ? previous : value));
     };
 
     update();
