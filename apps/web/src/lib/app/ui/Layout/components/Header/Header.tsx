@@ -311,7 +311,6 @@ export const Header: FC = () => {
                       >
                         <SvgGames className={styles.svg} />
                         <span>Games</span>
-                        {chevron}
                       </Button>
                       <ButtonGroup buttons={buttons} />
                     </div>
