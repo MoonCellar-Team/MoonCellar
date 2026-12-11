@@ -739,7 +739,7 @@ Module` before a single test runs. `comments.controller.spec.ts` mocks it with `
   stored similar ids are ignored by `GamesService.getRelatedGames`; it runs
   `buildSimilarGamesPipeline` (`utils/similar-games.utils.ts`) over the game's own keywords, genres,
   themes and platform ids and returns the twelve games with the highest weighted count of shared
-  values — keywords 8, genres 4, themes 2, platforms 1, then IGDB vote count. The `$match` is an
+  values — keywords 6, genres 4, themes 2, platforms 1, then IGDB vote count. The `$match` is an
   `$or` over keywords, genres and themes only: a platform is on most of the catalogue, so matching
   on it would rank the whole catalogue, and it contributes to the score instead; a game with no
   keywords, genres or themes falls back to a platforms match. The pipeline projects the scoring

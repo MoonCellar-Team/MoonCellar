@@ -5,7 +5,7 @@ export const SIMILAR_GAMES_LIMIT = 12;
 export const SIMILAR_GAMES_SCORE_FIELD = "_similarScore";
 
 export const SIMILAR_GAMES_WEIGHTS = {
-  keywords: 8,
+  keywords: 6,
   genres: 4,
   themes: 2,
   platforms: 1,
