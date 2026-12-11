@@ -13,4 +13,10 @@
     color: var(--color-text-muted);
     @include font(12px, 16px, 500);
   }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: var(--padding-x4);
+  }
 }

@@ -1,5 +1,7 @@
 import { IRelatedGameKey } from "@mooncellar/schemas";
 
+export const SIMILAR_GAMES_LINK_KEYWORDS_LIMIT = 10;
+
 export const RELATION_LABELS: Record<IRelatedGameKey, string> = {
   parent_game: "Main game",
   version_parent: "Original",
