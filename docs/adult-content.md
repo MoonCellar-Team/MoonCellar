@@ -39,8 +39,8 @@ crawlers and internal callers never carry a viewer's consent, so they must see t
 
 A hidden adult game or character renders `ContentUnavailable` — "This content is unavailable." —
 and ships `robots: noindex, follow`, because the URL stays reachable for a viewer whose settings
-allow it and must not be indexed either way. `AdultGate` does the same for a character page and
-lets an admin through.
+allow it and must not be indexed either way. `AdultGate` does the same for a character page. Admins
+get no exception: the gate reads the account setting and the region only.
 
 The decision has three states (`useAdultContentState`): `pending` until the auth store hydrates and
 `/api/geo` answers, then `hidden` or `allowed`. A pending page shows a loader, never the

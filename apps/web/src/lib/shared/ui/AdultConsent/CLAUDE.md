@@ -39,8 +39,10 @@ when the viewer may not see it.
   page renders `AdultGateLoading`, never `ContentUnavailable`: `useHideAdult()` fails closed, so
   gating on it directly put the "Restricted" block on a consenting viewer's screen for a moment
   before the store hydrated — the flash users reported.
-- **Admins pass the gate.** `useAdultContentState()` returns `allowed` for them, which is what keeps
-  `/admin` previews usable.
+- **Admins are not an exception.** The gate reads only the setting and the region: an admin whose
+  account has "Show adult content" off sees the same restriction block as anyone else, and an admin
+  who needs to look at the content turns the setting on. `/admin` is a separate route (`GameEditPage`)
+  and does not render `GamePage`, so moderation does not depend on the exception.
 - `AdultConsentSync` invalidates every query when content becomes visible, because the first
   responses of a session were fetched without consent.
 
