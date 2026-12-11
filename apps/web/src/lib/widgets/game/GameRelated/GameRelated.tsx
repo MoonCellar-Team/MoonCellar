@@ -161,9 +161,7 @@ export const GameRelated: FC<IGameRelatedProps> = ({ game, related }) => {
           />
           {panel.key === "similar" && similarHref && (
             <div className={styles.related__footer}>
-              <Button href={similarHref} compact>
-                More games with these tags
-              </Button>
+              <Button href={similarHref}>More games with these tags</Button>
             </div>
           )}
         </div>
