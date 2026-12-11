@@ -1,9 +1,9 @@
 "use client";
 
 import { ReactNode } from "react";
-import { useHideAdult } from "@/src/lib/shared/hooks/useHideAdult";
-import { useAuthStore } from "@/src/lib/shared/store/auth.store";
+import { useAdultContentState } from "@/src/lib/shared/hooks/useAdultContentState";
 import { ContentUnavailable } from "../ContentUnavailable";
+import { AdultGateLoading } from "./AdultGateLoading";
 
 interface IAdultGateProps {
   isAdult: boolean;
@@ -11,10 +11,10 @@ interface IAdultGateProps {
 }
 
 export const AdultGate = ({ isAdult, children }: IAdultGateProps) => {
-  const hideAdult = useHideAdult();
-  const isAdmin = useAuthStore((s) => s.isAdmin);
+  const adultState = useAdultContentState();
 
-  if (isAdult && hideAdult && !isAdmin) return <ContentUnavailable />;
+  if (isAdult && adultState === "pending") return <AdultGateLoading />;
+  if (isAdult && adultState === "hidden") return <ContentUnavailable />;
 
   return <>{children}</>;
 };
