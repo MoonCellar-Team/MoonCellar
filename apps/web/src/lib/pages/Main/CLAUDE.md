@@ -88,13 +88,13 @@ All fetched in the route and passed as props; nothing is fetched on the client.
    background and font so the four links line up on one baseline. A title-less `Box` renders
    without a head, which is why the four can be panels of their own.
 6. `Box` "Explore the cellar" — the genre tiles (a 3-column grid, each a link
-   to `/games/genre/<toSlug>` with its count), six theme tiles (a 6-column grid of the same tile at
-   1.5:1, `/games/theme/<toSlug>`) and the featured platforms as cards under them (a 5-column grid
-   of the same tiles at 1.6:1, `/games/platform/<slug>`), all from `getCatalogue`. They share the
-   `.genre`/`.platform` block and the `.tile__*` parts; a platform name is long, so
+   to `/games/genre/<toSlug>` with its count), six theme tiles (the genre grid's 3 columns and
+   2.1:1 shape, `/games/theme/<toSlug>`) and the featured platforms as cards under them (a
+   5-column grid of the same tiles at 1.6:1, `/games/platform/<slug>`), all from `getCatalogue`.
+   They share the `.genre`/`.platform` block and the `.tile__*` parts; a platform name is long, so
    `.platform__name` clamps to three lines and the platform scrim is stronger than the genre one,
-   or white text on a bright cover (Super Mario Bros. 3) is unreadable. `.themes` drops to three
-   columns under 1100px and two below `mediaMd`.
+   or white text on a bright cover (Super Mario Bros. 3) is unreadable. `.genres` and `.themes`
+   drop to two columns below `mediaMd`.
 
 ## ReleaseCalendar
 
