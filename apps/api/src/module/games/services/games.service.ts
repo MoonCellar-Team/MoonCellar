@@ -59,7 +59,6 @@ import {
   SIMILAR_GAMES_CACHE_TTL_MS,
   SIMILAR_GAMES_MAX_CONCURRENT,
   SIMILAR_GAMES_MAX_TIME_MS,
-  SIMILAR_GAMES_MAX_WAITING,
   SIMILAR_GAMES_SCORE_FIELD,
   type ISimilarGamesSource,
 } from "../utils/similar-games.utils";
@@ -439,7 +438,6 @@ export class GamesService implements OnModuleInit {
     Promise<mongoose.Types.ObjectId[]>
   >();
   private similarGamesSlots = SIMILAR_GAMES_MAX_CONCURRENT;
-  private similarGamesQueue: Array<() => void> = [];
   private similarGamesTimeoutLoggedAt = 0;
 
   constructor(
@@ -1996,30 +1994,19 @@ export class GamesService implements OnModuleInit {
     };
   }
 
-  private async acquireSimilarGamesSlot(): Promise<boolean> {
-    if (this.similarGamesSlots > 0) {
-      this.similarGamesSlots -= 1;
-      return true;
-    }
+  private acquireSimilarGamesSlot(): boolean {
+    if (this.similarGamesSlots === 0) return false;
 
-    if (this.similarGamesQueue.length >= SIMILAR_GAMES_MAX_WAITING) {
-      return false;
-    }
-
-    await new Promise<void>((resolve) => this.similarGamesQueue.push(resolve));
+    this.similarGamesSlots -= 1;
 
     return true;
   }
 
   private releaseSimilarGamesSlot(): void {
-    const next = this.similarGamesQueue.shift();
-
-    if (next) {
-      next();
-      return;
-    }
-
-    this.similarGamesSlots += 1;
+    this.similarGamesSlots = Math.min(
+      SIMILAR_GAMES_MAX_CONCURRENT,
+      this.similarGamesSlots + 1
+    );
   }
 
   private async getSimilarGameIds(
@@ -2037,7 +2024,7 @@ export class GamesService implements OnModuleInit {
     if (pending) return pending;
 
     const load = (async () => {
-      const acquired = await this.acquireSimilarGamesSlot();
+      const acquired = this.acquireSimilarGamesSlot();
 
       if (!acquired) {
         this.similarGamesLoads.delete(gameId);

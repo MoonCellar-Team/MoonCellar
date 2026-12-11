@@ -10,8 +10,6 @@ export const SIMILAR_GAMES_CACHE_TTL_MS = 10 * 60 * 1000;
 
 export const SIMILAR_GAMES_MAX_CONCURRENT = 2;
 
-export const SIMILAR_GAMES_MAX_WAITING = 20;
-
 export const SIMILAR_GAMES_CACHE_LIMIT = 500;
 
 export const SIMILAR_GAMES_WEIGHTS = {

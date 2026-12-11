@@ -750,8 +750,8 @@ Module` before a single test runs. `comments.controller.spec.ts` mocks it with `
   per game (`SIMILAR_GAMES_*` in `similar-games.utils.ts`).** A common tag matches a huge slice of
   the catalogue, so the sort is the expensive part; without a time budget a crawler hitting game
   pages left dozens of multi-minute aggregations running until the database saturated. A query
-  that times out, or arrives when 20 others already wait for a slot, answers without
-  `similar_games` rather than making the reader wait; the timeout is logged once a minute.
+  that times out, or arrives while both slots are busy, answers without `similar_games` rather
+  than queueing behind other requests; the timeout is logged once a minute.
 - **`POST /games` with `sortBy: "similarity"` ranks the filtered catalogue by the same weights,
   and `similarTo` names the game to compare against.** The query is narrowed to games sharing at
   least one tag with `similarTo` (the same `$or` and self-exclusion as the Similar tab), so an
