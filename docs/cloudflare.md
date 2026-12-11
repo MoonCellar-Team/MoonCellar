@@ -1,9 +1,8 @@
 # Cloudflare
 
-Status: **prepared, not enabled.** DNS for `mooncellar.space` still points straight at the
-origin (`31.57.201.233`, nameservers `ns1.spaceweb.ru`, `ns2.spaceweb.ru`, `ns3.spaceweb.pro`,
-`ns4.spaceweb.pro`). Cloudflare cannot be configured from this repository until the zone exists
-in a Cloudflare account and the registrar at spaceweb.ru uses Cloudflare's nameservers.
+Status: **enabled.** Since 2026-12-11 the zone for `mooncellar.space` lives in Cloudflare and the
+registrar at spaceweb.ru uses the Cloudflare nameservers `elijah.ns.cloudflare.com` and
+`uma.ns.cloudflare.com`, so every public host is proxied through the edge.
 
 ## What the repository prepares
 
@@ -15,6 +14,8 @@ in a Cloudflare account and the registrar at spaceweb.ru uses Cloudflare's names
 - `GET /games/:gameId/related` answers with
   `Cache-Control: public, max-age=60, s-maxage=600, stale-while-revalidate=600`, so an edge cache
   can keep the catalogue's related-games block for ten minutes without hiding an edit for longer.
+- `infra/firewall/cloudflare-origin.sh` and `cloudflare-origin.service` build an `nftables` table
+  that accepts HTTPS only from the same ranges; the infra deploy installs and starts the unit.
 
 Real-IP trust is safe before the zone is proxied: a direct request does not arrive from a
 Cloudflare address, so its `CF-Connecting-IP` header is ignored and nginx keeps using the socket
@@ -31,47 +32,53 @@ Behind Cloudflare without `real_ip`, both see a Cloudflare edge address. Every v
 one rate-limit bucket and one country, and a client can forge `CF-Connecting-IP` to choose its
 own country. `trust proxy` stays `1` (`apps/api/CLAUDE.md`); do not raise it.
 
-## Enabling the zone
+## The zone as configured
 
-1. Create the Cloudflare zone for `mooncellar.space` and import the existing records. Keep MX,
-   TXT (SPF, DKIM, DMARC, verification) as they are; changing them breaks mail.
-2. Proxy the records that serve the app: `mooncellar.space`, `www`, `api`, `game`, `play`,
-   `status`, `docs`, `storybook`, and the admin hosts only if they must stay reachable. Leave
-   records for other services DNS-only until they are checked.
-3. Set SSL/TLS mode to **Full (strict)**. The origin already serves a valid Let's Encrypt
-   certificate covering every `server_name`, and Flexible would make Cloudflare talk plain HTTP
-   to an HTTPS-only origin.
-4. Disable Rocket Loader and any HTML minification for the app; Next's hydration is sensitive to
-   rewritten scripts.
-5. Change the nameservers at spaceweb.ru to the pair Cloudflare assigns, then wait for
-   propagation. Rollback is the old four nameservers from the paragraph above.
+- Proxied hosts: `mooncellar.space`, `www`, `api`, `game`, `play`, `status`, `docs`, `storybook`,
+  `grafana`, `portainer`, `vpn`, `mail`, `git`. `cockpit` has no record on purpose — task I3 keeps
+  the admin panels off the internet.
+- SSL/TLS mode **Full (strict)**, Always Use HTTPS on. Rocket Loader and HTML/CSS/JS minification
+  stay off: Next's hydration is sensitive to rewritten scripts.
+- Managed WAF: the Cloudflare Managed Free Ruleset is executed from the
+  `http_request_firewall_managed` entrypoint with `overrides.action: log`, so a match is written to
+  Security Events before it blocks anything.
+- Bot Fight Mode must be switched on in the dashboard (Security → Bots). The API has no
+  entitlement for it on the Free plan (`GET /zones/{id}/bot_management` answers 10000
+  Authentication error), so this is the one setting the repository cannot manage.
 
-## Edge rules
+### Edge rules
 
-Keep the first week conservative: **do not cache HTML.** Next already caches pages in the origin's
-ISR store, and a cookie-aware edge cache for a signed-in layout is not worth the risk.
+Keep the first weeks conservative: **do not cache HTML.** Next already caches pages in the
+origin's ISR store, and a cookie-aware edge cache for a signed-in layout is not worth the risk.
 
-- Cache rule: eligible for cache only `/games/*/related`, `/img/*` and `/_next/static/*`.
-- Bypass cache for everything else, including `/api/*`, `/socket.io/*`, login, admin and the
-  status hub.
-- Bot Fight Mode on. Managed WAF rules on, starting in log mode so a block is visible before it
-  takes effect.
-- Rate limit: the game pages and `/games/*/related`, about 60 requests per minute per IP, action
-  block for 10 minutes. The incident that motivated this was a crawler at roughly 0.4 requests
-  per second, so the limit is a ceiling for bursts, not a replacement for the query's own
-  `maxTimeMS`, in-flight cap and cache.
+- Cache rule: cache only `/_next/static/*`, `/images/*` and `/games/*/related`. Everything else is
+  bypassed by a second rule whose expression is the **negation** of that list.
+- The catch-all `expression: true` rule does not work here: it wins over the earlier cache rule and
+  returns `cf-cache-status: DYNAMIC` for statics that should be hits. Express the bypass as
+  `not (<cacheable list>)` instead.
+- Rate limit: game pages and `/games/*/related`, 10 requests per 10 seconds per IP, action block
+  for 10 seconds. The Free plan allows no other period, mitigation timeout or `matches` operator;
+  the API answers `not entitled to use the period 60` and
+  `the use of operator Matches is not allowed` otherwise.
 - WebSockets: Cloudflare proxies them; keep `/socket.io/` out of every cache and rate-limit rule
   that would cut a long-polling connection.
 
-## Origin firewall
+### Origin firewall
 
-Only after the proxied zone answers correctly, restrict the origin's 80/443 to the same
-Cloudflare ranges, keeping SSH open. With UFW that is a list of `ufw allow from <range> to any
-port 80,443 proto tcp` rules; without it, the host firewall is the only thing between the
-internet and the origin, and the real-IP include does not block direct requests. Do not enable
-this while the zone is still DNS-only, or the site disappears.
+Only after the proxied zone answers correctly, the origin's 443 accepts the Cloudflare ranges and
+answers `drop` to everything else; port 80 stays open because Let's Encrypt renews through the
+HTTP-01 challenge that certbot writes into the nginx config. SSH is untouched.
 
-## Verifying
+- `/usr/local/sbin/cloudflare-origin-firewall` is installed from `infra/firewall/cloudflare-origin.sh`
+  and rebuilds the `inet cloudflare` table from `/etc/nginx/cloudflare-real-ip.conf` on every
+  infra deploy.
+- `cloudflare-origin.service` (oneshot, enabled) reapplies the table on boot.
+- A proxied host whose certificate is incomplete is the failure this exposes: the edge answers
+  `526` only after Full (strict) is on, so add the host to
+  `/etc/letsencrypt/live/mooncellar.space` with `certbot certonly --nginx --expand` before proxying
+  it. `www` was missing from the certificate until 2026-12-11 and the same run added it.
+
+## Verification
 
 - `dig +short NS mooncellar.space` shows the Cloudflare pair.
 - `curl -sI https://mooncellar.space | grep -i -E 'server|cf-ray'` shows `server: cloudflare`
@@ -79,10 +86,20 @@ this while the zone is still DNS-only, or the site disappears.
 - The origin's nginx access log shows the visitor's address, not a Cloudflare one.
 - `curl -s https://mooncellar.space/api/geo` answers the visitor's country; a wrong answer means
   real-IP is not applied.
+- `curl -sI https://mooncellar.space/_next/static/<any chunk>.js` shows `cf-cache-status: HIT` on
+  the second request; `/` and `/api/*` stay `DYNAMIC`.
+- Direct requests to `31.57.201.233:443` are dropped, while port 80 still answers the redirect.
 - Sign in, open a game page, open the discussion tab and confirm the socket connects.
 
 ## Rollback
 
-Set the registrar's nameservers back, or pause Cloudflare in the dashboard (traffic returns to
-the origin directly). The nginx include is harmless in either state, so no deploy is needed to
-roll back.
+Pause Cloudflare in the dashboard (traffic then reaches the origin directly) and disable the
+firewall, because a paused zone bypasses the edge and the origin would drop the direct requests:
+
+```
+systemctl disable --now cloudflare-origin.service
+```
+
+The nginx include and the firewall files are harmless in a DNS-only zone, so no deploy is needed
+to roll back. The nameservers at spaceweb.ru are the last resort: the old pair is
+`ns1.spaceweb.ru`, `ns2.spaceweb.ru`, `ns3.spaceweb.pro`, `ns4.spaceweb.pro`.
