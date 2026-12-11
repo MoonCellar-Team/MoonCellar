@@ -72,7 +72,7 @@ import { Roles } from "../../roles/roles.decorator";
 import { RolesEnum } from "@mooncellar/schemas";
 import { UserIdGuard } from "../../auth/user.guard";
 import { CacheInterceptor, CacheTTL } from "@nestjs/cache-manager";
-import { DAY, HOUR, MINUTE, WEEK } from "../../../shared/constants";
+import { HOUR, MINUTE } from "../../../shared/constants";
 
 @ApiTags("Games")
 @Controller("games")
@@ -171,8 +171,6 @@ export class GamesController {
   }
 
   @Get("/count-by-genre")
-  @UseInterceptors(CacheInterceptor)
-  @CacheTTL(WEEK)
   @ApiOperation({ summary: "Get total games count grouped by genre" })
   @ApiCreatedResponse({
     description: "Array of objects with genre and count",
@@ -192,8 +190,6 @@ export class GamesController {
   }
 
   @Get("/count-by-platform")
-  @UseInterceptors(CacheInterceptor)
-  @CacheTTL(WEEK)
   @ApiOperation({ summary: "Get total games count grouped by platform" })
   @ApiCreatedResponse({
     description: "Array of objects with platform slug and count",
@@ -213,8 +209,6 @@ export class GamesController {
   }
 
   @Get("/count-by-theme")
-  @UseInterceptors(CacheInterceptor)
-  @CacheTTL(WEEK)
   @ApiOperation({
     summary: "Get total games count grouped by leading theme",
   })

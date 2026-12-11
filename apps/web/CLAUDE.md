@@ -667,6 +667,15 @@ shows and how projects upload to it is in [`docs/status-hub.md`](../../docs/stat
   (`GEO_BLOCK_COUNTRIES`, `RU` by default) must stay filtered even when the lookup breaks.
   Local development is exempt so the setting can be tested without the GeoIP file; a production
   build without that file hides adult content from everyone.
+- **The client is the only place that decides, and it says so through one header.** `useHideAdult()`
+  mirrors into `adult-consent.api.ts`, and the request interceptor sends `x-adult-consent: 1`; the
+  API filters everything for a request without it, which is why server-rendered lists and the
+  sitemap never show an adult game even to a consenting viewer. The whole contract — what is
+  filtered, the count cache, the gates — is in [`docs/adult-content.md`](../../docs/adult-content.md).
+- **A hidden adult page renders `ContentUnavailable` and noindex, never `notFound()`.** The URL
+  exists and must stay reachable for a viewer whose settings allow it; `AdultGate` does the same
+  for a character page (admins pass), and a game page returns `<ContentUnavailable />` from
+  `GamePage` before the hero, which is why a gated game shows only the header and the message.
 
 ## Remote images
 

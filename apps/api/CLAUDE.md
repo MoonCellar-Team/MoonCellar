@@ -119,6 +119,25 @@ an instance of Module)`. Use a default import; tsc reports the call as `TS2349`.
   escaped every limit. The limits, what they count and how to make a route stricter
   (`@Throttle(SIGN_IN_THROTTLE)`) are in [`docs/rate-limits.md`](../../docs/rate-limits.md).
 
+## Adult content
+
+- **The web app decides, and it says so with `x-adult-consent: 1`.** The header is read by a
+  middleware in `src/main.ts` into an `AsyncLocalStorage` context (`shared/adult-consent.ts`), and
+  `isAdultAllowed()` is consulted by the query builders. A request without the header is filtered,
+  so server-rendered lists, the sitemap and every internal caller see the safe catalogue.
+- **`isAdultAllowed()` must fail closed** — no context, an unparsable value or an exception all
+  mean "filtered". The route callbacks read the header directly, before ALS is involved.
+- **Adult is a game whose `themes` contain `Erotic`, and a character that appears in such a game.**
+  `adultGamesMatch()` / `withAdultMatch()` in `shared/games.ts` go into every list aggregate, and
+  `adultCharactersFilter()` in `characters.service.ts` excludes characters by their game ids (five
+  minute cache). A new aggregate that returns games or characters must add them, or it leaks.
+- **Never cache a consent-dependent result by URL.** `CacheInterceptor` keys on the route, so it
+  served one group's counts to the other; the count endpoints use the service's `countsCache`,
+  keyed by consent. The same rule applies to any new cache in front of a filtered query.
+- **The detail routes return `isAdult` whatever the consent**, because the web page needs it to
+  render the "content unavailable" state and set `noindex`. The contract is in
+  [`docs/adult-content.md`](../../docs/adult-content.md).
+
 ## Sockets
 
 - **Pin every `@nestjs/*` package to the major of `@nestjs/core`.** A bare `bun add` takes

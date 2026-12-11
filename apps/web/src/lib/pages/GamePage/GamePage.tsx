@@ -27,6 +27,8 @@ import { GameCharacters } from "@/src/lib/widgets/game/GameCharacters";
 import { GameRelated } from "@/src/lib/widgets/game/GameRelated";
 import { GameLists } from "@/src/lib/widgets/game/GameLists";
 import { GameCommunity } from "@/src/lib/widgets/game/GameCommunity";
+import { ContentUnavailable } from "@/src/lib/shared/ui/ContentUnavailable";
+import { useAuthStore } from "@/src/lib/shared/store/auth.store";
 import { IPortGameAchievements } from "@/src/lib/entities/port-achievement/model";
 
 interface IGamePageProps {
@@ -48,7 +50,12 @@ export const GamePage: FC<IGamePageProps> = ({
   port,
   lists = [],
 }) => {
-  const hideMedia = useHideAdult() && isAdultGame(game);
+  const hideAdult = useHideAdult();
+  const isAdmin = useAuthStore((s) => s.isAdmin);
+  const isAdult = isAdultGame(game);
+  const hideMedia = hideAdult && isAdult;
+
+  if (isAdult && hideAdult && !isAdmin) return <ContentUnavailable />;
 
   return (
     <div className={styles.page}>

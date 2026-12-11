@@ -5,6 +5,10 @@ import { deleteCookie } from "@/src/lib/shared/utils/cookies.utils";
 import { toast } from "@/src/lib/shared/utils/toast.utils";
 import { useAuthStore } from "@/src/lib/shared/store/auth.store";
 import { logger } from "@/src/lib/shared/utils/logger.utils";
+import {
+  ADULT_CONSENT_HEADER,
+  isAdultConsentGranted,
+} from "./adult-consent.api";
 
 declare module "axios" {
   interface AxiosRequestConfig {
@@ -14,6 +18,16 @@ declare module "axios" {
 
 export const agent = axios.create({
   withCredentials: true,
+});
+
+agent.interceptors.request.use((config) => {
+  if (isAdultConsentGranted()) {
+    config.headers.set(ADULT_CONSENT_HEADER, "1");
+  } else {
+    config.headers.delete(ADULT_CONSENT_HEADER);
+  }
+
+  return config;
 });
 
 agent.interceptors.response.use(

@@ -1,0 +1,15 @@
+@use "@/src/lib/app/styles/mixins" as *;
+
+.figure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--content-unavailable-icon-size);
+  height: var(--content-unavailable-icon-size);
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+}

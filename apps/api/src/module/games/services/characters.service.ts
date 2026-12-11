@@ -12,6 +12,7 @@ import { Character, type CharacterDocument } from "../schemas/character.schema";
 import { Game, type GameDocument } from "../schemas/game.schema";
 import { User } from "../../user/schemas/user.schema";
 import {
+  ADULT_THEME_NAME,
   CHARACTERS_PAGE_SIZE,
   CHARACTER_PORTRAIT_CANDIDATES_MAX,
   PAGE_IMAGE_CANDIDATES_MAX,
@@ -37,12 +38,14 @@ import {
 } from "../../../shared/remote-image";
 import { escapeRegExp } from "../../collections/utils/collections.utils";
 import { sortCharactersByRole } from "../utils/character-order.utils";
+import { isAdultAllowed } from "../../../shared/adult-consent";
 
 const DEFAULT_CHARACTERS_TAKE = 50;
 
 const PORTRAIT_SEARCH_LIMIT = 20;
 const ADMIN_FETCH = { useSessions: true };
 const FILTER_OPTIONS_TTL_MS = 24 * 60 * 60 * 1000;
+const ADULT_GAMES_TTL_MS = 5 * 60 * 1000;
 
 const normalizeFilterValues = (values: unknown[]) =>
   [
@@ -63,6 +66,11 @@ export class CharactersService {
   } | null = null;
   private filterOptionsRefresh: Promise<IGetCharacterFilterOptionsResponse> | null =
     null;
+  private adultGameIdsCache: {
+    ids: mongoose.Types.ObjectId[];
+    fetchedAt: number;
+  } | null = null;
+
   constructor(
     @InjectModel(Character.name)
     private Characters: Model<CharacterDocument>,
@@ -121,11 +129,32 @@ export class CharactersService {
     };
   }
 
+  private async adultCharactersFilter(): Promise<Record<string, unknown>> {
+    if (isAdultAllowed()) return {};
+
+    const now = Date.now();
+    const cached = this.adultGameIdsCache;
+
+    if (!cached || now - cached.fetchedAt > ADULT_GAMES_TTL_MS) {
+      const ids = (await this.Games.distinct("_id", {
+        themes: ADULT_THEME_NAME,
+      })) as mongoose.Types.ObjectId[];
+
+      this.adultGameIdsCache = { ids, fetchedAt: now };
+
+      return ids.length ? { gameIds: { $nin: ids } } : {};
+    }
+
+    return cached.ids.length ? { gameIds: { $nin: cached.ids } } : {};
+  }
+
   async getCharacters(params: IGetCharactersRequest) {
     try {
       const { gameId, ids, search, take, page } = params;
 
-      const filter: mongoose.FilterQuery<CharacterDocument> = {};
+      const filter: mongoose.FilterQuery<CharacterDocument> = {
+        ...(await this.adultCharactersFilter()),
+      };
 
       if (gameId) {
         filter.gameIds = new mongoose.Types.ObjectId(gameId);
@@ -179,6 +208,7 @@ export class CharactersService {
   }: IGetCharactersCatalogueRequest): Promise<IGetCharactersCatalogueResponse> {
     try {
       const filter: mongoose.FilterQuery<CharacterDocument> = {
+        ...(await this.adultCharactersFilter()),
         name: { $nin: ["", null] },
         slug: { $nin: ["", null] },
       };
@@ -267,7 +297,19 @@ export class CharactersService {
         throw new NotFoundException(`Character not found: ${slug}`);
       }
 
-      return character;
+      const gameIds = [
+        ...(character.gameIds ?? []),
+        ...(character.spoilerGameIds ?? []),
+      ];
+
+      const isAdult = gameIds.length
+        ? await this.Games.exists({
+            _id: { $in: gameIds },
+            themes: ADULT_THEME_NAME,
+          })
+        : false;
+
+      return { ...character.toObject(), isAdult: !!isAdult };
     } catch (err) {
       this.logger.error(err, `Failed to get character: ${slug}`);
       throw err;
