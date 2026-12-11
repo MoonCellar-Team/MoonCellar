@@ -35,9 +35,9 @@ own country. `trust proxy` stays `1` (`apps/api/CLAUDE.md`); do not raise it.
 ## The zone as configured
 
 - Proxied hosts: `mooncellar.space`, `www`, `api`, `game`, `play`, `status`, `docs`, `storybook`,
-  `grafana`, `portainer`, `cockpit`, `vpn`, `mail`, `git`. `cockpit` and `portainer` are admin
-  panels and still answer from the internet; moving them behind Cloudflare Access or the VPN is
-  task I3, and until then they rely on their own login.
+  `grafana`, `portainer`, `cockpit`, `vpn`, `mail`, `git`. `cockpit` answers only through the
+  zone (its socket is bound to `127.0.0.1`, see below); `portainer` is an admin panel that still
+  answers from the internet, and moving it behind Cloudflare Access or the VPN is task I3.
 - SSL/TLS mode **Full (strict)**, Always Use HTTPS on. Rocket Loader and HTML/CSS/JS minification
   stay off: Next's hydration is sensitive to rewritten scripts.
 - Managed WAF: the Cloudflare Managed Free Ruleset is executed from the
@@ -80,6 +80,19 @@ HTTP-01 challenge that certbot writes into the nginx config. SSH is untouched.
   `certbot --renew-with-new-domains`, which replaces the SAN list, so a host missing from that file
   loses its name on the next deploy. `www` was missing until 2026-12-11 and answered `526` after
   the switch to Full (strict); declare the host in `server_name` before proxying it.
+
+### Admin panels
+
+A panel that has its own web server must not answer on the origin's public address, or the edge
+policy is only cosmetic. Cockpit is bound to loopback by a systemd drop-in:
+
+- `infra/cockpit/cockpit.socket.d-listen.conf` is installed to
+  `/etc/systemd/system/cockpit.socket.d/listen.conf` by the infra deploy; the empty
+  `ListenStream=` clears the packaged `9090`, so the socket listens on `127.0.0.1:9090` only.
+- nginx proxies `cockpit.mooncellar.space` to that address, so the panel is reachable as
+  `https://cockpit.mooncellar.space` and nowhere else; `http://<origin-ip>:9090` is refused.
+- A second admin server needs its own drop-in of the same shape; adding an `nftables` rule would
+  also work but would have to accept loopback for the nginx proxy.
 
 ## Verification
 

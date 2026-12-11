@@ -299,6 +299,12 @@ jobs:
               systemctl daemon-reload
               systemctl enable cloudflare-origin.service
               systemctl restart cloudflare-origin.service
+
+              install -d /etc/systemd/system/cockpit.socket.d
+              install -m 0644 /opt/mooncellar/infra/cockpit/cockpit.socket.d-listen.conf \
+                /etc/systemd/system/cockpit.socket.d/listen.conf
+              systemctl daemon-reload
+              systemctl restart cockpit.socket
             fi
 
             run_app() {
