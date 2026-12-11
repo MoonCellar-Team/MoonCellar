@@ -374,6 +374,28 @@
   .masthead h1 { font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -0.5px; }
   .lede { color: var(--color-text-secondary); max-width: 62ch; margin: 0; }
 
+  .built {
+    display: flex;
+    gap: var(--gap-x2);
+    max-width: 62ch;
+    margin: var(--gap-x3) 0 0;
+    padding: var(--padding-x2) var(--padding-x3);
+    border: 1px solid color-mix(in oklab, var(--color-accent) 45%, transparent);
+    border-radius: var(--radius-x3);
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .built__tag {
+    flex: none;
+    color: var(--color-accent);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
   .box {
     background: var(--color-bg-secondary);
     border: 1px solid var(--color-border-primary);
@@ -769,6 +791,15 @@
       <code class="t">/games/platform/&lt;slug&gt;</code> and
       <code class="t">/games/theme/&lt;slug&gt;</code> from the header; they differ in what the nav
       spends to get there — width, vertical space, or a click. Counts are the live ones.
+    </p>
+
+    <p class="built">
+      <span class="built__tag">Built</span>
+      <span>
+        Variant A, on the shared popover: the <code class="t">Games</code> button opens the panel on
+        hover or on click, and on a phone the same list opens in a <code class="t">PopoverSheet</code>
+        from the burger, with a pinned “Browse games” button.
+      </span>
     </p>
   </header>
 

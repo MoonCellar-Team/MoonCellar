@@ -15,4 +15,5 @@ export const gameQueryKeys = {
   stats: (gameId: string) => [...gameQueryKeys.all, "stats", gameId] as const,
   filters: () => [...gameQueryKeys.all, "filters"] as const,
   aiDrafts: () => [...gameQueryKeys.all, "admin", "ai-drafts"] as const,
+  hubCounts: () => [...gameQueryKeys.all, "hub-counts"] as const,
 };

@@ -4,6 +4,8 @@ import { NotificationsBell } from "@/src/lib/widgets/notifications/Notifications
 import { useAuthStore } from "@/src/lib/shared/store/auth.store";
 import { Box } from "@/src/lib/shared/ui/Box";
 import { modal } from "@/src/lib/shared/ui/Modal";
+import { Popover } from "@/src/lib/shared/ui/Popover";
+import { PopoverSheet } from "@/src/lib/shared/ui/Popover/PopoverSheet";
 import { SearchModal } from "@/src/lib/widgets/search/SearchModal";
 import { Separator } from "@/src/lib/shared/ui/Separator";
 import {
@@ -17,11 +19,24 @@ import {
   SvgNews,
   SvgCalendar,
   SvgVideoPlay,
+  SvgChevron,
 } from "@/src/lib/shared/ui/svg";
 import { CALENDAR_PATH, STREAM_PATH } from "@/src/lib/shared/constants";
 import Link from "next/link";
 import Image from "next/image";
-import { FC, useCallback, useMemo, useRef, useState } from "react";
+import {
+  CSSProperties,
+  FC,
+  FocusEvent,
+  KeyboardEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import cl from "classnames";
+import { usePathname } from "next/navigation";
 import styles from "./Header.module.scss";
 import { ButtonGroup } from "@/src/lib/shared/ui/Button/ButtonGroup";
 import { IButtonGroupItem } from "@/src/lib/shared/types/buttons.type";
@@ -29,6 +44,22 @@ import { Button, ButtonColor } from "@/src/lib/shared/ui/Button";
 import { gamesApi } from "@/src/lib/shared/api";
 import { useRouter } from "next/navigation";
 import { useCloseEvents } from "@/src/lib/shared/hooks/useCloseEvents";
+import { HeaderHubs } from "./HeaderHubs";
+
+const HUBS_PANEL_ID = "header-hubs-panel";
+const HUB_MENU_HOVER_CLOSE_MS = 180;
+const HUB_PANEL_RESERVED_HEIGHT = 420;
+
+const SHEET_CONTENT_STYLE: CSSProperties = {
+  display: "flex",
+  flexDirection: "column",
+  flex: "1 1 auto",
+  minHeight: 0,
+  padding: 0,
+  overflow: "hidden",
+};
+
+const isHoverable = (): boolean => window.matchMedia("(hover: hover)").matches;
 
 export const Header: FC = () => {
   const isAuthHydrated = useIsAuthHydrated();
@@ -36,13 +67,100 @@ export const Header: FC = () => {
   const isAdmin = useAuthStore((state) => state.isAdmin);
 
   const router = useRouter();
+  const pathname = usePathname();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isHubsOpen, setIsHubsOpen] = useState(false);
+  const [isBurgerHubsOpen, setIsBurgerHubsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-
-  useCloseEvents([menuRef], () => setIsMenuOpen(false));
+  const burgerAnchorRef = useRef<HTMLDivElement>(null);
+  const hubsTriggerRef = useRef<HTMLDivElement>(null);
+  const hubsPanelRef = useRef<HTMLDivElement>(null);
+  const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const closeMenu = useCallback(() => setIsMenuOpen(false), []);
+  const closeHubs = useCallback(() => setIsHubsOpen(false), []);
+  const closeBurgerHubs = useCallback(() => setIsBurgerHubsOpen(false), []);
+
+  const closeAll = useCallback(() => {
+    setIsMenuOpen(false);
+    setIsHubsOpen(false);
+    setIsBurgerHubsOpen(false);
+  }, []);
+
+  useCloseEvents([menuRef], closeMenu);
+
+  useEffect(() => {
+    closeAll();
+  }, [pathname, closeAll]);
+
+  const clearHoverTimer = useCallback(() => {
+    if (!hoverTimerRef.current) return;
+
+    clearTimeout(hoverTimerRef.current);
+    hoverTimerRef.current = null;
+  }, []);
+
+  useEffect(() => clearHoverTimer, [clearHoverTimer]);
+
+  const hubsEnterHandler = useCallback(() => {
+    if (!isHoverable()) return;
+
+    clearHoverTimer();
+    setIsHubsOpen(true);
+  }, [clearHoverTimer]);
+
+  const hubsLeaveHandler = useCallback(() => {
+    if (!isHoverable()) return;
+
+    clearHoverTimer();
+    hoverTimerRef.current = setTimeout(() => {
+      if (
+        hubsTriggerRef.current?.matches(":hover") ||
+        hubsPanelRef.current?.matches(":hover")
+      ) {
+        return;
+      }
+
+      closeHubs();
+    }, HUB_MENU_HOVER_CLOSE_MS);
+  }, [clearHoverTimer, closeHubs]);
+
+  const hubsBlurHandler = useCallback((event: FocusEvent<HTMLElement>) => {
+    const nextFocus = event.relatedTarget as Node | null;
+
+    if (
+      nextFocus &&
+      (hubsTriggerRef.current?.contains(nextFocus) ||
+        hubsPanelRef.current?.contains(nextFocus))
+    ) {
+      return;
+    }
+
+    setIsHubsOpen(false);
+  }, []);
+
+  const hubsKeyDownHandler = useCallback(
+    (event: KeyboardEvent<HTMLElement>) => {
+      if (event.key === "Escape" && isHubsOpen) {
+        setIsHubsOpen(false);
+        hubsTriggerRef.current
+          ?.querySelector<HTMLElement>("a, button")
+          ?.focus();
+
+        return;
+      }
+
+      if (event.key !== "ArrowDown" || isHubsOpen) return;
+
+      event.preventDefault();
+      setIsHubsOpen(true);
+      requestAnimationFrame(() =>
+        hubsPanelRef.current?.querySelector<HTMLElement>("a")?.focus()
+      );
+    },
+    [isHubsOpen]
+  );
 
   const searchClickHandler = useCallback(() => {
     closeMenu();
@@ -59,15 +177,6 @@ export const Header: FC = () => {
   const menuButtons = useMemo(
     () =>
       [
-        {
-          title: [
-            <SvgGames key="icon" className={styles.svg} />,
-            <span key="label">Games</span>,
-          ],
-          link: "/games",
-          color: ButtonColor.TRANSPARENT,
-          onClick: closeMenu,
-        },
         {
           title: [
             <SvgGauntlet key="icon" className={styles.svg} />,
@@ -147,6 +256,15 @@ export const Header: FC = () => {
     [menuButtons]
   );
 
+  const chevron = (
+    <SvgChevron
+      size="12"
+      className={cl(styles.svg, styles.hubs__chevron, {
+        [styles.hubs__chevron_open]: isHubsOpen || isBurgerHubsOpen,
+      })}
+    />
+  );
+
   return (
     <div className={styles.container}>
       <div className={styles.container__left}>
@@ -161,28 +279,112 @@ export const Header: FC = () => {
         </Link>
         <Separator />
         <div className={styles.nav_mobile}>
-          <div className={styles.burger} ref={menuRef}>
-            <Button
-              compact
-              color={ButtonColor.TRANSPARENT}
-              tooltip="Menu"
-              onClick={() => setIsMenuOpen((prev) => !prev)}
+          <div className={styles.burger} ref={burgerAnchorRef}>
+            <div ref={menuRef}>
+              <Button
+                compact
+                color={ButtonColor.TRANSPARENT}
+                tooltip="Menu"
+                aria-expanded={isMenuOpen}
+                onClick={() => setIsMenuOpen((prev) => !prev)}
+              >
+                <SvgBurger size="24" className={styles.svg} isOpen={isMenuOpen} />
+              </Button>
+              {isMenuOpen && (
+                <div className={styles.burger__dropdown}>
+                  <Box
+                    isWithBlur
+                    classNameContent={styles.burger__content}
+                    templateStyle={{ backgroundColor: "var(--color-bg-primary)" }}
+                  >
+                    <div className={styles.burger__buttons}>
+                      <Button
+                        compact
+                        color={ButtonColor.TRANSPARENT}
+                        aria-haspopup="true"
+                        aria-expanded={isBurgerHubsOpen}
+                        onClick={() => {
+                          setIsMenuOpen(false);
+                          setIsBurgerHubsOpen(true);
+                        }}
+                      >
+                        <SvgGames className={styles.svg} />
+                        <span>Games</span>
+                        {chevron}
+                      </Button>
+                      <ButtonGroup buttons={buttons} />
+                    </div>
+                  </Box>
+                </div>
+              )}
+            </div>
+            <PopoverSheet
+              isOpen={isBurgerHubsOpen}
+              anchorRef={burgerAnchorRef}
+              onClose={closeBurgerHubs}
+              title="Browse"
+              contentStyle={SHEET_CONTENT_STYLE}
             >
-              <SvgBurger size="24" className={styles.svg} isOpen={isMenuOpen} />
-            </Button>
-            {isMenuOpen && (
-              <div className={styles.burger__dropdown}>
-                <Box isWithBlur classNameContent={styles.burger__content}>
-                  <ButtonGroup
-                    wrapperClassName={styles.burger__buttons}
-                    buttons={menuButtons}
-                  />
-                </Box>
+              <div className={styles.sheet}>
+                <div className={styles.sheet__list}>
+                  <HeaderHubs isStacked onNavigate={closeAll} />
+                </div>
+                <div className={styles.sheet__cta}>
+                  <Button
+                    color={ButtonColor.ACCENT}
+                    href="/games"
+                    onClick={closeAll}
+                  >
+                    Browse games
+                  </Button>
+                </div>
               </div>
-            )}
+            </PopoverSheet>
           </div>
         </div>
         <div className={styles.nav_desktop}>
+          <div
+            className={styles.hubs}
+            ref={hubsTriggerRef}
+            onMouseEnter={hubsEnterHandler}
+            onMouseLeave={hubsLeaveHandler}
+            onBlur={hubsBlurHandler}
+            onKeyDown={hubsKeyDownHandler}
+          >
+            <Button
+              compact
+              color={ButtonColor.TRANSPARENT}
+              href="/games"
+              aria-haspopup="true"
+              aria-expanded={isHubsOpen}
+              aria-controls={HUBS_PANEL_ID}
+              onClick={closeHubs}
+            >
+              <SvgGames className={styles.svg} />
+              <span>Games</span>
+              {chevron}
+            </Button>
+          </div>
+          <Popover
+            anchorRef={hubsTriggerRef}
+            isOpen={isHubsOpen}
+            onClose={closeHubs}
+            width="720px"
+            contentStyle={{ padding: "var(--padding-x3)" }}
+            reservedHeight={HUB_PANEL_RESERVED_HEIGHT}
+          >
+            <div
+              id={HUBS_PANEL_ID}
+              ref={hubsPanelRef}
+              className={styles.hubs__content}
+              onPointerEnter={clearHoverTimer}
+              onPointerLeave={hubsLeaveHandler}
+              onBlur={hubsBlurHandler}
+              onKeyDown={hubsKeyDownHandler}
+            >
+              <HeaderHubs onNavigate={closeAll} />
+            </div>
+          </Popover>
           <ButtonGroup buttons={buttons} />
         </div>
       </div>
