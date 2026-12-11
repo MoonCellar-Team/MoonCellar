@@ -164,7 +164,7 @@ const CharacterRoute = async ({
       <JsonLd
         data={getBreadcrumbJsonLd([
           { name: "Home", path: "/" },
-          { name: "Games", path: "/games" },
+          { name: "Characters", path: "/characters" },
           { name: character.name, path },
         ])}
       />

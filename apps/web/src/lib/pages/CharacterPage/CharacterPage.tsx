@@ -11,7 +11,6 @@ import { SpoilerButton } from "@/src/lib/shared/ui/SpoilerButton";
 import { CharacterProfile } from "@/src/lib/entities/character/ui/CharacterProfile";
 import { FavoriteCharacterButton } from "@/src/lib/features/favorites/ui/FavoriteCharacterButton";
 import { GamesCards } from "@/src/lib/widgets/game/GamesCards";
-import { getCharacterHref } from "@/src/lib/shared/utils/links.utils";
 import styles from "./CharacterPage.module.scss";
 
 interface ICharacterPageProps {
@@ -38,10 +37,10 @@ export const CharacterPage: FC<ICharacterPageProps> = ({
           <Breadcrumbs
             items={[
               { name: "Home", href: "/" },
-              { name: "Games", href: "/games" },
+              { name: "Characters", href: "/characters" },
               {
                 name: character.name,
-                href: getCharacterHref(character.slug),
+                href: `/characters/${character.slug}`,
               },
             ]}
           />

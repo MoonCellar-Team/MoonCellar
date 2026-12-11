@@ -42,9 +42,9 @@ interface ILayoutProps {
 
 const LAST_ONLINE_UPDATE_INTERVAL = 5 * 60 * 1000;
 
-const TOP_MENU_ROUTES = ["/games", "/gauntlet", "/lists"];
+const TOP_MENU_ROUTES = ["/games", "/gauntlet", "/lists", "/characters"];
 const TOP_MENU_PATTERNS = [/^\/user\/[^/]+\/lists\/[^/]+$/];
-const BOTTOM_BAR_ROUTES = ["/games", "/gauntlet", "/lists"];
+const BOTTOM_BAR_ROUTES = ["/games", "/gauntlet", "/lists", "/characters"];
 const BOTTOM_BAR_PREFIXES = ["/user/"];
 
 const hasTopMenu = (pathname: string) =>

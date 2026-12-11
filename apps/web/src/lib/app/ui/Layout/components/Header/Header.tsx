@@ -13,6 +13,7 @@ import {
   SvgRandom,
   SvgBurger,
   SvgListBullet,
+  SvgCharacters,
   SvgNews,
   SvgCalendar,
   SvgVideoPlay,
@@ -99,6 +100,15 @@ export const Header: FC = () => {
             <span key="label">Lists</span>,
           ],
           link: "/lists",
+          color: ButtonColor.TRANSPARENT,
+          onClick: closeMenu,
+        },
+        {
+          title: [
+            <SvgCharacters key="icon" className={styles.svg} />,
+            <span key="label">Characters</span>,
+          ],
+          link: "/characters",
           color: ButtonColor.TRANSPARENT,
           onClick: closeMenu,
         },

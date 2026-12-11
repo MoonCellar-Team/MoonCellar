@@ -33,7 +33,7 @@ a character has a link to send to someone, instead of only the drawer on a game 
 ## Composition
 
 1. `BGImage game={visibleGames[0]}` — the first visible game as the backdrop; never a spoiler one.
-2. `Box`: breadcrumbs (Home → Games → name), then `CharacterProfile` with `variant="page"` and
+2. `Box`: breadcrumbs (Home → Characters → name), then `CharacterProfile` with `variant="page"` and
    `as="h1"`, whose `action` is `FavoriteCharacterButton`.
 3. `Box`: the `Appears in` `SectionTitle` with the visible game count and, when some games are
    spoilers, a `SpoilerButton` in the action slot; then `GamesCards` (`isWithoutScroll`) or an

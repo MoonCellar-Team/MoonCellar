@@ -1,0 +1,9 @@
+.filters {
+  display: grid;
+  gap: var(--gap-x5);
+  align-content: flex-start;
+
+  &__buttons {
+    margin-top: var(--padding-x5);
+  }
+}
