@@ -195,6 +195,10 @@ file on the server, the next infra deploy overwrites it.
   `No 'Access-Control-Allow-Origin' header` and axios a Network Error instead of the real status.
 - The deploy user must be able to run `certbot`, `nginx` and `systemctl`, which in practice means
   `root`.
+- **The deploy refreshes `/etc/nginx/cloudflare-real-ip.conf` from Cloudflare's published ranges
+  before `nginx -t`, and keeps the committed copy when the download fails.** Without it a
+  proxied zone makes every request look like it came from one Cloudflare address; the setup and
+  the rollback are in [cloudflare.md](cloudflare.md).
 - **`play.mooncellar.space` serves game ports built for the browser, one folder per game**:
   `play.mooncellar.space/glassline/` is `/opt/mooncellar/play/sites/glassline`, a link to
   `/opt/mooncellar/play/glassline/releases/<release>` (the newest three are kept); a folder without
