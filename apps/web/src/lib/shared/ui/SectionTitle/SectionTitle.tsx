@@ -34,7 +34,9 @@ export const SectionTitle: FC<ISectionTitleProps> = ({
     >
       {children}
       {typeof count === "number" && (
-        <span className={styles.title__count}>({count})</span>
+        <span className={styles.title__count}>
+          ({count.toLocaleString("en-US")})
+        </span>
       )}
     </Tag>
   );
