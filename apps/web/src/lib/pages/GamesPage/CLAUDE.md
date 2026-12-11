@@ -21,9 +21,15 @@ for adding games to lists and selecting several at once. Public.
   `page` and `take`. `seededData` is the server payload only when
   `hashKey(gameQueryKeys.list(params))` equals the key of `initialParams`.
 - `useGamesSelectionStore` — select mode and the selected ids (not persisted, never in the URL).
-- URL state: every filter, `sortBy`/`sortOrder` and `page`. Pagination writes with
+- URL state: every filter, `sortBy`/`sortOrder`, `similarTo` and `page`. Pagination writes with
   `window.history.pushState`; `Filters` and `AppliedGameFilters` write through
   `pushFiltersToQuery`, also `pushState`.
+- The Filters drawer always offers "Similarity" in the sort list. With `similarTo` (the game
+  page's "More games" link) the API compares against that game; without it the selected genres,
+  themes and keywords are the source, so a filtered catalogue can be ordered by how much of each
+  tag a game carries. With neither the API falls back to the vote-count sort. `similarTo`
+  travels through `parseQueryFilters`/`pushFiltersToQuery` like a filter, so it survives a sort
+  change and a page switch.
 
 ## Composition
 
@@ -31,8 +37,11 @@ for adding games to lists and selecting several at once. Public.
 2. Left `ExpandMenu` "Filters" → `features/filters/ui/Filters`.
 3. Right `ExpandMenu` "Manage" → `widgets/main/GamesListMenu` (Controls with select mode, Royal list).
 4. `Pagination` (fixed, `take={takeGames}`).
-5. `Box`: `Breadcrumbs`, `SectionTitle as="h1"` "Games", `AppliedGameFilters` chips, then
-   an `EmptyState` "Games not found" or `widgets/game/GamesCards` (6 columns, selectable in select
+5. `Box`: `Breadcrumbs`, `SectionTitle as="h1" count={data?.total}` "Games" — the total the
+   current filters match, grouped as `(12,345)` — `AppliedGameFilters isSingleLine` —
+   the chips stay on one row and scroll sideways under faded edges, with Clear all outside the
+   scroller on the right, because a game's twenty keywords would otherwise turn the row into
+   several lines — then an `EmptyState` "Games not found" or `widgets/game/GamesCards` (6 columns, selectable in select
    mode). While loading, the same `GamesCards` gets `isLoading` and renders `takeGames` (60)
    `GameCardSkeleton`s in the same grid, so the cards land where the placeholders were.
 

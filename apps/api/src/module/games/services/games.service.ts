@@ -51,6 +51,13 @@ import {
   normalizeTitle,
   replaceRomanNumerals,
 } from "../utils/title-match.utils";
+import {
+  buildSimilarGamesMatch,
+  buildSimilarGamesPipeline,
+  buildSimilarGamesScoreStage,
+  SIMILAR_GAMES_SCORE_FIELD,
+  type ISimilarGamesSource,
+} from "../utils/similar-games.utils";
 import { pickFollowingsStatus } from "../utils/followings-status.utils";
 import { parseS3ImageUrl, S3_FOLDERS, type S3Folder } from "../../../shared/s3";
 
@@ -704,6 +711,7 @@ export class GamesService implements OnModuleInit {
     genreDepth,
     sortBy,
     sortOrder = "desc",
+    similarTo,
   }: IGetGamesRequest) {
     try {
       const baseFilters = {
@@ -739,11 +747,37 @@ export class GamesService implements OnModuleInit {
 
       const isDefaultSearchSort = !!search && !sortBy;
       const effectiveSortBy = sortBy ?? (search ? "ratingsCount" : undefined);
+
+      const toSelectedList = (value?: string[] | string | null) =>
+        Array.isArray(value) ? value : value ? [value] : [];
+
+      const selectedSimilaritySource: ISimilarGamesSource = {
+        keywords: toSelectedList(selected?.keywords),
+        genres: toSelectedList(selected?.genres),
+        themes: toSelectedList(selected?.themes),
+      };
+
+      const similaritySource =
+        sortBy === "similarity"
+          ? similarTo && mongoose.isValidObjectId(similarTo)
+            ? ((await this.Games.findById(similarTo)
+                .select("keywords genres themes platformIds")
+                .lean()) as ISimilarGamesSource | null)
+            : selectedSimilaritySource
+          : null;
+      const similarityMatch = similaritySource
+        ? buildSimilarGamesMatch(similaritySource)
+        : undefined;
+      const similarityScoreStage = similaritySource
+        ? buildSimilarGamesScoreStage(similaritySource)
+        : undefined;
+      const isSimilaritySort = !!similarityMatch && !!similarityScoreStage;
+
       const isCombinedRatingSort = effectiveSortBy === "rating";
       const isCombinedVotesSort = effectiveSortBy === "ratingsCount";
-      const sortField = effectiveSortBy
-        ? SORT_FIELD_MAP[effectiveSortBy]
-        : "igdb.total_rating_count";
+      const sortField =
+        (effectiveSortBy && SORT_FIELD_MAP[effectiveSortBy]) ||
+        "igdb.total_rating_count";
       const sortDirection = sortOrder === "asc" ? 1 : -1;
 
       const selectedGenres = Array.isArray(selected?.genres)
@@ -755,7 +789,8 @@ export class GamesService implements OnModuleInit {
         selectedGenres.length > 0 &&
         !isRandom &&
         !genreDepth &&
-        sortBy !== "first_release";
+        sortBy !== "first_release" &&
+        !isSimilaritySort;
 
       const genreRankStage = {
         $addFields: {
@@ -837,7 +872,10 @@ export class GamesService implements OnModuleInit {
         };
       }
 
-      const matchStage = gamesFilters(baseFilters, searchedIds);
+      const filtersStage = gamesFilters(baseFilters, searchedIds);
+      const matchStage = similarityMatch
+        ? { $match: { $and: [filtersStage.$match, similarityMatch] } }
+        : filtersStage;
       const matchFilter = matchStage.$match;
 
       const postStages = [TRIM_IGDB_STAGE, STRIP_CHARACTERS_STAGE];
@@ -944,21 +982,35 @@ export class GamesService implements OnModuleInit {
             ]
           : []),
         ...(isGenreRanked ? [genreRankStage] : []),
+        ...(isSimilaritySort ? [similarityScoreStage as PipelineStage] : []),
         {
-          $sort: {
-            ...(isDefaultSearchSort ? { [SEARCH_RELEVANCE_FIELD]: 1 } : {}),
-            ...(isGenreRanked ? { [GENRE_RANK_FIELD]: 1 as const } : {}),
-            [isCombinedRatingSort
-              ? COMBINED_RATING_FIELD
-              : isCombinedVotesSort
-                ? COMBINED_RATINGS_COUNT_FIELD
-                : sortField]: sortDirection as 1 | -1,
-          },
+          $sort: isSimilaritySort
+            ? {
+                [SIMILAR_GAMES_SCORE_FIELD]: -1 as const,
+                "igdb.total_rating_count": -1 as const,
+                _id: 1 as const,
+              }
+            : {
+                ...(isDefaultSearchSort
+                  ? { [SEARCH_RELEVANCE_FIELD]: 1 as const }
+                  : {}),
+                ...(isGenreRanked
+                  ? { [GENRE_RANK_FIELD]: 1 as const }
+                  : {}),
+                [isCombinedRatingSort
+                  ? COMBINED_RATING_FIELD
+                  : isCombinedVotesSort
+                    ? COMBINED_RATINGS_COUNT_FIELD
+                    : sortField]: sortDirection as 1 | -1,
+              },
         },
         ...(isRandom ? [{ $sample: { size: +take } }] : pagination),
         ...(isCombinedRatingSort ? [{ $unset: COMBINED_RATING_FIELD }] : []),
         ...(isCombinedVotesSort
           ? [{ $unset: COMBINED_RATINGS_COUNT_FIELD }]
+          : []),
+        ...(isSimilaritySort
+          ? [{ $unset: SIMILAR_GAMES_SCORE_FIELD }]
           : []),
         ...(isDefaultSearchSort ? [{ $unset: SEARCH_RELEVANCE_FIELD }] : []),
         ...(isGenreRanked ? [{ $unset: GENRE_RANK_FIELD }] : []),
@@ -966,11 +1018,13 @@ export class GamesService implements OnModuleInit {
         STRIP_CHARACTERS_STAGE,
       ]);
 
-      const total = searchedIds
-        ? searchedIds.length
-        : Object.keys(matchFilter).length === 0
-          ? await this.Games.estimatedDocumentCount()
-          : await this.Games.countDocuments(matchFilter);
+      const total = isSimilaritySort
+        ? await this.Games.countDocuments(matchFilter)
+        : searchedIds
+          ? searchedIds.length
+          : Object.keys(matchFilter).length === 0
+            ? await this.Games.estimatedDocumentCount()
+            : await this.Games.countDocuments(matchFilter);
 
       return { results, total };
     } catch (err) {
@@ -1933,12 +1987,13 @@ export class GamesService implements OnModuleInit {
 
     try {
       const game = await this.Games.findById(gameId)
-        .select("relatedGames")
+        .select("relatedGames genres keywords themes platformIds")
         .lean();
 
       if (!game) throw new NotFoundException(`Game not found: ${gameId}`);
 
       const idsByKey = Object.entries(game.relatedGames ?? {})
+        .filter(([key]) => key !== "similar_games")
         .map(
           ([key, value]) =>
             [
@@ -1953,26 +2008,57 @@ export class GamesService implements OnModuleInit {
         .filter(([, ids]) => ids.length);
 
       const ids = [...new Set(idsByKey.flatMap(([, ids]) => ids))];
+      const similarPipeline = buildSimilarGamesPipeline(game);
 
-      if (!ids.length) return {};
-
-      const games = await this.Games.aggregate([
-        {
-          $match: {
-            _id: { $in: ids.map((id) => new mongoose.Types.ObjectId(id)) },
-          },
-        },
-        TRIM_IGDB_STAGE,
-        STRIP_CHARACTERS_STAGE,
+      const [games, similarIds] = await Promise.all([
+        ids.length
+          ? this.Games.aggregate([
+              {
+                $match: {
+                  _id: {
+                    $in: ids.map((id) => new mongoose.Types.ObjectId(id)),
+                  },
+                },
+              },
+              TRIM_IGDB_STAGE,
+              STRIP_CHARACTERS_STAGE,
+            ])
+          : [],
+        similarPipeline.length
+          ? this.Games.aggregate<{ _id: mongoose.Types.ObjectId }>(similarPipeline)
+          : [],
       ]);
+
+      const similarGames = similarIds.length
+        ? await this.Games.aggregate([
+            {
+              $match: { _id: { $in: similarIds.map(({ _id }) => _id) } },
+            },
+            TRIM_IGDB_STAGE,
+            STRIP_CHARACTERS_STAGE,
+          ])
+        : [];
 
       const byId = new Map(games.map((item) => [item._id.toString(), item]));
 
-      return Object.fromEntries(
+      const related: IRelatedGamesResponse = Object.fromEntries(
         idsByKey
           .map(([key, ids]) => [key, ids.flatMap((id) => byId.get(id) ?? [])])
           .filter(([, items]) => items.length)
       );
+
+      const similarById = new Map(
+        similarGames.map((item) => [item._id.toString(), item])
+      );
+      const orderedSimilarGames = similarIds.flatMap(
+        ({ _id }) => similarById.get(_id.toString()) ?? []
+      );
+
+      if (orderedSimilarGames.length) {
+        related.similar_games = orderedSimilarGames;
+      }
+
+      return related;
     } catch (err) {
       this.logger.error(err, `Failed to get related games: ${gameId}`);
       throw err;

@@ -493,6 +493,12 @@ export const GetGamesRequestSchema = z.object({
     "Per-filter match mode: whether each selected filter should match any or all of its values"
   ).optional(),
   excludeGames: z.string().array().describe("Game ids to exclude").optional(),
+  similarTo: z
+    .string()
+    .describe(
+      "Game id to rank by similarity to; only read when sortBy is similarity"
+    )
+    .optional(),
   sortBy: z
     .enum([
       "total_rating",
@@ -502,6 +508,7 @@ export const GetGamesRequestSchema = z.object({
       "rating",
       "ratingsCount",
       "createdAt",
+      "similarity",
     ])
     .describe("Field to sort games by")
     .optional(),

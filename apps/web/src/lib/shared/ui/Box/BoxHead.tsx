@@ -8,6 +8,7 @@ interface IBoxHeadProps {
   title?: ReactNode;
   titleCount?: number;
   titleAction?: ReactNode;
+  titleActionStart?: ReactNode;
   isHeaderWithoutStyles?: boolean;
   isVerticalActions?: boolean;
   isTitleStart?: boolean;
@@ -23,6 +24,7 @@ export const BoxHead: FC<IBoxHeadProps> = ({
   title,
   titleCount,
   titleAction,
+  titleActionStart,
   isTitleStart,
   isExternal,
   onClose,
@@ -54,30 +56,41 @@ export const BoxHead: FC<IBoxHeadProps> = ({
     titleAction
   );
 
-  const isHeadPadded = !!action && !isExternal;
+  const isHeadPadded = (!!action || !!titleActionStart) && !isExternal;
+
+  const heading = (
+    <h2
+      style={isHeadPadded || isExternal ? undefined : headStyle}
+      className={classNames(styles.template__title, {
+        [styles.template__title_vertical]: isVerticalActions,
+        [styles.template__title_start]: isTitleStart,
+        [styles.template__title_external]: isExternal,
+      })}
+    >
+      {typeof titleCount === "number" ? (
+        <span>
+          {title}
+          <span className={styles.template__count}>({titleCount})</span>
+        </span>
+      ) : (
+        title
+      )}
+    </h2>
+  );
 
   return (
     <div
       className={isHeadPadded ? styles.template__head_action : undefined}
       style={isHeadPadded ? headStyle : undefined}
     >
-      <h2
-        style={isHeadPadded || isExternal ? undefined : headStyle}
-        className={classNames(styles.template__title, {
-          [styles.template__title_vertical]: isVerticalActions,
-          [styles.template__title_start]: isTitleStart,
-          [styles.template__title_external]: isExternal,
-        })}
-      >
-        {typeof titleCount === "number" ? (
-          <span>
-            {title}
-            <span className={styles.template__count}>({titleCount})</span>
-          </span>
-        ) : (
-          title
-        )}
-      </h2>
+      {titleActionStart ? (
+        <div className={styles.template__head_start}>
+          {heading}
+          {titleActionStart}
+        </div>
+      ) : (
+        heading
+      )}
       {action}
     </div>
   );

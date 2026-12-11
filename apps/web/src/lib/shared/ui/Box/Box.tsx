@@ -12,6 +12,7 @@ interface IBoxProps {
   title?: ReactNode;
   titleCount?: number;
   titleAction?: ReactNode;
+  titleActionStart?: ReactNode;
   wrapperStyle?: CSSProperties;
   templateStyle?: CSSProperties;
   contentStyle?: CSSProperties;
