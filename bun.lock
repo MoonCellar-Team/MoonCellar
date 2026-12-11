@@ -49,7 +49,7 @@
         "cookie-parser": "^1.4.7",
         "express": "^5.3.0",
         "fs-extra": "^11.4.1",
-        "fuzzysort": "^3.1.0",
+        "fuzzysort": "^4.0.2",
         "howlongtobeat-ts": "^1.2.0",
         "jwt-decode": "catalog:",
         "mongoose": "8.24.10",
@@ -1973,7 +1973,7 @@
 
     "functions-have-names": ["functions-have-names@1.2.3", "", {}, "sha512-xckBUXyTIqT97tq2x2AMb+g163b5JFysYk0x4qxNFwbfQkmNZoiRHb6sPzI9/QV33WeuvVYBUIiD4NzNIyqaRQ=="],
 
-    "fuzzysort": ["fuzzysort@3.1.0", "", {}, "sha512-sR9BNCjBg6LNgwvxlBd0sBABvQitkLzoVY9MYYROQVX/FvfJ4Mai9LsGhDgd8qYdds0bY77VzYd5iuB+v5rwQQ=="],
+    "fuzzysort": ["fuzzysort@4.0.2", "", {}, "sha512-3c7yD6rK1EXIsqpcu1ZVzXJugODWNMzvUij6yTiziaAHrpNS8kzFOI9mJLE8pmG4K9JOaVgzQRgklfOEk8f4Tg=="],
 
     "game": ["game@workspace:apps/game"],
 
