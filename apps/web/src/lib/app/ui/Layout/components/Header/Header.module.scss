@@ -136,6 +136,14 @@
     min-height: 0;
   }
 
+  &__fade {
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      var(--color-bg-primary) 100%
+    );
+  }
+
   &__cta {
     flex: none;
     padding: var(--padding-x3) var(--padding-x4);

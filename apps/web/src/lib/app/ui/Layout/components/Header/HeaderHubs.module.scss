@@ -46,6 +46,14 @@
   min-height: 0;
 }
 
+.fade {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--color-bg-secondary) 100%
+  );
+}
+
 .items {
   display: flex;
   flex-direction: column;

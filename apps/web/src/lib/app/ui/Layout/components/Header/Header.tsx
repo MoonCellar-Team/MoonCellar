@@ -329,8 +329,13 @@ export const Header: FC = () => {
               <div className={styles.sheet}>
                 <Scrollbar
                   type="absolute"
+                  fadeType="both"
                   classNameContainer={styles.sheet__scroll}
-                  contentStyle={{ maxHeight: "100%", padding: 0 }}
+                  classNameLine={styles.sheet__fade}
+                  contentStyle={{
+                    maxHeight: "100%",
+                    padding: "0 var(--padding-x2) 0 0",
+                  }}
                 >
                   <HeaderHubs isStacked onNavigate={closeAll} />
                 </Scrollbar>
