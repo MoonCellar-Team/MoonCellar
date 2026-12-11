@@ -67,3 +67,7 @@ CharacterDatabaseSchema.index(
 CharacterDatabaseSchema.index({ slug: 1 });
 CharacterDatabaseSchema.index({ name: 1 });
 CharacterDatabaseSchema.index({ gameIds: 1 });
+CharacterDatabaseSchema.index({ gender: 1, name: 1 });
+CharacterDatabaseSchema.index({ species: 1, name: 1 });
+CharacterDatabaseSchema.index({ countryName: 1, name: 1 });
+CharacterDatabaseSchema.index({ updatedAt: -1 });

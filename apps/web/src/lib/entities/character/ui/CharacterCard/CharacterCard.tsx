@@ -1,5 +1,6 @@
 import { ButtonHTMLAttributes, FC } from "react";
 import classNames from "classnames";
+import Link from "next/link";
 import { ICharacterResponse } from "@mooncellar/schemas";
 import { CharacterPortrait } from "@/src/lib/entities/character/ui/CharacterPortrait";
 import styles from "./CharacterCard.module.scss";
@@ -9,6 +10,7 @@ interface ICharacterCardProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   rank?: number;
   priority?: boolean;
   isSpoiler?: boolean;
+  href?: string;
 }
 
 export const CharacterCard: FC<ICharacterCardProps> = ({
@@ -17,24 +19,19 @@ export const CharacterCard: FC<ICharacterCardProps> = ({
   priority,
   className,
   isSpoiler = false,
+  href,
   ...buttonProps
 }) => {
   const meta = [character.species, character.gender]
     .filter(Boolean)
     .join(" · ");
 
-  console.log(isSpoiler);
-
-  return (
-    <button
-      type="button"
-      className={classNames(styles.card, className)}
-      {...buttonProps}
-    >
+  const content = (
+    <>
       <span className={styles.card__cover}>
         <CharacterPortrait
           character={character}
-          sizes="(max-width: 480px) 104px, 128px"
+          sizes="(max-width: 480px) 30vw, 160px"
           priority={priority}
         />
         {rank !== undefined && (
@@ -47,6 +44,28 @@ export const CharacterCard: FC<ICharacterCardProps> = ({
         {character.name}
       </span>
       {!!meta && <span className={styles.card__meta}>{meta}</span>}
+    </>
+  );
+
+  if (href) {
+    return (
+      <Link
+        href={href}
+        className={classNames(styles.card, className)}
+        prefetch={false}
+      >
+        {content}
+      </Link>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      className={classNames(styles.card, className)}
+      {...buttonProps}
+    >
+      {content}
     </button>
   );
 };

@@ -13,6 +13,8 @@ export const getProfileTab = (pathname: string, userName: string) => {
 
 export const getCollectionHref = (slug: string) => `/collections/${slug}`;
 
+export const getCharacterHref = (slug: string) => `/characters/${slug}`;
+
 export const getListHref = (
   list: Pick<ICustomList, "slug" | "author" | "isGenerated">
 ) =>

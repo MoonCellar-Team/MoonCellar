@@ -12,6 +12,7 @@ import { Character, type CharacterDocument } from "../schemas/character.schema";
 import { Game, type GameDocument } from "../schemas/game.schema";
 import { User } from "../../user/schemas/user.schema";
 import {
+  CHARACTERS_PAGE_SIZE,
   CHARACTER_PORTRAIT_CANDIDATES_MAX,
   PAGE_IMAGE_CANDIDATES_MAX,
   type IFindCharacterPortraitsRequest,
@@ -19,6 +20,9 @@ import {
   type IGetAdminCharactersQuery,
   type IGetAdminCharactersResponse,
   type IGetCharacterBySlugRequest,
+  type IGetCharacterFilterOptionsResponse,
+  type IGetCharactersCatalogueRequest,
+  type IGetCharactersCatalogueResponse,
   type IGetCharactersRequest,
   type ISaveCharacterRequest,
 } from "@mooncellar/schemas";
@@ -38,10 +42,27 @@ const DEFAULT_CHARACTERS_TAKE = 50;
 
 const PORTRAIT_SEARCH_LIMIT = 20;
 const ADMIN_FETCH = { useSessions: true };
+const FILTER_OPTIONS_TTL_MS = 24 * 60 * 60 * 1000;
+
+const normalizeFilterValues = (values: unknown[]) =>
+  [
+    ...new Set(
+      values.filter(
+        (value): value is string =>
+          typeof value === "string" && !!value.trim()
+      )
+    ),
+  ].sort((a, b) => a.localeCompare(b));
 
 @Injectable()
 export class CharactersService {
   private readonly logger = new Logger(CharactersService.name);
+  private filterOptions: {
+    data: IGetCharacterFilterOptionsResponse;
+    fetchedAt: number;
+  } | null = null;
+  private filterOptionsRefresh: Promise<IGetCharacterFilterOptionsResponse> | null =
+    null;
   constructor(
     @InjectModel(Character.name)
     private Characters: Model<CharacterDocument>,
@@ -144,6 +165,98 @@ export class CharactersService {
       this.logger.error(err, "Failed to get characters");
       throw err;
     }
+  }
+
+  async getCharactersCatalogue({
+    search,
+    gender,
+    species,
+    country,
+    sortBy = "name",
+    sortOrder = "asc",
+    page = 1,
+    take = CHARACTERS_PAGE_SIZE,
+  }: IGetCharactersCatalogueRequest): Promise<IGetCharactersCatalogueResponse> {
+    try {
+      const filter: mongoose.FilterQuery<CharacterDocument> = {
+        name: { $nin: ["", null] },
+        slug: { $nin: ["", null] },
+      };
+
+      if (gender) filter.gender = gender;
+      if (species) filter.species = species;
+      if (country) filter.countryName = country;
+
+      if (search?.trim()) {
+        filter.name = {
+          $regex: escapeRegExp(search.trim()),
+          $options: "i",
+        };
+      }
+
+      const sortField = sortBy === "updatedAt" ? "updatedAt" : "name";
+      const order = sortOrder === "desc" ? -1 : 1;
+      const limit = take || CHARACTERS_PAGE_SIZE;
+      const skip = ((page || 1) - 1) * limit;
+
+      const [results, total] = await Promise.all([
+        this.Characters.find(filter)
+          .sort({ [sortField]: order, _id: 1 })
+          .skip(skip)
+          .limit(limit)
+          .lean(),
+        this.Characters.countDocuments(filter),
+      ]);
+
+      return { results, total } as unknown as IGetCharactersCatalogueResponse;
+    } catch (err) {
+      this.logger.error(err, "Failed to get the character catalogue");
+      throw err;
+    }
+  }
+
+  private refreshFilterOptions(): Promise<IGetCharacterFilterOptionsResponse> {
+    if (this.filterOptionsRefresh) return this.filterOptionsRefresh;
+
+    const startedAt = Date.now();
+
+    this.filterOptionsRefresh = (async () => {
+      try {
+        const [genders, species, countries] = await Promise.all([
+          this.Characters.distinct("gender"),
+          this.Characters.distinct("species"),
+          this.Characters.distinct("countryName"),
+        ]);
+
+        const data = {
+          genders: normalizeFilterValues(genders),
+          species: normalizeFilterValues(species),
+          countries: normalizeFilterValues(countries),
+        };
+
+        this.filterOptions = { data, fetchedAt: startedAt };
+
+        return data;
+      } finally {
+        this.filterOptionsRefresh = null;
+      }
+    })();
+
+    return this.filterOptionsRefresh;
+  }
+
+  async getCharacterFilterOptions(): Promise<IGetCharacterFilterOptionsResponse> {
+    if (!this.filterOptions) {
+      return this.refreshFilterOptions();
+    }
+
+    if (Date.now() - this.filterOptions.fetchedAt >= FILTER_OPTIONS_TTL_MS) {
+      void this.refreshFilterOptions().catch((err) => {
+        this.logger.error(err, "Failed to refresh the character filter options");
+      });
+    }
+
+    return this.filterOptions.data;
   }
 
   async getCharacterBySlug({ slug }: IGetCharacterBySlugRequest) {

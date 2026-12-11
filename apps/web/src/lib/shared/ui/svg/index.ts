@@ -3,6 +3,7 @@ export * from "./SvgClose";
 export * from "./SvgPlus";
 export * from "./SvgSearch";
 export * from "./SvgCamera";
+export * from "./SvgCharacters";
 export * from "./SvgProfile";
 export * from "./SvgResize";
 export * from "./SvgBurger";
