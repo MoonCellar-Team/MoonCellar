@@ -4,6 +4,8 @@ import {
   SIMILAR_GAMES_SCORE_FIELD,
   SIMILAR_GAMES_WEIGHTS,
   buildSimilarGamesPipeline,
+  buildSimilarGamesMatch,
+  buildSimilarGamesScoreStage,
   getSimilarGamesTerms,
 } from "./similar-games.utils";
 
@@ -145,5 +147,57 @@ describe("buildSimilarGamesPipeline", () => {
       "igdb.total_rating_count": -1,
       _id: 1,
     });
+  });
+});
+
+describe("buildSimilarGamesMatch", () => {
+  it("matches any shared tag and excludes the source game", () => {
+    const source = {
+      _id: objectId(),
+      keywords: ["Fantasy"],
+      genres: ["RPG"],
+      themes: ["Fantasy"],
+      platformIds: [objectId()],
+    };
+
+    expect(buildSimilarGamesMatch(source)).toEqual({
+      _id: { $ne: source._id },
+      $or: [
+        { keywords: { $in: ["Fantasy"] } },
+        { genres: { $in: ["RPG"] } },
+        { themes: { $in: ["Fantasy"] } },
+      ],
+    });
+  });
+
+  it("returns nothing for a game with no tags to match on", () => {
+    expect(buildSimilarGamesMatch({ _id: objectId() })).toBeUndefined();
+  });
+});
+
+describe("buildSimilarGamesScoreStage", () => {
+  it("adds one weighted count per scoring dimension", () => {
+    const stage = buildSimilarGamesScoreStage({
+      _id: objectId(),
+      keywords: ["Fantasy"],
+      genres: ["RPG"],
+      themes: ["Fantasy"],
+      platformIds: [objectId()],
+    }) as any;
+
+    const weights = stage.$addFields[SIMILAR_GAMES_SCORE_FIELD].$add.map(
+      (part: any) => part.$multiply[0]
+    );
+
+    expect(weights).toEqual([
+      SIMILAR_GAMES_WEIGHTS.keywords,
+      SIMILAR_GAMES_WEIGHTS.genres,
+      SIMILAR_GAMES_WEIGHTS.themes,
+      SIMILAR_GAMES_WEIGHTS.platforms,
+    ]);
+  });
+
+  it("returns nothing when there is nothing to score", () => {
+    expect(buildSimilarGamesScoreStage({ _id: objectId() })).toBeUndefined();
   });
 });

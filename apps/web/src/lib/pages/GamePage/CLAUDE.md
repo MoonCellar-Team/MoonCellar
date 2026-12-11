@@ -82,9 +82,10 @@ landing page — the catalogue holds 439 455 of them and 31 are indexable.
    stored IGDB relations and computes Similar per request from shared keywords, genres, themes and
    platforms, so the tab always ranks by what the two games have in common rather than by IGDB's
    stored similar ids. Under the Similar cards, "More games with these tags" opens `/games` with
-   the game's genres, themes and first ten keywords selected (`mode: any`); platforms are left out
-   because a filter on them would return most of the catalogue, and the keyword cap keeps the URL
-   and the applied-filter row readable.
+   the game's genres, themes and first ten keywords selected (`mode: any`) and
+   `sortBy=similarity&similarTo=<game id>`, so the catalogue orders by the same weights as the
+   tab; platforms are left out because a filter on them would return most of the catalogue, and
+   the keyword cap keeps the URL and the applied-filter row readable.
 7. `widgets/game/GameLists` — "Lists that include it": the public lists and generated collections
    that hold the game, one `ListCard` tile each inside `ListCardsGrid isDense` (proposal:
    `docs/mockups/game-page-own-text.html`). It sits after the related games, so it closes the

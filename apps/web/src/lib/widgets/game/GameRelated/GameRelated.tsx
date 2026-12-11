@@ -107,7 +107,11 @@ export const GameRelated: FC<IGameRelatedProps> = ({ game, related }) => {
       return undefined;
     }
 
-    return `/games?${getFiltersForQuery({ selected })}`;
+    return `/games?${getFiltersForQuery({
+      selected,
+      similarTo: game._id,
+      sortBy: "similarity",
+    })}`;
   }, [game]);
 
   if (!panels.length) return null;

@@ -51,7 +51,13 @@ import {
   normalizeTitle,
   replaceRomanNumerals,
 } from "../utils/title-match.utils";
-import { buildSimilarGamesPipeline } from "../utils/similar-games.utils";
+import {
+  buildSimilarGamesMatch,
+  buildSimilarGamesPipeline,
+  buildSimilarGamesScoreStage,
+  SIMILAR_GAMES_SCORE_FIELD,
+  type ISimilarGamesSource,
+} from "../utils/similar-games.utils";
 import { pickFollowingsStatus } from "../utils/followings-status.utils";
 import { parseS3ImageUrl, S3_FOLDERS, type S3Folder } from "../../../shared/s3";
 
@@ -705,6 +711,7 @@ export class GamesService implements OnModuleInit {
     genreDepth,
     sortBy,
     sortOrder = "desc",
+    similarTo,
   }: IGetGamesRequest) {
     try {
       const baseFilters = {
@@ -740,11 +747,26 @@ export class GamesService implements OnModuleInit {
 
       const isDefaultSearchSort = !!search && !sortBy;
       const effectiveSortBy = sortBy ?? (search ? "ratingsCount" : undefined);
+
+      const similaritySource =
+        sortBy === "similarity" && similarTo && mongoose.isValidObjectId(similarTo)
+          ? ((await this.Games.findById(similarTo)
+              .select("keywords genres themes platformIds")
+              .lean()) as ISimilarGamesSource | null)
+          : null;
+      const similarityMatch = similaritySource
+        ? buildSimilarGamesMatch(similaritySource)
+        : undefined;
+      const similarityScoreStage = similaritySource
+        ? buildSimilarGamesScoreStage(similaritySource)
+        : undefined;
+      const isSimilaritySort = !!similarityMatch && !!similarityScoreStage;
+
       const isCombinedRatingSort = effectiveSortBy === "rating";
       const isCombinedVotesSort = effectiveSortBy === "ratingsCount";
-      const sortField = effectiveSortBy
-        ? SORT_FIELD_MAP[effectiveSortBy]
-        : "igdb.total_rating_count";
+      const sortField =
+        (effectiveSortBy && SORT_FIELD_MAP[effectiveSortBy]) ||
+        "igdb.total_rating_count";
       const sortDirection = sortOrder === "asc" ? 1 : -1;
 
       const selectedGenres = Array.isArray(selected?.genres)
@@ -756,7 +778,8 @@ export class GamesService implements OnModuleInit {
         selectedGenres.length > 0 &&
         !isRandom &&
         !genreDepth &&
-        sortBy !== "first_release";
+        sortBy !== "first_release" &&
+        !isSimilaritySort;
 
       const genreRankStage = {
         $addFields: {
@@ -838,7 +861,10 @@ export class GamesService implements OnModuleInit {
         };
       }
 
-      const matchStage = gamesFilters(baseFilters, searchedIds);
+      const filtersStage = gamesFilters(baseFilters, searchedIds);
+      const matchStage = similarityMatch
+        ? { $match: { $and: [filtersStage.$match, similarityMatch] } }
+        : filtersStage;
       const matchFilter = matchStage.$match;
 
       const postStages = [TRIM_IGDB_STAGE, STRIP_CHARACTERS_STAGE];
@@ -945,21 +971,35 @@ export class GamesService implements OnModuleInit {
             ]
           : []),
         ...(isGenreRanked ? [genreRankStage] : []),
+        ...(isSimilaritySort ? [similarityScoreStage as PipelineStage] : []),
         {
-          $sort: {
-            ...(isDefaultSearchSort ? { [SEARCH_RELEVANCE_FIELD]: 1 } : {}),
-            ...(isGenreRanked ? { [GENRE_RANK_FIELD]: 1 as const } : {}),
-            [isCombinedRatingSort
-              ? COMBINED_RATING_FIELD
-              : isCombinedVotesSort
-                ? COMBINED_RATINGS_COUNT_FIELD
-                : sortField]: sortDirection as 1 | -1,
-          },
+          $sort: isSimilaritySort
+            ? {
+                [SIMILAR_GAMES_SCORE_FIELD]: -1 as const,
+                "igdb.total_rating_count": -1 as const,
+                _id: 1 as const,
+              }
+            : {
+                ...(isDefaultSearchSort
+                  ? { [SEARCH_RELEVANCE_FIELD]: 1 as const }
+                  : {}),
+                ...(isGenreRanked
+                  ? { [GENRE_RANK_FIELD]: 1 as const }
+                  : {}),
+                [isCombinedRatingSort
+                  ? COMBINED_RATING_FIELD
+                  : isCombinedVotesSort
+                    ? COMBINED_RATINGS_COUNT_FIELD
+                    : sortField]: sortDirection as 1 | -1,
+              },
         },
         ...(isRandom ? [{ $sample: { size: +take } }] : pagination),
         ...(isCombinedRatingSort ? [{ $unset: COMBINED_RATING_FIELD }] : []),
         ...(isCombinedVotesSort
           ? [{ $unset: COMBINED_RATINGS_COUNT_FIELD }]
+          : []),
+        ...(isSimilaritySort
+          ? [{ $unset: SIMILAR_GAMES_SCORE_FIELD }]
           : []),
         ...(isDefaultSearchSort ? [{ $unset: SEARCH_RELEVANCE_FIELD }] : []),
         ...(isGenreRanked ? [{ $unset: GENRE_RANK_FIELD }] : []),
@@ -967,11 +1007,13 @@ export class GamesService implements OnModuleInit {
         STRIP_CHARACTERS_STAGE,
       ]);
 
-      const total = searchedIds
-        ? searchedIds.length
-        : Object.keys(matchFilter).length === 0
-          ? await this.Games.estimatedDocumentCount()
-          : await this.Games.countDocuments(matchFilter);
+      const total = isSimilaritySort
+        ? await this.Games.countDocuments(matchFilter)
+        : searchedIds
+          ? searchedIds.length
+          : Object.keys(matchFilter).length === 0
+            ? await this.Games.estimatedDocumentCount()
+            : await this.Games.countDocuments(matchFilter);
 
       return { results, total };
     } catch (err) {

@@ -21,9 +21,14 @@ for adding games to lists and selecting several at once. Public.
   `page` and `take`. `seededData` is the server payload only when
   `hashKey(gameQueryKeys.list(params))` equals the key of `initialParams`.
 - `useGamesSelectionStore` — select mode and the selected ids (not persisted, never in the URL).
-- URL state: every filter, `sortBy`/`sortOrder` and `page`. Pagination writes with
+- URL state: every filter, `sortBy`/`sortOrder`, `similarTo` and `page`. Pagination writes with
   `window.history.pushState`; `Filters` and `AppliedGameFilters` write through
   `pushFiltersToQuery`, also `pushState`.
+- `similarTo` is a game id the API only reads with `sortBy=similarity`: the Filters drawer shows
+  a "By similarity" option when the URL carries it, and the game page's "More games with these
+  tags" link sets both. It travels through `parseQueryFilters`/`pushFiltersToQuery` like a
+  filter, so it survives a sort change and a page switch; without it the API falls back to the
+  vote-count sort.
 
 ## Composition
 

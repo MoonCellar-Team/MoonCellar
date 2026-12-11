@@ -60,9 +60,9 @@ const similarityScorePart = (
   ],
 });
 
-export const buildSimilarGamesPipeline = (
+export const buildSimilarGamesMatch = (
   source: ISimilarGamesSource
-): PipelineStage[] => {
+): Record<string, unknown> | undefined => {
   const terms = getSimilarGamesTerms(source);
 
   const matchClauses: Record<string, unknown>[] = [];
@@ -81,7 +81,18 @@ export const buildSimilarGamesPipeline = (
     matchClauses.push({ platformIds: { $in: terms.platforms } });
   }
 
-  if (!matchClauses.length) return [];
+  if (!matchClauses.length) return undefined;
+
+  return {
+    _id: { $ne: new mongoose.Types.ObjectId(String(source._id)) },
+    $or: matchClauses,
+  };
+};
+
+export const buildSimilarGamesScoreStage = (
+  source: ISimilarGamesSource
+): PipelineStage | undefined => {
+  const terms = getSimilarGamesTerms(source);
 
   const scoreParts: Record<string, unknown>[] = [];
 
@@ -114,13 +125,25 @@ export const buildSimilarGamesPipeline = (
     );
   }
 
-  return [
-    {
-      $match: {
-        _id: { $ne: new mongoose.Types.ObjectId(String(source._id)) },
-        $or: matchClauses,
-      },
+  if (!scoreParts.length) return undefined;
+
+  return {
+    $addFields: {
+      [SIMILAR_GAMES_SCORE_FIELD]: { $add: scoreParts },
     },
+  } as PipelineStage;
+};
+
+export const buildSimilarGamesPipeline = (
+  source: ISimilarGamesSource
+): PipelineStage[] => {
+  const match = buildSimilarGamesMatch(source);
+  const scoreStage = buildSimilarGamesScoreStage(source);
+
+  if (!match || !scoreStage) return [];
+
+  return [
+    { $match: match },
     {
       $project: {
         _id: 1,
@@ -131,11 +154,7 @@ export const buildSimilarGamesPipeline = (
         "igdb.total_rating_count": 1,
       },
     },
-    {
-      $addFields: {
-        [SIMILAR_GAMES_SCORE_FIELD]: { $add: scoreParts },
-      },
-    },
+    scoreStage,
     {
       $sort: {
         [SIMILAR_GAMES_SCORE_FIELD]: -1,
