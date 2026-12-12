@@ -184,7 +184,8 @@
     }
 
     .winner__name {
-      @include font(22px, 27px, 700);
+      @include lineClamp(3);
+      @include font(20px, 24px, 700);
     }
 
     .winner__open {
