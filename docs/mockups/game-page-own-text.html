@@ -252,7 +252,11 @@
   --not-found-backdrop-size: 400px;
   --content-unavailable-icon-size: 96px;
   --favorite-color: var(--color-pink);
-  --favorite-color-tint: color-mix(in srgb, var(--favorite-color) 22%, var(--color-bg-primary));
+  --favorite-color-tint: color-mix(
+    in srgb,
+    var(--favorite-color) 22%,
+    var(--color-bg-primary)
+  );
   --moon-phase-lit-color: var(--color-neutral-95);
   --moon-phase-dark-color: var(--color-bg-hover);
   --moon-phase-unknown-color: var(--color-text-muted);
@@ -302,6 +306,9 @@
   --article-row-game-cover-width: 14px;
   --article-game-cover-width: 92px;
   --article-game-cover-width-sm: 64px;
+  --article-sidebar-width: 560px;
+  --article-games-max-height: min(70vh, 620px);
+  --article-games-max-height-sm: 470px;
   --article-text-gap: 16px;
   --article-box-padding: var(--padding-x6);
   --game-stats-bar-height: 8px;

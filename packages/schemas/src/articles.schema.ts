@@ -7,7 +7,7 @@ export const ARTICLE_TITLE_MAX = 120;
 export const ARTICLE_SUMMARY_MAX = 300;
 export const ARTICLE_TEXT_LIMIT = 30000;
 export const ARTICLE_CONTENT_MAX = 300000;
-export const ARTICLE_GAMES_MAX = 12;
+export const ARTICLE_GAMES_MAX = 200;
 export const ARTICLES_PAGE_SIZE = 10;
 export const ARTICLES_TAKE_MAX = 50;
 

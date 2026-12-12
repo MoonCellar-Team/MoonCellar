@@ -22,10 +22,10 @@ import {
   getArticleImage,
   NEWS_HREF,
 } from "@/src/lib/entities/article/model";
-import { ArticleLinks } from "@/src/lib/entities/article/ui/ArticleLinks";
 import { ArticleComments } from "@/src/lib/widgets/news/ArticleComments";
 import { ArticleGamePanel } from "@/src/lib/widgets/news/ArticleGamePanel";
 import { ArticleGamesPanel } from "@/src/lib/widgets/news/ArticleGamesPanel";
+import { ArticleTeasers } from "@/src/lib/widgets/news/ArticleTeasers";
 import { useHideAdult } from "@/src/lib/shared/hooks/useHideAdult";
 import { useIsAuthHydrated } from "@/src/lib/shared/hooks/useIsAuthHydrated";
 import { useAuthStore } from "@/src/lib/shared/store/auth.store";
@@ -139,11 +139,6 @@ export const ArticlePage: FC<IArticlePageProps> = ({
             {!!article.games.length && (
               <ArticleGamesPanel games={article.games} />
             )}
-            {!game && !!others.length && (
-              <Box title="Latest posts" isTitleStart>
-                <ArticleLinks articles={others} />
-              </Box>
-            )}
           </div>
         </aside>
 
@@ -170,6 +165,13 @@ export const ArticlePage: FC<IArticlePageProps> = ({
           articleId={article._id}
           className={styles.page__comments}
         />
+
+        {!!others.length && (
+          <ArticleTeasers
+            articles={others}
+            className={styles.page__more}
+          />
+        )}
       </div>
     </>
   );

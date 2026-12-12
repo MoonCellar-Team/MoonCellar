@@ -1,6 +1,6 @@
 .cards {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--gap-x3);
   max-height: var(--article-games-max-height);
   margin: 0;
@@ -12,85 +12,32 @@
 }
 
 .card {
-  display: grid;
-  grid-template-columns: var(--article-games-cover-width) minmax(0, 1fr);
-  align-items: start;
-  gap: var(--gap-x3);
-  flex-shrink: 0;
-  padding-bottom: var(--padding-x3);
-  border-bottom: 1px solid var(--color-bg-primary);
+  min-width: 0;
 
-  &:last-child {
-    padding-bottom: 0;
-    border-bottom: none;
-  }
-
-  &__cover {
+  &__link {
     position: relative;
     display: block;
-    width: var(--article-games-cover-width);
     aspect-ratio: var(--cover-ratio);
-    border-radius: var(--radius-x2);
+    border-radius: var(--radius-x4);
     overflow: hidden;
+    background: var(--color-bg-tertiary);
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    transition:
+      transform var(--duration-fast) var(--easing-out),
+      outline-color var(--duration-fast) var(--easing-out);
+
+    &:hover {
+      transform: translateY(-2px);
+      outline-color: var(--color-accent);
+    }
+
+    &:focus-visible {
+      outline-color: var(--color-accent);
+    }
   }
 
   &__placeholder {
     border-radius: inherit;
-  }
-
-  &__info {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--gap-x1);
-    min-width: 0;
-  }
-
-  &__name {
-    @include font(15px, 20px, 600);
-    color: var(--color-text-primary);
-    transition: color var(--duration-fast) var(--easing-out);
-    @include lineClamp(2);
-
-    &:hover {
-      color: var(--color-accent);
-    }
-  }
-
-  &__sub {
-    @include font(12px, 16px, 400);
-    @include lineClamp(1);
-    max-width: 100%;
-    color: var(--color-text-muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  &__genres {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--gap-x1);
-    max-width: 100%;
-  }
-
-  &__score {
-    display: flex;
-    align-items: baseline;
-    gap: var(--gap-x2);
-
-    & > span:last-child {
-      @include font(12px, 16px, 400);
-      color: var(--color-text-muted);
-      font-variant-numeric: tabular-nums;
-    }
-  }
-
-  @include media960 {
-    grid-template-columns: var(--article-games-cover-width-sm) minmax(0, 1fr);
-  }
-}
-
-@include mediaSm {
-  .cards {
-    max-height: var(--article-games-max-height-sm);
   }
 }
