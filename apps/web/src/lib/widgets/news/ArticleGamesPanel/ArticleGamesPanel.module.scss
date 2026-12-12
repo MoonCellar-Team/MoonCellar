@@ -33,29 +33,9 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--gap-x3);
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-bg-hover) transparent;
   padding-right: var(--padding-x1);
-  padding-bottom: var(--padding-x2);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent);
-
-  &::-webkit-scrollbar {
-    display: block;
-    width: 6px;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    border-radius: 3px;
-    background-color: var(--color-bg-hover);
-  }
-
-  @include mediaMax(1180px) {
-    overflow-y: visible;
-  }
+  margin: 0;
+  list-style: none;
 }
 
 .card {

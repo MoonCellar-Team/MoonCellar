@@ -182,7 +182,7 @@
     background: linear-gradient(
       180deg,
       rgba($bg, 0) 0%,
-      var(--color-bg-primary) 100%
+      var(--scroll-fade-color, var(--color-bg-primary)) 100%
     );
     pointer-events: none;
     opacity: 0;

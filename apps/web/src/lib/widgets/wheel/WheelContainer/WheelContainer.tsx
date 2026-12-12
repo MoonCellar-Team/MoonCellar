@@ -58,6 +58,7 @@ export const WheelContainer: FC = () => {
               padding: "var(--padding-x6)",
             }}
             scrollFadeType="both"
+            scrollFadeColor="var(--color-bg-primary)"
           >
             {shownWinner ? (
               <GameWinner game={shownWinner} isRoyal={isRoyal} />

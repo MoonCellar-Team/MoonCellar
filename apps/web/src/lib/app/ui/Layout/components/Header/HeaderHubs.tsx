@@ -40,8 +40,8 @@ const HubList: FC<{ isStacked?: boolean; children: React.ReactNode }> = ({
     <Scrollbar
       type="absolute"
       fadeType="both"
+      fadeColor="var(--color-bg-secondary)"
       classNameContainer={styles.list}
-      classNameLine={styles.fade}
       contentStyle={{
         maxHeight: "var(--popover-max-height)",
         padding: "0 var(--padding-x2) 0 0",

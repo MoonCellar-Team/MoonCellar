@@ -166,9 +166,13 @@
     gap: var(--gap-x3);
 
     .winner__head {
-      flex-direction: row;
-      align-items: flex-start;
+      flex-direction: column;
+      align-items: stretch;
       gap: var(--gap-x3);
+    }
+
+    .winner__title {
+      min-width: 0;
     }
 
     .winner__cover {

@@ -34,6 +34,7 @@ close button, custom scroll area, blur and resize handle. Every content block on
 | `contentStyle`          | `CSSProperties`               | –        | Inline style on the content element                                           |
 | `isWithScrollBar`       | `boolean`                     | –        | Wraps content in the shared `Scrollbar` (capped at 90dvh)                     |
 | `scrollFadeType`        | `"both" \| "top" \| "bottom"` | –        | Passed to `Scrollbar.fadeType`; has no visible effect on this vertical scroll |
+| `scrollFadeColor`       | `string`                      | –        | Passed to `Scrollbar.fadeColor`; set it to the colour of the block the panel sits on |
 | `isWithBlur`            | `boolean`                     | –        | Backdrop blur on the panel                                                    |
 | `isWithoutBorder`       | `boolean`                     | –        | Removes the panel border                                                      |
 | `isResizable`           | `boolean`                     | –        | Adds a `ResizeHandle` to the wrapper                                          |

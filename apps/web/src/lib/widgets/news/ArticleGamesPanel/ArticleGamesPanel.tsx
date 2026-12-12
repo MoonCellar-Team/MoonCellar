@@ -15,6 +15,11 @@ export const ArticleGamesPanel: FC<IArticleGamesPanelProps> = ({ games }) => (
     className={styles.panel}
     title="Games in this post"
     titleCount={games.length}
+    isWithScrollBar
+    templateStyle={{ paddingBottom: "var(--padding-x4)" }}
+    contentStyle={{ paddingBottom: 0 }}
+    scrollFadeType="both"
+    scrollFadeColor="var(--color-bg-secondary)"
   >
     <ul className={styles.cards}>
       {games.map((game) => (
