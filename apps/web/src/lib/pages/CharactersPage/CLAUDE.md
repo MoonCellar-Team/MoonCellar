@@ -37,6 +37,10 @@ back to.
 
 ## Rules and gotchas
 
+- **The `SectionTitle` count comes from `useAdultAwareTotal`, not from `total` directly.** The
+  server seed is fetched without adult consent, so its `total` is the safe count; the hook hides
+  the number while the adult decision is pending and while an allowed viewer still holds the
+  seeded page, and it appears once, already correct. `Pagination` keeps the seeded `total`.
 - **Every card is a link into the character page, not a drawer trigger.** The catalogue is for
   browsing and for search engines; `CharacterCard` takes `href` and renders a `Link` instead of
   its default button.

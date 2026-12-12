@@ -672,6 +672,11 @@ shows and how projects upload to it is in [`docs/status-hub.md`](../../docs/stat
   API filters everything for a request without it, which is why server-rendered lists and the
   sitemap never show an adult game even to a consenting viewer. The whole contract — what is
   filtered, the count cache, the gates — is in [`docs/adult-content.md`](../../docs/adult-content.md).
+- **A catalogue total rendered from a server seed goes through `useAdultAwareTotal`, never
+  straight to `SectionTitle`.** The seed was fetched without the header, so its total is the safe
+  count; showing it and then refetching for a consenting viewer makes the number grow a moment
+  after load (`/characters` went 73,267 → 191,261). The hook hides the count while the decision is
+  `pending` and while an allowed viewer still holds the seed, so it appears once, already correct.
 - **A hidden adult page renders `ContentUnavailable` and noindex, never `notFound()`.** The URL
   exists and must stay reachable for a viewer whose settings allow it; `AdultGate` does the same
   for a character page (admins pass), and a game page returns `<ContentUnavailable />` from

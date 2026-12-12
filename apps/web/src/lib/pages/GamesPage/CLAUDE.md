@@ -37,8 +37,11 @@ for adding games to lists and selecting several at once. Public.
 2. Left `ExpandMenu` "Filters" → `features/filters/ui/Filters`.
 3. Right `ExpandMenu` "Manage" → `widgets/main/GamesListMenu` (Controls with select mode, Royal list).
 4. `Pagination` (fixed, `take={takeGames}`).
-5. `Box`: `Breadcrumbs`, `SectionTitle as="h1" count={data?.total}` "Games" — the total the
-   current filters match, grouped as `(12,345)` — `AppliedGameFilters isSingleLine` —
+5. `Box`: `Breadcrumbs`, `SectionTitle as="h1"` "Games" with `count` from
+   `useAdultAwareTotal(total, data, seededData)` — the total the current filters match, grouped as
+   `(12,345)`; the hook hides it while the adult decision is pending and while an allowed viewer
+   still holds the no-consent server seed, so the number never grows a moment after load —
+   `AppliedGameFilters isSingleLine` —
    the chips stay on one row and scroll sideways under faded edges, with Clear all outside the
    scroller on the right, because a game's twenty keywords would otherwise turn the row into
    several lines — then an `EmptyState` "Games not found" or `widgets/game/GamesCards` (6 columns, selectable in select
