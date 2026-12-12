@@ -127,9 +127,9 @@ jobs:
 
       - name: Set the registry prefix
         run: |
-          PACKAGE_PREFIX="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')/mooncellar"
-          echo "PACKAGE_PREFIX=$PACKAGE_PREFIX" >> "$GITHUB_ENV"
-          echo "IMAGE_PREFIX=ghcr.io/$PACKAGE_PREFIX" >> "$GITHUB_ENV"
+          OWNER="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')"
+          echo "PACKAGE_PREFIX=$OWNER/mooncellar" >> "$GITHUB_ENV"
+          echo "IMAGE_PREFIX=ghcr.io/$OWNER" >> "$GITHUB_ENV"
 
       - name: Check the server
         uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2
@@ -212,9 +212,18 @@ jobs:
           echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_ACTOR" --password-stdin
 
           for IMAGE in $IMAGES; do
-            REMOTE="$IMAGE_PREFIX-${IMAGE%%:*}:latest"
+            REMOTE="$IMAGE_PREFIX/${IMAGE%%:*}:latest"
             docker tag "$IMAGE" "$REMOTE"
-            docker push "$REMOTE"
+            for ATTEMPT in 1 2 3; do
+              if docker push "$REMOTE"; then
+                break
+              fi
+              if [ "$ATTEMPT" = "3" ]; then
+                exit 1
+              fi
+              echo "the registry refused the first push of $REMOTE, retrying"
+              sleep 10
+            done
           done
 
       - name: Check the package is private
@@ -360,8 +369,8 @@ jobs:
             }
 
             pull_image() {
-              docker pull "$IMAGE_PREFIX-${1#mooncellar-}:latest"
-              docker tag "$IMAGE_PREFIX-${1#mooncellar-}:latest" "$1:latest"
+              docker pull "$IMAGE_PREFIX/$1:latest"
+              docker tag "$IMAGE_PREFIX/$1:latest" "$1:latest"
             }
 
             if [ "$DEPLOY_WEB" = "true" ] || [ "$DEPLOY_API" = "true" ] \
