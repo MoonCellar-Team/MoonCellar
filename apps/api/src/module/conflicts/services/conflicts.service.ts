@@ -23,7 +23,15 @@ import {
 } from "@mooncellar/schemas";
 import { withDbLock } from "../../../shared/cron-mutex";
 import { withGameDerivedFields } from "../../../shared/game-derived";
+import {
+  gameIsAdult,
+  refreshCharactersForAdultChange,
+} from "../../../shared/character-derived";
 import { Game, type GameDocument } from "../../games/schemas/game.schema";
+import {
+  Character,
+  type CharacterDocument,
+} from "../../games/schemas/character.schema";
 import { findGamesWithUserData } from "../../games/utils/game-user-data.utils";
 import type { User } from "../../user/schemas/user.schema";
 import {
@@ -203,6 +211,8 @@ export class ConflictsService {
     @InjectModel(Conflict.name)
     private readonly conflictsModel: Model<Conflict>,
     @InjectModel(Game.name) private readonly gamesModel: Model<GameDocument>,
+    @InjectModel(Character.name)
+    private readonly charactersModel: Model<CharacterDocument>,
     private readonly events: ConflictsGateway
   ) {}
 
@@ -1058,6 +1068,22 @@ export class ConflictsService {
           }),
         })
       );
+
+      if (keys.includes("themes")) {
+        await refreshCharactersForAdultChange(
+          { characters: this.charactersModel, games: this.gamesModel },
+          {
+            gameId,
+            wasAdult: gameIsAdult(readPath(game, "themes")),
+            isAdultAfter: unset.includes("themes")
+              ? false
+              : "themes" in before
+                ? gameIsAdult(before.themes)
+                : gameIsAdult(readPath(game, "themes")),
+          }
+        );
+      }
+
       this.logger.log(
         `Undid the ${source} ${externalId} match on ${gameId}: ${keys.join(", ")}`
       );

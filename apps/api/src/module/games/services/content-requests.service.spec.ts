@@ -106,6 +106,7 @@ const createService = ({
       await tick();
     }),
     updateOne: jest.fn().mockResolvedValue({ matchedCount: 1 }),
+    updateMany: jest.fn().mockResolvedValue({ modifiedCount: 0 }),
     findByIdAndDelete: jest.fn(() => query(null)),
     ...characters,
   };
@@ -114,6 +115,7 @@ const createService = ({
     findById: () => query(null),
     exists: jest.fn().mockResolvedValue(null),
     findByIdAndDelete: jest.fn(() => query(null)),
+    distinct: jest.fn().mockResolvedValue([]),
     ...games,
   };
   const files = {

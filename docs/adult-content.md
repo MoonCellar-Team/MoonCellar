@@ -27,9 +27,14 @@ crawlers and internal callers never carry a viewer's consent, so they must see t
 - **Games**: `adultGamesMatch()` in `apps/api/src/shared/games.ts` becomes
   `{ themes: { $nin: ["Erotic"] } }` and is spread into the list aggregates, the search, the
   rating-sorted queries and the count endpoints.
-- **Characters**: `adultCharactersFilter()` in `characters.service.ts` excludes every character
-  whose `gameIds` or `spoilerGameIds` point at an adult game; the id set is cached for five
-  minutes.
+- **Characters**: a character is adult when one of its `gameIds` points at an adult game
+  (`gameIds` also holds the games it only appears in as a spoiler, so it covers those), and the
+  catalogue filters on the stored `isListed` and `isAdult` fields
+  (`apps/api/src/shared/character-derived.ts`, filled by `CharacterDerivedService`) rather than
+  on its game ids: `{ isListed: true, isAdult: false }` for a viewer without consent. Until the
+  background fill has finished, the catalogue keeps the older `adultCharactersFilter()` in
+  `characters.service.ts`, which excludes those characters by an id set cached for five minutes;
+  that filter still serves the game page's character tab.
 - **Counts**: `/games/count-by-genre|-platform|-theme` no longer use `CacheInterceptor` — its key
   is the URL, so it served one consent group's numbers to the other. They use the service's
   `countsCache`, keyed by consent and refreshed weekly.

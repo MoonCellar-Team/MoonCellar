@@ -31,17 +31,23 @@ const createHandler = (
 const createService = ({
   conflictsModel = {},
   gamesModel = {},
+  charactersModel = {
+    find: () => query([]),
+    updateMany: jest.fn().mockResolvedValue({ modifiedCount: 0 }),
+  },
   events = createEvents(),
   handler = createHandler(),
 }: {
   conflictsModel?: object;
   gamesModel?: object;
+  charactersModel?: object;
   events?: ReturnType<typeof createEvents>;
   handler?: ReturnType<typeof createHandler>;
 }) => {
   const service = new ConflictsService(
     conflictsModel as never,
     gamesModel as never,
+    charactersModel as never,
     events as never
   );
 

@@ -27,6 +27,12 @@ import { type ParserType } from "./interface/common.interface";
 import { getImageLink, isSameObjectIdList } from "../../shared/utils";
 import { normalizeTitle } from "../games/utils/title-match.utils";
 import { withGameDerivedFields } from "../../shared/game-derived";
+import {
+  gameIsAdult,
+  getAdultGameIds,
+  getCharacterDerivedFields,
+  refreshCharactersForAdultChange,
+} from "../../shared/character-derived";
 import { findSteamAppInfo, mergeSteamStore } from "../steam/utils/steam.utils";
 import { Game, type GameDocument } from "../games/schemas/game.schema";
 import {
@@ -255,7 +261,7 @@ export class IGDBService implements OnModuleInit {
             "igdb.gameId": { $in: items.map((item) => item.id) },
           })
             .select(
-              "_id slug type createdAt igdb cover screenshots artworks isStopParsingPictures isStopParsing isCustom vndb" +
+              "_id slug type createdAt igdb cover screenshots artworks isStopParsingPictures isStopParsing isCustom vndb themes" +
                 (options?.field ? ` ${options.field}` : "")
             )
             .lean();
@@ -378,7 +384,7 @@ export class IGDBService implements OnModuleInit {
             "igdb.gameId": { $in: items.map((item) => item.id) },
           })
             .select(
-              "_id slug type createdAt igdb cover screenshots artworks isStopParsingPictures isStopParsing isCustom vndb"
+              "_id slug type createdAt igdb cover screenshots artworks isStopParsingPictures isStopParsing isCustom vndb themes"
             )
             .lean();
 
@@ -846,7 +852,7 @@ export class IGDBService implements OnModuleInit {
       "igdb.gameId": igdbGame.id,
     })
       .select(
-        "_id slug type createdAt cover screenshots artworks isStopParsingPictures isStopParsing isCustom vndb"
+        "_id slug type createdAt cover screenshots artworks isStopParsingPictures isStopParsing isCustom vndb themes"
       )
       .lean();
 
@@ -968,6 +974,7 @@ export class IGDBService implements OnModuleInit {
       | "isStopParsing"
       | "isCustom"
       | "vndb"
+      | "themes"
     >,
     options?: TUpsertOptions
   ) {
@@ -1232,13 +1239,28 @@ export class IGDBService implements OnModuleInit {
           )
         : {};
 
-    await this.Games.updateOne(
+    const result = await this.Games.updateOne(
       { "igdb.gameId": igdbGame.id },
       withGameDerivedFields({
         $set: setPayload,
         ...(Object.keys(unsetPayload).length && { $unset: unsetPayload }),
       }),
       { upsert: !options?.field }
+    );
+    const nextThemes = (setPayload as Record<string, unknown>).themes;
+
+    await refreshCharactersForAdultChange(
+      { games: this.Games, characters: this.Characters },
+      {
+        gameId: existingGame?._id ?? result.upsertedId ?? null,
+        wasAdult: gameIsAdult(existingGame?.themes),
+        isAdultAfter:
+          "themes" in unsetPayload
+            ? false
+            : nextThemes === undefined
+              ? gameIsAdult(existingGame?.themes)
+              : gameIsAdult(nextThemes),
+      }
     );
 
     if (options?.parseImages) {
@@ -1725,6 +1747,9 @@ export class IGDBService implements OnModuleInit {
 
       const now = new Date().toISOString();
       const characterOps = [];
+      const adultGameKeys = new Set(
+        (await getAdultGameIds(this.Games)).map((id) => id.toString())
+      );
 
       for (const character of characters) {
         const resolved = (character.igdb?.games || [])
@@ -1746,7 +1771,13 @@ export class IGDBService implements OnModuleInit {
           characterOps.push({
             updateOne: {
               filter: { _id: character._id },
-              update: { $set: { gameIds: resolved, updatedAt: now } },
+              update: {
+                $set: {
+                  gameIds: resolved,
+                  isAdult: resolved.some((id) => adultGameKeys.has(id.toString())),
+                  updatedAt: now,
+                },
+              },
             },
           });
         }
@@ -1961,10 +1992,15 @@ export class IGDBService implements OnModuleInit {
     }
 
     const now = new Date().toISOString();
+    const { isListed } = getCharacterDerivedFields(
+      { name: igdbCharacter.name, slug: igdbCharacter.slug },
+      []
+    );
 
     const update = {
       name: igdbCharacter.name,
       slug: igdbCharacter.slug,
+      isListed,
       akas: igdbCharacter.akas || [],
       description: igdbCharacter.description ?? null,
       gender: igdbCharacter.character_gender?.name ?? null,
@@ -1992,7 +2028,9 @@ export class IGDBService implements OnModuleInit {
 
     await this.Characters.updateOne(
       { "igdb.characterId": igdbCharacter.id },
-      { $set: setPayload },
+      options?.field
+        ? { $set: setPayload }
+        : { $set: setPayload, $setOnInsert: { isAdult: false } },
       { upsert: !options?.field }
     );
 
