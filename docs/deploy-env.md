@@ -305,7 +305,7 @@ Everything the frontend needs is public by design except `REVALIDATE_SECRET` and
 | `METRICS_TOKEN` | **yes** | Bearer token guarding `/metrics`. Prometheus must be configured with the same value |
 | `TURN_SECRET`, `TURN_URLS` | **yes** | Not here: the deploy appends both from the `TURN_SECRET` repository secret (`TURN_URLS=game.mooncellar.space:3478`). MoonStream issues time-limited relay credentials from them ([stream.md](stream.md#turn)); without them an admin stream still works on a direct path, and relayed sessions are impossible. |
 | `STUN_URLS` | no | Optional comma-separated STUN URLs. Empty derives `stun:game.mooncellar.space:3478` from `TURN_URLS`; the API needs it only when the relay is not configured |
-| `INDEXNOW_KEY` | **yes** | IndexNow key used to submit new game pages to search engines |
+| `INDEXNOW_KEY` | **yes** | IndexNow key used to submit new game pages and news posts to search engines |
 | `SEARXNG_URL` | no | SearXNG the admin "Fill with AI" draft searches through — `http://searxng:8080`, the `searxng` service of `infra/docker-compose.prod.yml`. The default, `http://localhost:8891`, is empty inside the container: every search step then fails |
 | `DEEPSEEK_API_KEY` | **yes** | DeepSeek API key for the admin AI: game and character drafts, their web-search fallback, AI conflict reviews and image element extraction. Without it `POST /games/ai-drafts` and `POST /conflicts/:source/ai` answer 503 |
 | `DEEPSEEK_MODEL` | no | DeepSeek model for those calls, `deepseek-flash` by default |

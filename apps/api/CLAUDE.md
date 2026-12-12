@@ -496,6 +496,11 @@ directory` while the file is sitting on the host.
   changes.** `ArticlesService.update` keeps the stored slug once `publishedAt` is set, so a link
   shared or indexed after publishing keeps working through any later retitle. There is no
   `previousSlugs` redirect as lists have, which is why the slug must not move.
+- **A published post is submitted to IndexNow, and its slug is the URL that is submitted.**
+  `ArticlesService.create` pings `${FRONT_URL}/news/<slug>` when the save publishes the post, and
+  `update` pings on every save that leaves it published; a draft pings nothing. Submitting the
+  stored slug is safe because it never moves after publication, and an unpublished post must not
+  be pushed to the engines.
 - **`publishedAt` is the date of the first publication and survives Unpublish.** The archive and
   the feed group and sort by it, in UTC (`$year`/`$month`, `getPublishedRange`); the web formats
   dates in UTC too, or a post published near midnight lands in a different month than the

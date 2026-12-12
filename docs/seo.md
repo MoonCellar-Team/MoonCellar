@@ -335,7 +335,10 @@ on every path.
 
 - `public/yandex_058d2e4bbfa6f684.html` — Yandex Webmaster.
 - `public/74a6b85cd7164d77a0cccb5baae3d563.txt` — a key file in the IndexNow format, its body
-  repeating its own name.
+  repeating its own name. `IndexNowService` posts a URL to `api.indexnow.org` when a game page is
+  created or updated, when an approved request creates a game, when a user signs up and when a
+  news post is published, so Bing and Yandex queue the page without waiting for the sitemap;
+  Google does not read IndexNow.
 
 `meta keywords` are declared on the root layout, the homepage, the catalogue, `Lists`, the
 Gauntlet, game pages and user profiles.
