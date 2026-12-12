@@ -13,6 +13,7 @@ import {
   GameCommentDatabaseSchema,
 } from "../comments/schemas/game-comment.schema";
 import { Game, GameDatabaseSchema } from "../games/schemas/game.schema";
+import { IndexNowModule } from "../indexnow/indexnow.module";
 import { NotificationsModule } from "../notifications/notifications.module";
 import { User, UserSchema } from "../user/schemas/user.schema";
 import { ArticlesController } from "./controllers/articles.controller";
@@ -25,6 +26,7 @@ import { ArticlesService } from "./services/articles.service";
 
 @Module({
   imports: [
+    IndexNowModule,
     NotificationsModule,
     MongooseModule.forFeature([
       { name: Article.name, schema: ArticleDatabaseSchema },

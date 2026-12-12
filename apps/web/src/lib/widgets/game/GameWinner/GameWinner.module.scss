@@ -166,11 +166,12 @@
     gap: var(--gap-x3);
 
     .winner__head {
-      align-items: center;
+      flex-direction: column;
+      align-items: flex-start;
     }
 
     .winner__cover {
-      width: 96px;
+      width: 112px;
     }
 
     .winner__eyebrow {
@@ -178,7 +179,7 @@
     }
 
     .winner__name {
-      @include font(19px, 24px, 700);
+      @include font(20px, 25px, 700);
     }
 
     .winner__open {
