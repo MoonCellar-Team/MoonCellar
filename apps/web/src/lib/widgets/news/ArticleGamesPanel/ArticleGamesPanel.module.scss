@@ -59,14 +59,22 @@
 
   &__sub {
     @include font(12px, 16px, 400);
+    @include lineClamp(1);
+    max-width: 100%;
     color: var(--color-text-muted);
     font-variant-numeric: tabular-nums;
   }
 
   &__genres {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: var(--gap-x1);
+    max-width: 100%;
+    overflow: hidden;
+
+    & > * {
+      flex-shrink: 0;
+    }
   }
 
   &__score {
