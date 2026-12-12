@@ -10,6 +10,26 @@ interface IRichTextProps {
   size?: "default" | "article";
 }
 
+const VIDEO_EMBED_TAGS = ["iframe"];
+
+const ALLOWED_TAGS = [
+  "p",
+  "br",
+  "strong",
+  "em",
+  "s",
+  "code",
+  "pre",
+  "h3",
+  "ul",
+  "ol",
+  "li",
+  "blockquote",
+  "a",
+  "img",
+  ...VIDEO_EMBED_TAGS,
+];
+
 export const RichText: FC<IRichTextProps> = ({
   content,
   className,
@@ -25,7 +45,7 @@ export const RichText: FC<IRichTextProps> = ({
         [styles.richText_article]: size === "article",
       })}
     >
-      <Interweave content={content} />
+      <Interweave content={content} allowList={ALLOWED_TAGS} allowAttributes />
     </div>
   );
 };

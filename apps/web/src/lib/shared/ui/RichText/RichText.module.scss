@@ -29,6 +29,17 @@
       border-radius: var(--radius-x4);
     }
 
+    iframe {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      height: auto;
+      margin-block: var(--article-text-gap);
+      border: 0;
+      border-radius: var(--radius-x4);
+      background-color: var(--color-bg-secondary);
+    }
+
     @include mediaSm {
       @include font(16px, 26px, 400);
     }

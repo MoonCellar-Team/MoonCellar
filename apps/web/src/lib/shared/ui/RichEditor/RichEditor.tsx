@@ -25,6 +25,7 @@ import {
   SvgListNumbered,
   SvgQuote,
   SvgStrike,
+  SvgYoutube,
 } from "../svg";
 import { ISvgBaseProps } from "../svg/Svg";
 import { filesAPI } from "@/src/lib/shared/api/files.api";
@@ -35,6 +36,7 @@ import { Tooltip } from "../Tooltip";
 import { Separator } from "../Separator";
 import { Input } from "../Input";
 import { Button, ButtonColor } from "../Button";
+import { toYoutubeEmbedSrc, VideoEmbed } from "./videoEmbed";
 
 export interface IRichEditorHandle {
   flushUploads: () => Promise<string>;
@@ -47,6 +49,7 @@ interface IRichEditorProps {
   limit?: number;
   className?: string;
   error?: { message?: string };
+  withVideo?: boolean;
   ref?: Ref<IRichEditorHandle>;
 }
 
@@ -137,6 +140,7 @@ export const RichEditor: FC<IRichEditorProps> = ({
   limit = 4000,
   className,
   error,
+  withVideo = false,
   ref,
 }) => {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -144,6 +148,7 @@ export const RichEditor: FC<IRichEditorProps> = ({
   const pendingRef = useRef(new Map<string, File>());
   const [pendingCount, setPendingCount] = useState(0);
   const [linkValue, setLinkValue] = useState<string | undefined>();
+  const [videoValue, setVideoValue] = useState<string | undefined>();
   const [isEmojiOpen, setIsEmojiOpen] = useState(false);
 
   const closeEmojiPicker = useCallback(() => setIsEmojiOpen(false), []);
@@ -163,6 +168,7 @@ export const RichEditor: FC<IRichEditorProps> = ({
         },
       }),
       Image,
+      VideoEmbed,
       Placeholder.configure({ placeholder }),
       CharacterCount.configure({ limit, textCounter: countCharacters }),
     ],
@@ -260,6 +266,28 @@ export const RichEditor: FC<IRichEditorProps> = ({
     editor.chain().focus().extendMarkRange("link").setLink({ href }).run();
   };
 
+  const applyVideo = () => {
+    if (!editor || videoValue === undefined) return;
+
+    const src = toYoutubeEmbedSrc(videoValue);
+
+    setVideoValue(undefined);
+
+    if (!src) {
+      toast.error({
+        title: "YouTube video",
+        description: "Paste a link to a YouTube video.",
+      });
+      return;
+    }
+
+    editor
+      .chain()
+      .focus()
+      .insertContent({ type: "videoEmbed", attrs: { src } })
+      .run();
+  };
+
   if (!editor) {
     return (
       <div
@@ -328,6 +356,14 @@ export const RichEditor: FC<IRichEditorProps> = ({
           icon: SvgImage,
           run: () => fileRef.current?.click(),
         })}
+        {withVideo &&
+          renderTool({
+            key: "video",
+            title: "YouTube video",
+            icon: SvgYoutube,
+            isActive: (editor) => editor.isActive("videoEmbed"),
+            run: () => setVideoValue(""),
+          })}
         <Tooltip content="Emoji">
           <button
             ref={emojiButtonRef}
@@ -383,6 +419,38 @@ export const RichEditor: FC<IRichEditorProps> = ({
             onClick={applyLink}
           >
             Apply
+          </Button>
+        </div>
+      )}
+
+      {withVideo && videoValue !== undefined && (
+        <div className={styles.editor__link}>
+          <div className={styles.editor__linkField}>
+            <Input
+              autoFocus
+              type="url"
+              placeholder="https://www.youtube.com/watch?v=…"
+              aria-label="YouTube link"
+              containerStyles={{ background: "var(--color-bg-secondary)" }}
+              value={videoValue}
+              onChange={(e) => setVideoValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  applyVideo();
+                }
+                if (e.key === "Escape") setVideoValue(undefined);
+              }}
+            />
+          </div>
+          <Button
+            type="button"
+            color={ButtonColor.ACCENT}
+            compact
+            className={styles.editor__linkApply}
+            onClick={applyVideo}
+          >
+            Add
           </Button>
         </div>
       )}

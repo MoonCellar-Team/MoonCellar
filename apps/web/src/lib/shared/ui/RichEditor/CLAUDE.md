@@ -4,6 +4,9 @@ The rich-text editor for user comments, reviews and playthrough notes, built on 
 (StarterKit with h3 only, links, images, placeholder, grapheme-aware character count). The
 toolbar covers bold, italic, strike, code, heading, lists, quote, link, image and an emoji
 picker. Images are held locally as blob URLs and uploaded only when the caller flushes them.
+With `withVideo` the toolbar also takes a YouTube link and inserts an `iframe` block, which the
+post page renders at 16:9; comments and notes leave the flag off, because their sanitizer drops
+an embed.
 
 ## When to use
 
@@ -22,6 +25,7 @@ picker. Images are held locally as blob URLs and uploaded only when the caller f
 | `limit`       | `number`                 | `4000`               | Maximum characters (grapheme clusters, so an emoji counts as one).                |
 | `className`   | `string`                 | —                    | Outer wrapper.                                                                    |
 | `error`       | `{ message?: string }`   | —                    | Red state plus the message in the footer; accepts a react-hook-form `FieldError`. |
+| `withVideo`   | `boolean`                | `false`              | Shows the YouTube button: a link becomes an embedded video block.                 |
 | `ref`         | `Ref<IRichEditorHandle>` | —                    | Exposes `flushUploads()`.                                                         |
 
 `IRichEditorHandle.flushUploads(): Promise<string>` uploads every pending image still present
