@@ -13,6 +13,7 @@ const createService = (aggregate: jest.Mock, platforms: object) =>
     {} as never,
     {} as never,
     platforms as never,
+    {} as never,
     {} as never
   );
 

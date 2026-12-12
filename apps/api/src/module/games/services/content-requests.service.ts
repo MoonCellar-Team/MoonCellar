@@ -29,7 +29,10 @@ import {
   type ContentRequestDocument,
 } from "../schemas/content-request.schema";
 import { Game, type GameDocument } from "../schemas/game.schema";
-import { Character } from "../schemas/character.schema";
+import {
+  Character,
+  type CharacterDocument,
+} from "../schemas/character.schema";
 import { Platform } from "../schemas/platform.schema";
 import { User } from "../../user/schemas/user.schema";
 import { FileService } from "../../user/services/file-upload.service";
@@ -46,6 +49,7 @@ import { ConflictsService } from "../../conflicts/services/conflicts.service";
 import { GameMatcherService } from "../matching/game-matcher.service";
 import { VndbService } from "./vndb.service";
 import { escapeRegExp } from "../../collections/utils/collections.utils";
+import { refreshCharacterDerivedFields } from "../../../shared/character-derived";
 
 const PENDING_REQUESTS_LIMIT = 20;
 const CLAIM_TTL_MS = 15 * 60 * 1000;
@@ -139,7 +143,7 @@ export class ContentRequestsService {
     private readonly requests: Model<ContentRequestDocument>,
     @InjectModel(Game.name) private readonly games: Model<GameDocument>,
     @InjectModel(Character.name)
-    private readonly characters: Model<Character>,
+    private readonly characters: Model<CharacterDocument>,
     @InjectModel(Platform.name) private readonly platforms: Model<Platform>,
     @InjectModel(User.name) private readonly users: Model<User>,
     private readonly fileService: FileService,
@@ -1003,6 +1007,11 @@ export class ContentRequestsService {
       });
       approval.createdId = characterId;
     }
+
+    await refreshCharacterDerivedFields(
+      { characters: this.characters, games: this.games },
+      { _id: characterId }
+    );
 
     return characterId;
   }

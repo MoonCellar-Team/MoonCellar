@@ -694,6 +694,26 @@ stale-while-revalidate=86400`.** The full `GET /platforms` is 60 KB for 220 rows
   never make it the permanent filter. A second process that finds the lock held retries every 15 s
   instead of running the fill twice, and the nightly reconcile repairs stale fields;
   `bun scripts/backfill-game-derived.ts` does the same by hand (dry run unless `--apply`).
+- **A character carries the same two stored fields: `isListed` (name and slug both set) and `isAdult`
+  (one of its `gameIds` is an adult game), written through `shared/character-derived.ts`.** The
+  characters catalogue used to filter `{ name: { $nin: ["", null] }, slug: { $nin: ["", null] },
+  gameIds: { $nin: adultIds } }` and sort by `name`, which no index can answer: the sort ran over all
+  48,770 matching documents and the page took 360 ms. With the flags it is one range scan of
+  `{ isListed: 1, isAdult: 1, name: 1, _id: 1 }` and 61 index keys. `CharacterDerivedService` fills
+  them in the background under the `character-derived-backfill` lock and flips the readiness flag
+  after the write; until then the catalogue keeps the old filter, which is correct but slow.
+  `isAdult` is recalculated by every path that changes a character's games (`saveCharacter` save and
+  approve, the IGDB and VNDB character links) and by every path that makes a game adult or stops it
+  being one (`updateGame`, `fillEmptyFields`, `deleteGame`, the IGDB `parseGame` and the VNDB game
+  save, the conflicts undo). A new write path for either needs the same call, or the nightly
+  reconcile (`character-derived-reconcile`) is the only thing that repairs it;
+  `bun scripts/backfill-character-derived.ts` does the same by hand (dry run unless `--apply`).
+- **An index whose sort tiebreaker is `_id` must declare `_id` in the sort's direction, and the
+  query must sort `_id` the same way.** `{ name: 1, _id: 1 }` matches `{ isListed: 1, isAdult: 1,
+  name: 1, _id: 1 }` forwards and backwards for `name`, but a sort of `{ name: -1, _id: 1 }` matches
+  neither direction of that index and falls back to a blocking sort over every matching document.
+  The catalogue therefore sorts `{ [sortField]: order, _id: order }`, with `name` indexed ascending
+  and `updatedAt` descending (a descending field is traversed backwards for `asc`).
 - **The list indexes lead with `isAdult` and `type` because those two are equalities in every list
   query; `genres` and `themes.0` follow, and the sort field comes last.** Theme lists come in two
   shapes: `themeDepth: 1` filters `themes.0` and uses the `themes.0` indexes, a plain theme filter

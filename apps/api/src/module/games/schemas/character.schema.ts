@@ -31,6 +31,10 @@ export class Character {
   mugShot: string;
   @Prop()
   isExplicitImage: boolean;
+  @Prop()
+  isListed: boolean;
+  @Prop()
+  isAdult: boolean;
   @Prop({ type: [Object] })
   traits: ICharacterTrait[];
   @Prop({ ref: "Game" })
@@ -67,7 +71,32 @@ CharacterDatabaseSchema.index(
 CharacterDatabaseSchema.index({ slug: 1 });
 CharacterDatabaseSchema.index({ name: 1 });
 CharacterDatabaseSchema.index({ gameIds: 1 });
-CharacterDatabaseSchema.index({ gender: 1, name: 1 });
-CharacterDatabaseSchema.index({ species: 1, name: 1 });
-CharacterDatabaseSchema.index({ countryName: 1, name: 1 });
+CharacterDatabaseSchema.index({ isListed: 1, isAdult: 1, name: 1, _id: 1 });
+CharacterDatabaseSchema.index({
+  isListed: 1,
+  isAdult: 1,
+  updatedAt: -1,
+  _id: -1,
+});
+CharacterDatabaseSchema.index({
+  isListed: 1,
+  isAdult: 1,
+  gender: 1,
+  name: 1,
+  _id: 1,
+});
+CharacterDatabaseSchema.index({
+  isListed: 1,
+  isAdult: 1,
+  species: 1,
+  name: 1,
+  _id: 1,
+});
+CharacterDatabaseSchema.index({
+  isListed: 1,
+  isAdult: 1,
+  countryName: 1,
+  name: 1,
+  _id: 1,
+});
 CharacterDatabaseSchema.index({ updatedAt: -1 });

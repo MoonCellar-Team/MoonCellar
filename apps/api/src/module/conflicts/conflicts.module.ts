@@ -3,6 +3,10 @@ import { JwtModule } from "@nestjs/jwt";
 import { MongooseModule } from "@nestjs/mongoose";
 import { Game, GameDatabaseSchema } from "../games/schemas/game.schema";
 import {
+  Character,
+  CharacterDatabaseSchema,
+} from "../games/schemas/character.schema";
+import {
   Platform,
   PlatformDatabaseSchema,
 } from "../games/schemas/platform.schema";
@@ -19,6 +23,7 @@ import { ConflictsService } from "./services/conflicts.service";
     MongooseModule.forFeature([
       { name: Conflict.name, schema: ConflictSchema },
       { name: Game.name, schema: GameDatabaseSchema },
+      { name: Character.name, schema: CharacterDatabaseSchema },
       { name: Platform.name, schema: PlatformDatabaseSchema },
       { name: User.name, schema: UserSchema },
     ]),

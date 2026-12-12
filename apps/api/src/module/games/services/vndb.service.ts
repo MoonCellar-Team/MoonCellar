@@ -71,7 +71,10 @@ import {
   VNDB_RELEASE_ID_CHUNK_SIZE,
   VNDB_RELEASE_PAGE_SIZE,
 } from "../constants/vndb";
-import { Character } from "../schemas/character.schema";
+import {
+  Character,
+  type CharacterDocument,
+} from "../schemas/character.schema";
 import { Platform } from "../schemas/platform.schema";
 import { isSameObjectIdList, sleep } from "../../../shared/utils";
 import { S3_FOLDERS, type S3Folder } from "../../../shared/s3";
@@ -84,6 +87,11 @@ import {
   getGameDerivedFields,
   withGameDerivedFields,
 } from "../../../shared/game-derived";
+import {
+  gameIsAdult,
+  getAdultGameIds,
+  refreshCharacterDerivedFields,
+} from "../../../shared/character-derived";
 import { BusinessMetricsService } from "../../metrics/business-metrics.service";
 import { ConflictsService } from "../../conflicts/services/conflicts.service";
 import type { IConflictDecision } from "../../conflicts/types/conflicts.types";
@@ -132,7 +140,7 @@ export class VndbService implements OnModuleInit {
     @InjectModel(Platform.name)
     private readonly platformsModel: Model<Platform>,
     @InjectModel(Character.name)
-    private readonly charactersModel: Model<Character>,
+    private readonly charactersModel: Model<CharacterDocument>,
     private readonly fileService: FileService,
     private readonly pino: PinoLogger,
     private readonly metrics: BusinessMetricsService,
@@ -527,6 +535,7 @@ export class VndbService implements OnModuleInit {
     const now = new Date().toISOString();
     const reservedSlugs = new Set<string>();
     const ops = [];
+    const adultChangedGameIds: Types.ObjectId[] = [];
 
     for (const { vndb: vn, vnId, winner } of targets) {
       const existingGame = winner
@@ -601,6 +610,13 @@ export class VndbService implements OnModuleInit {
           continue;
         }
 
+        if (
+          "themes" in changedFields &&
+          gameIsAdult(changedFields.themes) !== gameIsAdult(existingGame.themes)
+        ) {
+          adultChangedGameIds.push(existingGame._id);
+        }
+
         stats.updated++;
         ops.push({
           updateOne: {
@@ -643,6 +659,18 @@ export class VndbService implements OnModuleInit {
         `Failed to save ${stats.failed}/${ops.length} VNDB games`
       );
       return stats;
+    }
+
+    if (adultChangedGameIds.length) {
+      await refreshCharacterDerivedFields(
+        { characters: this.charactersModel, games: this.gamesModel },
+        { gameIds: { $in: adultChangedGameIds } }
+      ).catch((error: Error) =>
+        this.logger.error(
+          error,
+          `Failed to refresh the characters of ${adultChangedGameIds.length} VNDB game(s)`
+        )
+      );
     }
 
     return stats;
@@ -1098,6 +1126,9 @@ export class VndbService implements OnModuleInit {
     const characterIdsByVnId = new Map<string, Types.ObjectId[]>();
     const now = new Date().toISOString();
     const characterOps = [];
+    const adultGameKeys = new Set(
+      (await getAdultGameIds(this.gamesModel)).map((id) => id.toString())
+    );
 
     const toGameIds = (vnIds: string[] = []) =>
       vnIds
@@ -1125,7 +1156,14 @@ export class VndbService implements OnModuleInit {
         characterOps.push({
           updateOne: {
             filter: { _id: character._id },
-            update: { $set: { gameIds, spoilerGameIds, updatedAt: now } },
+            update: {
+              $set: {
+                gameIds,
+                spoilerGameIds,
+                isAdult: gameIds.some((id) => adultGameKeys.has(id.toString())),
+                updatedAt: now,
+              },
+            },
           },
         });
       }
@@ -1295,48 +1333,54 @@ export class VndbService implements OnModuleInit {
     const spoilerAliases = await this.getSpoilerAliases();
 
     await this.charactersModel.bulkWrite(
-      characters.map((character) => ({
-        updateOne: {
-          filter: { "vndb.characterId": character.id },
-          update: {
-            $set: {
-              name: character.name,
-              slug: [toSlug(character.name), character.id]
-                .filter(Boolean)
-                .join("-"),
-              ...(spoilerAliases &&
-                this.splitAkas(character, spoilerAliases.get(character.id))),
-              description: character.description,
-              gender: VNDB_CHARACTER_GENDERS[character.sex?.[0] ?? ""] ?? null,
-              isExplicitImage:
-                (character.image?.sexual ?? 0) > VNDB_EXPLICIT_SEXUAL_LEVEL,
-              traits: (character.traits ?? [])
-                .filter(({ lie, sexual }) => !lie && !sexual)
-                .map(({ name, group_name, spoiler }) => ({
-                  group: group_name,
-                  name,
-                  isSpoiler: spoiler > 0,
-                })),
-              vndb: {
-                characterId: character.id,
-                vns: character.vns.map(({ id }) => id),
-                spoilerVns: character.vns
-                  .filter(({ spoiler }) => spoiler > 0)
-                  .map(({ id }) => id),
-                image: character.image?.url ?? null,
-                roles: Object.fromEntries(
-                  character.vns
-                    .filter(({ role }) => !!role)
-                    .map(({ id, role }) => [id, role])
-                ),
+      characters.map((character) => {
+        const characterSlug = [toSlug(character.name), character.id]
+          .filter(Boolean)
+          .join("-");
+
+        return {
+          updateOne: {
+            filter: { "vndb.characterId": character.id },
+            update: {
+              $set: {
+                name: character.name,
+                slug: characterSlug,
+                isListed: !!(character.name && characterSlug),
+                ...(spoilerAliases &&
+                  this.splitAkas(character, spoilerAliases.get(character.id))),
+                description: character.description,
+                gender:
+                  VNDB_CHARACTER_GENDERS[character.sex?.[0] ?? ""] ?? null,
+                isExplicitImage:
+                  (character.image?.sexual ?? 0) > VNDB_EXPLICIT_SEXUAL_LEVEL,
+                traits: (character.traits ?? [])
+                  .filter(({ lie, sexual }) => !lie && !sexual)
+                  .map(({ name, group_name, spoiler }) => ({
+                    group: group_name,
+                    name,
+                    isSpoiler: spoiler > 0,
+                  })),
+                vndb: {
+                  characterId: character.id,
+                  vns: character.vns.map(({ id }) => id),
+                  spoilerVns: character.vns
+                    .filter(({ spoiler }) => spoiler > 0)
+                    .map(({ id }) => id),
+                  image: character.image?.url ?? null,
+                  roles: Object.fromEntries(
+                    character.vns
+                      .filter(({ role }) => !!role)
+                      .map(({ id, role }) => [id, role])
+                  ),
+                },
+                updatedAt: now,
               },
-              updatedAt: now,
+              $setOnInsert: { createdAt: now, isAdult: false },
             },
-            $setOnInsert: { createdAt: now },
+            upsert: true,
           },
-          upsert: true,
-        },
-      })),
+        };
+      }),
       { ordered: false }
     );
 

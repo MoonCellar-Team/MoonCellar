@@ -21,6 +21,7 @@ import { CharactersController } from "./controllers/characters.controller";
 import { CharactersService } from "./services/characters.service";
 import { GamesService } from "./services/games.service";
 import { GameDerivedService } from "./services/game-derived.service";
+import { CharacterDerivedService } from "./services/character-derived.service";
 import { GameSearchService } from "./services/game-search.service";
 import {
   GameSearchName,
@@ -75,6 +76,7 @@ import { NotificationsModule } from "../notifications/notifications.module";
   providers: [
     GamesService,
     GameDerivedService,
+    CharacterDerivedService,
     GameSearchService,
     GameAiDraftService,
     HltbService,

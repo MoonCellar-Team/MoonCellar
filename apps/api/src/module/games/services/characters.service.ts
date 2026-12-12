@@ -39,6 +39,10 @@ import {
 import { escapeRegExp } from "../../collections/utils/collections.utils";
 import { sortCharactersByRole } from "../utils/character-order.utils";
 import { isAdultAllowed } from "../../../shared/adult-consent";
+import {
+  areCharacterDerivedFieldsReady,
+  refreshCharacterDerivedFields,
+} from "../../../shared/character-derived";
 
 const DEFAULT_CHARACTERS_TAKE = 50;
 
@@ -196,6 +200,23 @@ export class CharactersService {
     }
   }
 
+  private async catalogueFilter(): Promise<
+    mongoose.FilterQuery<CharacterDocument>
+  > {
+    if (!areCharacterDerivedFieldsReady()) {
+      return {
+        ...(await this.adultCharactersFilter()),
+        name: { $nin: ["", null] },
+        slug: { $nin: ["", null] },
+      };
+    }
+
+    return {
+      isListed: true,
+      isAdult: isAdultAllowed() ? { $in: [true, false] } : false,
+    };
+  }
+
   async getCharactersCatalogue({
     search,
     gender,
@@ -207,11 +228,7 @@ export class CharactersService {
     take = CHARACTERS_PAGE_SIZE,
   }: IGetCharactersCatalogueRequest): Promise<IGetCharactersCatalogueResponse> {
     try {
-      const filter: mongoose.FilterQuery<CharacterDocument> = {
-        ...(await this.adultCharactersFilter()),
-        name: { $nin: ["", null] },
-        slug: { $nin: ["", null] },
-      };
+      const filter = await this.catalogueFilter();
 
       if (gender) filter.gender = gender;
       if (species) filter.species = species;
@@ -231,7 +248,7 @@ export class CharactersService {
 
       const [results, total] = await Promise.all([
         this.Characters.find(filter)
-          .sort({ [sortField]: order, _id: 1 })
+          .sort({ [sortField]: order, _id: order })
           .skip(skip)
           .limit(limit)
           .lean(),
@@ -427,6 +444,11 @@ export class CharactersService {
         ...set,
       });
     }
+
+    await refreshCharacterDerivedFields(
+      { characters: this.Characters, games: this.Games },
+      { _id: characterId }
+    );
 
     return this.Characters.findById(characterId).lean();
   }

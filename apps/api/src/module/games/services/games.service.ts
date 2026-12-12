@@ -27,6 +27,10 @@ import {
   type IGameCommunityGame,
 } from "@mooncellar/schemas";
 import { Game, type GameDocument } from "../schemas/game.schema";
+import {
+  Character,
+  type CharacterDocument,
+} from "../schemas/character.schema";
 import { Platform } from "../schemas/platform.schema";
 import {
   type IPlaythroughDocument,
@@ -42,6 +46,11 @@ import {
   STRIP_GAME_DERIVED_STAGE,
   withGameDerivedFields,
 } from "../../../shared/game-derived";
+import {
+  gameIsAdult,
+  refreshCharacterDerivedFields,
+  refreshCharactersForAdultChange,
+} from "../../../shared/character-derived";
 import { isAdultAllowed } from "../../../shared/adult-consent";
 import { GameMatcherService } from "../matching/game-matcher.service";
 import { ConflictsService } from "../../conflicts/services/conflicts.service";
@@ -416,6 +425,8 @@ export class GamesService implements OnModuleInit {
     private conflicts: ConflictsService,
     @InjectModel(Platform.name)
     private Platforms: Model<Platform>,
+    @InjectModel(Character.name)
+    private Characters: Model<CharacterDocument>,
     private gameSearch: GameSearchService
   ) {}
 
@@ -1027,6 +1038,17 @@ export class GamesService implements OnModuleInit {
       });
     }
 
+    if ("themes" in fill) {
+      await refreshCharactersForAdultChange(
+        { characters: this.Characters, games: this.Games },
+        {
+          gameId,
+          wasAdult: gameIsAdult(game.themes),
+          isAdultAfter: gameIsAdult(fill.themes),
+        }
+      );
+    }
+
     this.indexNow.submitUrl(`${FRONT_URL}/games/${game.slug}`);
 
     return keys;
@@ -1091,6 +1113,10 @@ export class GamesService implements OnModuleInit {
         }
       }
 
+      const previous = await this.Games.findOne({ _id })
+        .select("themes")
+        .lean();
+
       const game = await this.Games.findOneAndUpdate(
         { _id },
         withGameDerivedFields({
@@ -1105,6 +1131,17 @@ export class GamesService implements OnModuleInit {
 
       if (!game) throw new NotFoundException(`Game not found: ${_id}`);
 
+      if (data.themes) {
+        await refreshCharactersForAdultChange(
+          { characters: this.Characters, games: this.Games },
+          {
+            gameId: _id,
+            wasAdult: gameIsAdult(previous?.themes),
+            isAdultAfter: gameIsAdult(data.themes),
+          }
+        );
+      }
+
       await this.gameSearch.indexGame(game);
 
       this.indexNow.submitUrl(`${FRONT_URL}/games/${game.slug}`);
@@ -1118,6 +1155,11 @@ export class GamesService implements OnModuleInit {
 
   async deleteGame(_id: mongoose.Types.ObjectId) {
     try {
+      const affectedCharacters = await this.Characters.find({
+        $or: [{ gameIds: _id }, { spoilerGameIds: _id }],
+      })
+        .select("_id")
+        .lean();
       const game = await this.Games.findOneAndDelete({ _id });
 
       if (!game) throw new NotFoundException(`Game not found: ${_id}`);
@@ -1141,6 +1183,13 @@ export class GamesService implements OnModuleInit {
             { $pull: { gameIds: _id, spoilerGameIds: _id } }
           ),
       ]);
+
+      if (affectedCharacters.length) {
+        await refreshCharacterDerivedFields(
+          { characters: this.Characters, games: this.Games },
+          { _id: { $in: affectedCharacters.map(({ _id: id }) => id) } }
+        );
+      }
 
       await this.deleteGameImages(game);
 
