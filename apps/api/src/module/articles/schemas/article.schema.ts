@@ -24,6 +24,8 @@ export class Article {
   content: string;
   @Prop({ type: mongoose.Schema.Types.ObjectId, ref: Game.name, default: null })
   gameId: mongoose.Types.ObjectId | null;
+  @Prop({ type: [mongoose.Schema.Types.ObjectId], ref: Game.name, default: [] })
+  gameIds: mongoose.Types.ObjectId[];
   @Prop({
     type: mongoose.Schema.Types.ObjectId,
     ref: User.name,

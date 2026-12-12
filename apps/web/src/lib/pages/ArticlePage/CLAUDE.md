@@ -1,7 +1,7 @@
 # ArticlePage
 
 One published post. A game article shows the game it is about in a panel beside the text; site
-news shows the latest posts there instead. Public.
+news shows the games the post is filed under and the latest posts there instead. Public.
 
 ## Routes
 
@@ -21,6 +21,9 @@ news shows the latest posts there instead. Public.
 - A game article: the full game through `gamesApi.getByIds({ _ids: [id] })` and its player
   counts through `gamesApi.getStats`, both server-side.
 - Site news: the four latest posts (`articlesAPI.getArticles({ take: 4 })`), minus this one.
+- A post's `games` arrive on the same `GET /articles/by-slug` response, in the order the editor
+  saved them (`gameIds`), already narrowed to the fields the panel needs. The main `game` of a game
+  article is never part of that list.
 - Comments load on the client from `GET /articles/:articleId/comments` through
   `widgets/news/ArticleComments`; nothing of them is in the server render.
 - On the client, every open registers a view: `useRegisterArticleViewMutation` posts
@@ -40,7 +43,10 @@ news shows the latest posts there instead. Public.
 3. Head `Box`: `Breadcrumbs`, a meta row (`Badge` with the kind, date, reading time; for admins
    the view count and "Edit post", pushed to the right), the `h1`, the summary, the author with
    `Avatar`.
-4. Side: `widgets/news/ArticleGamePanel`, or a `Box` "Latest posts" with `ArticleLinks`.
+4. Side, in one `styles.side` column with `--gap-x4` between the blocks:
+   `widgets/news/ArticleGamePanel` for a game article, `widgets/news/ArticleGamesPanel` for the
+   games a post is filed under, and a `Box` "Latest posts" with `ArticleLinks` for site news
+   without games.
 5. Body `Box`: the post image (or the game's first artwork) and `RichText size="article"`.
 6. `widgets/news/ArticleComments`: a "Comments" `Box` (`id="comments"`) with
    `features/comments/ui/CommentThread` for the post — the same editor, votes, reports and
@@ -77,6 +83,11 @@ news shows the latest posts there instead. Public.
   site, and moving the cap to the text column left the same 300px of air between the text and the
   sidebar — the panels have to reach the sidebar. A page that needs a shorter line caps its own
   text with `--text-measure`.
+- **`ArticleGamesPanel` is cards, not links, and the list is capped by the schema.** The editor
+  allows at most `ARTICLE_GAMES_MAX` (12) games, the API refuses more and a game that is not in
+  the catalogue; the panel renders whatever order `gameIds` has. An adult game's cover is hidden
+  from viewers who hide adult content, like every other cover on the page. A post without games
+  shows no empty panel.
 - **The side panel sticks below the header, not at the top of the scrollport.**
   `top: var(--container-padding-top)` is the container's own top padding (the header plus the
   gap), and it follows `.container_topMenu`/`.container_bare`. With `top: 0` the panel slid under

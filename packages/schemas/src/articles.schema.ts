@@ -7,6 +7,7 @@ export const ARTICLE_TITLE_MAX = 120;
 export const ARTICLE_SUMMARY_MAX = 300;
 export const ARTICLE_TEXT_LIMIT = 30000;
 export const ARTICLE_CONTENT_MAX = 300000;
+export const ARTICLE_GAMES_MAX = 12;
 export const ARTICLES_PAGE_SIZE = 10;
 export const ARTICLES_TAKE_MAX = 50;
 
@@ -36,6 +37,9 @@ export const ArticleSchema = z.object({
   image: z.string().nullable().describe("Image URL"),
   content: z.string().describe("Sanitised HTML text"),
   game: ArticleGameSchema.nullable().describe("The game of a game article"),
+  games: ArticleGameSchema.array().describe(
+    "Games linked to the post, shown as cards beside the text"
+  ),
   author: CommunityAuthorSchema.nullable().describe("Author"),
   readingMinutes: z.number().describe("Estimated reading time in minutes"),
   publishedAt: z.string().nullable().describe("Date of the first publication"),
@@ -43,7 +47,10 @@ export const ArticleSchema = z.object({
   updatedAt: z.string().describe("Last update date"),
 });
 
-export const ArticleListItemSchema = ArticleSchema.omit({ content: true });
+export const ArticleListItemSchema = ArticleSchema.omit({
+  content: true,
+  games: true,
+});
 
 const ArticleViewsSchema = z.object({
   views: z
@@ -173,6 +180,10 @@ export const SaveArticleRequestSchema = z
       .describe("Image uploaded to the Space; null uses the game's artwork"),
     content: z.string().max(ARTICLE_CONTENT_MAX).describe("HTML text"),
     gameId: ObjectIdSchema.nullable().describe("Required for a game article"),
+    gameIds: ObjectIdSchema.array()
+      .max(ARTICLE_GAMES_MAX)
+      .default([])
+      .describe("Games linked to the post, shown as cards beside the text"),
   })
   .refine((article) => article.type !== "game" || !!article.gameId, {
     message: "Pick the game this article is about",

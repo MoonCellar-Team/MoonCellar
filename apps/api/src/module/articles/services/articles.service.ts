@@ -15,6 +15,7 @@ import {
   type IAdminArticleListItem,
   type IArticle,
   type IArticleArchive,
+  type IArticleGame,
   type IArticleListItem,
   type IArticleType,
   type IGetAdminArticlesQuery,
@@ -50,18 +51,21 @@ import {
   slugifyArticleTitle,
 } from "../utils/articles.utils";
 
+interface IAggregatedGame {
+  _id: mongoose.Types.ObjectId;
+  slug: string;
+  name: string;
+  cover?: string | null;
+  artwork?: string | null;
+  first_release?: number | null;
+  themes?: string[];
+}
+
 type IAggregatedArticle = Omit<Article, "content"> & {
   _id: mongoose.Types.ObjectId;
   content?: string;
-  games?: {
-    _id: mongoose.Types.ObjectId;
-    slug: string;
-    name: string;
-    cover?: string | null;
-    artwork?: string | null;
-    first_release?: number | null;
-    themes?: string[];
-  }[];
+  games?: IAggregatedGame[];
+  relatedGames?: IAggregatedGame[];
   authors?: {
     _id: mongoose.Types.ObjectId;
     userName: string;
@@ -117,6 +121,31 @@ export class ArticlesService {
       },
       {
         $lookup: {
+          from: this.gameModel.collection.name,
+          let: { gameIds: { $ifNull: ["$gameIds", []] } },
+          pipeline: [
+            { $match: { $expr: { $in: ["$_id", "$$gameIds"] } } },
+            {
+              $project: {
+                slug: 1,
+                name: 1,
+                cover: 1,
+                first_release: 1,
+                themes: 1,
+                artwork: {
+                  $ifNull: [
+                    { $first: "$artworks" },
+                    { $first: "$screenshots" },
+                  ],
+                },
+              },
+            },
+          ],
+          as: "relatedGames",
+        },
+      },
+      {
+        $lookup: {
           from: this.userModel.collection.name,
           let: { authorId: "$authorId" },
           pipeline: [
@@ -141,19 +170,7 @@ export class ArticlesService {
       title: doc.title,
       summary: doc.summary ?? "",
       image: doc.image ?? null,
-      game: game
-        ? {
-            _id: game._id.toString(),
-            slug: game.slug,
-            name: game.name,
-            cover: game.cover ?? null,
-            artwork: game.artwork ?? null,
-            year: game.first_release
-              ? new Date(game.first_release * 1000).getUTCFullYear()
-              : null,
-            isAdult: !!game.themes?.includes(ADULT_THEME_NAME),
-          }
-        : null,
+      game: game ? this.toArticleGame(game) : null,
       author: author
         ? {
             _id: author._id.toString(),
@@ -168,8 +185,34 @@ export class ArticlesService {
     };
   }
 
+  private toArticleGame(game: IAggregatedGame): IArticleGame {
+    return {
+      _id: game._id.toString(),
+      slug: game.slug,
+      name: game.name,
+      cover: game.cover ?? null,
+      artwork: game.artwork ?? null,
+      year: game.first_release
+        ? new Date(game.first_release * 1000).getUTCFullYear()
+        : null,
+      isAdult: !!game.themes?.includes(ADULT_THEME_NAME),
+    };
+  }
+
   private toArticle(doc: IAggregatedArticle): IArticle {
-    return { ...this.toListItem(doc), content: doc.content ?? "" };
+    const related = new Map(
+      (doc.relatedGames ?? []).map((game) => [game._id.toString(), game])
+    );
+
+    return {
+      ...this.toListItem(doc),
+      games: (doc.gameIds ?? []).flatMap((id) => {
+        const game = related.get(id.toString());
+
+        return game ? [this.toArticleGame(game)] : [];
+      }),
+      content: doc.content ?? "",
+    };
   }
 
   private toAdminListItem(doc: IAggregatedArticle): IAdminArticleListItem {
@@ -365,6 +408,29 @@ export class ArticlesService {
     return `${base}-${suffix}`;
   }
 
+  private async resolveGameIds(
+    ids: string[],
+    mainGameId: mongoose.Types.ObjectId | null
+  ) {
+    const mainId = mainGameId?.toString();
+    const unique = [...new Set(ids)].filter((id) => id !== mainId);
+
+    if (!unique.length) return [];
+
+    const objectIds = unique.map((id) => toObjectId(id, "game id"));
+    const found = await this.gameModel.countDocuments({
+      _id: { $in: objectIds },
+    });
+
+    if (found !== objectIds.length) {
+      throw new BadRequestException(
+        "One of the games was not found in the catalogue"
+      );
+    }
+
+    return objectIds;
+  }
+
   private async prepare(dto: ISaveArticleRequest) {
     const content = sanitizeRichText(dto.content) ?? "";
 
@@ -393,6 +459,8 @@ export class ArticlesService {
       throw new BadRequestException("The game was not found in the catalogue");
     }
 
+    const gameIds = await this.resolveGameIds(dto.gameIds ?? [], gameId);
+
     return {
       type: dto.type,
       status: dto.status,
@@ -401,6 +469,7 @@ export class ArticlesService {
       image: dto.image,
       content,
       gameId,
+      gameIds,
       readingMinutes: countReadingMinutes(content),
     };
   }

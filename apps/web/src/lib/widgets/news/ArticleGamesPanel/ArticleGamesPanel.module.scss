@@ -1,0 +1,63 @@
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-x2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: var(--article-games-cover-width) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--gap-x2);
+  padding: var(--gap-x1);
+  margin: calc(var(--gap-x1) * -1);
+  border-radius: var(--radius-x3);
+  transition: background-color var(--duration-fast) var(--easing-out);
+
+  &:hover {
+    background-color: var(--color-bg-hover);
+
+    .card__name {
+      color: var(--color-accent);
+    }
+  }
+
+  &__cover {
+    position: relative;
+    display: block;
+    width: var(--article-games-cover-width);
+    aspect-ratio: var(--cover-ratio);
+    border-radius: var(--radius-x2);
+    overflow: hidden;
+  }
+
+  &__placeholder {
+    border-radius: inherit;
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__name {
+    @include font(14px, 19px, 600);
+    color: var(--color-text-primary);
+    transition: color var(--duration-fast) var(--easing-out);
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  &__year {
+    @include font(12px, 16px, 400);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+}
