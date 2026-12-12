@@ -69,6 +69,25 @@ export const ArticlePage: FC<IArticlePageProps> = ({
     registerView(article._id);
   }, [article._id, registerView]);
 
+  useEffect(() => {
+    const footer = document.querySelector<HTMLElement>("footer");
+    const root = document.documentElement;
+    if (!footer) return;
+
+    const update = () => {
+      root.style.setProperty("--footer-height", `${footer.offsetHeight}px`);
+    };
+
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(footer);
+
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--footer-height");
+    };
+  }, []);
+
   return (
     <>
       <BGImage game={game ?? undefined} />

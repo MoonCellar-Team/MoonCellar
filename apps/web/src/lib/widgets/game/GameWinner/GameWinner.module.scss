@@ -166,12 +166,17 @@
     gap: var(--gap-x3);
 
     .winner__head {
-      flex-direction: column;
+      flex-direction: row;
       align-items: flex-start;
+      gap: var(--gap-x3);
     }
 
     .winner__cover {
-      width: 112px;
+      width: 168px;
+
+      @include mediaSm {
+        width: 132px;
+      }
     }
 
     .winner__eyebrow {
@@ -179,12 +184,12 @@
     }
 
     .winner__name {
-      @include font(20px, 25px, 700);
+      @include font(22px, 27px, 700);
     }
 
     .winner__open {
-      padding: var(--padding-x1) var(--padding-x3);
-      @include font(13px, 17px, 600);
+      padding: var(--padding-x2) var(--padding-x4);
+      @include font(14px, 18px, 600);
     }
   }
 }
