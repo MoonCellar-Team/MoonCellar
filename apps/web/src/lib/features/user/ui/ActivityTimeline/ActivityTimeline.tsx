@@ -221,7 +221,6 @@ export const ActivityTimeline: FC<IActivityTimelineProps> = ({
                       <Button
                         type="button"
                         color={ButtonColor.GHOST}
-                        compact
                         onClick={() => handleUndo(log._id)}
                       >
                         Undo
@@ -276,7 +275,6 @@ export const ActivityTimeline: FC<IActivityTimelineProps> = ({
                             <Button
                               type="button"
                               color={ButtonColor.GHOST}
-                              compact
                               onClick={() => handleDelete(log._id)}
                             >
                               Delete

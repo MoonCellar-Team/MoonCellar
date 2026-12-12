@@ -74,7 +74,6 @@ export const ReviewItem: FC<IReviewItemProps> = ({
           <Button
             type="button"
             color={ButtonColor.GHOST}
-            compact
             onClick={() => onDiscuss(review)}
           >
             <SvgReply size="16" style={{ color: "inherit" }} />

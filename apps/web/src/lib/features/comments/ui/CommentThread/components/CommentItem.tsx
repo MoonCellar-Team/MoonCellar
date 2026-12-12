@@ -257,7 +257,6 @@ export const CommentItem: FC<ICommentItemProps> = ({
                 <Button
                   type="button"
                   color={ButtonColor.GHOST}
-                  compact
                   onClick={() => requireAuth(() => setIsReplying(true))}
                 >
                   <SvgReply size="16" style={{ color: "inherit" }} />
@@ -268,7 +267,6 @@ export const CommentItem: FC<ICommentItemProps> = ({
                 <Button
                   type="button"
                   color={ButtonColor.GHOST}
-                  compact
                   onClick={() => setIsEditing(true)}
                 >
                   Edit
@@ -278,7 +276,6 @@ export const CommentItem: FC<ICommentItemProps> = ({
                 <Button
                   type="button"
                   color={ButtonColor.GHOST}
-                  compact
                   onClick={confirmDelete}
                 >
                   Delete
@@ -293,7 +290,6 @@ export const CommentItem: FC<ICommentItemProps> = ({
                   <Button
                     type="button"
                     color={ButtonColor.GHOST}
-                    compact
                     onClick={() => reportComment(comment._id)}
                   >
                     <SvgFlag size="16" style={{ color: "inherit" }} />
@@ -304,7 +300,6 @@ export const CommentItem: FC<ICommentItemProps> = ({
                 <Button
                   type="button"
                   color={ButtonColor.GHOST}
-                  compact
                   onClick={() =>
                     setStatus({
                       commentId: comment._id,
@@ -330,7 +325,6 @@ export const CommentItem: FC<ICommentItemProps> = ({
                   <Button
                     type="button"
                     color={ButtonColor.GHOST}
-                    compact
                     isAccentText
                     className={styles.threadAction}
                     onClick={() => setIsRepliesOpen(true)}

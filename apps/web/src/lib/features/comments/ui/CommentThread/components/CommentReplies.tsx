@@ -38,7 +38,6 @@ export const CommentReplies: FC<ICommentRepliesProps> = ({
         <Button
           type="button"
           color={ButtonColor.GHOST}
-          compact
           isAccentText
           className={styles.threadAction}
           disabled={isFetchingNextPage}

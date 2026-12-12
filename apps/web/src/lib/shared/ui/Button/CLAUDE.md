@@ -16,7 +16,8 @@ loading state and an optional `Tooltip`. The folder also exports `ButtonGroup`
 - A pending submit is `isLoading`, not a hand-placed `Loader` plus a hidden label span.
 - A quiet inline action in a metadata row (Reply, Like with a count, Report) is
   `ButtonColor.GHOST`, with `active` for the toggled-on state, and `isAccentText` for one that
-  opens more content rather than toggling ("3 replies", "Show more replies").
+  opens more content rather than toggling ("3 replies", "Show more replies"). It takes no
+  `compact` — `GHOST` is already that small.
 
 ## API
 
@@ -29,7 +30,7 @@ loading state and an optional `Tooltip`. The folder also exports `ButtonGroup`
 | `active`       | `boolean`                         | –                     | Pressed/selected look (adds `button_active` and the color's active class)                                    |
 | `tooltip`      | `string \| ReactNode`             | –                     | Wraps the button in `Tooltip`; a string also becomes the `aria-label`                                        |
 | `tooltipAlign` | `"left" \| "right" \| "center"`   | `"center"`            | Tooltip alignment, mapped to `start`/`end`/`center`                                                          |
-| `compact`      | `boolean`                         | –                     | Smaller padding (`x05`/`x1`)                                                                                 |
+| `compact`      | `boolean`                         | –                     | Fits the button into a control's own chrome — read [Compact size](#compact-size) before passing it           |
 | `hidden`       | `boolean`                         | –                     | Hides the button through a class, keeping it mounted                                                         |
 | `isOnlyIcon`   | `boolean`                         | –                     | Forces a square (`aspect-ratio: 1`) button                                                                   |
 | `isAccentText` | `boolean`                         | –                     | Accent text that stays accent on hover, for a ghost/transparent action that is not a toggle                  |
@@ -89,6 +90,35 @@ import { ButtonGroup } from "@/src/lib/shared/ui/Button/ButtonGroup";
 />;
 ```
 
+## Compact size
+
+`compact` drops the padding to `x05`/`x1`: a text button becomes a 20px-tall pill, a pill with
+13px type (`GHOST`) 26px, an icon 22px instead of 38px. It is a layout decision, not a style
+choice, and it is right in exactly one situation: **the button sits inside something that is
+already sized, and a 32px button would push that container open.**
+
+- In: the site header bar (45px tall, its nav pills are 26px) and the hubs panel it opens; a
+  dropdown's or a date picker's own chrome — `Reset` inside the dropdown field, `Clear`/`Today`
+  in the picker footer, the month chevrons; a table cell, a badge row or a chip; an overlay on
+  artwork (card actions, the stream controls, the external-pages rail); a toolbar of controls
+  that are all the same size (AI undo, the rich editor's link field).
+- Not in: a page- or section-level action. Anything beside an `h1`/`SectionTitle` — "Collections"
+  on `/lists`, "Write a post" on `/news` — is a normal-size `Button`, and so is any action the
+  user came to the screen for. The C8 audit moved the one exception (`Collections`) back to full
+  size.
+- Not on a `GHOST` text button either — `compact` changes nothing there (next rule).
+
+**`compact` is a no-op on a `GHOST` text button.** `.button_ghostColor` declares the same
+`x05`/`x1` padding and 13px/20px type and loads before `.button_compact`, so the rendered box is
+identical with or without it (measured: 76.1×26 in both). Passing it there is dead code that
+suggests a constraint the row does not have; the audit removed it from eleven call sites. On a
+`GHOST` **icon** it does matter: `.button_icon` (8px padding) sits between the two rules, so
+`compact` is what keeps the close/reply glyph at 22px inside a metadata row instead of 38px.
+
+A compact text button is 20px tall, under the 24px minimum target size, so it is reserved for
+chrome the user is already inside (a popover, a table, a card overlay) and never for a primary
+public action.
+
 ## Rules and gotchas
 
 - Pass `type="button"` to every button that is not a form's submit button. `Button` sets no
@@ -127,5 +157,8 @@ hidden`), which is what keeps the width.
 
 ## Storybook
 
-`Shared/Button`: Default, Accent, Danger, Compact, Disabled, IconOnly, Ghost, GhostActive,
-GhostAccentText, SegmentedActiveColor, IconAndLabel, Loading, LoadingCompact, AsLink, AsExternalLink, AsLinkActive, AsLinkIconOnly, AsLinkDisabled.
+`Shared/Button`: Default, Accent, Danger, Compact, CompactBoundaries, Disabled, IconOnly, Ghost,
+GhostActive, GhostAccentText, SegmentedActiveColor, IconAndLabel, Loading, LoadingCompact, AsLink,
+AsExternalLink, AsLinkActive, AsLinkIconOnly, AsLinkDisabled. `CompactBoundaries` draws the
+compact contexts (a 45px bar holding 20px pills, a 26px `GHOST` and a 22px icon) next to a full-size
+`SectionTitle` action, which is the boundary this section describes.
