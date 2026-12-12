@@ -75,15 +75,20 @@ export const ArticlePage: FC<IArticlePageProps> = ({
     if (!footer) return;
 
     const update = () => {
-      root.style.setProperty("--footer-height", `${footer.offsetHeight}px`);
+      const visible = Math.max(0, window.innerHeight - footer.getBoundingClientRect().top);
+      root.style.setProperty("--footer-height", `${Math.round(visible)}px`);
     };
 
     update();
     const observer = new ResizeObserver(update);
     observer.observe(footer);
+    document.addEventListener("scroll", update, { capture: true, passive: true });
+    window.addEventListener("resize", update);
 
     return () => {
       observer.disconnect();
+      document.removeEventListener("scroll", update, { capture: true });
+      window.removeEventListener("resize", update);
       root.style.removeProperty("--footer-height");
     };
   }, []);
