@@ -337,6 +337,7 @@ export const ArticleEditor: FC<IArticleEditorProps> = ({ article }) => {
 
       <Field label="Text" error={errors.content}>
         <RichEditor
+          withVideo
           ref={editorRef}
           value={draft.content}
           onChange={set("content")}

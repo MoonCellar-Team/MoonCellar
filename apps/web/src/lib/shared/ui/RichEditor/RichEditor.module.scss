@@ -98,6 +98,21 @@
     outline: none;
     color: var(--color-text-primary);
 
+    iframe {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      height: auto;
+      margin-block: var(--gap-x2);
+      border: 0;
+      border-radius: var(--radius-x2);
+      background: var(--color-bg-secondary);
+    }
+
+    iframe.ProseMirror-selectednode {
+      outline: 2px solid var(--color-accent);
+    }
+
     p.is-editor-empty:first-child::before {
       content: attr(data-placeholder);
       float: left;

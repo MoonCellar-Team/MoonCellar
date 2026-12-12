@@ -526,6 +526,12 @@ directory` while the file is sitting on the host.
   through `POST /file/comment-image`, and the web renders the image with `next/image`, which
   only knows the configured hosts. Both `image` and `content` are in `REFERENCE_SOURCES`, or the
   orphan sweep would delete every post image a week after upload.
+- **Only a post's content may carry a YouTube `<iframe>`; every other rich-text field is
+  sanitized without it.** `sanitizeRichText(html, { embeds: true })` adds `iframe` with the four
+  YouTube hosts in `allowedIframeHostnames`, `https` only, and rewrites a watch or `youtu.be`
+  link to `https://www.youtube.com/embed/<id>`; an iframe whose source cannot be resolved to an
+  eleven-character id is dropped instead of left empty. Comments, reviews and playthrough notes
+  call it without the flag, so an embed pasted there never reaches a reader.
 
 ## Steam import
 

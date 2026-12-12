@@ -1,8 +1,8 @@
 # RichText
 
-Renders user-written HTML (reviews, playthrough comments, discussion comments) through
-`Interweave`, which turns the markup into React elements and drops `script`/`iframe`, and styles
-it with the shared `richText` mixin. Renders nothing when `content` is empty.
+Renders user-written HTML (reviews, playthrough comments, discussion comments, news posts)
+through `Interweave`, which turns the markup into React elements and drops `script`, and styles it
+with the shared `richText` mixin. Renders nothing when `content` is empty.
 
 ## When to use
 
@@ -31,7 +31,12 @@ import { RichText } from "@/src/lib/shared/ui/RichText";
 ## Rules and gotchas
 
 - `Interweave` is a second line of defence; the API's `sanitizeRichText` is the first. Do not
-  loosen either on the assumption that the other covers it.
+  loosen either on the assumption that the other covers it. The `allowList` here names every tag
+  the API lets through, `iframe` included, and `allowAttributes` keeps a video's attributes;
+  narrowing the list back to the API's sanitizer is what makes an embed render.
+- **A post's `<iframe>` is a YouTube embed and nothing else.** The API resolves it to
+  `https://www.youtube.com/embed/<id>`; `size="article"` gives it a 16:9 box the width of the
+  column, so the video reads as a block like a screenshot rather than an inline frame.
 - The look lives once in the `richText` mixin (`_mixins.scss`). Do not restyle paragraphs,
   images or spacing from a consumer; block spacing is `--rich-text-gap`, and images are capped
   at `min(100%, var(--rich-editor-image-width))`.

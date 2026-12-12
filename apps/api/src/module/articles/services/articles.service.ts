@@ -432,7 +432,7 @@ export class ArticlesService {
   }
 
   private async prepare(dto: ISaveArticleRequest) {
-    const content = sanitizeRichText(dto.content) ?? "";
+    const content = sanitizeRichText(dto.content, { embeds: true }) ?? "";
 
     if (dto.status === "published" && !content) {
       throw new BadRequestException(
