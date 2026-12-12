@@ -35,20 +35,24 @@ news shows the games the post is filed under and the latest posts there instead.
 ## Composition
 
 1. `BGImage` with the game, or the default one for site news.
-2. A grid that fills the page container, like every other page: the head `Box`, the body `Box` and
-   the comments, with an `aside` of `--news-sidebar-width` beside them, areas
-   `head side / body side / comments side`; below `media960` it stacks
-   `head / side / body / comments` for a game article and `head / body / comments / side` for site
-   news.
+2. A grid that fills the page container, like every other page: the head `Box`, the body `Box`,
+   the comments and the "More from News" teasers in one full-width row, with an `aside` of
+   `--article-sidebar-width` beside the first three, areas
+   `head side / body side / comments side / more more`; below 1180px it stacks
+   `head / side / body / comments / more` for a game article and
+   `head / body / comments / side / more` for site news.
 3. Head `Box`: `Breadcrumbs`, a meta row (`Badge` with the kind, date, reading time; for admins
    the view count and "Edit post", pushed to the right), the `h1`, the summary, the author with
    `Avatar`.
 4. Side, in one `styles.side` column with `--gap-x4` between the blocks:
-   `widgets/news/ArticleGamePanel` for a game article, `widgets/news/ArticleGamesPanel` for the
-   games a post is filed under, and a `Box` "Latest posts" with `ArticleLinks` for site news
-   without games.
+   `widgets/news/ArticleGamePanel` for a game article and `widgets/news/ArticleGamesPanel` for the
+   games a post is filed under. The column is `--article-sidebar-width` (560px) wide so the post
+   game posters sit two per row; the list is a poster grid, not a list of titled rows.
 5. Body `Box`: the post image (or the game's first artwork) and `RichText size="article"`.
-6. `widgets/news/ArticleComments`: a "Comments" `Box` (`id="comments"`) with
+6. `widgets/news/ArticleTeasers`: a full-width "More from News" `Box` under the comments, three
+   cards with a 16:9 banner, the kind, the title, the summary and the date. It replaced the side
+   "Latest posts" list, so nothing below the text depends on the side column.
+7. `widgets/news/ArticleComments`: a "Comments" `Box` (`id="comments"`) with
    `features/comments/ui/CommentThread` for the post — the same editor, votes, reports and
    moderation as game comments. Guests read the comments and get "Sign in to join the
    discussion" instead of the form.
@@ -83,17 +87,18 @@ news shows the games the post is filed under and the latest posts there instead.
   site, and moving the cap to the text column left the same 300px of air between the text and the
   sidebar — the panels have to reach the sidebar. A page that needs a shorter line caps its own
   text with `--text-measure`.
-- **`ArticleGamesPanel` is cards, not links, and the list is capped by the schema.** The editor
-  allows at most `ARTICLE_GAMES_MAX` (12) games, the API refuses more and a game that is not in
-  the catalogue; the panel renders whatever order `gameIds` has. An adult game's cover is hidden
-  from viewers who hide adult content, like every other cover on the page. A post without games
-  shows no empty panel.
-- **The games list scrolls inside a height cap, because twelve full cards are taller than the
-  viewport.** Each card carries the cover, the name, the year and developer, up to two genre chips
-  and the site rating — the fields `ArticleGameSchema` returns on `GET /articles/by-slug` — and
-  `.cards` is capped at `--article-games-max-height` (`--article-games-max-height-sm` below
-  `mediaSm`) with its own scroll. The `Box` around it takes `contentStyle` padding
-  `--padding-x3`, so the scrollbar sits inside the panel instead of against the title.
+- **`ArticleGamesPanel` is a poster wall, not a list of titled rows.** Each card is only the
+  cover, linked to the game and labelled with `aria-label`; the panel header carries the count
+  from `Box titleCount`. The list is capped by the schema at `ARTICLE_GAMES_MAX` (200) games, the
+  API refuses more and a game that is not in the catalogue; the panel renders whatever order
+  `gameIds` has. An adult game's cover is hidden from viewers who hide adult content, like every
+  other cover on the page. A post without games shows no empty panel.
+- **The games list is two columns and scrolls inside a height cap.** `.cards` is a two-column
+  grid of 3:4 posters (hover: an accent ring and a 2px lift) capped at
+  `--article-games-max-height` (`--article-games-max-height-sm` below `mediaSm`) with its own
+  scroll; the `Box` around it takes `contentStyle` padding `--padding-x3`, so the scrollbar sits
+  inside the panel instead of against the title. Two columns only fit because the side column is
+  `--article-sidebar-width` (560px), which is why this page does not use `--news-sidebar-width`.
 - **The side panel sticks below the header, not at the top of the scrollport.**
   `top: var(--container-padding-top)` is the container's own top padding (the header plus the
   gap), and it follows `.container_topMenu`/`.container_bare`. With `top: 0` the panel slid under
