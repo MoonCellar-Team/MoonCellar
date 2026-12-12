@@ -390,6 +390,22 @@ jobs:
             if [ "$DEPLOY_API" = "true" ]; then
               pull_image mooncellar-backend
               run_app mooncellar-backend 3228
+
+              for ATTEMPT in $(seq 1 30); do
+                CODE=$(curl -s -o /dev/null --max-time 2 -w "%{http_code}" http://127.0.0.1:3228/ || true)
+
+                if [ "$CODE" != "000" ]; then
+                  break
+                fi
+
+                if [ "$ATTEMPT" = "30" ]; then
+                  echo "::error::the API accepted no request within a minute of the restart"
+                  docker logs --tail 50 mooncellar-backend || true
+                  exit 1
+                fi
+
+                sleep 2
+              done
             fi
 
             if [ "$DEPLOY_GAME" = "true" ]; then
