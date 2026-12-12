@@ -12,7 +12,6 @@ interface IArticleGamesPanelProps {
 
 export const ArticleGamesPanel: FC<IArticleGamesPanelProps> = ({ games }) => (
   <Box
-    className={styles.panel}
     title="Games in this post"
     titleCount={games.length}
   >
