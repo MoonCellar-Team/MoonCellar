@@ -24,6 +24,7 @@ import { SectionTitle } from "@/src/lib/shared/ui/SectionTitle";
 import { useGamesQuery } from "@/src/lib/entities/game/api/game.queries";
 import { gameQueryKeys } from "@/src/lib/entities/game/api/game.query-keys";
 import { IGetGamesRequest } from "@mooncellar/schemas";
+import { useAdultAwareTotal } from "@/src/lib/shared/hooks/useAdultAwareTotal";
 import { IGamesListResponse } from "@/src/lib/shared/types/games.type";
 
 interface IGamesPageProps {
@@ -79,6 +80,7 @@ export const GamesPage: FC<IGamesPageProps> = ({
 
   const games = data?.results;
   const total = data?.total ?? 0;
+  const count = useAdultAwareTotal(total, data, seededData);
   return (
     <>
       <BGImage />
@@ -109,7 +111,7 @@ export const GamesPage: FC<IGamesPageProps> = ({
             { name: "Games", href: "/games" },
           ]}
         />
-        <SectionTitle as="h1" count={data?.total}>
+        <SectionTitle as="h1" count={isLoading ? undefined : count}>
           Games
         </SectionTitle>
         <AppliedGameFilters isSingleLine />

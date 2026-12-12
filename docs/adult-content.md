@@ -47,9 +47,19 @@ The decision has three states (`useAdultContentState`): `pending` until the auth
 "Restricted" block — `useHideAdult()` fails closed, so rendering it directly put the block on a
 consenting viewer's screen until the store hydrated.
 
+**The catalogue total is withheld until the decision is known.** `/games` and `/characters` are
+seeded from a server fetch without the header, so the `total` in their HTML is the safe count.
+`useAdultAwareTotal` (`apps/web/src/lib/shared/hooks/useAdultAwareTotal.ts`) returns `undefined`
+while the decision is `pending`, and while it is `allowed` but the query still holds the
+server-seeded page; the `SectionTitle` count then appears once, already correct. Without that, a
+consenting viewer watched the count jump the moment `AdultConsentSync` invalidated the seed and the
+query refetched with the header. `Pagination` keeps the seeded total, which only changes the page
+links, not a number on screen.
+
 ## Known limits
 
 - Server-rendered lists and the sitemap never contain adult games, even for a consenting viewer;
-  their client-side queries do.
+  their client-side queries do. The counts of those lists follow the same rule: the HTML carries
+  the safe total, and the page hides it until the client's own answer arrives.
 - A consent flip reaches the API's count cache key immediately, but the character id cache keeps
   its five-minute window, and React Query invalidates on the change.

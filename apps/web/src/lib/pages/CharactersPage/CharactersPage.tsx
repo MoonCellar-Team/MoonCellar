@@ -17,6 +17,7 @@ import {
 import { CharactersFilters } from "@/src/lib/features/characters/ui/CharactersFilters";
 import { CharactersCards } from "@/src/lib/widgets/characters/CharactersCards";
 import { useAdvancedRouter } from "@/src/lib/shared/hooks/useAdvancedRouter";
+import { useAdultAwareTotal } from "@/src/lib/shared/hooks/useAdultAwareTotal";
 import { useMinimumLoading } from "@/src/lib/shared/hooks/useMinimumLoading";
 import { BGImage } from "@/src/lib/shared/ui/BGImage";
 import { Box } from "@/src/lib/shared/ui/Box";
@@ -112,6 +113,7 @@ export const CharactersPage: FC<ICharactersPageProps> = ({
 
   const characters = data?.results ?? [];
   const total = data?.total ?? 0;
+  const count = useAdultAwareTotal(total, data, seededData);
   const isFiltered = hasCharactersFilters(params);
 
   return (
@@ -141,7 +143,7 @@ export const CharactersPage: FC<ICharactersPageProps> = ({
             { name: "Characters", href: "/characters" },
           ]}
         />
-        <SectionTitle as="h1" count={isLoading ? undefined : total}>
+        <SectionTitle as="h1" count={isLoading ? undefined : count}>
           Characters
         </SectionTitle>
         <AppliedFilters
