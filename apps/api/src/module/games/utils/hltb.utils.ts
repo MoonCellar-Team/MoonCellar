@@ -70,6 +70,12 @@ export type HltbMatchContext = {
   platformKeys: Set<string>;
   /** Release years known for the game (from release_dates / first_release). */
   years: Set<number>;
+  /**
+   * The game carries release platforms but not a single dated release, so the
+   * catalogue believes it is not out yet. An HLTB entry dated years back then
+   * belongs to a different game with the same name.
+   */
+  undated?: boolean;
   type?: string | null;
 };
 
@@ -315,6 +321,13 @@ export const getEditionParentId = (game: {
  * years: HLTB dates an entry by its earliest release (early access, the
  * Japanese or arcade original), which our release dates often lack.
  *
+ * A game whose release rows are all TBD has no year to compare against and is
+ * usually not out yet, so its namesakes are dated years back. Without a date the
+ * only remaining corroboration is the title itself, and a partial one is not
+ * enough: such a game needs an exact title on a shared platform, otherwise the
+ * candidates go to an admin as a conflict. That is how an unreleased "Atomic
+ * Heart: The CUBE" stopped taking the times of HLTB's 2017 "The Cube".
+ *
  * Anything else returns null — we would rather store no time than a wrong one.
  */
 export const selectHltbMatch = (
@@ -333,13 +346,16 @@ export const selectHltbMatch = (
     item.yearConflict &&
     !isReRelease &&
     !(item.titleExact && item.platformMatch && item.yearNear);
+  const enoughForUndated = (item: HltbEntryEvaluation): boolean =>
+    !ctx.undated || (item.titleExact && item.platformMatch);
 
   const confirmed = evaluations
     .filter(
       (item) =>
         item.strongTitle &&
         (item.platformMatch || item.yearMatch) &&
-        !blockedByYear(item)
+        !blockedByYear(item) &&
+        enoughForUndated(item)
     )
     .sort(rankEvaluations);
 
@@ -348,7 +364,7 @@ export const selectHltbMatch = (
   }
 
   const exactTitle = evaluations.filter(
-    (item) => item.titleExact && !blockedByYear(item)
+    (item) => item.titleExact && !blockedByYear(item) && enoughForUndated(item)
   );
 
   if (exactTitle.length === 1) {
@@ -418,14 +434,17 @@ export const buildHltbMatchContext = (
     name: string;
     type?: string | null;
     platformIds?: { toString(): string }[] | null;
-    release_dates?: { year?: number | null }[] | null;
+    release_dates?: { year?: number | null; platformId?: string }[] | null;
     first_release?: number | null;
   },
   platformNames: Map<string, string>
 ): HltbMatchContext => {
-  const platformLabels = (game.platformIds ?? [])
-    .map((id) => platformNames.get(String(id)))
-    .filter((name): name is string => !!name);
+  const platformLabels = [
+    ...(game.platformIds ?? []).map((id) => platformNames.get(String(id))),
+    ...(game.release_dates ?? []).map((release) =>
+      release?.platformId ? platformNames.get(String(release.platformId)) : undefined
+    ),
+  ].filter((name): name is string => !!name);
 
   const years = new Set<number>();
   for (const release of game.release_dates ?? []) {
@@ -441,8 +460,68 @@ export const buildHltbMatchContext = (
     name: game.name,
     platformKeys: buildPlatformKeySet(platformLabels),
     years,
+    undated: (game.release_dates?.length ?? 0) > 0 && years.size === 0,
     type: game.type,
   };
+};
+
+/**
+ * Whether a stored HLTB link can no longer belong to the game: the game's
+ * release rows are all TBD, and the entry it points at neither carries the
+ * game's exact title nor shares a platform with it, so the current matcher
+ * would send the candidates to an admin as a conflict instead of linking one.
+ *
+ * A game with TBD dates is usually not out yet, and its namesake on HLTB is
+ * dated years back; that is how an unreleased "Atomic Heart: The CUBE" took the
+ * times of HLTB's "The Cube".
+ *
+ * Marks only links the catalogue sync wrote (`similarity` set): an entry an
+ * admin picked by hand or the single-game search stored has no similarity, and
+ * a human decision is not rechecked by a heuristic.
+ */
+export const isImplausibleHltbLink = (
+  game: {
+    name: string;
+    platformIds?: { toString(): string }[] | null;
+    release_dates?: { year?: number | null; platformId?: string }[] | null;
+    first_release?: number | null;
+  },
+  hltb:
+    | Pick<IHltbField, "similarity" | "platforms" | "sourceName">
+    | null
+    | undefined,
+  platformNames: Map<string, string> = new Map()
+): boolean => {
+  if (!hltb || hltb.similarity == null) {
+    return false;
+  }
+
+  const dates = game.release_dates ?? [];
+
+  if (
+    !dates.length ||
+    game.first_release ||
+    dates.some((release) => release?.year)
+  ) {
+    return false;
+  }
+
+  const titleExact =
+    normalizeTitleWithNumerals(hltb.sourceName ?? "") ===
+    normalizeTitleWithNumerals(game.name);
+  const gameKeys = buildPlatformKeySet(
+    [
+      ...(game.platformIds ?? []).map((id) => platformNames.get(String(id))),
+      ...dates.map((release) =>
+        release?.platformId ? platformNames.get(String(release.platformId)) : undefined
+      ),
+    ].filter((name): name is string => !!name)
+  );
+  const platformMatch = (hltb.platforms ?? [])
+    .map(canonicalPlatform)
+    .some((key) => gameKeys.has(key));
+
+  return !(titleExact && platformMatch);
 };
 
 const withTimes = (entry?: HltbSearchEntry | null): HltbSearchEntry | null =>

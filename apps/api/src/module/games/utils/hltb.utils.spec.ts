@@ -4,12 +4,14 @@ import {
   findHltbConflict,
   getEditionParentId,
   hltbPageFields,
+  isImplausibleHltbLink,
   isOfferedLinkedEntry,
   isSameHltb,
   mapHltbPlatformIds,
   readHltbPage,
   mapRawHltbEntry,
   buildHltbSearchQueries,
+  buildHltbMatchContext,
   buildPlatformKeySet,
   canonicalPlatform,
   hasHltbTimes,
@@ -117,7 +119,23 @@ describe("hltb.utils", () => {
     });
   });
 
-  describe("pickBestHltbMatch", () => {
+  describe("buildHltbMatchContext", () => {
+  it("reads platform ids from the release rows when the game has none of its own", () => {
+    const context = buildHltbMatchContext(
+      {
+        name: "Atomic Heart: The CUBE",
+        platformIds: [],
+        release_dates: [{ year: null, platformId: "p1" }],
+      },
+      new Map([["p1", "PC (Microsoft Windows)"]])
+    );
+
+    expect([...context.platformKeys]).toEqual(["pc"]);
+    expect(context.undated).toBe(true);
+  });
+});
+
+describe("pickBestHltbMatch", () => {
     it("matches a re-release to its base entry when corroborated by platform", () => {
       const result = pickBestHltbMatch(
         [
@@ -328,6 +346,108 @@ describe("hltb.utils", () => {
       );
 
       expect(result).toBeNull();
+    });
+
+    it("rejects a partial title for a game that has no release date yet", () => {
+      const result = pickBestHltbMatch(
+        [
+          {
+            id: 56018,
+            name: "The Cube",
+            platforms: ["PC"],
+            releaseYear: 2017,
+            completionistTime: 9900,
+            similarity: 1,
+          },
+        ],
+        ctx({
+          name: "Atomic Heart: The CUBE",
+          platformKeys: buildPlatformKeySet(["PC (Microsoft Windows)"]),
+          undated: true,
+        })
+      );
+
+      expect(result).toBeNull();
+    });
+
+    it("rejects a partial title even on a shared platform, because the date is what is missing", () => {
+      const result = pickBestHltbMatch(
+        [
+          {
+            id: 56018,
+            name: "The Cube",
+            platforms: ["PC"],
+            releaseYear: 2017,
+            mainTime: 600,
+          },
+        ],
+        ctx({
+          name: "Atomic Heart: The CUBE",
+          platformKeys: buildPlatformKeySet(["PC (Microsoft Windows)"]),
+          undated: true,
+        })
+      );
+
+      expect(result).toBeNull();
+    });
+
+    it("rejects an exact title on no shared platform for an undated game", () => {
+      const result = pickBestHltbMatch(
+        [
+          {
+            id: 56018,
+            name: "The CUBE",
+            platforms: ["PlayStation 4"],
+            releaseYear: 2017,
+          },
+        ],
+        ctx({
+          name: "The CUBE",
+          platformKeys: buildPlatformKeySet(["PC (Microsoft Windows)"]),
+          undated: true,
+        })
+      );
+
+      expect(result).toBeNull();
+    });
+
+    it("keeps an exact title on a shared platform for an undated game", () => {
+      const result = pickBestHltbMatch(
+        [
+          {
+            id: 118084,
+            name: "Tarzan",
+            platforms: ["PC"],
+            releaseYear: 1984,
+          },
+        ],
+        ctx({
+          name: "Tarzan",
+          platformKeys: buildPlatformKeySet(["PC (Microsoft Windows)"]),
+          undated: true,
+        })
+      );
+
+      expect(result?.id).toBe(118084);
+    });
+
+    it("keeps the exact-title fallback for a game with no release data at all", () => {
+      const result = pickBestHltbMatch(
+        [
+          {
+            id: 56018,
+            name: "The CUBE",
+            platforms: ["PC"],
+            releaseYear: 2017,
+          },
+        ],
+        ctx({
+          name: "The CUBE",
+          platformKeys: buildPlatformKeySet(["PC (Microsoft Windows)"]),
+        })
+      );
+
+      expect(result?.id).toBe(56018);
     });
 
     it("accepts an exact title on a shared platform that HLTB dates a few years earlier", () => {
@@ -802,9 +922,88 @@ describe("isOfferedLinkedEntry", () => {
   });
 });
 
+describe("isImplausibleHltbLink", () => {
+  const platforms = new Map([["p1", "PC (Microsoft Windows)"]]);
+  const undatedGame = {
+    name: "Atomic Heart: The CUBE",
+    platformIds: ["p1"],
+    release_dates: [{ year: null, platformId: "p1" }],
+  };
+
+  it("flags a catalogue link whose entry neither carries the exact title nor shares a platform", () => {
+    expect(
+      isImplausibleHltbLink(
+        undatedGame,
+        {
+          similarity: 1,
+          sourceName: "The Cube",
+          platforms: ["PC"],
+        },
+        platforms
+      )
+    ).toBe(true);
+  });
+
+  it("keeps an exact title on a shared platform, because the game may simply be undated", () => {
+    expect(
+      isImplausibleHltbLink(
+        { ...undatedGame, name: "Tarzan" },
+        { similarity: 1, sourceName: "Tarzan", platforms: ["PC"] },
+        platforms
+      )
+    ).toBe(false);
+  });
+
+  it("takes platform ids from the release rows when the game has none of its own", () => {
+    expect(
+      isImplausibleHltbLink(
+        { ...undatedGame, platformIds: [] },
+        { similarity: 1, sourceName: "Atomic Heart: The CUBE", platforms: ["PC"] },
+        platforms
+      )
+    ).toBe(false);
+  });
+
+  it("leaves alone a link a person or the single search stored", () => {
+    expect(
+      isImplausibleHltbLink(
+        undatedGame,
+        { similarity: null, sourceName: "The Cube", platforms: ["PlayStation 4"] },
+        platforms
+      )
+    ).toBe(false);
+  });
+
+  it("leaves a game whose release date is known", () => {
+    expect(
+      isImplausibleHltbLink(
+        { ...undatedGame, release_dates: [{ year: 2017, platformId: "p1" }] },
+        { similarity: 1, sourceName: "The Cube", platforms: ["PlayStation 4"] },
+        platforms
+      )
+    ).toBe(false);
+    expect(
+      isImplausibleHltbLink(
+        { ...undatedGame, first_release: 1700000000 },
+        { similarity: 1, sourceName: "The Cube", platforms: ["PlayStation 4"] },
+        platforms
+      )
+    ).toBe(false);
+  });
+
+  it("leaves a game with no release rows at all", () => {
+    expect(
+      isImplausibleHltbLink(
+        { name: "The CUBE", release_dates: [] },
+        { similarity: 1, sourceName: "The Cube", platforms: ["PlayStation 4"] },
+        platforms
+      )
+    ).toBe(false);
+  });
+});
+
 describe("getEditionParentId", () => {
   const relatedGames = { version_parent: "65f0c0ffee0000000000abcd" };
-
   it("returns the original of an edition", () => {
     expect(getEditionParentId({ type: "Main Game", relatedGames })).toBe(
       "65f0c0ffee0000000000abcd"
