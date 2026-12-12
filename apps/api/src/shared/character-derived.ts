@@ -1,7 +1,14 @@
 import { ADULT_THEME_NAME } from "@mooncellar/schemas";
-import type { FilterQuery, Model, PipelineStage, Types } from "mongoose";
+import type {
+  Connection,
+  FilterQuery,
+  Model,
+  PipelineStage,
+  Types,
+} from "mongoose";
 import type { CharacterDocument } from "../module/games/schemas/character.schema";
 import type { GameDocument } from "../module/games/schemas/game.schema";
+import { readFlag, writeFlag } from "./runtime-flags";
 
 export const CHARACTER_DERIVED_FIELDS = ["isListed", "isAdult"] as const;
 
@@ -57,25 +64,39 @@ export const markCharacterDerivedFieldsReady = () => {
   characterDerivedFieldsReady = true;
 };
 
+export const CHARACTER_DERIVED_READY_FLAG = "character-derived-fields";
+
+export const readCharacterDerivedReady = (
+  connection: Connection
+): Promise<boolean> => readFlag(connection, CHARACTER_DERIVED_READY_FLAG);
+
+export const persistCharacterDerivedReady = (
+  connection: Connection
+): Promise<void> => writeFlag(connection, CHARACTER_DERIVED_READY_FLAG);
+
+export type TCharacterAdultKeys = ReadonlySet<string>;
+
 export type TCharacterDerivedSource = {
   name?: unknown;
   slug?: unknown;
   gameIds?: unknown;
 };
 
+const NO_ADULT_GAMES: TCharacterAdultKeys = new Set();
+
+export const toCharacterAdultKeys = (
+  adultGameIds: Types.ObjectId[]
+): TCharacterAdultKeys => new Set(adultGameIds.map((id) => id.toString()));
+
 export const getCharacterDerivedFields = (
   { name, slug, gameIds }: TCharacterDerivedSource,
-  adultGameIds: Types.ObjectId[]
-) => {
-  const adultKeys = new Set(adultGameIds.map((id) => id.toString()));
-
-  return {
-    isListed: name != null && name !== "" && slug != null && slug !== "",
-    isAdult:
-      Array.isArray(gameIds) &&
-      gameIds.some((gameId) => gameId != null && adultKeys.has(String(gameId))),
-  };
-};
+  adultKeys: TCharacterAdultKeys = NO_ADULT_GAMES
+) => ({
+  isListed: name != null && name !== "" && slug != null && slug !== "",
+  isAdult:
+    Array.isArray(gameIds) &&
+    gameIds.some((gameId) => gameId != null && adultKeys.has(String(gameId))),
+});
 
 export const getAdultGameIds = async (
   games: Model<GameDocument>

@@ -1992,10 +1992,10 @@ export class IGDBService implements OnModuleInit {
     }
 
     const now = new Date().toISOString();
-    const { isListed } = getCharacterDerivedFields(
-      { name: igdbCharacter.name, slug: igdbCharacter.slug },
-      []
-    );
+    const { isListed } = getCharacterDerivedFields({
+      name: igdbCharacter.name,
+      slug: igdbCharacter.slug,
+    });
 
     const update = {
       name: igdbCharacter.name,
