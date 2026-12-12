@@ -22,6 +22,7 @@ import {
   ObjectIdSchema,
 } from "@mooncellar/schemas";
 import { withDbLock } from "../../../shared/cron-mutex";
+import { withGameDerivedFields } from "../../../shared/game-derived";
 import { Game, type GameDocument } from "../../games/schemas/game.schema";
 import { findGamesWithUserData } from "../../games/utils/game-user-data.utils";
 import type { User } from "../../user/schemas/user.schema";
@@ -1050,12 +1051,12 @@ export class ConflictsService {
 
       await this.gamesModel.updateOne(
         { _id: gameId },
-        {
+        withGameDerivedFields({
           $set: { ...pickKeys(before, keys), updatedAt: now },
           ...(unset.length && {
             $unset: Object.fromEntries(unset.map((key) => [key, ""])),
           }),
-        }
+        })
       );
       this.logger.log(
         `Undid the ${source} ${externalId} match on ${gameId}: ${keys.join(", ")}`

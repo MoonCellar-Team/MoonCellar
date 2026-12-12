@@ -649,6 +649,31 @@ directory` while the file is sitting on the host.
   `@mooncellar/schemas` still arrives as `undefined` until it is added there: the game page never
   showed IGDB's vote count although `total_rating_count` was in the database and the web already
   read it.
+- **The four derived fields on a game — `isAdult`, `combinedRating`, `combinedRatingsCount` and
+  `weightedRating` — are stored copies, and every write that changes `themes`, `igdb.total_rating`,
+  `igdb.total_rating_count`, `hltb.reviewScore`, `averageRating` or `ratingsCount` must go through
+  `withGameDerivedFields` from `shared/game-derived.ts`.** The rating-sorted list cannot use an
+  index while it computes the weighted score per document, and the adult filter
+  `themes: {$ne: "Erotic"}` can never be answered from an index because it inspects an array, so
+  each home-page tile cost seconds. A plain `$set` that skips the wrapper leaves a stale
+  `weightedRating`, and an adult game whose `isAdult` is false shows up for a visitor who refused
+  adult content. The recompute stage must stay last in the update pipeline: it reads `hltb`,
+  `igdb`, `averageRating` and `themes` after the update's own `$set`/`$unset`. `bulkWrite` cannot
+  carry a pipeline, so those paths compute the fields in JS with `getGameDerivedFields` and must
+  select the input fields (the HLTB catalogue sync reads `themes` for exactly that reason).
+- **`GameDerivedService.onModuleInit` fills games that have no stored fields, and the server starts
+  listening only after it finishes; the nightly reconcile repairs stale ones.** This is what makes
+  `ADULT_GAMES_MATCH = { isAdult: false }` safe — a game without the field matches no list at all,
+  so a boot that skipped the backfill would hide the catalogue. A field added to
+  `GAME_DERIVED_FIELDS` therefore reaches existing documents at the next start;
+  `bun scripts/backfill-game-derived.ts` does the same by hand (dry run unless `--apply`).
+- **The list indexes lead with `isAdult` and `type` because those two are equalities in every list
+  query; `genres` and `themes.0` follow, and the sort field comes last.** Theme lists come in two
+  shapes: `themeDepth: 1` filters `themes.0` and uses the `themes.0` indexes, a plain theme filter
+  stays on the `themes` multikey index — without the second index the theme page walks the
+  rating index and filters documents one by one (72 ms against 44 ms on 450 k games). The
+  `combinedRatingsCount` variants exist for `total`: the count must come from a covered index or
+  every list pays a document fetch per candidate.
 - **A game's characters are read from `character.gameIds`, never from `game.characters`.**
   `CHARACTERS_LOOKUP_STAGE` joins on `gameIds` because `linkGameCharacters` (IGDB) and
   `linkVndbCharacters` rewrite `game.characters` with only their own characters every run, so a

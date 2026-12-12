@@ -80,6 +80,10 @@ import { Cron } from "@nestjs/schedule";
 import { PinoLogger } from "nestjs-pino";
 import { runInCronLogContext } from "../../../shared/cron-logging";
 import { runCronExclusive, withDbLock } from "../../../shared/cron-mutex";
+import {
+  getGameDerivedFields,
+  withGameDerivedFields,
+} from "../../../shared/game-derived";
 import { BusinessMetricsService } from "../../metrics/business-metrics.service";
 import { ConflictsService } from "../../conflicts/services/conflicts.service";
 import type { IConflictDecision } from "../../conflicts/types/conflicts.types";
@@ -601,7 +605,9 @@ export class VndbService implements OnModuleInit {
         ops.push({
           updateOne: {
             filter: { _id: gameId },
-            update: { $set: { ...changedFields, updatedAt: now } },
+            update: withGameDerivedFields({
+              $set: { ...changedFields, updatedAt: now },
+            }),
           },
         });
         continue;
@@ -613,6 +619,7 @@ export class VndbService implements OnModuleInit {
           document: {
             _id: gameId,
             ...fields,
+            ...getGameDerivedFields(fields),
             updatedAt: now,
             slug: await this.resolveUniqueSlug(vn.name, vnId, reservedSlugs),
             modes: [SINGLE_PLAYER_MODE],

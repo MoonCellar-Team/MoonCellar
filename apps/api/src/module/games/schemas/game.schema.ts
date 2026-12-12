@@ -17,6 +17,7 @@ import {
 import { Platform } from "./platform.schema";
 import { Character } from "./character.schema";
 import { normalizeTitle } from "../utils/title-match.utils";
+import { getGameDerivedFields } from "../../../shared/game-derived";
 
 export type GameDocument = HydratedDocument<Game>;
 
@@ -116,6 +117,14 @@ export class Game {
   createdAt: string;
   @Prop()
   updatedAt: string;
+  @Prop({ type: Number, default: null, select: false })
+  combinedRating: number | null;
+  @Prop({ type: Number, default: null, select: false })
+  combinedRatingsCount: number | null;
+  @Prop({ type: Number, default: null, select: false })
+  weightedRating: number | null;
+  @Prop({ type: Boolean, default: false, select: false })
+  isAdult: boolean;
 }
 
 export const GameDatabaseSchema = SchemaFactory.createForClass(Game);
@@ -147,8 +156,27 @@ GameDatabaseSchema.index({ genres: 1 });
 GameDatabaseSchema.index({ keywords: 1 });
 GameDatabaseSchema.index({ themes: 1 });
 GameDatabaseSchema.index({ platformIds: 1 });
+GameDatabaseSchema.index({ isAdult: 1, type: 1, weightedRating: -1 });
+GameDatabaseSchema.index({ isAdult: 1, type: 1, combinedRatingsCount: -1 });
+GameDatabaseSchema.index({ genres: 1, isAdult: 1, type: 1, weightedRating: -1 });
+GameDatabaseSchema.index({ genres: 1, isAdult: 1, type: 1, combinedRatingsCount: 1 });
+GameDatabaseSchema.index({
+  "themes.0": 1,
+  isAdult: 1,
+  type: 1,
+  weightedRating: -1,
+});
+GameDatabaseSchema.index({
+  "themes.0": 1,
+  isAdult: 1,
+  type: 1,
+  combinedRatingsCount: 1,
+});
+GameDatabaseSchema.index({ themes: 1, isAdult: 1, type: 1, weightedRating: -1 });
 
 GameDatabaseSchema.pre("save", function (next) {
+  Object.assign(this, getGameDerivedFields(this));
+
   if (this.isModified("name")) {
     const normalized = normalizeTitle(this.name);
 

@@ -10,6 +10,7 @@ import {
 import { Rating } from "../schemas/user-ratings.schema";
 import { UserLogsService } from "./user-logs.service";
 import { Game, type GameDocument } from "../../games/schemas/game.schema";
+import { withGameDerivedFields } from "../../../shared/game-derived";
 
 @Injectable()
 export class UserRatingsService {
@@ -38,12 +39,12 @@ export class UserRatingsService {
 
     await this.games.updateOne(
       { _id: gameId },
-      {
+      withGameDerivedFields({
         $set: {
           averageRating: result?.averageRating ?? null,
           ratingsCount: result?.ratingsCount ?? 0,
         },
-      }
+      })
     );
   }
 
@@ -157,6 +158,8 @@ export class UserRatingsService {
           }))
         );
       }
+
+      await this.games.updateMany({}, withGameDerivedFields({}));
 
       this.logger.log(
         `Recalculated average rating for ${averages.length} games`

@@ -35,12 +35,14 @@ import {
 } from "../schemas/playthroughs.schema";
 import {
   gamesFilters,
-  combinedRatingsCountExpr,
-  weightedRatingExpr,
   adultGamesCondition,
   adultGamesMatch,
   withAdultMatch,
 } from "../../../shared/games";
+import {
+  STRIP_GAME_DERIVED_STAGE,
+  withGameDerivedFields,
+} from "../../../shared/game-derived";
 import { isAdultAllowed } from "../../../shared/adult-consent";
 import { GameMatcherService } from "../matching/game-matcher.service";
 import { ConflictsService } from "../../conflicts/services/conflicts.service";
@@ -76,8 +78,6 @@ const COUNTS_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 const SEARCH_RELEVANCE_FALLBACK_TIER = 4;
 const SEARCH_RELEVANCE_FIELD = "_searchRelevanceTier";
-const GENRE_RANK_FIELD = "_genreRank";
-const GENRE_RANK_MISSING = 99;
 const PLATFORM_FAMILY_TTL_MS = 10 * 60 * 1000;
 const PLATFORM_FAMILY_EXTRA_SLUGS: Record<string, string[]> = {
   xbox: ["win"],
@@ -340,20 +340,8 @@ const UPCOMING_EXACT_RELEASE_DAY_MATCH = {
   },
 };
 
-const COMBINED_RATING_FIELD = "_combinedRating";
-const COMBINED_RATINGS_COUNT_FIELD = "_combinedRatingsCount";
-
-const COMBINED_RATING_STAGE = {
-  $addFields: {
-    [COMBINED_RATING_FIELD]: weightedRatingExpr,
-  },
-};
-
-const COMBINED_RATINGS_COUNT_STAGE = {
-  $addFields: {
-    [COMBINED_RATINGS_COUNT_FIELD]: combinedRatingsCountExpr,
-  },
-};
+const WEIGHTED_RATING_FIELD = "weightedRating";
+const COMBINED_RATINGS_COUNT_FIELD = "combinedRatingsCount";
 
 const SEARCH_PROJECTION_STAGE = {
   $project: {
@@ -638,6 +626,7 @@ export class GamesService implements OnModuleInit {
           { $match: { slug } },
           CHARACTERS_LOOKUP_STAGE,
           TRIM_IGDB_STAGE,
+          STRIP_GAME_DERIVED_STAGE,
         ])
       ).pop();
 
@@ -657,6 +646,7 @@ export class GamesService implements OnModuleInit {
           { $match: { _id } },
           CHARACTERS_LOOKUP_STAGE,
           TRIM_IGDB_STAGE,
+          STRIP_GAME_DERIVED_STAGE,
         ])
       ).pop();
 
@@ -687,6 +677,7 @@ export class GamesService implements OnModuleInit {
             },
           },
           TRIM_IGDB_STAGE,
+          STRIP_GAME_DERIVED_STAGE,
           STRIP_CHARACTERS_STAGE,
         ]);
       }
@@ -795,11 +786,13 @@ export class GamesService implements OnModuleInit {
         : undefined;
       const isSimilaritySort = !!similarityMatch && !!similarityScoreStage;
 
-      const isCombinedRatingSort = effectiveSortBy === "rating";
-      const isCombinedVotesSort = effectiveSortBy === "ratingsCount";
       const sortField =
-        (effectiveSortBy && SORT_FIELD_MAP[effectiveSortBy]) ||
-        "igdb.total_rating_count";
+        effectiveSortBy === "rating"
+          ? WEIGHTED_RATING_FIELD
+          : effectiveSortBy === "ratingsCount"
+            ? COMBINED_RATINGS_COUNT_FIELD
+            : (effectiveSortBy && SORT_FIELD_MAP[effectiveSortBy]) ||
+              "igdb.total_rating_count";
       const sortDirection = sortOrder === "asc" ? 1 : -1;
 
       const selectedGenres = Array.isArray(selected?.genres)
@@ -813,25 +806,6 @@ export class GamesService implements OnModuleInit {
         !genreDepth &&
         sortBy !== "first_release" &&
         !isSimilaritySort;
-
-      const genreRankStage = {
-        $addFields: {
-          [GENRE_RANK_FIELD]: {
-            $min: selectedGenres.map((genre) => ({
-              $let: {
-                vars: {
-                  idx: {
-                    $indexOfArray: [{ $ifNull: ["$genres", []] }, genre],
-                  },
-                },
-                in: {
-                  $cond: [{ $gte: ["$$idx", 0] }, "$$idx", GENRE_RANK_MISSING],
-                },
-              },
-            })),
-          },
-        },
-      };
 
       const selectedPlatforms = Array.isArray(selected?.platforms)
         ? selected.platforms
@@ -851,7 +825,7 @@ export class GamesService implements OnModuleInit {
         isRankingSort &&
         !isGenreRanked;
 
-      let platformTiers: { condition: Record<string, unknown> } | null = null;
+      let platformCondition: Record<string, unknown> | null = null;
 
       if (isPlatformRanked) {
         const selectedPlatformIds = selectedPlatforms.map(
@@ -882,15 +856,11 @@ export class GamesService implements OnModuleInit {
         const familyPlatformIds = [...familyIds].map(
           (id) => new mongoose.Types.ObjectId(id)
         );
-        platformTiers = {
-          condition: {
-            $setIsSubset: [
-              { $ifNull: ["$platformIds", []] },
-              familyPlatformIds.length
-                ? familyPlatformIds
-                : selectedPlatformIds,
-            ],
-          },
+        platformCondition = {
+          $setIsSubset: [
+            { $ifNull: ["$platformIds", []] },
+            familyPlatformIds.length ? familyPlatformIds : selectedPlatformIds,
+          ],
         };
       }
 
@@ -900,87 +870,64 @@ export class GamesService implements OnModuleInit {
         : filtersStage;
       const matchFilter = matchStage.$match;
 
-      const postStages = [TRIM_IGDB_STAGE, STRIP_CHARACTERS_STAGE];
-      const sortByField = {
-        [isCombinedRatingSort
-          ? COMBINED_RATING_FIELD
-          : isCombinedVotesSort
-            ? COMBINED_RATINGS_COUNT_FIELD
-            : sortField]: sortDirection as 1 | -1,
-      };
+      const postStages: PipelineStage[] = [
+        STRIP_GAME_DERIVED_STAGE,
+        TRIM_IGDB_STAGE,
+        STRIP_CHARACTERS_STAGE,
+      ];
+      const sortByField = { [sortField]: sortDirection as 1 | -1 };
 
-      if (platformTiers) {
-        const { condition } = platformTiers;
-        const skip = (+page - 1) * +take;
-        const end = skip + +take;
+      let tiers: { topFilter: Record<string, unknown>; bottomFilter: Record<string, unknown> } | null =
+        null;
+      let total = 0;
+      let topCount = 0;
 
+      if (platformCondition) {
         const [counts] = (await this.Games.aggregate([
           { $match: matchFilter },
           {
             $group: {
               _id: null,
               total: { $sum: 1 },
-              top: { $sum: { $cond: [condition, 1, 0] } },
+              top: { $sum: { $cond: [platformCondition, 1, 0] } },
             },
           },
         ]).exec()) as { total: number; top: number }[];
 
-        const total = counts?.total ?? 0;
-        const topCount = counts?.top ?? 0;
-
-        const fetchSlice = async (
-          isTop: boolean,
-          offset: number,
-          limit: number
-        ): Promise<Record<string, unknown>[]> => {
-          if (limit <= 0) return [];
-
-          const rows = await this.Games.aggregate([
-            {
-              $match: {
-                $and: [
-                  matchFilter,
-                  { $expr: isTop ? condition : { $not: [condition] } },
-                ],
-              },
-            },
-            ...(isCombinedRatingSort ? [COMBINED_RATING_STAGE] : []),
-            ...(isCombinedVotesSort ? [COMBINED_RATINGS_COUNT_STAGE] : []),
-            { $sort: sortByField },
-            { $skip: offset },
-            { $limit: limit },
-            ...(isCombinedRatingSort
-              ? [{ $unset: COMBINED_RATING_FIELD }]
-              : []),
-            ...(isCombinedVotesSort
-              ? [{ $unset: COMBINED_RATINGS_COUNT_FIELD }]
-              : []),
-            ...postStages,
-          ]).exec();
-
-          return rows as unknown as Record<string, unknown>[];
+        total = counts?.total ?? 0;
+        topCount = counts?.top ?? 0;
+        tiers = {
+          topFilter: { $expr: platformCondition },
+          bottomFilter: { $expr: { $not: [platformCondition] } },
         };
-
-        const topFrom = Math.min(skip, topCount);
-        const topTake = Math.max(0, Math.min(end, topCount) - topFrom);
-        const bottomFrom = Math.max(0, skip - topCount);
-        const bottomTake = Math.max(
-          0,
-          Math.min(+take - topTake, total - topCount - bottomFrom)
-        );
-
-        const [topRows, bottomRows] = await Promise.all([
-          fetchSlice(true, topFrom, topTake),
-          fetchSlice(false, bottomFrom, bottomTake),
+      } else if (isGenreRanked) {
+        tiers = {
+          topFilter: { "genres.0": { $in: selectedGenres } },
+          bottomFilter: { "genres.0": { $nin: selectedGenres } },
+        };
+        [total, topCount] = await Promise.all([
+          this.Games.countDocuments(matchFilter),
+          this.Games.countDocuments({ $and: [matchFilter, tiers.topFilter] }),
         ]);
+      }
 
-        return { results: [...topRows, ...bottomRows], total };
+      if (tiers) {
+        const results = await this.fetchTieredGames({
+          matchFilter,
+          tiers,
+          total,
+          topCount,
+          sortByField,
+          skip: (+page - 1) * +take,
+          take: +take,
+          postStages,
+        });
+
+        return { results, total };
       }
 
       const results = await this.Games.aggregate([
         matchStage,
-        ...(isCombinedRatingSort ? [COMBINED_RATING_STAGE] : []),
-        ...(isCombinedVotesSort ? [COMBINED_RATINGS_COUNT_STAGE] : []),
         ...(isDefaultSearchSort
           ? [
               {
@@ -1003,7 +950,6 @@ export class GamesService implements OnModuleInit {
               },
             ]
           : []),
-        ...(isGenreRanked ? [genreRankStage] : []),
         ...(isSimilaritySort ? [similarityScoreStage as PipelineStage] : []),
         {
           $sort: isSimilaritySort
@@ -1016,31 +962,18 @@ export class GamesService implements OnModuleInit {
                 ...(isDefaultSearchSort
                   ? { [SEARCH_RELEVANCE_FIELD]: 1 as const }
                   : {}),
-                ...(isGenreRanked
-                  ? { [GENRE_RANK_FIELD]: 1 as const }
-                  : {}),
-                [isCombinedRatingSort
-                  ? COMBINED_RATING_FIELD
-                  : isCombinedVotesSort
-                    ? COMBINED_RATINGS_COUNT_FIELD
-                    : sortField]: sortDirection as 1 | -1,
+                ...sortByField,
               },
         },
         ...(isRandom ? [{ $sample: { size: +take } }] : pagination),
-        ...(isCombinedRatingSort ? [{ $unset: COMBINED_RATING_FIELD }] : []),
-        ...(isCombinedVotesSort
-          ? [{ $unset: COMBINED_RATINGS_COUNT_FIELD }]
-          : []),
         ...(isSimilaritySort
           ? [{ $unset: SIMILAR_GAMES_SCORE_FIELD }]
           : []),
         ...(isDefaultSearchSort ? [{ $unset: SEARCH_RELEVANCE_FIELD }] : []),
-        ...(isGenreRanked ? [{ $unset: GENRE_RANK_FIELD }] : []),
-        TRIM_IGDB_STAGE,
-        STRIP_CHARACTERS_STAGE,
+        ...postStages,
       ]);
 
-      const total = isSimilaritySort
+      const totalCount = isSimilaritySort
         ? await this.Games.countDocuments(matchFilter)
         : searchedIds
           ? searchedIds.length
@@ -1048,11 +981,69 @@ export class GamesService implements OnModuleInit {
             ? await this.Games.estimatedDocumentCount()
             : await this.Games.countDocuments(matchFilter);
 
-      return { results, total };
+      return { results, total: totalCount };
     } catch (err) {
       this.logger.error(err, `Failed to get games`);
       throw err;
     }
+  }
+
+  private async fetchTieredGames({
+    matchFilter,
+    tiers,
+    total,
+    topCount,
+    sortByField,
+    skip,
+    take,
+    postStages,
+  }: {
+    matchFilter: Record<string, unknown>;
+    tiers: {
+      topFilter: Record<string, unknown>;
+      bottomFilter: Record<string, unknown>;
+    };
+    total: number;
+    topCount: number;
+    sortByField: Record<string, 1 | -1>;
+    skip: number;
+    take: number;
+    postStages: PipelineStage[];
+  }): Promise<Record<string, unknown>[]> {
+    const end = skip + take;
+
+    const fetchSlice = async (
+      condition: Record<string, unknown>,
+      offset: number,
+      limit: number
+    ): Promise<Record<string, unknown>[]> => {
+      if (limit <= 0) return [];
+
+      const rows = await this.Games.aggregate([
+        { $match: { $and: [matchFilter, condition] } },
+        { $sort: sortByField },
+        { $skip: offset },
+        { $limit: limit },
+        ...postStages,
+      ]).exec();
+
+      return rows as unknown as Record<string, unknown>[];
+    };
+
+    const topFrom = Math.min(skip, topCount);
+    const topTake = Math.max(0, Math.min(end, topCount) - topFrom);
+    const bottomFrom = Math.max(0, skip - topCount);
+    const bottomTake = Math.max(
+      0,
+      Math.min(take - topTake, total - topCount - bottomFrom)
+    );
+
+    const [topRows, bottomRows] = await Promise.all([
+      fetchSlice(tiers.topFilter, topFrom, topTake),
+      fetchSlice(tiers.bottomFilter, bottomFrom, bottomTake),
+    ]);
+
+    return [...topRows, ...bottomRows];
   }
 
   async addGame(data: IAddGameRequest, force = false) {
@@ -1117,7 +1108,7 @@ export class GamesService implements OnModuleInit {
 
     await this.Games.updateOne(
       { _id: gameId },
-      {
+      withGameDerivedFields({
         $set: {
           ...fill,
           ...Object.fromEntries(
@@ -1125,7 +1116,7 @@ export class GamesService implements OnModuleInit {
           ),
           updatedAt: new Date().toISOString(),
         },
-      }
+      })
     );
     this.indexNow.submitUrl(`${FRONT_URL}/games/${game.slug}`);
 
@@ -1193,11 +1184,13 @@ export class GamesService implements OnModuleInit {
 
       const game = await this.Games.findOneAndUpdate(
         { _id },
-        {
-          ...data,
-          ...(data.name && { nameNormalized: normalizeTitle(data.name) }),
-          updatedAt: new Date().toISOString(),
-        },
+        withGameDerivedFields({
+          $set: {
+            ...data,
+            ...(data.name && { nameNormalized: normalizeTitle(data.name) }),
+            updatedAt: new Date().toISOString(),
+          },
+        }),
         { new: true }
       );
 
@@ -1291,6 +1284,7 @@ export class GamesService implements OnModuleInit {
           $sample: { size: 3 },
         },
         TRIM_IGDB_STAGE,
+        STRIP_GAME_DERIVED_STAGE,
         STRIP_CHARACTERS_STAGE,
       ]);
 
@@ -1580,6 +1574,7 @@ export class GamesService implements OnModuleInit {
         { $sort: { first_release: -1 } },
         { $limit: 18 },
         TRIM_IGDB_STAGE,
+        STRIP_GAME_DERIVED_STAGE,
         STRIP_CHARACTERS_STAGE,
       ]);
 
@@ -2198,6 +2193,7 @@ export class GamesService implements OnModuleInit {
                 },
               },
               TRIM_IGDB_STAGE,
+              STRIP_GAME_DERIVED_STAGE,
               STRIP_CHARACTERS_STAGE,
             ])
           : [],
@@ -2212,6 +2208,7 @@ export class GamesService implements OnModuleInit {
               $match: { _id: { $in: similarIds } },
             },
             TRIM_IGDB_STAGE,
+            STRIP_GAME_DERIVED_STAGE,
             STRIP_CHARACTERS_STAGE,
           ])
         : [];
