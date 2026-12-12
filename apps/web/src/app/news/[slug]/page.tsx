@@ -21,6 +21,13 @@ const getArticle = cache(async (slug: string) =>
   fetchOrNull(articlesAPI.getBySlug(slug))
 );
 
+const getGamesByIds = cache(async (gameIds: string[]) =>
+  gamesApi
+    .getByIds({ _ids: gameIds })
+    .then(({ data }) => data)
+    .catch(() => [])
+);
+
 const getGame = cache(async (gameId: string) =>
   gamesApi
     .getByIds({ _ids: [gameId] })
@@ -110,8 +117,11 @@ const ArticlePageIndex = async ({
     notFound();
   }
 
-  const [game, latest] = await Promise.all([
+  const [game, games, latest] = await Promise.all([
     article.game ? getGame(article.game._id) : null,
+    article.games.length
+      ? getGamesByIds(article.games.map((item) => item._id))
+      : [],
     article.game ? [] : getLatest(),
   ]);
 
@@ -130,7 +140,12 @@ const ArticlePageIndex = async ({
           { name: article.title, path: `/news/${article.slug}` },
         ])}
       />
-      <ArticlePage article={article} game={game} latest={latest} />
+      <ArticlePage
+        article={article}
+        game={game}
+        games={games}
+        latest={latest}
+      />
     </>
   );
 };

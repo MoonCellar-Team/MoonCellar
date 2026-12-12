@@ -41,6 +41,7 @@ import styles from "./ArticlePage.module.scss";
 interface IArticlePageProps {
   article: IArticle;
   game?: IGameResponse | null;
+  games?: IGameResponse[];
   latest?: IArticleListItem[];
 }
 
@@ -49,6 +50,7 @@ const PANEL_STYLE = { padding: "var(--article-box-padding)" };
 export const ArticlePage: FC<IArticlePageProps> = ({
   article,
   game,
+  games = [],
   latest,
 }) => {
   const image = getArticleImage(article, useHideAdult());
@@ -139,8 +141,8 @@ export const ArticlePage: FC<IArticlePageProps> = ({
         <aside className={styles.page__side}>
           <div className={styles.side}>
             {game && <ArticleGamePanel game={game} />}
-            {!!article.games.length && (
-              <ArticleGamesPanel games={article.games} />
+            {!!games.length && (
+              <ArticleGamesPanel games={games} />
             )}
           </div>
         </aside>
