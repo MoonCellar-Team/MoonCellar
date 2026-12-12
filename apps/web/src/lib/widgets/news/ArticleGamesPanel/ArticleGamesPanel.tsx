@@ -11,7 +11,11 @@ interface IArticleGamesPanelProps {
 }
 
 export const ArticleGamesPanel: FC<IArticleGamesPanelProps> = ({ games }) => (
-  <Box title="Games in this post" titleCount={games.length}>
+  <Box
+    className={styles.panel}
+    title="Games in this post"
+    titleCount={games.length}
+  >
     <ul className={styles.cards}>
       {games.map((game) => (
         <li key={game._id} className={styles.card}>

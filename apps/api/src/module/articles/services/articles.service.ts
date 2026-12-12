@@ -29,10 +29,12 @@ import { CommentReport } from "../../comments/schemas/comment-report.schema";
 import { CommentVote } from "../../comments/schemas/comment-vote.schema";
 import { GameComment } from "../../comments/schemas/game-comment.schema";
 import { Game } from "../../games/schemas/game.schema";
+import { IndexNowService } from "../../indexnow/indexnow.service";
 import { NotificationsService } from "../../notifications/services/notifications.service";
 import { User } from "../../user/schemas/user.schema";
 import { Article } from "../schemas/article.schema";
 import { ArticleView } from "../schemas/article-view.schema";
+import { FRONT_URL } from "../../../shared/constants";
 import { setPagination } from "../../../shared/pagination";
 import { getS3CdnUrl } from "../../../shared/s3";
 import { sanitizeRichText } from "../../../shared/utils/rich-text.utils";
@@ -93,7 +95,8 @@ export class ArticlesService {
     private readonly voteModel: Model<CommentVote>,
     @InjectModel(CommentReport.name)
     private readonly reportModel: Model<CommentReport>,
-    private readonly notifications: NotificationsService
+    private readonly notifications: NotificationsService,
+    private readonly indexNow: IndexNowService
   ) {}
 
   private presentationStages(): PipelineStage.FacetPipelineStage[] {
@@ -499,6 +502,10 @@ export class ArticlesService {
       publishedAt: dto.status === "published" ? new Date() : null,
     });
 
+    if (fields.status === "published") {
+      this.indexNow.submitUrl(`${FRONT_URL}/news/${created.slug}`);
+    }
+
     return this.getAdminArticle(created._id.toString());
   }
 
@@ -512,21 +519,26 @@ export class ArticlesService {
     if (!existing) throw new NotFoundException("The post was not found");
 
     const fields = await this.prepare(dto);
+    const slug = existing.publishedAt
+      ? existing.slug
+      : await this.findFreeSlug(dto.title, _id);
 
     await this.articleModel.updateOne(
       { _id },
       {
         $set: {
           ...fields,
-          slug: existing.publishedAt
-            ? existing.slug
-            : await this.findFreeSlug(dto.title, _id),
+          slug,
           publishedAt:
             existing.publishedAt ??
             (dto.status === "published" ? new Date() : null),
         },
       }
     );
+
+    if (fields.status === "published") {
+      this.indexNow.submitUrl(`${FRONT_URL}/news/${slug}`);
+    }
 
     return this.getAdminArticle(id);
   }
