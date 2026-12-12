@@ -12,7 +12,7 @@ import { SvgCrown } from "@/src/lib/shared/ui/svg/SvgCrown";
 import { useHideAdult } from "@/src/lib/shared/hooks/useHideAdult";
 import { isAdultGame } from "@/src/lib/shared/utils/adult.utils";
 import { dateRegions } from "@/src/lib/shared/constants";
-import styles from "./WheelContainer.module.scss";
+import styles from "./GameWinner.module.scss";
 
 const CARD_STYLE = {
   width: "100%",
@@ -22,12 +22,19 @@ const CARD_STYLE = {
   padding: 0,
 };
 
-interface IGauntletWinnerProps {
+interface IGameWinnerProps {
   game: IGameResponse;
-  isRoyal: boolean;
+  isRoyal?: boolean;
+  isCompact?: boolean;
+  label?: string;
 }
 
-export const GauntletWinner: FC<IGauntletWinnerProps> = ({ game, isRoyal }) => {
+export const GameWinner: FC<IGameWinnerProps> = ({
+  game,
+  isRoyal = false,
+  isCompact = false,
+  label,
+}) => {
   const systems = useCommonStore((state) => state.systems);
   const hideMedia = useHideAdult() && isAdultGame(game);
 
@@ -46,16 +53,21 @@ export const GauntletWinner: FC<IGauntletWinnerProps> = ({ game, isRoyal }) => {
   const hasMore = !!game.storyline || !!releases.length || !!facts.length;
 
   return (
-    <article className={styles.winner}>
+    <article className={isCompact ? `${styles.winner} ${styles.winner_compact}` : styles.winner}>
       <header className={styles.winner__head}>
         <div className={styles.winner__cover}>
           <GameCard game={game} isInfoDisabled style={CARD_STYLE} />
         </div>
         <div className={styles.winner__title}>
-          <p className={styles.winner__eyebrow} data-royal={isRoyal}>
-            {isRoyal ? <SvgCrown /> : <SvgRandom />}
-            {isRoyal ? "Last one standing" : "The wheel chose"}
-          </p>
+          {!isCompact && (
+            <p className={styles.winner__eyebrow} data-royal={isRoyal}>
+              {isRoyal ? <SvgCrown /> : <SvgRandom />}
+              {isRoyal ? "Last one standing" : "The wheel chose"}
+            </p>
+          )}
+          {isCompact && !!label && (
+            <p className={styles.winner__eyebrow}>{label}</p>
+          )}
           <h2 className={styles.winner__name}>{game.name}</h2>
           <GameFacts game={game} className={styles.winner__info} />
           <Link href={`/games/${game.slug}`} className={styles.winner__open}>
@@ -67,15 +79,15 @@ export const GauntletWinner: FC<IGauntletWinnerProps> = ({ game, isRoyal }) => {
 
       <GameStatsBoxes game={game} isBoxed={false} />
 
-      {!!game.summary && (
+      {!isCompact && !!game.summary && (
         <ExpandableBlock title="Summary" mode="scroll">
           <p className={styles.winner__summary}>{game.summary}</p>
         </ExpandableBlock>
       )}
 
-      {!hideMedia && <GameMedia game={game} isBoxed={false} />}
+      {!isCompact && !hideMedia && <GameMedia game={game} isBoxed={false} />}
 
-      {hasMore && (
+      {!isCompact && hasMore && (
         <details className={styles.winner__more}>
           <summary>More about the game</summary>
           <div className={styles.winner__moreBody}>

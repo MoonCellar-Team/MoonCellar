@@ -9,7 +9,7 @@ import { WheelOptions } from "@/src/lib/features/wheel/ui/WheelOptions";
 import { useWheelStore } from "@/src/lib/shared/store/wheel.store";
 import { Box } from "@/src/lib/shared/ui/Box";
 import { useDelayedSwap } from "@/src/lib/shared/hooks/useDelayedSwap";
-import { GauntletWinner } from "./GauntletWinner";
+import { GameWinner } from "@/src/lib/widgets/game/GameWinner";
 import { GauntletIntro } from "./GauntletIntro";
 
 export const WheelContainer: FC = () => {
@@ -60,7 +60,7 @@ export const WheelContainer: FC = () => {
             scrollFadeType="both"
           >
             {shownWinner ? (
-              <GauntletWinner game={shownWinner} isRoyal={isRoyal} />
+              <GameWinner game={shownWinner} isRoyal={isRoyal} />
             ) : (
               <GauntletIntro isRoyal={isRoyal} />
             )}
