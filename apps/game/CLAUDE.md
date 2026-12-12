@@ -127,6 +127,10 @@ does and how to run it is in [`docs/game-service.md`](../../docs/game-service.md
   registers the raw body parser up to `GAME_STORAGE_MAX_FILE_BYTES` next to the 512 KiB JSON one.
   A body sent with another type reaches the controller as a non-`Buffer` and answers 415; an empty
   octet-stream body arrives as `{}`, so the controller turns it into an empty `Buffer` itself.
+- **`StorageController` takes `@Throttle(STORAGE_THROTTLE)` (2000 per minute), not the 600 of
+  everything else.** The throttler counts per handler, and all four buckets go through
+  `PUT …/storage/:bucket/file` one file at a time: a full first sync sends up to 728 files, and at
+  600 per minute it answered `429` mid-sync. Do not fold it back into the general limit.
 - **`client_max_body_size` of `game.mooncellar.space` in `infra/nginx/mooncellar.conf` must be at
   least `GAME_STORAGE_MAX_FILE_BYTES`**; nginx defaults to 1 MiB and answers 413 with its own
   HTML page to any larger file before the service sees it. Raise them together.
