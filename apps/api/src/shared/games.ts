@@ -1,20 +1,29 @@
 import mongoose from "mongoose";
 import {
+  ADULT_THEME_NAME,
   type IAchievementsFilter,
   type IGetGamesRequest,
 } from "@mooncellar/schemas";
 import { isAdultAllowed } from "./adult-consent";
+import { areGameDerivedFieldsReady } from "./game-derived";
 
 export const ADULT_GAMES_MATCH = { isAdult: false };
 
+const ADULT_GAMES_FALLBACK_MATCH = {
+  $nor: [{ isAdult: true }, { themes: ADULT_THEME_NAME }],
+};
+
+const getAdultGamesMatch = () =>
+  areGameDerivedFieldsReady() ? ADULT_GAMES_MATCH : ADULT_GAMES_FALLBACK_MATCH;
+
 export const adultGamesCondition = () =>
-  isAdultAllowed() ? [] : [ADULT_GAMES_MATCH];
+  isAdultAllowed() ? [] : [getAdultGamesMatch()];
 
 export const adultGamesMatch = (): Record<string, unknown> =>
-  isAdultAllowed() ? {} : ADULT_GAMES_MATCH;
+  isAdultAllowed() ? {} : getAdultGamesMatch();
 
 export const withAdultMatch = <T extends Record<string, unknown>>(match: T) =>
-  isAdultAllowed() ? match : { $and: [match, ADULT_GAMES_MATCH] };
+  isAdultAllowed() ? match : { $and: [match, getAdultGamesMatch()] };
 
 const startOfYear = (year: number) => new Date(year, 0, 1).getTime() / 1000;
 

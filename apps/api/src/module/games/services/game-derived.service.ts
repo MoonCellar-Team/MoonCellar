@@ -10,11 +10,18 @@ import {
   GAME_DERIVED_FIELDS_MISMATCHED,
   GAME_DERIVED_FIELDS_MISSING,
   GAME_DERIVED_FIELDS_STAGE,
+  isAdultExpr,
+  markGameDerivedFieldsReady,
 } from "../../../shared/game-derived";
+import { sleep } from "../../../shared/utils";
 import {
   GAME_DERIVED_RECONCILE_CRON,
   GAME_DERIVED_RECONCILE_CRON_OPTIONS,
 } from "../constants/game-derived";
+
+const BACKFILL_LOCK = "game-derived-backfill";
+const BACKFILL_RETRY_MS = 15_000;
+const BACKFILL_ERROR_RETRY_MS = 60_000;
 
 export type TGameDerivedFieldsResult = {
   mismatched: number;
@@ -31,18 +38,64 @@ export class GameDerivedService implements OnModuleInit {
     this.logger.setContext(GameDerivedService.name);
   }
 
-  async onModuleInit() {
-    try {
-      const result = await this.backfillGameDerivedFields();
+  onModuleInit() {
+    void this.fillMissingFieldsInBackground();
+  }
 
-      if (result.updated) {
-        this.logger.warn(
-          `Filled the stored fields of ${result.updated} games`
+  private async fillMissingFieldsInBackground() {
+    for (;;) {
+      try {
+        const lock = await withDbLock(
+          this.gamesModel.db,
+          BACKFILL_LOCK,
+          async () => {
+            const adultUpdated = await this.backfillIsAdult();
+
+            markGameDerivedFieldsReady();
+
+            if (adultUpdated) {
+              this.logger.warn(
+                `Stored the adult flag of ${adultUpdated} games`
+              );
+            }
+
+            return this.backfillGameDerivedFields();
+          }
         );
+
+        if (lock.locked) {
+          if (lock.result.updated) {
+            this.logger.warn(
+              `Filled the stored fields of ${lock.result.updated} games`
+            );
+          }
+
+          return;
+        }
+
+        const holder = lock.holder;
+        const where = holder
+          ? `${holder.host}${holder.pid === null ? "" : ` (pid ${holder.pid})`}`
+          : "another process";
+
+        this.logger.info(
+          `Game fields backfill waits for ${where} to release the lock`
+        );
+        await sleep(BACKFILL_RETRY_MS);
+      } catch (error) {
+        this.logger.error({ err: error }, "Game fields backfill failed");
+        await sleep(BACKFILL_ERROR_RETRY_MS);
       }
-    } catch (error) {
-      this.logger.error({ err: error }, "Game fields backfill failed");
     }
+  }
+
+  async backfillIsAdult(): Promise<number> {
+    const result = await this.gamesModel.updateMany(
+      { isAdult: { $exists: false } },
+      [{ $set: { isAdult: isAdultExpr } }]
+    );
+
+    return result.modifiedCount;
   }
 
   async backfillGameDerivedFields(): Promise<TGameDerivedFieldsResult> {
