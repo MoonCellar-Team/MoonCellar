@@ -37,8 +37,7 @@ news shows the games the post is filed under and the latest posts there instead.
 1. `BGImage` with the game, or the default one for site news.
 2. A grid that fills the page container, like every other page: the head `Box`, the body `Box`,
    the comments and the "More from News" teasers in one full-width row, with an `aside` beside the
-   first three — `--news-sidebar-width` (300px) for a game article, `--article-sidebar-width`
-   (560px) for site news, because only the poster wall needs the room — areas
+   first three in one column of `--article-sidebar-width` (560px) — areas
    `head side / body side / comments side / more more`; below 1180px it stacks
    `head / side / body / comments / more` for a game article and
    `head / body / comments / side / more` for site news. A post with an empty side (no game, no
@@ -48,8 +47,9 @@ news shows the games the post is filed under and the latest posts there instead.
    the view count and "Edit post", pushed to the right), the `h1`, the summary, the author with
    `Avatar`.
 4. Side, in one `styles.side` column with `--gap-x4` between the blocks:
-   `widgets/news/ArticleGamePanel` for a game article and `widgets/news/ArticleGamesPanel` for the
-   games a post is filed under. The column is `--article-sidebar-width` (560px) wide so the post
+   `widgets/news/ArticleGamePanel` for a game article — a `GameWinner` in compact mode, the same
+   card the Gauntlet shows for a winner, so one game fills the column the way a poster wall does —
+   and `widgets/news/ArticleGamesPanel` for the games a post is filed under. The column is `--article-sidebar-width` (560px) wide so the post
    game posters sit two per row; the list is a poster grid, not a list of titled rows.
 5. Body `Box`: the post image (or the game's first artwork) and `RichText size="article"`.
 6. `widgets/news/ArticleTeasers`: a full-width "More from News" `Box` under the comments, three

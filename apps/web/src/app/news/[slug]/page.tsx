@@ -28,13 +28,6 @@ const getGame = cache(async (gameId: string) =>
     .catch(() => null)
 );
 
-const getStats = cache(async (gameId: string) =>
-  gamesApi
-    .getStats(gameId)
-    .then(({ data }) => data)
-    .catch(() => undefined)
-);
-
 const getLatest = cache(async () =>
   articlesAPI
     .getArticles({ take: 4 })
@@ -117,9 +110,8 @@ const ArticlePageIndex = async ({
     notFound();
   }
 
-  const [game, stats, latest] = await Promise.all([
+  const [game, latest] = await Promise.all([
     article.game ? getGame(article.game._id) : null,
-    article.game ? getStats(article.game._id) : undefined,
     article.game ? [] : getLatest(),
   ]);
 
@@ -138,12 +130,7 @@ const ArticlePageIndex = async ({
           { name: article.title, path: `/news/${article.slug}` },
         ])}
       />
-      <ArticlePage
-        article={article}
-        game={game}
-        stats={stats}
-        latest={latest}
-      />
+      <ArticlePage article={article} game={game} latest={latest} />
     </>
   );
 };

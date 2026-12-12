@@ -8,7 +8,6 @@ import {
   IArticle,
   IArticleListItem,
   IGameResponse,
-  IGameStats,
 } from "@mooncellar/schemas";
 import {
   useAdminArticleQuery,
@@ -42,7 +41,6 @@ import styles from "./ArticlePage.module.scss";
 interface IArticlePageProps {
   article: IArticle;
   game?: IGameResponse | null;
-  stats?: IGameStats;
   latest?: IArticleListItem[];
 }
 
@@ -51,7 +49,6 @@ const PANEL_STYLE = { padding: "var(--article-box-padding)" };
 export const ArticlePage: FC<IArticlePageProps> = ({
   article,
   game,
-  stats,
   latest,
 }) => {
   const image = getArticleImage(article, useHideAdult());
@@ -76,7 +73,6 @@ export const ArticlePage: FC<IArticlePageProps> = ({
       <div
         className={classNames(
           styles.page,
-          !game && styles.page_news,
           !hasSide && styles.page_withoutSide
         )}
       >
@@ -142,7 +138,7 @@ export const ArticlePage: FC<IArticlePageProps> = ({
 
         <aside className={styles.page__side}>
           <div className={styles.side}>
-            {game && <ArticleGamePanel game={game} stats={stats} />}
+            {game && <ArticleGamePanel game={game} />}
             {!!article.games.length && (
               <ArticleGamesPanel games={article.games} />
             )}

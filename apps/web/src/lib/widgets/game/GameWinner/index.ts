@@ -1,0 +1,1 @@
+export { GameWinner } from "./GameWinner";
