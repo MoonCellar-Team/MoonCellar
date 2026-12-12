@@ -1,3 +1,4 @@
+import { type AxiosRequestConfig } from "axios";
 import { API_URL } from "@/src/lib/shared/constants";
 import { IGamesListResponse } from "@/src/lib/shared/types/games.type";
 import {
@@ -149,18 +150,25 @@ export const gamesApi = {
     return agent.get<IGameResponse[]>(`${GAMES_URL}/top-rated-random`);
   },
 
-  getTotalGamesByCount: async () => {
-    return agent.get<IGenreResponse[]>(`${GAMES_URL}/count-by-genre`);
-  },
-
-  getTotalGamesByPlatformCount: async () => {
-    return agent.get<IPlatformCountResponse[]>(
-      `${GAMES_URL}/count-by-platform`
+  getTotalGamesByCount: async (config?: AxiosRequestConfig) => {
+    return agent.get<IGenreResponse[]>(
+      `${GAMES_URL}/count-by-genre`,
+      config
     );
   },
 
-  getTotalGamesByThemeCount: async () => {
-    return agent.get<IThemeResponse[]>(`${GAMES_URL}/count-by-theme`);
+  getTotalGamesByPlatformCount: async (config?: AxiosRequestConfig) => {
+    return agent.get<IPlatformCountResponse[]>(
+      `${GAMES_URL}/count-by-platform`,
+      config
+    );
+  },
+
+  getTotalGamesByThemeCount: async (config?: AxiosRequestConfig) => {
+    return agent.get<IThemeResponse[]>(
+      `${GAMES_URL}/count-by-theme`,
+      config
+    );
   },
 
   getUpcomingReleases: async (params?: IGetUpcomingReleasesRequest) => {

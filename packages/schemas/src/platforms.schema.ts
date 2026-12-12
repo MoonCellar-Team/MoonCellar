@@ -31,5 +31,11 @@ export const PlatformSchema = z.object({
   updatedAt: z.string(),
 });
 
+export const PlatformOptionSchema = z.object({
+  name: z.string(),
+  slug: z.string(),
+});
+
 export type IPlatform = z.infer<typeof PlatformSchema>;
 export type IPlatformFamily = z.infer<typeof PlatformFamilySchema>;
+export type IPlatformOption = z.infer<typeof PlatformOptionSchema>;

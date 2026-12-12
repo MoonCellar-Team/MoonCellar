@@ -677,6 +677,12 @@ shows and how projects upload to it is in [`docs/status-hub.md`](../../docs/stat
   from its ISR render, so DOS read 4,444 in the menu and 4,280 on `/games/platform/dos`. The hook
   reads the menu's own `useHubCountsQuery` cache entry and returns `undefined` until the adult
   decision is known.
+- **The header warms the hub menu on idle, silently, and the menu never loads the full platform
+  list.** `HeaderPrefetch`, rendered by `Header` on every site page, prefetches `useHubCountsQuery`
+  and `usePlatformOptionsQuery` through `requestIdleCallback` (a 4 s timer where it is missing)
+  with `isSilent: true` and no retry, because a background call nobody asked for must not toast or
+  hold the page. The menu's platform names come from `GET /platforms/options` (name and slug), not
+  from `GET /platforms`: that payload is 60 KB for 220 rows the menu reads two fields of.
 - **A catalogue total rendered from a server seed goes through `useAdultAwareTotal`, never
   straight to `SectionTitle`.** The seed was fetched without the header, so its total is the safe
   count; showing it and then refetching for a consenting viewer makes the number grow a moment

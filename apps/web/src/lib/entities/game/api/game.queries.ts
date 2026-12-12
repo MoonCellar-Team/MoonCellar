@@ -1,4 +1,5 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type AxiosRequestConfig } from "axios";
 import { useMemo } from "react";
 import {
   IGameResponse,
@@ -123,22 +124,32 @@ export const useGameFiltersQuery = () =>
 
 const HUB_COUNTS_STALE_MS = 60 * 60 * 1000;
 
-export const useHubCountsQuery = (enabled = true) =>
-  useQuery({
-    queryKey: gameQueryKeys.hubCounts(),
-    queryFn: async () => {
-      const [{ data: genres }, { data: platforms }, { data: themes }] =
-        await Promise.all([
-          gamesApi.getTotalGamesByCount(),
-          gamesApi.getTotalGamesByPlatformCount(),
-          gamesApi.getTotalGamesByThemeCount(),
-        ]);
+const fetchHubCounts = async (config?: AxiosRequestConfig) => {
+  const [{ data: genres }, { data: platforms }, { data: themes }] =
+    await Promise.all([
+      gamesApi.getTotalGamesByCount(config),
+      gamesApi.getTotalGamesByPlatformCount(config),
+      gamesApi.getTotalGamesByThemeCount(config),
+    ]);
 
-      return { genres, platforms, themes };
-    },
-    enabled,
-    staleTime: HUB_COUNTS_STALE_MS,
-    gcTime: Infinity,
+  return { genres, platforms, themes };
+};
+
+const hubCountsQueryOptions = () => ({
+  queryKey: gameQueryKeys.hubCounts(),
+  queryFn: () => fetchHubCounts(),
+  staleTime: HUB_COUNTS_STALE_MS,
+  gcTime: Infinity,
+});
+
+export const useHubCountsQuery = (enabled = true) =>
+  useQuery({ ...hubCountsQueryOptions(), enabled });
+
+export const prefetchHubCounts = (queryClient: QueryClient) =>
+  queryClient.prefetchQuery({
+    ...hubCountsQueryOptions(),
+    queryFn: () => fetchHubCounts({ isSilent: true }),
+    retry: false,
   });
 
 const AI_DRAFTS_REFRESH_MS = 3000;

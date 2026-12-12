@@ -3,7 +3,7 @@ import cl from "classnames";
 import { FC, useId, useMemo } from "react";
 import { ADULT_THEME_NAME } from "@mooncellar/schemas";
 import { useHubCountsQuery } from "@/src/lib/entities/game/api/game.queries";
-import { usePlatformsQuery } from "@/src/lib/entities/platform/api/platform.queries";
+import { usePlatformOptionsQuery } from "@/src/lib/entities/platform/api/platform.queries";
 import { useHideAdult } from "@/src/lib/shared/hooks/useHideAdult";
 import { Scrollbar } from "@/src/lib/shared/ui/Scrollbar";
 import { toSlug } from "@/src/lib/shared/utils/slug.utils";
@@ -62,12 +62,15 @@ const useHubMenuGroups = (): {
   isPending: boolean;
 } => {
   const { data, isPending } = useHubCountsQuery();
-  const { data: platforms, isPending: isPlatformsPending } = usePlatformsQuery();
+  const {
+    data: platformOptions,
+    isPending: isPlatformsPending,
+  } = usePlatformOptionsQuery();
   const isAdultHidden = useHideAdult();
 
   return useMemo(() => {
     const platformNames = new Map(
-      (platforms ?? []).map((platform) => [platform.slug, platform.name])
+      (platformOptions ?? []).map((platform) => [platform.slug, platform.name])
     );
 
     const groups: IHubMenuGroup[] = [
@@ -113,7 +116,7 @@ const useHubMenuGroups = (): {
     ];
 
     return { groups, isPending: isPending || isPlatformsPending };
-  }, [data, platforms, isPlatformsPending, isAdultHidden, isPending]);
+  }, [data, platformOptions, isPlatformsPending, isAdultHidden, isPending]);
 };
 
 export const HeaderHubs: FC<IHeaderHubsProps> = ({

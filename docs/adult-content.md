@@ -63,6 +63,12 @@ the header menu beside it asks `/games/count-by-*` with the header. `useHubCount
 instead, so the two numbers cannot disagree, and it withholds the number while the decision is
 `pending`.
 
+The header warms that query — and the platform names beside it — once, silently, when the page goes
+idle (`HeaderPrefetch`). The consent header is the same one every client request carries, so the
+warm cache holds the same numbers the menu would have fetched; a viewer whose decision changes gets
+it refetched by `AdultConsentSync`'s invalidation, so a prefetch made before the consent is known
+never reaches them as the final state.
+
 ## Known limits
 
 - Server-rendered lists and the sitemap never contain adult games, even for a consenting viewer;
