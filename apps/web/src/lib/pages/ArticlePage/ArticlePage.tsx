@@ -69,6 +69,30 @@ export const ArticlePage: FC<IArticlePageProps> = ({
     registerView(article._id);
   }, [article._id, registerView]);
 
+  useEffect(() => {
+    const footer = document.querySelector<HTMLElement>("footer");
+    const root = document.documentElement;
+    if (!footer) return;
+
+    const update = () => {
+      const visible = Math.max(0, window.innerHeight - footer.getBoundingClientRect().top);
+      root.style.setProperty("--footer-height", `${Math.round(visible)}px`);
+    };
+
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(footer);
+    document.addEventListener("scroll", update, { capture: true, passive: true });
+    window.addEventListener("resize", update);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("scroll", update, { capture: true });
+      window.removeEventListener("resize", update);
+      root.style.removeProperty("--footer-height");
+    };
+  }, []);
+
   return (
     <>
       <BGImage game={game ?? undefined} />
