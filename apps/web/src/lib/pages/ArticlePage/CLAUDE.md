@@ -36,11 +36,14 @@ news shows the games the post is filed under and the latest posts there instead.
 
 1. `BGImage` with the game, or the default one for site news.
 2. A grid that fills the page container, like every other page: the head `Box`, the body `Box`,
-   the comments and the "More from News" teasers in one full-width row, with an `aside` of
-   `--article-sidebar-width` beside the first three, areas
+   the comments and the "More from News" teasers in one full-width row, with an `aside` beside the
+   first three — `--news-sidebar-width` (300px) for a game article, `--article-sidebar-width`
+   (560px) for site news, because only the poster wall needs the room — areas
    `head side / body side / comments side / more more`; below 1180px it stacks
    `head / side / body / comments / more` for a game article and
-   `head / body / comments / side / more` for site news.
+   `head / body / comments / side / more` for site news. A post with an empty side (no game, no
+   filed games) drops the column entirely (`page_withoutSide`), so the text is not squeezed beside
+   a blank 560px gutter.
 3. Head `Box`: `Breadcrumbs`, a meta row (`Badge` with the kind, date, reading time; for admins
    the view count and "Edit post", pushed to the right), the `h1`, the summary, the author with
    `Avatar`.
