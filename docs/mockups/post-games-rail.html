@@ -1,0 +1,551 @@
+<title>Post games rail and news teasers</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* mooncellar-tokens:start */
+/* Generated from apps/web/src/lib/app/styles/vars by
+   `bun --filter web sync:tokens`. Do not edit by hand. */
+:root {
+  /* vars/_colors.scss */
+  --color-neutral-5: #080a0b;
+  --color-neutral-10: #0d1011;
+  --color-neutral-15: #121516;
+  --color-neutral-20: #161b1d;
+  --color-neutral-25: #1a2022;
+  --color-neutral-30: #1f2628;
+  --color-neutral-35: #262d2f;
+  --color-neutral-40: #2f3537;
+  --color-neutral-45: #383e40;
+  --color-neutral-50: #3f4750;
+  --color-neutral-55: #50575d;
+  --color-neutral-60: #5e6a6e;
+  --color-neutral-70: #747d82;
+  --color-neutral-80: #9192a1;
+  --color-neutral-85: #b0b2bc;
+  --color-neutral-90: #d9d9d9;
+  --color-neutral-95: #eaeaea;
+  --color-neutral-100: #ffffff;
+  --color-blue: #3d6bff;
+  --color-blue-light: #00d4ff;
+  --color-cyan: #48cae4;
+  --color-gray: #afb3b9;
+  --color-white: #e8edf5;
+  --color-yellow: #ffc451;
+  --color-yellow-light: #f9f871;
+  --color-orange: #ff8862;
+  --color-pink: #ff4b8f;
+  --color-violet: #9b5de5;
+  --color-green: #2dc653;
+  --color-red: #e5383b;
+  --color-positive: #00c292;
+  --color-negative: #d02729;
+  --color-primary: var(--color-neutral-30);
+  --color-secondary: var(--color-neutral-90);
+  --color-contrast: var(--color-neutral-100);
+  --color-contrast-reverse: var(--color-neutral-5);
+  --color-attention: #ffc451;
+  --color-text-primary: var(--color-neutral-100);
+  --color-text-secondary: var(--color-neutral-90);
+  --color-text-muted: var(--color-neutral-85);
+  --color-accent: #6951ee;
+  --color-bg-primary: #191d24;
+  --color-bg-secondary: #212731;
+  --color-bg-tertiary: #2c3340;
+  --color-bg-accent: #6951ee;
+  --color-bg-hover: #374151;
+  --color-bg-positive: #00c292;
+  --color-bg-primary-tint: #191d24ee;
+  --color-bg-secondary-tint: #212731ee;
+  --color-bg-tertiary-tint: #2c3340ee;
+  --color-bg-accent-tint: #6951eeee;
+  --color-bg-positive-tint: #00c292ee;
+  --color-border-primary: var(--color-neutral-35);
+  --color-scrollbar-track: var(--color-neutral-15);
+  --color-scrollbar-thumb: var(--color-neutral-80);
+  --color-border-secondary: var(--color-neutral-85);
+
+  /* vars/_common.scss */
+  --padding-x05: calc(var(--padding-x1) * 0.5);
+  --padding-x1: 4px;
+  --padding-x2: calc(var(--padding-x1) * 2);
+  --padding-x3: calc(var(--padding-x1) * 3);
+  --padding-x4: calc(var(--padding-x1) * 4);
+  --padding-x5: calc(var(--padding-x1) * 5);
+  --padding-x6: calc(var(--padding-x1) * 6);
+  --padding-x7: calc(var(--padding-x1) * 7);
+  --padding-x8: calc(var(--padding-x1) * 8);
+  --padding-x9: calc(var(--padding-x1) * 9);
+  --padding-x10: calc(var(--padding-x1) * 10);
+  --padding-x11: calc(var(--padding-x1) * 11);
+  --padding-x12: calc(var(--padding-x1) * 12);
+  --padding-x13: calc(var(--padding-x1) * 13);
+  --padding-x14: calc(var(--padding-x1) * 14);
+  --padding-x15: calc(var(--padding-x1) * 15);
+  --padding-x16: calc(var(--padding-x1) * 16);
+  --padding-x17: calc(var(--padding-x1) * 17);
+  --padding-x18: calc(var(--padding-x1) * 18);
+  --padding-x19: calc(var(--padding-x1) * 19);
+  --padding-x20: calc(var(--padding-x1) * 20);
+  --padding-x25: calc(var(--padding-x1) * 25);
+  --radius-x1: 4px;
+  --radius-x2: calc(var(--radius-x1) * 2);
+  --radius-x3: calc(var(--radius-x1) * 3);
+  --radius-x4: calc(var(--radius-x1) * 4);
+  --radius-x5: calc(var(--radius-x1) * 5);
+  --radius-x6: calc(var(--radius-x1) * 6);
+  --radius-x7: calc(var(--radius-x1) * 7);
+  --radius-x8: calc(var(--radius-x1) * 8);
+  --radius-x9: calc(var(--radius-x1) * 9);
+  --radius-x10: calc(var(--radius-x1) * 10);
+  --radius-control: var(--radius-x4);
+  --radius-button: var(--radius-x3);
+  --gap-x05: calc(var(--gap-x1) * 0.5);
+  --gap-x1: 4px;
+  --gap-x2: calc(var(--gap-x1) * 2);
+  --gap-x3: calc(var(--gap-x1) * 3);
+  --gap-x4: calc(var(--gap-x1) * 4);
+  --gap-x5: calc(var(--gap-x1) * 5);
+  --gap-x6: calc(var(--gap-x1) * 6);
+  --gap-x7: calc(var(--gap-x1) * 7);
+  --gap-x8: calc(var(--gap-x1) * 8);
+  --gap-x9: calc(var(--gap-x1) * 9);
+  --gap-x10: calc(var(--gap-x1) * 10);
+  --gap-x11: calc(var(--gap-x1) * 11);
+  --gap-x12: calc(var(--gap-x1) * 12);
+  --blur-x1: 6px;
+  --rich-text-gap: 8px;
+  --duration-instant: 1ms;
+  --duration-fast: 160ms;
+  --duration-base: 280ms;
+  --duration-slow: 400ms;
+  --delay-stagger: 90ms;
+  --easing-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --easing-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --reveal-offset: 12px;
+  --reveal-scale: 0.96;
+  --header-height: 45px;
+  --page-width: 1400px;
+  --text-measure: 65ch;
+  --container-padding-top: calc(var(--header-height) + var(--padding-x3));
+  --container-padding-bottom: var(--padding-x3);
+  --page-height-available: calc(
+    100dvh - var(--container-padding-top) - var(--container-padding-bottom)
+  );
+
+  /* vars/_components.scss */
+  --game-completed-color: var(--color-green);
+  --game-dropped-color: var(--color-red);
+  --game-playing-color: var(--color-blue);
+  --game-wishlist-color: var(--color-violet);
+  --game-backlog-color: var(--color-white);
+  --game-played-color: var(--color-cyan);
+  --game-mastered-color: var(--color-yellow);
+  --cover-ratio: 528/704;
+  --shadow-basic: 0px 4px 4px var(--color-neutral-5);
+  --shadow-text: drop-shadow(0 1px 2px var(--color-neutral-5))
+    drop-shadow(0 0 6px var(--color-neutral-5));
+  --glow-accent: 0 0 0.4rem var(--color-accent);
+  --glow-accent-sm: 0 0 0.15rem var(--color-accent);
+  --avatar-size-sm: var(--padding-x6);
+  --navigation-progress-height: 1px;
+  --navigation-progress-z-index: 1002;
+  --bprogress-color: var(--color-accent) !important;
+  --bprogress-height: var(--navigation-progress-height) !important;
+  --bprogress-box-shadow: var(--glow-accent) !important;
+  --bprogress-z-index: var(--navigation-progress-z-index) !important;
+  --modal-text-width: min(720px, calc(100vw - var(--padding-x10)));
+  --rich-editor-image-width: 400px;
+  --rich-editor-separator-height: 18px;
+  --playthrough-modal-width: min(80vw, 400px);
+  --header-logo-height: 85%;
+  --header-logo-height-sm: 72%;
+  --tab-count-color: color-mix(in srgb, currentColor 60%, transparent);
+  --playthrough-modal-height: min(70dvh, 500px);
+  --playthrough-modal-width-lg: min(88vw, 760px);
+  --playthrough-modal-height-lg: min(86dvh, 780px);
+  --games-card-min-width: 180px;
+  --list-card-min-width: 180px;
+  --range-track-height: 6px;
+  --progress-bar-height: 6px;
+  --progress-bar-sweep-duration: 1200ms;
+  --range-thumb-size: 20px;
+  --range-thumb-width: 44px;
+  --range-thumb-height: 24px;
+  --scrollbar-horizontal-size: 6px;
+  --scrollbar-arrow-width: 32px;
+  --scrollbar-fade-width: 48px;
+  --game-keywords-collapsed-height: 66px;
+  --game-hero-artwork-height: 300px;
+  --game-hero-artwork-height-sm: 180px;
+  --game-hero-cover-width: 200px;
+  --game-hero-cover-offset: 104px;
+  --game-hero-counters-width: 360px;
+  --game-facts-label-width: 84px;
+  --game-rating-popover-width: 320px;
+  --popover-width: 320px;
+  --achievements-icon-size: 44px;
+  --achievements-icon-size-sm: 48px;
+  --port-achievement-icon-size-sm: 32px;
+  --port-game-card-width: 140px;
+  --port-game-card-width-sm: 96px;
+  --popover-max-height: 320px;
+  --popover-sheet-max-height: 85dvh;
+  --textarea-handle-size: 20px;
+  --image-generator-preview-width: 160px;
+  --ai-drafts-count-width: 88px;
+  --image-finder-portrait-width: 216px;
+  --image-finder-landscape-width: 320px;
+  --site-sessions-modal-width: min(560px, calc(100vw - var(--padding-x8)));
+  --image-generator-elements-width: min(640px, calc(100vw - var(--padding-x8)));
+  --popover-sheet-grabber-width: 40px;
+  --popover-sheet-grabber-height: 5px;
+  --drawer-width: max(20vw, 460px);
+  --drawer-z-index: 5;
+  --expandable-scroll-height: 132px;
+  --expandable-fade-height: 32px;
+  --date-picker-width: 300px;
+  --date-picker-field-min-width: 140px;
+  --game-card-min-width: 160px;
+  --playthrough-platform-min-width: 200px;
+  --playthrough-time-min-width: 120px;
+  --date-picker-cell-size: 34px;
+  --emoji-picker-width: 328px;
+  --emoji-picker-cell-size: 34px;
+  --emoji-picker-group-size: 28px;
+  --emoji-picker-grid-height: 238px;
+  --game-hero-scrim: linear-gradient(
+    180deg,
+    #191d248c 0%,
+    #191d2400 30%,
+    #212731d1 72%,
+    var(--color-bg-secondary) 100%
+  );
+  --spoiler-blur: 7px;
+  --community-avatar-size: 36px;
+  --community-reply-avatar-size: 28px;
+  --community-review-clamp-height: 132px;
+  --community-distribution-height: 8px;
+  --community-distribution-min-width: 240px;
+  --community-dot-size: 7px;
+  --community-loading-height: 96px;
+  --user-review-card-width: 170px;
+  --user-review-card-width-sm: 140px;
+  --user-review-rating-filter-width: 260px;
+  --vndb-review-height: max(360px, calc(100vh - 420px));
+  --vndb-cover-width: 120px;
+  --vndb-search-width: 320px;
+  --conflicts-state-filter-width: 240px;
+  --conflicts-ai-limit-width: 96px;
+  --vndb-candidate-cover-width: 64px;
+  --empty-state-image-size: 180px;
+  --empty-state-image-size-sm: 96px;
+  --empty-state-inline-text-min-width: 200px;
+  --empty-state-page-content-width: 420px;
+  --badge-negative-color: var(--color-orange);
+  --badge-tint-strength: 16%;
+  --stat-tile-bg: var(--color-bg-primary);
+  --not-found-image-height: 240px;
+  --not-found-backdrop-size: 400px;
+  --content-unavailable-icon-size: 96px;
+  --favorite-color: var(--color-pink);
+  --favorite-color-tint: color-mix(
+    in srgb,
+    var(--favorite-color) 22%,
+    var(--color-bg-primary)
+  );
+  --moon-phase-lit-color: var(--color-neutral-95);
+  --moon-phase-dark-color: var(--color-bg-hover);
+  --moon-phase-unknown-color: var(--color-text-muted);
+  --moon-phase-unknown-fill: var(--color-bg-secondary);
+  --release-calendar-card-width: 172px;
+  --release-calendar-card-width-sm: var(--game-card-min-width);
+  --release-calendar-month-height: 16px;
+  --release-calendar-node-size: 28px;
+  --release-calendar-axis-color: var(--color-bg-hover);
+  --game-controls-icon-size: 24px;
+  --game-controls-icon-size-sm: 20px;
+  --game-controls-badge-size: 15px;
+  --list-card-row-mosaic-size: 44px;
+  --list-card-count-height: 20px;
+  --list-search-width: 320px;
+  --list-row-cover-width: 40px;
+  --profile-hero-height: 168px;
+  --profile-avatar-size: 112px;
+  --profile-avatar-size-sm: 72px;
+  --activity-cover-width: 80px;
+  --people-avatar-size: 22px;
+  --character-card-width: 128px;
+  --character-card-width-sm: 104px;
+  --character-profile-portrait-width: 200px;
+  --character-editor-portrait-width: 150px;
+  --image-picker-thumb-width: 160px;
+  --game-images-modal-width: min(92vw, 960px);
+  --game-port-achievements-modal-width: min(92vw, 960px);
+  --requests-queue-width: 440px;
+  --game-link-form-width: 420px;
+  --list-sort-width: 280px;
+  --field-control-height: 40px;
+  --gauntlet-mode-cards-width: 300px;
+  --gauntlet-winner-cover-width: 200px;
+  --gauntlet-winner-cover-width-mobile: 220px;
+  --gauntlet-wheel-max-width: 50vw;
+  --gauntlet-fact-label-width: 110px;
+  --object-field-min-width: 160px;
+  --requests-panel-min-height: 240px;
+  --page-skeleton-crumbs-width: 160px;
+  --page-skeleton-title-width: 240px;
+  --search-modal-width: 900px;
+  --search-tab-height: 36px;
+  --news-sidebar-width: 300px;
+  --article-row-thumb-width: 176px;
+  --article-row-thumb-width-sm: 96px;
+  --article-row-game-cover-width: 14px;
+  --article-game-cover-width: 92px;
+  --article-game-cover-width-sm: 64px;
+  --article-games-cover-width: 88px;
+  --article-games-cover-width-sm: 64px;
+  --article-games-max-height: min(64vh, 560px);
+  --article-games-max-height-sm: 420px;
+  --article-text-gap: 16px;
+  --article-box-padding: var(--padding-x6);
+  --game-stats-bar-height: 8px;
+  --game-stats-dot-size: 7px;
+  --reaction-active-color: var(--color-accent);
+  --tabs-muted-opacity: 0.55;
+  --burger-animation-duration: 600ms;
+  --status-menu-width: 248px;
+  --status-menu-row-height: 24px;
+  --status-menu-dot-size: 6px;
+  --status-menu-active-bg: color-mix(
+    in srgb,
+    var(--color-accent) 16%,
+    transparent
+  );
+  --status-pending-color: color-mix(
+    in srgb,
+    var(--color-positive) 38%,
+    var(--color-bg-primary)
+  );
+  --status-map-cell: 9px;
+  --status-card-width: min(380px, 100%);
+  --status-edit-modal-width: min(560px, calc(100vw - var(--padding-x8)));
+}
+/* mooncellar-tokens:end */
+
+  :root {
+    --mock-side: 560px;
+    --mock-ui: "Hanken Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mock-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --mock-ground: var(--color-neutral-10);
+    --mock-hairline: var(--color-neutral-30);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--mock-ground);
+    color: var(--color-text-primary);
+    font-family: var(--mock-ui);
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .shell {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding-inline: var(--padding-x6);
+    padding-block: var(--padding-x14) var(--padding-x20);
+  }
+
+  @media (max-width: 520px) {
+    .shell {
+      padding-inline: var(--padding-x4);
+      padding-block: var(--padding-x9) var(--padding-x14);
+    }
+  }
+
+  h1, h2 { margin: 0; text-wrap: balance; }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-gray);
+    margin: 0;
+  }
+
+  .masthead { display: flex; flex-direction: column; gap: var(--gap-x4); }
+  .masthead h1 { font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -0.5px; }
+  .lede { color: var(--color-text-secondary); max-width: 62ch; margin: 0; }
+
+  .box {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x5);
+    padding: var(--padding-x5);
+  }
+
+  .box + .box { margin-top: var(--padding-x5); }
+
+  .note {
+    margin-top: var(--padding-x6);
+    font-size: 13px;
+    color: var(--color-gray);
+    border-left: 2px solid var(--color-border-primary);
+    padding-left: var(--padding-x3);
+  }
+
+  code.t { font-family: var(--mock-mono); font-size: 12px; color: var(--color-yellow); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition-duration: var(--duration-instant) !important; }
+  }
+
+  body { background: var(--color-neutral-10); }
+  .review { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-x3); padding: var(--padding-x3) var(--padding-x4); border: 1px dashed var(--color-border-primary); border-radius: var(--radius-x4); color: var(--color-text-muted); font-size: 13px; }
+  .page { max-width: var(--page-width); margin: 0 auto; padding: var(--padding-x6) var(--padding-x6) var(--padding-x20); display: flex; flex-direction: column; gap: var(--gap-x4); }
+  .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--color-gray); margin: 0; }
+  .h1 { font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -.5px; margin: var(--gap-x2) 0 0; }
+  .crumbs { font-size: 12px; color: var(--color-text-muted); margin: 0; }
+  .meta { display: flex; gap: var(--gap-x2); align-items: center; font-size: 12px; color: var(--color-text-muted); }
+  .meta b { color: var(--color-text-primary); font-weight: 600; }
+  .lede { color: var(--color-text-secondary); margin: var(--gap-x3) 0 0; font-size: 16px; }
+  .panel { background: var(--color-bg-secondary); border: 1px solid var(--color-border-primary); border-radius: var(--radius-x5); padding: var(--padding-x5); }
+  .grid { display: grid; grid-template-columns: minmax(0,1fr) var(--mock-side); gap: var(--gap-x4); align-items: start; }
+  .grid > * { min-width: 0; }
+  .body p { margin: 0 0 var(--gap-x3); color: var(--color-text-secondary); }
+  .body h3 { margin: var(--gap-x5) 0 var(--gap-x2); font-size: 18px; }
+  .side { position: sticky; top: var(--padding-x6); display: flex; flex-direction: column; gap: var(--gap-x4); }
+  .rail-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--gap-x2); margin-bottom: var(--gap-x3); }
+  .rail-head h2 { font-size: 17px; font-weight: 700; }
+  .count { font-size: 12px; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+  .rail { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--gap-x3); max-height: 620px; overflow-y: auto; padding-right: var(--padding-x2); scrollbar-gutter: stable; }
+  .gamecard { position: relative; display: block; padding-top: 133.33%; border-radius: var(--radius-x4); overflow: hidden; background: var(--color-bg-tertiary); outline: 2px solid transparent; outline-offset: -2px; transition: transform var(--duration-fast) var(--easing-out), outline-color var(--duration-fast) var(--easing-out); }
+  .gamecard img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gamecard:hover { transform: translateY(-2px); outline-color: var(--color-accent); }
+  .more { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--gap-x4); }
+  .teaser { display: flex; flex-direction: column; gap: var(--gap-x2); background: var(--color-bg-tertiary); border-radius: var(--radius-x4); overflow: hidden; border: 1px solid var(--color-border-primary); }
+  .teaser__banner { position: relative; aspect-ratio: 16/9; overflow: hidden; background: var(--color-bg-primary); }
+  .teaser__banner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .teaser__in { padding: var(--padding-x4); display: flex; flex-direction: column; gap: var(--gap-x2); }
+  .teaser__kind { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--color-accent); font-weight: 600; }
+  .teaser h3 { font-size: 15px; line-height: 1.3; margin: 0; }
+  .teaser p { margin: 0; font-size: 13px; color: var(--color-text-muted); }
+  .teaser time { font-size: 12px; color: var(--color-gray); }
+  .opt { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-x4); }
+  .opt h3 { margin: 0 0 var(--gap-x2); font-size: 15px; }
+  .opt p { margin: 0; color: var(--color-text-muted); font-size: 13px; }
+  .tag { display: inline-flex; align-items: center; gap: var(--gap-x1); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--color-gray); }
+  .swatch { width: 10px; height: 10px; border-radius: 50%; background: var(--color-accent); }
+  @media (max-width: 1180px) { .grid { grid-template-columns: minmax(0,1fr); } .side { position: static; } }
+  @media (max-width: 700px) { .rail { grid-template-columns: repeat(3, minmax(0,1fr)); max-height: 470px; } .more { grid-template-columns: 1fr; } .opt { grid-template-columns: 1fr; } }
+
+</style>
+
+<div class="page">
+  <div class="review">
+    <span class="tag"><span class="swatch"></span>Proposal · for approval</span>
+    <span>Post games rail, wider side column and the news teasers under the article. Below is the article page as it would render.</span>
+  </div>
+  <header class="panel">
+    <p class="crumbs">Home &nbsp;›&nbsp; News &nbsp;›&nbsp; The Game Awards 2026</p>
+    <p class="eyebrow" style="margin-top: var(--gap-x3)">Site news</p>
+    <h1 class="h1">The Game Awards 2026: every winner, trailer and announcement</h1>
+    <p class="lede">Grand Theft Auto VI won eight of its nine nominations, Capcom went home with none, and the Peacock Theater got the Witcher, BioShock and Legolas. Every winner, trailer and announcement from The Game Awards 2026.</p>
+    <p class="meta" style="margin-top: var(--gap-x3)"><b>sergeyhist</b> · 12 December 2026 · 8 min read</p>
+  </header>
+
+  <div class="grid">
+    <main class="panel body">
+      <h3 style="margin-top:0">Game of the Year</h3>
+      <p>GTA VI is only the second game in the show's history to win Game of the Year and Players' Voice in the same night, after Baldur's Gate 3 in 2023. It is Rockstar's first win in the main category and its first Best Game Direction trophy, and with the two Most Anticipated awards it collected in 2024 and 2025 it now holds ten trophies in total — more than any other title.</p>
+      <h3>Best Art Direction</h3>
+      <p>The one category it lost was Best Art Direction, which went to the remake of The Legend of Zelda: Ocarina of Time — the fifth remake ever nominated for Game of the Year, and the first to win an award in its own right.</p>
+      <h3>Announcements</h3>
+      <p>Armored Core: Prisoner's Vigil was the loudest new game of the night, and the show closed on a 2027 date for the Witcher's return.</p>
+      <p style="color: var(--color-gray); font-size: 13px; margin-top: var(--gap-x5)">The article text continues in the same column; only the side column and the block under the article change.</p>
+    </main>
+
+    <aside class="side">
+      <div class="panel">
+        <div class="rail-head"><h2>Games in this post</h2><span class="count">132 games</span></div>
+        <div class="rail">
+            <a class="gamecard" href="#"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/007-first-light/6a696d7340ff13dd3e9a1f2c.jpg" alt="" loading="lazy"></a>
+            <a class="gamecard" href="#"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/2xko/6a6972a440ff13dd3e9a5150.jpg" alt="" loading="lazy"></a>
+            <a class="gamecard" href="#"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/arc-raiders/6a69627e40ff13dd3e99bcb4.jpg" alt="" loading="lazy"></a>
+            <a class="gamecard" href="#"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/6b1c9f79266223987fe7a05d/cv157437.jpg" alt="" loading="lazy"></a>
+            <a class="gamecard" href="#"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/ace-combat-8-wings-of-theve/6a69729e40ff13dd3e9a50f6.jpg" alt="" loading="lazy"></a>
+            <a class="gamecard" href="#"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/arknights-endfield/6a69607b40ff13dd3e99ad11.jpg" alt="" loading="lazy"></a>
+            <a class="gamecard" href="#"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/armored-core-prisoners-vigil/6b1c9fbeeaeb8bbbb98ff788.jpg" alt="" loading="lazy"></a>
+            <a class="gamecard" href="#"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/assassins-creed-black-flag-resynced/6a69629340ff13dd3e99bd44.jpg" alt="" loading="lazy"></a>
+            <a class="gamecard" href="#"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/avatar-legends-the-fighting-game/6a69629040ff13dd3e99bd1a.jpg" alt="" loading="lazy"></a>
+            <a class="gamecard" href="#"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/back-4-blood-2/6b1ca00aeaeb8bbbb9900273.jpg" alt="" loading="lazy"></a>
+            <a class="gamecard" href="#"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/baldurs-gate-3-digital-deluxe-edition/6a69446f40ff13dd3e97be02.jpg" alt="" loading="lazy"></a>
+            <a class="gamecard" href="#"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/besiege-together/6b1b500fe0d3060aa49a603f.jpg" alt="" loading="lazy"></a>
+            <a class="gamecard" href="#"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/big-walk/6a69737840ff13dd3e9a592e.jpg" alt="" loading="lazy"></a>
+            <a class="gamecard" href="#"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/bioshock/6a69749e40ff13dd3e9a64ca.jpg" alt="" loading="lazy"></a>
+            <a class="gamecard" href="#"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/bioshock-4/6a68fca440ff13dd3e94e7e1.jpg" alt="" loading="lazy"></a>
+            <a class="gamecard" href="#"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/c2135/6b1b500ce0d3060aa49a5fc4.jpg" alt="" loading="lazy"></a>
+            <a class="gamecard" href="#"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/cairn--3/6a694c2d40ff13dd3e980b43.jpg" alt="" loading="lazy"></a>
+            <a class="gamecard" href="#"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/call-of-duty-modern-warfare-4/6a6973a440ff13dd3e9a5aac.jpg" alt="" loading="lazy"></a>
+            <a class="gamecard" href="#"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/clair-obscur-expedition-33/6a4e9908e10538303be556cb.jpg" alt="" loading="lazy"></a>
+            <a class="gamecard" href="#"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/codename-rain/6b1ca114eaeb8bbbb9902dd5.jpg" alt="" loading="lazy"></a>
+            <a class="gamecard" href="#"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/control-resonant--1/6a6973c140ff13dd3e9a5bb8.jpg" alt="" loading="lazy"></a>
+            <a class="gamecard" href="#"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/counter-strike-2/6a692f9b40ff13dd3e96e97d.jpg" alt="" loading="lazy"></a>
+            <a class="gamecard" href="#"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/crimson-desert/6a69627740ff13dd3e99bc52.jpg" alt="" loading="lazy"></a>
+            <a class="gamecard" href="#"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/cyberpunk-2077/6a69629440ff13dd3e99bd58.jpg" alt="" loading="lazy"></a>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <section class="panel">
+    <div class="rail-head"><h2>More from News</h2><span class="count">All posts ›</span></div>
+    <div class="more">
+      <article class="teaser">
+        <div class="teaser__banner"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/007-first-light/6a696d7340ff13dd3e9a1f2c.jpg" alt="" loading="lazy"></div>
+        <div class="teaser__in">
+          <span class="teaser__kind">Site news</span>
+          <h3>Mirror's Edge gets an iOS port for Windows, Linux and Android</h3>
+          <p>The 2008 parkour shooter arrives on a new engine, with the original soundtrack untouched.</p>
+          <time>24 October 2026</time>
+        </div>
+      </article>
+      <article class="teaser">
+        <div class="teaser__banner"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/2xko/6a6972a440ff13dd3e9a5150.jpg" alt="" loading="lazy"></div>
+        <div class="teaser__in">
+          <span class="teaser__kind">Site news</span>
+          <h3>Valve dates the next Counter-Strike operation</h3>
+          <p>Operation Last Light lands in January with two maps and a remake of Dust II's lighting.</p>
+          <time>18 October 2026</time>
+        </div>
+      </article>
+      <article class="teaser">
+        <div class="teaser__banner"><img src="https://mooncellar.sfo3.cdn.digitaloceanspaces.com/covers/arc-raiders/6a69627e40ff13dd3e99bcb4.jpg" alt="" loading="lazy"></div>
+        <div class="teaser__in">
+          <span class="teaser__kind">Site news</span>
+          <h3>The Witcher IV collects its first soundtrack release</h3>
+          <p>CD Projekt RED publishes the first four tracks from World on the Brink.</p>
+          <time>11 October 2026</time>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3 style="margin:0 0 var(--gap-x3); font-size: 15px">What this proposes</h3>
+    <div class="opt">
+      <div>
+        <h3><span class="swatch" style="display:inline-block; vertical-align: middle; margin-right: 6px"></span>Two columns of cover cards</h3>
+        <p>The side column grows from 300px to 560px, the games rail shows the catalogue card — artwork, hover ring, nothing else — and scrolls. The list holds every game the post mentions, not twelve.</p>
+      </div>
+      <div>
+        <h3><span class="swatch" style="display:inline-block; vertical-align: middle; margin-right: 6px; background: var(--color-orange)"></span>News teasers under the article</h3>
+        <p>“Latest posts” leaves the side column and becomes “More from News” under the text: three teasers with a banner, the kind, a title and one sentence.</p>
+      </div>
+    </div>
+  </section>
+
+  <p class="note">Colours, spacing and radii are the project's own tokens: the <code class="t">:root</code> block above is generated from <code class="t">apps/web/src/lib/app/styles/vars</code> by <code class="t">bun --filter web sync:tokens</code>. The typeface is substituted — Hanken Grotesk stands in for ApercuPro, whose licensed file cannot be served from a third-party host. Cards use 24 real catalogue covers; the full list for this post is 132 games.</p>
+</div>
