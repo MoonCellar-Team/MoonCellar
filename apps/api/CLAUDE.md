@@ -434,6 +434,13 @@ directory` while the file is sitting on the host.
   carries `themeDepth: 1` (the same shape `genreDepth` has, matching `themes.0`) and the count
   aggregation groups on `$arrayElemAt: ["$themes", 0]`. The catalogue's "Show all" link keeps
   `themeDepth=1`, so the hub's number and the filtered page agree.
+- **`GET /games/count-by-platform` returns only a count whose `platforms` row has a slug.**
+  `computePlatformCounts` groups by platform id, reads the slugs in one `Platforms.find`, and
+  drops an id with no document or an empty slug, because a game can carry a platform id whose
+  `Platform` row was never created or was deleted. The header links every returned row, so such a
+  count became a hub page that answered 404; the hub page resolves its slug from
+  `platformsAPI.getAll`, so it has nothing to render without the document. The header filters the
+  same rows through the platform list for stale caches.
 - **A platform filter puts games made for that platform family ahead of ports.** IGDB gives one
   release list for every platform a game shipped on, so a PlayStation filter used to open with
   titles that merely had a port — Euro Truck Simulator 2 sat at sixth place on the PS5, and the
