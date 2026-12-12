@@ -37,20 +37,21 @@ news shows the games the post is filed under and the latest posts there instead.
 1. `BGImage` with the game, or the default one for site news.
 2. A grid that fills the page container, like every other page: the head `Box`, the body `Box`,
    the comments and the "More from News" teasers in one full-width row, with an `aside` beside the
-   first three in one column of `--article-sidebar-width` (560px) — areas
+   first three in one column of `--article-sidebar-width` (400px) — areas
    `head side / body side / comments side / more more`; below 1180px it stacks
    `head / side / body / comments / more` for a game article and
    `head / body / comments / side / more` for site news. A post with an empty side (no game, no
    filed games) drops the column entirely (`page_withoutSide`), so the text is not squeezed beside
-   a blank 560px gutter.
+   a blank gutter.
 3. Head `Box`: `Breadcrumbs`, a meta row (`Badge` with the kind, date, reading time; for admins
    the view count and "Edit post", pushed to the right), the `h1`, the summary, the author with
    `Avatar`.
 4. Side, in one `styles.side` column with `--gap-x4` between the blocks:
    `widgets/news/ArticleGamePanel` for a game article — a `GameWinner` in compact mode, the same
    card the Gauntlet shows for a winner, so one game fills the column the way a poster wall does —
-   and `widgets/news/ArticleGamesPanel` for the games a post is filed under. The column is `--article-sidebar-width` (560px) wide so the post
-   game posters sit two per row; the list is a poster grid, not a list of titled rows.
+   and `widgets/news/ArticleGamesPanel` for the games a post is filed under. The column is
+   `--article-sidebar-width` (400px) wide, two `GameCard`s per row — the same card as Games — and
+   the list scrolls inside the sticky column once it is taller than the viewport.
 5. Body `Box`: the post image (or the game's first artwork) and `RichText size="article"`.
 6. `widgets/news/ArticleTeasers`: a full-width "More from News" `Box` under the comments, three
    cards with a 16:9 banner, the kind, the title, the summary and the date. It replaced the side
@@ -101,7 +102,7 @@ news shows the games the post is filed under and the latest posts there instead.
   `--article-games-max-height` (`--article-games-max-height-sm` below `mediaSm`) with its own
   scroll; the `Box` around it takes `contentStyle` padding `--padding-x3`, so the scrollbar sits
   inside the panel instead of against the title. Two columns only fit because the side column is
-  `--article-sidebar-width` (560px), which is why this page does not use `--news-sidebar-width`.
+  `--article-sidebar-width` (400px): `--news-sidebar-width` (300px) leaves only one card per row.
 - **The side panel sticks below the header, not at the top of the scrollport.**
   `top: var(--container-padding-top)` is the container's own top padding (the header plus the
   gap), and it follows `.container_topMenu`/`.container_bare`. With `top: 0` the panel slid under
