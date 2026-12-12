@@ -30,7 +30,7 @@ type IReleasedGame = {
   slug: string;
   name: string;
   first_release: number;
-  release_dates?: { date: number; human: string }[];
+  release_dates?: { date?: number | null; human?: string }[];
 };
 
 const isExactDay = (human?: string) =>

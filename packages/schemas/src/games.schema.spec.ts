@@ -49,3 +49,36 @@ describe("GameSchema isStopParsing", () => {
     expect(result.success).toBe(true);
   });
 });
+
+describe("release dates with a TBD date", () => {
+  const tbdRow = {
+    date: null,
+    human: "TBD",
+    month: null,
+    year: null,
+    platformId: "platform-1",
+    region: 1,
+  };
+
+  it("accepts a game whose release date is TBD", () => {
+    expect(
+      GameSchema.safeParse({ ...baseGame, release_dates: [tbdRow] }).success
+    ).toBe(true);
+  });
+
+  it("accepts a pruned TBD row in an update request", () => {
+    const result = UpdateGameRequestSchema.safeParse({
+      release_dates: [{ platformId: "platform-1" }],
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.success && result.data.release_dates?.[0].human).toBe("TBD");
+  });
+
+  it("still rejects a release date without a platform", () => {
+    expect(
+      UpdateGameRequestSchema.safeParse({ release_dates: [{ date: 1 }] })
+        .success
+    ).toBe(false);
+  });
+});

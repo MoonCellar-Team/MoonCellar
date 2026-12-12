@@ -1111,7 +1111,7 @@ export class IGDBService implements OnModuleInit {
       first_release: igdbGame.first_release_date,
       release_dates: (igdbGame.release_dates || []).map((date) => ({
         date: date.date,
-        human: date.human,
+        human: date.human ?? "TBD",
         month: date.m,
         year: date.y,
         platformId: platformIds.find((plat) => plat.igdbId === date.platform)
@@ -2152,10 +2152,10 @@ interface IGDBExpandedGame {
   }[];
   release_dates?: {
     id: number;
-    date: number;
+    date: number | null;
     human: string;
-    m: number;
-    y: number;
+    m: number | null;
+    y: number | null;
     platform: number;
     release_region: number;
   }[];

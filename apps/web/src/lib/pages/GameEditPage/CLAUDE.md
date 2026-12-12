@@ -55,6 +55,11 @@ an AI draft). It also triggers IGDB / VNDB / HLTB re-parses and deletes games.
 - **Validate and diff `pruneEmpty(values)`, never the raw form values.** Every `Controller` on a
   nested path creates that key with `undefined`, so a game without IGDB data carried `igdb: {}`
   and failed `igdb.gameId` as required.
+- **A release date may be TBD, and the schema must keep it valid.** IGDB stores an
+  undated release row as `date`/`month`/`year` null and `human` "TBD"; `pruneRow` drops those
+  nulls, so the row reaches `ReleaseDateSchema` as `{ platformId, region }`. Keep the four
+  fields optional/nullable and `human` defaulted to "TBD" — a row without a date used to fail
+  as "required", which blocked saving every other field of such a game.
 - **Keep `characters` out of the form.** The update response returns them as ids, which fail
   `CharacterSchema` and lock Save after the first save; `toFormValues` strips them and
   `setOriginal` carries the previous value over.

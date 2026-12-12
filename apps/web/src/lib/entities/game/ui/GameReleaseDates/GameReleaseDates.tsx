@@ -19,7 +19,10 @@ export const GameReleaseDates: FC<IGameReleaseDatesProps> = ({
   const { systems } = useCommonStore();
 
   const dates = useMemo(
-    () => (game.release_dates || []).toSorted((a, b) => a.date - b.date),
+    () =>
+      (game.release_dates || []).toSorted(
+        (a, b) => (a.date ?? 0) - (b.date ?? 0)
+      ),
     [game.release_dates]
   );
 
@@ -38,9 +41,9 @@ export const GameReleaseDates: FC<IGameReleaseDatesProps> = ({
         const platform = systems?.find((sys) => sys._id === date.platformId);
 
         return (
-          <p key={date.date + "_" + i}>
-            {date.human}: {platform?.name || "Unknown platform"}
-            {!!dateRegions[+date.region - 1] && (
+          <p key={`${date.date ?? "tbd"}_${i}`}>
+            {date.human ?? "TBD"}: {platform?.name || "Unknown platform"}
+            {!!date.region && !!dateRegions[+date.region - 1] && (
               <span> ({dateRegions[+date.region - 1]})</span>
             )}
           </p>
