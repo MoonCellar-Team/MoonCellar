@@ -372,7 +372,7 @@ frontend parses with, and annotated with cookie auth (`accessMoonToken`).
 | `metrics`  | Prometheus HTTP, business and MongoDB metrics                                                                       |
 | `logger`   | Structured logging via pino, shipped to Loki                                                                        |
 | `faro`     | Collector endpoint for frontend telemetry (Grafana Faro)                                                            |
-| `indexnow` | IndexNow pings so new game pages get indexed by search engines                                                      |
+| `indexnow` | IndexNow pings so new game pages and news posts get indexed by search engines                                    |
 
 ### Data model
 
