@@ -25,6 +25,7 @@ import {
 import { ArticleLinks } from "@/src/lib/entities/article/ui/ArticleLinks";
 import { ArticleComments } from "@/src/lib/widgets/news/ArticleComments";
 import { ArticleGamePanel } from "@/src/lib/widgets/news/ArticleGamePanel";
+import { ArticleGamesPanel } from "@/src/lib/widgets/news/ArticleGamesPanel";
 import { useHideAdult } from "@/src/lib/shared/hooks/useHideAdult";
 import { useIsAuthHydrated } from "@/src/lib/shared/hooks/useIsAuthHydrated";
 import { useAuthStore } from "@/src/lib/shared/store/auth.store";
@@ -133,15 +134,17 @@ export const ArticlePage: FC<IArticlePageProps> = ({
         </Box>
 
         <aside className={styles.page__side}>
-          {game ? (
-            <ArticleGamePanel game={game} stats={stats} />
-          ) : (
-            !!others.length && (
+          <div className={styles.side}>
+            {game && <ArticleGamePanel game={game} stats={stats} />}
+            {!!article.games.length && (
+              <ArticleGamesPanel games={article.games} />
+            )}
+            {!game && !!others.length && (
               <Box title="Latest posts" isTitleStart>
                 <ArticleLinks articles={others} />
               </Box>
-            )
-          )}
+            )}
+          </div>
         </aside>
 
         <Box

@@ -56,6 +56,16 @@
   }
 }
 
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-x4);
+
+  &:empty {
+    display: none;
+  }
+}
+
 .meta {
   display: flex;
   flex-wrap: wrap;

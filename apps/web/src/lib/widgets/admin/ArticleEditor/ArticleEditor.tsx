@@ -57,9 +57,10 @@ interface IDraft {
   image: string | null;
   content: string;
   game: IDraftGame | null;
+  games: IDraftGame[];
 }
 
-type IErrors = Partial<Record<keyof IDraft | "gameId", string>>;
+type IErrors = Partial<Record<keyof IDraft | "gameId" | "gameIds", string>>;
 
 const TYPES: { type: IArticleType; label: string }[] = [
   { type: "news", label: "Site news" },
@@ -79,6 +80,11 @@ const toDraft = (article?: IArticle): IDraft => ({
         meta: article.game.year ? String(article.game.year) : undefined,
       }
     : null,
+  games: (article?.games ?? []).map((game) => ({
+    _id: game._id,
+    name: game.name,
+    meta: game.year ? String(game.year) : undefined,
+  })),
 });
 
 export const ArticleEditor: FC<IArticleEditorProps> = ({ article }) => {
@@ -87,7 +93,7 @@ export const ArticleEditor: FC<IArticleEditorProps> = ({ article }) => {
   const [draft, setDraft] = useState<IDraft>(() => toDraft(article));
   const [errors, setErrors] = useState<IErrors>({});
   const [isUploading, setIsUploading] = useState(false);
-  const gameSearch = useGameSearch(draft.type === "game" && !draft.game);
+  const gameSearch = useGameSearch();
   const { mutate: save, isPending } = useSaveArticleMutation();
   const { mutateAsync: removeArticle } = useDeleteArticleMutation();
   const isPublished = article?.status === "published";
@@ -116,6 +122,7 @@ export const ArticleEditor: FC<IArticleEditorProps> = ({ article }) => {
       image: draft.image,
       content,
       gameId: draft.type === "game" ? (draft.game?._id ?? null) : null,
+      gameIds: draft.type === "game" ? [] : draft.games.map((game) => game._id),
     });
 
     if (!parsed.success) {
@@ -231,6 +238,53 @@ export const ArticleEditor: FC<IArticleEditorProps> = ({ article }) => {
             )}
           </div>
         ))}
+
+      {draft.type === "news" && (
+        <Field label="Games in this post" error={errors.gameIds}>
+          {!!draft.games.length && (
+            <div className={styles.editor__game}>
+              {draft.games.map((game) => (
+                <Chip
+                  key={game._id}
+                  onRemove={() =>
+                    set("games")(
+                      draft.games.filter((item) => item._id !== game._id)
+                    )
+                  }
+                  removeLabel={`Remove ${game.name}`}
+                >
+                  {[game.name, game.meta].filter(Boolean).join(" · ")}
+                </Chip>
+              ))}
+            </div>
+          )}
+          <div className={styles.editor__picker}>
+            <SearchPicker
+              label="Add a game"
+              placeholder="Search a game to show beside the text"
+              search={gameSearch.search}
+              onSearch={gameSearch.setSearch}
+              options={gameSearch.options}
+              isLoading={gameSearch.isLoading}
+              onPick={(option) => {
+                set("games")(
+                  draft.games.some((game) => game._id === option.id)
+                    ? draft.games
+                    : [
+                        ...draft.games,
+                        {
+                          _id: option.id,
+                          name: option.label,
+                          meta: option.meta,
+                        },
+                      ]
+                );
+                gameSearch.setSearch("");
+              }}
+            />
+          </div>
+        </Field>
+      )}
 
       <TextField
         label="Title"
