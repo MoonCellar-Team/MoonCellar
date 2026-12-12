@@ -64,7 +64,10 @@ export const ArticleGamesPanel: FC<IArticleGamesPanelProps> = ({ games }) => {
                 {!!game.ratingsCount && (
                   <div className={styles.card__score}>
                     <ScoreValue value={game.averageRating ?? 0} />
-                    <span>{formatCount(game.ratingsCount)} ratings</span>
+                    <span>
+                      {formatCount(game.ratingsCount)}{" "}
+                      {game.ratingsCount === 1 ? "rating" : "ratings"}
+                    </span>
                   </div>
                 )}
               </div>
