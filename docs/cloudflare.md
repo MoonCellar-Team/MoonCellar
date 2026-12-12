@@ -94,6 +94,17 @@ policy is only cosmetic. Cockpit is bound to loopback by a systemd drop-in:
 - A second admin server needs its own drop-in of the same shape; adding an `nftables` rule would
   also work but would have to accept loopback for the nginx proxy.
 
+### Host-level server blocks
+
+- **A host outside the stack is served by a file the infra deploy never writes**, such as
+  `/etc/nginx/conf.d/ray.conf` for `vpn.mooncellar.space`: the VLESS subscription file at
+  `/var/www/sub/<token>` and the Xray WebSocket path on `127.0.0.1:10000`.
+- **Its name must stay in the `server_name` list of `infra/nginx/mooncellar.conf`, or the next
+  deploy drops it from the certificate.** The deploy builds the SAN list from those lines only
+  (`certbot --renew-with-new-domains` replaces the set), so a host whose block lives outside the
+  repository lost its name on 2026-12-11 and answered `526` until it was added back. Declare the
+  name there even when the 443 block belongs to another file.
+
 ## Verification
 
 - `dig +short NS mooncellar.space` shows the Cloudflare pair.
