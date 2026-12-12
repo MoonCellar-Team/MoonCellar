@@ -48,7 +48,7 @@ export const GameWinner: FC<IGameWinnerProps> = ({
   ].filter((fact) => fact.value.length);
 
   const releases = [...(game.release_dates ?? [])].sort(
-    (a, b) => a.date - b.date
+    (a, b) => (a.date ?? 0) - (b.date ?? 0)
   );
   const hasMore = !!game.storyline || !!releases.length || !!facts.length;
 
@@ -109,10 +109,10 @@ export const GameWinner: FC<IGameWinnerProps> = ({
             {!!releases.length && (
               <ul className={styles.winner__releases}>
                 {releases.map((release, index) => (
-                  <li key={`${release.date}-${index}`}>
-                    {release.human} ·{" "}
+                  <li key={`${release.date ?? "tbd"}-${index}`}>
+                    {release.human ?? "TBD"} ·{" "}
                     {platformName(release.platformId) ?? "Unknown platform"}
-                    {!!dateRegions[+release.region - 1] && (
+                    {!!release.region && !!dateRegions[+release.region - 1] && (
                       <span> ({dateRegions[+release.region - 1]})</span>
                     )}
                   </li>

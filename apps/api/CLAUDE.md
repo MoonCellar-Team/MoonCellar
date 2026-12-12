@@ -993,7 +993,19 @@ Module` before a single test runs. `comments.controller.spec.ts` mocks it with `
   from the catalogue entry with that id.** Only games without HLTB go through the matcher. A link
   an admin chose in Conflicts or by `hltbId` must survive every run, and re-matching 57,000 links
   weekly would let any difference between the catalogue and the search clear them. A wrong old
-  link stays until an admin relinks it with `POST /hltb/games/parse?hltbId`.
+  link stays until someone clears it: an admin relinks it with `POST /hltb/games/parse?hltbId`, or
+  `bun scripts/revalidate-hltb-links.ts` lists the ones the matcher below would no longer link and
+  `--apply` unsets them.
+- **A game whose release rows are all TBD matches only an exact title on a shared platform, in
+  either tier; every other entry is refused, and the game stays unlinked.** It usually is not out yet, and its
+  namesake on HLTB is dated years back, so a partial title is not enough evidence: an unreleased
+  "Atomic Heart: The CUBE" took the times of HLTB's 2017 "The Cube" through the exact-title tier,
+  which needed no corroboration at all. Platform ids come from `platformIds` *and*
+  `release_dates[].platformId`, because a game imported without IGDB has the first empty and the
+  second filled. A game with no release rows at all keeps the old rules, so a re-released or
+  relabelled old game still matches. `isImplausibleHltbLink` is the same check applied to a stored
+  link, and it only touches catalogue-written links (`hltb.similarity` set), never a link a person
+  or the single-game search stored.
 - **The catalogue stands in for HLTB's search, so `findCatalogCandidates` must keep returning what
   the search returned.** Per query of `buildHltbSearchQueries` it takes the entries holding every
   query word in their name or alias and keeps the `HLTB_SEARCH_RESULTS_PER_QUERY` (20) most popular

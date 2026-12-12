@@ -10,7 +10,9 @@ export const formatReleaseDate = (game: IGameResponse): string | null => {
 
     if (matching?.human) return matching.human;
 
-    const soonest = [...game.release_dates].sort((a, b) => a.date - b.date)[0];
+    const soonest = [...game.release_dates].sort(
+      (a, b) => (a.date ?? 0) - (b.date ?? 0)
+    )[0];
     if (soonest?.human) return soonest.human;
   }
 

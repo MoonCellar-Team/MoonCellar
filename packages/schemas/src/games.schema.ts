@@ -301,12 +301,12 @@ export const FilterModeSchema = z.object({
 });
 
 export const ReleaseDateSchema = z.object({
-  date: z.number(),
-  human: z.string(),
-  month: z.number(),
-  year: z.number(),
+  date: z.number().nullable().optional(),
+  human: z.string().default("TBD"),
+  month: z.number().nullable().optional(),
+  year: z.number().nullable().optional(),
   platformId: z.string(),
-  region: z.coerce.number(),
+  region: z.coerce.number().nullable().optional(),
 });
 
 export const GameSchema = z.object({
