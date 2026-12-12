@@ -4,7 +4,6 @@ import { cache } from "react";
 import { gamesApi } from "@/src/lib/shared/api";
 import {
   MIN_GAMES_FOR_INDEX,
-  takeGames,
   takeHubGames,
   takeHubRecentGames,
 } from "@/src/lib/shared/constants/games.const";
@@ -139,11 +138,9 @@ const ThemeHubPage = async ({
       {!!all.results.length && <JsonLd data={getItemListJsonLd(all.results)} />}
       <HubPage
         title={`${theme.theme} Games`}
-        intro={`${theme.count.toLocaleString("en-US")} games led by the ${theme.theme} theme in the MoonCellar catalogue, synced from IGDB. Every entry carries a playthrough log, a rating combined from IGDB, HowLongToBeat and MoonCellar players, and RetroAchievements progress where the platform supports it.`}
-        stats={[
-          { value: theme.count.toLocaleString("en-US"), label: "games" },
-          { value: `${Math.ceil(all.total / takeGames)}`, label: "pages" },
-        ]}
+        introTail={`games led by the ${theme.theme} theme in the MoonCellar catalogue, synced from IGDB. Every entry carries a playthrough log, a rating combined from IGDB, HowLongToBeat and MoonCellar players, and RetroAchievements progress where the platform supports it.`}
+        countSource={{ kind: "theme", value: theme.theme }}
+        fallbackCount={theme.count}
         breadcrumb={breadcrumb}
         topGames={top.results}
         topNote="Ranked by combined rating from IGDB, HowLongToBeat and MoonCellar players, limited to titles with enough votes to be meaningful."
@@ -152,7 +149,6 @@ const ThemeHubPage = async ({
         recentGames={recent.results}
         allGames={all.results}
         allTitle="All games with the theme"
-        total={all.total}
         moreHref={`/games?selectedThemes[]=${encodeURIComponent(theme.theme)}&themeDepth=1`}
         linkSections={[
           {

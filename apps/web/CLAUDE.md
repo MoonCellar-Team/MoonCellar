@@ -672,6 +672,11 @@ shows and how projects upload to it is in [`docs/status-hub.md`](../../docs/stat
   API filters everything for a request without it, which is why server-rendered lists and the
   sitemap never show an adult game even to a consenting viewer. The whole contract — what is
   filtered, the count cache, the gates — is in [`docs/adult-content.md`](../../docs/adult-content.md).
+- **A hub's count comes from `useHubCount`, never from the route's server total.** The header's
+  hub menu asks `count-by-*` with the consent header and the hub page rendered the safe count
+  from its ISR render, so DOS read 4,444 in the menu and 4,280 on `/games/platform/dos`. The hook
+  reads the menu's own `useHubCountsQuery` cache entry and returns `undefined` until the adult
+  decision is known.
 - **A catalogue total rendered from a server seed goes through `useAdultAwareTotal`, never
   straight to `SectionTitle`.** The seed was fetched without the header, so its total is the safe
   count; showing it and then refetching for a consenting viewer makes the number grow a moment

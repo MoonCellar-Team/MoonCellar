@@ -56,7 +56,9 @@ All fetched in the route with `gamesApi.getAll`, each block falling back to an e
   agree.
 - Link section: genres with ≥100 games, every theme, or the first 24 platforms.
 
-No client queries and no URL state; "Show all" links to `/games?selectedGenres[]=…`,
+The number on screen is the only client query: `useHubCount` reads `useHubCountsQuery`, the same
+cache entry the header's hub menu draws from, and `fallbackCount` is the server's safe total. No
+URL state; "Show all" links to `/games?selectedGenres[]=…`,
 `/games?selectedThemes[]=…&themeDepth=1` or `/games?selectedPlatforms[]=<platformId>`.
 
 ## Composition
@@ -64,7 +66,10 @@ No client queries and no URL state; "Show all" links to `/games?selectedGenres[]
 1. `BGImage` of the top game.
 2. `Box`: `Breadcrumbs`, `SectionTitle as="h1" variant="display"` title, stats, intro. The
    stats stay an inline text row (`<b>value</b> label`), not `StatTile`s — a row of bordered
-   tiles would outweigh the headline it sits under.
+   tiles would outweigh the headline it sits under. Both carry the same `useHubCount` number:
+   the value comes from the hook, and `introTail` is the sentence without its leading count
+   (`"DOS games in the MoonCellar catalogue, …"`), which the component prefixes. While the count
+   is withheld the row is empty and the sentence starts at the noun.
 3. `Box` "Most popular" (only with a top game): featured `GameCard` with rank 01 and name link,
    then ranked `GameCard`s, then the note.
 4. `Box` with the middle title/hint and `GamesCards` of recent releases.
@@ -73,6 +78,16 @@ No client queries and no URL state; "Show all" links to `/games?selectedGenres[]
 6. `Box` of sibling hub chips, active one highlighted.
 
 ## Rules and gotchas
+
+- **The hub's count comes from `useHubCount`, never from the server total.** The route renders
+  without the adult-consent header, so `all.total`/`genre.count`/`theme.count` is the safe count,
+  while the header menu beside it asks `count-by-*` with the header and showed 4,444 for DOS where
+  the page said 4,280. `useHubCount` (`./useHubCount.ts`) reads `useHubCountsQuery` — the menu's
+  own cache entry — so the two numbers cannot disagree, and it returns `undefined` while the
+  adult decision is `pending` instead of printing a number that is about to change. `fallbackCount`
+  is only for the `hidden` state, where the safe count is the right one. `introTail`, not `intro`:
+  the count is prepended by the component, so one number feeds the stats row, the sentence and
+  the "Show all N games" button.
 
 - **Never read `searchParams` in a hub route.** It disables the cache; filtering belongs to
   `/games`.

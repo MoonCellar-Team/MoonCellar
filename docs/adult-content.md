@@ -56,6 +56,13 @@ consenting viewer watched the count jump the moment `AdultConsentSync` invalidat
 query refetched with the header. `Pagination` keeps the seeded total, which only changes the page
 links, not a number on screen.
 
+**The hub counts follow the same rule, from the same source as the header menu.** A genre, theme
+or platform hub is ISR and renders without the header, so its own `total` is the safe count, while
+the header menu beside it asks `/games/count-by-*` with the header. `useHubCount`
+(`apps/web/src/lib/pages/HubPage/useHubCount.ts`) reads the menu's `useHubCountsQuery` cache entry
+instead, so the two numbers cannot disagree, and it withholds the number while the decision is
+`pending`.
+
 ## Known limits
 
 - Server-rendered lists and the sitemap never contain adult games, even for a consenting viewer;
