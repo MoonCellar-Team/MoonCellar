@@ -25,6 +25,13 @@ export const ArticleGameSchema = z.object({
     .describe("First artwork or screenshot, used when the post has no image"),
   year: z.number().nullable().describe("Year of the first release"),
   isAdult: z.boolean().describe("The game carries the adult theme"),
+  genres: z.array(z.string()).describe("Genres, in the catalogue order"),
+  averageRating: z
+    .number()
+    .nullable()
+    .describe("Average of the ratings the game has on the site"),
+  ratingsCount: z.number().describe("How many ratings the game has"),
+  developer: z.string().nullable().describe("The developer studio, when known"),
 });
 
 export const ArticleSchema = z.object({

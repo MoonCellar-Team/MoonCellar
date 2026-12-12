@@ -88,6 +88,12 @@ news shows the games the post is filed under and the latest posts there instead.
   the catalogue; the panel renders whatever order `gameIds` has. An adult game's cover is hidden
   from viewers who hide adult content, like every other cover on the page. A post without games
   shows no empty panel.
+- **The games list scrolls inside a height cap, because twelve full cards are taller than the
+  viewport.** Each card carries the cover, the name, the year and developer, up to two genre chips
+  and the site rating — the fields `ArticleGameSchema` returns on `GET /articles/by-slug` — and
+  `.cards` is capped at `--article-games-max-height` (`--article-games-max-height-sm` below
+  `mediaSm`) with its own scroll. The `Box` around it takes `contentStyle` padding
+  `--padding-x3`, so the scrollbar sits inside the panel instead of against the title.
 - **The side panel sticks below the header, not at the top of the scrollport.**
   `top: var(--container-padding-top)` is the container's own top padding (the header plus the
   gap), and it follows `.container_topMenu`/`.container_bare`. With `top: 0` the panel slid under

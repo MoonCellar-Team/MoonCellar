@@ -59,6 +59,10 @@ interface IAggregatedGame {
   artwork?: string | null;
   first_release?: number | null;
   themes?: string[];
+  genres?: string[];
+  averageRating?: number | null;
+  ratingsCount?: number;
+  companies?: { name?: string; developer?: boolean }[];
 }
 
 type IAggregatedArticle = Omit<Article, "content"> & {
@@ -107,6 +111,10 @@ export class ArticlesService {
                 cover: 1,
                 first_release: 1,
                 themes: 1,
+                genres: 1,
+                averageRating: 1,
+                ratingsCount: 1,
+                companies: 1,
                 artwork: {
                   $ifNull: [
                     { $first: "$artworks" },
@@ -132,6 +140,10 @@ export class ArticlesService {
                 cover: 1,
                 first_release: 1,
                 themes: 1,
+                genres: 1,
+                averageRating: 1,
+                ratingsCount: 1,
+                companies: 1,
                 artwork: {
                   $ifNull: [
                     { $first: "$artworks" },
@@ -196,6 +208,10 @@ export class ArticlesService {
         ? new Date(game.first_release * 1000).getUTCFullYear()
         : null,
       isAdult: !!game.themes?.includes(ADULT_THEME_NAME),
+      genres: game.genres ?? [],
+      averageRating: game.averageRating ?? null,
+      ratingsCount: game.ratingsCount ?? 0,
+      developer: game.companies?.find((company) => company.developer)?.name ?? null,
     };
   }
 
