@@ -21,8 +21,10 @@ import {
   ApiProduces,
   ApiTags,
 } from "@nestjs/swagger";
+import { Throttle } from "@nestjs/throttler";
 import type { Response } from "express";
 import { findGame } from "../../games/games";
+import { STORAGE_THROTTLE } from "../../shared/throttle";
 import {
   GameStorageFileQueryDto,
   GameStorageListDto,
@@ -50,6 +52,7 @@ const fileBody = (request: IGameRequest, body: unknown) => {
 @ApiTags("Storage")
 @ApiBearerAuth()
 @UseGuards(GameTokenGuard)
+@Throttle(STORAGE_THROTTLE)
 @Controller("games/:game/storage/:bucket")
 export class StorageController {
   constructor(private readonly storage: StorageService) {}

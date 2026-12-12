@@ -14,6 +14,9 @@ export const THROTTLER_OPTIONS: ThrottlerModuleOptions = {
     `Too many requests from this address. Try again in ${Math.max(1, timeToBlockExpire)} seconds`,
 };
 
+export const STORAGE_THROTTLE = {
+  default: { limit: 2000, ttl: MINUTE_MS },
+};
 export const DEVICE_SIGN_IN_THROTTLE = {
   default: { limit: 10, ttl: 10 * MINUTE_MS },
 };

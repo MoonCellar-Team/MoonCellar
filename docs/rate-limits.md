@@ -21,13 +21,15 @@ per app in `src/shared/throttle.ts`.
 
 ## Limits
 
-Each limit counts per address and per route, over a sliding window. Past it the app answers `429`
+Each limit counts per address and per handler, over a sliding window: every path of one method in
+one controller shares a counter. Past it the app answers `429`
 with `Retry-After` and `{ statusCode, message }`, "Too many requests from this address. Try again in
 N seconds", which the site shows as a toast.
 
 | Where | Routes | Limit |
 | --- | --- | --- |
 | API and game service | every other route | 600 per minute |
+| Game service | `GET`/`PUT`/`DELETE /games/:game/storage/…` | 2000 per minute |
 | API | `POST /auth/login` | 10 per 5 minutes |
 | API | `POST /auth/signup` | 10 per hour |
 | API | `POST /auth/game/device`, `GET /auth/game/device/:userCode`, `POST /auth/game/device/approve` | 10 per 10 minutes |
@@ -36,7 +38,17 @@ N seconds", which the site shows as a toast.
 | Game service | `POST /account/device` | 10 per 10 minutes |
 | Game service | `POST /account/device/token` | 30 per minute |
 
-A stricter route takes `@Throttle(<constant>)` with a constant from `shared/throttle.ts`.
+A stricter route takes `@Throttle(<constant>)` with a constant from `shared/throttle.ts`; a looser
+one takes it the same way, as the storage controller does with `STORAGE_THROTTLE`.
+
+Storage is where the per-handler count bites: a port syncs a bucket file by file, and the four
+`rooftops` buckets (`save`, `skins`, `levels`, `prefs`) all go through the one
+`PUT /games/:game/storage/:bucket/file` handler, so their writes share a counter. A first sync of a
+full account sends up to 728 files (64 + 256 + 400 + 8), and a new computer downloads as many; at
+600 per minute a sync that large answered `429` halfway through. `StorageController` therefore takes
+`@Throttle(STORAGE_THROTTLE)` (2000 per minute), while the bucket quotas still cap what one account
+may store.
+
 
 ## Game tokens in the game service
 
