@@ -62,7 +62,7 @@ const useHubMenuGroups = (): {
   isPending: boolean;
 } => {
   const { data, isPending } = useHubCountsQuery();
-  const { data: platforms } = usePlatformsQuery();
+  const { data: platforms, isPending: isPlatformsPending } = usePlatformsQuery();
   const isAdultHidden = useHideAdult();
 
   return useMemo(() => {
@@ -87,7 +87,9 @@ const useHubMenuGroups = (): {
         key: "platforms",
         title: "Platforms",
         items: byCountDesc(
-          data?.platforms ?? [],
+          (data?.platforms ?? []).filter(({ platform }) =>
+            platformNames.has(platform)
+          ),
           (item) => item.count
         ).map(({ platform, count }) => ({
           name: platformNames.get(platform) ?? platform,
@@ -110,8 +112,8 @@ const useHubMenuGroups = (): {
       },
     ];
 
-    return { groups, isPending };
-  }, [data, platforms, isAdultHidden, isPending]);
+    return { groups, isPending: isPending || isPlatformsPending };
+  }, [data, platforms, isPlatformsPending, isAdultHidden, isPending]);
 };
 
 export const HeaderHubs: FC<IHeaderHubsProps> = ({

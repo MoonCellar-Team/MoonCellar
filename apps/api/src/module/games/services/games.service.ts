@@ -1760,7 +1760,7 @@ export class GamesService implements OnModuleInit {
 
   private async computePlatformCounts() {
     try {
-      const result = (await this.Games.aggregate([
+      const counts = (await this.Games.aggregate([
         {
           $match: {
             ...adultGamesMatch(),
@@ -1777,29 +1777,28 @@ export class GamesService implements OnModuleInit {
           },
         },
         {
-          $lookup: {
-            from: "platforms",
-            localField: "_id",
-            foreignField: "_id",
-            as: "platform",
-          },
-        },
-        {
-          $unwind: "$platform",
-        },
-        {
           $sort: { count: -1 },
         },
-        {
-          $project: {
-            _id: 0,
-            platform: "$platform.slug",
-            count: 1,
-          },
-        },
-      ])) as unknown as { platform: string; count: number }[];
+      ])) as unknown as { _id: unknown; count: number }[];
 
-      return result;
+      if (!counts.length) return [];
+
+      const platforms = await this.Platforms.find(
+        { _id: { $in: counts.map(({ _id }) => _id) } },
+        { slug: 1 }
+      ).lean<{ _id: unknown; slug?: string }[]>();
+
+      const slugs = new Map(
+        platforms.flatMap(({ _id, slug }) =>
+          slug ? [[String(_id), slug] as const] : []
+        )
+      );
+
+      return counts.flatMap(({ _id, count }) => {
+        const platform = slugs.get(String(_id));
+
+        return platform ? [{ platform, count }] : [];
+      });
     } catch (err) {
       this.logger.error(err, `Failed to get total games count by platform`);
       throw err;
