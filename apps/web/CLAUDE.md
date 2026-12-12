@@ -721,6 +721,16 @@ shows and how projects upload to it is in [`docs/status-hub.md`](../../docs/stat
   list page was still rendering: it refetched, got `404 List not found`, and the interceptor toasted
   it. `useDeleteListMutation` now skips that one key with a `predicate`. `removeQueries` does not
   work here — an active observer immediately recreates the query and refetches it.
+- **A canceled request is not a failure: the interceptor returns on `isAbortedRequest` before any
+  toast or Loki entry, and `shouldRetryQuery` refuses the same errors.** Both live behind
+  `isAbortedRequest` (`shared/utils/request.utils.ts`), which covers `axios.isCancel` and, above all,
+  `AxiosError.ECONNABORTED`. A request still in flight when the document unloads is aborted by the
+  browser, and axios rejects it as a plain `AxiosError('Request aborted', 'ECONNABORTED')` — not a
+  `CanceledError`, so `axios.isCancel` alone does not catch it. The general branch read that as an
+  unreachable server: a reload on the profile page cancels a dozen parallel calls that each take
+  seconds, so the user saw "Error 4x / The server could not be reached" while pressing reload and
+  Loki filled with `API request error`. Only a real outage has no response *and* is not
+  `ECONNABORTED`; a genuine offline failure stays `ERR_NETWORK` and must keep toasting.
 - **`QueryClient` does not retry 4xx.** A 404 or a 403 is not transient, and React Query's default
   `retry: 3` turned one deletion into four requests and four toasts, spread over the 1s/2s/4s
   backoff — which is why the success toast arrived seconds later and the delete looked like it had

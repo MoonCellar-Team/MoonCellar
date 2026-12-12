@@ -5,6 +5,7 @@ import { deleteCookie } from "@/src/lib/shared/utils/cookies.utils";
 import { toast } from "@/src/lib/shared/utils/toast.utils";
 import { useAuthStore } from "@/src/lib/shared/store/auth.store";
 import { logger } from "@/src/lib/shared/utils/logger.utils";
+import { isAbortedRequest } from "@/src/lib/shared/utils/request.utils";
 import {
   ADULT_CONSENT_HEADER,
   isAdultConsentGranted,
@@ -33,6 +34,10 @@ agent.interceptors.request.use((config) => {
 agent.interceptors.response.use(
   (response) => response,
   (err: AxiosError<{ message: string }>) => {
+    if (isAbortedRequest(err)) {
+      return Promise.reject(err);
+    }
+
     const { config } = err;
     const isRefreshRequest = !!err.config?.url?.includes("/refresh");
     const isCredentialsRequest = /\/auth\/(login|signup)$/.test(
