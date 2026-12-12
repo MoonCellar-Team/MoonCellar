@@ -12,9 +12,11 @@ import { SectionTitle } from "@/src/lib/shared/ui/SectionTitle";
 import { Button } from "@/src/lib/shared/ui/Button";
 import { IGameResponse } from "@mooncellar/schemas";
 import {
+  takeGames,
   takeHubGames,
   takeHubRecentGames,
 } from "@/src/lib/shared/constants/games.const";
+import { IHubCountSource, useHubCount } from "./useHubCount";
 
 export interface IHubLinkSection {
   label: string;
@@ -23,8 +25,9 @@ export interface IHubLinkSection {
 
 interface IHubPageProps {
   title: string;
-  intro: string;
-  stats: { value: string; label: string }[];
+  introTail: string;
+  countSource: IHubCountSource;
+  fallbackCount: number;
   breadcrumb: { name: string; href: string }[];
   topGames: IGameResponse[];
   topNote: string;
@@ -33,7 +36,6 @@ interface IHubPageProps {
   recentGames?: IGameResponse[];
   allGames: IGameResponse[];
   allTitle: string;
-  total: number;
   moreHref: string;
   linkSections: IHubLinkSection[];
 }
@@ -47,8 +49,9 @@ const getYear = (game: IGameResponse) =>
 
 export const HubPage: FC<IHubPageProps> = ({
   title,
-  intro,
-  stats,
+  introTail,
+  countSource,
+  fallbackCount,
   breadcrumb,
   topGames,
   topNote,
@@ -57,11 +60,19 @@ export const HubPage: FC<IHubPageProps> = ({
   recentGames,
   allGames,
   allTitle,
-  total,
   moreHref,
   linkSections,
 }) => {
   const [hero, ...rest] = topGames;
+  const count = useHubCount(countSource, fallbackCount);
+  const formattedCount = count?.toLocaleString("en-US");
+  const stats = [
+    { value: formattedCount, label: "games" },
+    {
+      value: count === undefined ? undefined : `${Math.ceil(count / takeGames)}`,
+      label: "pages",
+    },
+  ].filter(({ value }) => value !== undefined);
 
   return (
     <>
@@ -79,7 +90,10 @@ export const HubPage: FC<IHubPageProps> = ({
               </span>
             ))}
           </div>
-          <p className={styles.hub__intro}>{intro}</p>
+          <p className={styles.hub__intro}>
+            {!!formattedCount && `${formattedCount} `}
+            {introTail}
+          </p>
         </Box>
 
         {!!hero && (
@@ -136,7 +150,7 @@ export const HubPage: FC<IHubPageProps> = ({
             isWithoutScroll
           />
           <Button href={moreHref} className={styles.hub__more}>
-            Show all {total.toLocaleString("en-US")} games
+            Show all{!!formattedCount && ` ${formattedCount}`} games
           </Button>
         </Box>
 

@@ -4,7 +4,6 @@ import { cache } from "react";
 import { gamesApi } from "@/src/lib/shared/api";
 import {
   MIN_GAMES_FOR_INDEX,
-  takeGames,
   takeHubGames,
   takeHubRecentGames,
 } from "@/src/lib/shared/constants/games.const";
@@ -138,11 +137,9 @@ const GenreHubPage = async ({
       {!!all.results.length && <JsonLd data={getItemListJsonLd(all.results)} />}
       <HubPage
         title={`${genre.genre} Games`}
-        intro={`${genre.count.toLocaleString("en-US")} ${genre.genre} games in the MoonCellar catalogue, synced from IGDB. Every entry carries a playthrough log, a rating combined from IGDB, HowLongToBeat and MoonCellar players, and RetroAchievements progress where the platform supports it.`}
-        stats={[
-          { value: genre.count.toLocaleString("en-US"), label: "games" },
-          { value: `${Math.ceil(all.total / takeGames)}`, label: "pages" },
-        ]}
+        introTail={`${genre.genre} games in the MoonCellar catalogue, synced from IGDB. Every entry carries a playthrough log, a rating combined from IGDB, HowLongToBeat and MoonCellar players, and RetroAchievements progress where the platform supports it.`}
+        countSource={{ kind: "genre", value: genre.genre }}
+        fallbackCount={genre.count}
         breadcrumb={breadcrumb}
         topGames={top.results}
         topNote="Ranked by combined rating from IGDB, HowLongToBeat and MoonCellar players, limited to titles with enough votes to be meaningful."
@@ -151,7 +148,6 @@ const GenreHubPage = async ({
         recentGames={recent.results}
         allGames={all.results}
         allTitle="All games in the genre"
-        total={all.total}
         moreHref={`/games?selectedGenres[]=${encodeURIComponent(genre.genre)}`}
         linkSections={[
           {

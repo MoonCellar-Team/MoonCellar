@@ -5,7 +5,6 @@ import { gamesApi } from "@/src/lib/shared/api";
 import { platformsAPI } from "@/src/lib/shared/api/platforms.api";
 import {
   MIN_GAMES_FOR_INDEX,
-  takeGames,
   takeHubGames,
   takeHubRecentGames,
 } from "@/src/lib/shared/constants/games.const";
@@ -157,11 +156,9 @@ const PlatformHubPage = async ({
       {!!all.results.length && <JsonLd data={getItemListJsonLd(all.results)} />}
       <HubPage
         title={`${platform.name} Games`}
-        intro={`${all.total.toLocaleString("en-US")} ${platform.name} games in the MoonCellar catalogue, synced from IGDB. Every entry carries a playthrough log and a rating combined from IGDB, HowLongToBeat and MoonCellar players.`}
-        stats={[
-          { value: all.total.toLocaleString("en-US"), label: "games" },
-          { value: `${Math.ceil(all.total / takeGames)}`, label: "pages" },
-        ]}
+        introTail={`${platform.name} games in the MoonCellar catalogue, synced from IGDB. Every entry carries a playthrough log and a rating combined from IGDB, HowLongToBeat and MoonCellar players.`}
+        countSource={{ kind: "platform", value: platform.slug }}
+        fallbackCount={all.total}
         breadcrumb={breadcrumb}
         topGames={top.results}
         topNote="Ranked by combined rating from IGDB, HowLongToBeat and MoonCellar players, limited to titles with enough votes to be meaningful."
@@ -170,7 +167,6 @@ const PlatformHubPage = async ({
         recentGames={recent.results}
         allGames={all.results}
         allTitle="All games on the platform"
-        total={all.total}
         moreHref={`/games?selectedPlatforms[]=${platform._id}`}
         linkSections={[
           {
