@@ -186,7 +186,7 @@
   --article-game-cover-width: 92px;
   --article-game-cover-width-sm: 64px;
   --article-sidebar-width: 400px;
-  --article-games-max-height: calc(100dvh - var(--container-padding-top) - var(--gap-x4));
+  --article-games-max-height: var(--page-height-available);
   --article-games-max-height-sm: 470px;
   --article-text-gap: 16px;
   --article-box-padding: var(--padding-x6);

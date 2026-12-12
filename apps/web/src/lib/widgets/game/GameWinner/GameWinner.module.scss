@@ -163,18 +163,27 @@
   }
 
   &_compact {
+    gap: var(--gap-x3);
+
     .winner__head {
-      flex-direction: column;
-      align-items: flex-start;
+      align-items: center;
     }
 
     .winner__cover {
-      width: min(280px, 100%);
-      align-self: stretch;
+      width: 96px;
+    }
+
+    .winner__eyebrow {
+      @include font(10px, 13px, 600);
     }
 
     .winner__name {
-      @include font(24px, 28px, 700);
+      @include font(19px, 24px, 700);
+    }
+
+    .winner__open {
+      padding: var(--padding-x1) var(--padding-x3);
+      @include font(13px, 17px, 600);
     }
   }
 }
