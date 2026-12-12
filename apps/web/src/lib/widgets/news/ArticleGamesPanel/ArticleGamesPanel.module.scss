@@ -41,7 +41,6 @@
   scrollbar-color: var(--color-bg-hover) transparent;
   padding-right: var(--padding-x1);
   padding-bottom: var(--padding-x2);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent);
 
   &::-webkit-scrollbar {
     display: block;
@@ -60,4 +59,26 @@
 
 .card {
   min-width: 0;
+}
+
+.cards_fadeTop {
+  mask-image: linear-gradient(to bottom, transparent 0, #000 44px);
+}
+
+.cards_fadeBottom {
+  mask-image: linear-gradient(
+    to bottom,
+    #000 calc(100% - 44px),
+    transparent 100%
+  );
+}
+
+.cards_fadeTop.cards_fadeBottom {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 44px,
+    #000 calc(100% - 44px),
+    transparent 100%
+  );
 }
