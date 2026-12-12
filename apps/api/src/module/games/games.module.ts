@@ -21,6 +21,11 @@ import { CharactersController } from "./controllers/characters.controller";
 import { CharactersService } from "./services/characters.service";
 import { GamesService } from "./services/games.service";
 import { GameDerivedService } from "./services/game-derived.service";
+import { GameSearchService } from "./services/game-search.service";
+import {
+  GameSearchName,
+  GameSearchNameDatabaseSchema,
+} from "./schemas/game-search-name.schema";
 import { GameAiDraftService } from "./services/game-ai-draft.service";
 import {
   GameAiDraft,
@@ -70,6 +75,7 @@ import { NotificationsModule } from "../notifications/notifications.module";
   providers: [
     GamesService,
     GameDerivedService,
+    GameSearchService,
     GameAiDraftService,
     HltbService,
     HltbAiService,
@@ -91,6 +97,7 @@ import { NotificationsModule } from "../notifications/notifications.module";
     NotificationsModule,
     MongooseModule.forFeature([
       { name: Game.name, schema: GameDatabaseSchema },
+      { name: GameSearchName.name, schema: GameSearchNameDatabaseSchema },
       { name: Platform.name, schema: PlatformDatabaseSchema },
       { name: Character.name, schema: CharacterDatabaseSchema },
       { name: ContentRequest.name, schema: ContentRequestDatabaseSchema },

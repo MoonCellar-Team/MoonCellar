@@ -407,15 +407,31 @@ directory` while the file is sitting on the host.
   count. Companies are chosen by popularity — the IGDB votes of their ten most-voted games — not
   by how many games they have, which would rank Konami above FromSoftware.
 - **Game search ranks by match kind, never by the fuzzysort score.** `getSearchRelevanceTier`
-  puts the exact name first, then names starting with the query as a whole word, then names
-  holding it as a whole word later, then substrings, then fuzzy matches, and sorts by votes
-  inside each tier. The score mostly measures title length:
+  (`utils/game-search.utils.ts`) puts the exact name first, then names starting with the query as
+  a whole word, then names holding it as a whole word later, then substrings, then fuzzy matches,
+  and sorts by votes inside each tier. The score mostly measures title length:
   "eden" scored `edengrad` 0.907 and `metal eden` 0.884, so score thresholds put a dozen unrated
   short titles above every popular game with the word in its name.
-- **The search index holds one entry per name variant — the name, each `alternative_names`
-  entry, and the Arabic-numeral form of each — and a game takes the best tier of its entries.**
-  `getSearchNames` builds them and `searchIndex` folds the matches back to one row per game;
-  `getGames` counts `total` from that list, so a game matched twice must not appear twice.
+- **A search never loads the catalogue into the API process: `GameSearchService` queries the
+  `gamesearchnames` collection, one row per game holding every suffix of every name variant —
+  the name, each `alternative_names` entry and the Arabic-numeral form of each, built by
+  `getSearchNames`/`getSearchSuffixes` so a game matched twice cannot appear twice.** The tiers
+  that need no score are one anchored range query on `suffixes` (`$gte: query, $lt: query +
+"\u{10FFFF}"`); the fuzzy tier is up to three 3-grams of the query as further range queries,
+  each row scored with `fuzzysort.single(...) >= 0.3`. The removed in-memory index took 0.6–1.9 s
+  warm and pulled 448k games into every process on the first search; the range query answers in
+  ~10 ms. The suffix rows are what makes a substring search an index seek — a `$regex` or a
+  `$text` index cannot do it.
+- **Every write that changes a name writes the row through:** `indexGame` in `addGame`,
+  `updateGame` and `fillEmptyFields` (the last only for `name`/`alternative_names`), `removeGame` in
+  `deleteGame`. A path that skips it leaves a game the search cannot find until the nightly
+  reconcile (`GAME_SEARCH_RECONCILE_CRON`, guarded by `runCronExclusive` and `withDbLock`), so a new
+  write path for `name` or `alternative_names` needs the same call.
+- **The collection seeds itself in the background only while it is empty** (`onModuleInit` ->
+  `indexEmptyCollection`, under `withDbLock`, never awaited), and `syncAll` rebuilds it row by row:
+  `indexedAt` is the game's `updatedAt` at index time, so the reconcile rewrites only rows whose
+  game changed and never scans for a diff twice. `removeOrphans` runs only when the row count
+  exceeds the game count, because the `$lookup` sweep is the expensive half.
 - **A genre filter is ranked by where the genre sits in a game's list, not narrowed by it.**
   IGDB sends `genres` in its own order and the filter matches a genre anywhere in the list, so a
   blockbuster carrying twenty tags used to lead a genre's list. `POST /games` now computes
@@ -443,7 +459,7 @@ directory` while the file is sitting on the host.
   same rows through `GET /platforms/options` for stale caches.
 - **`GET /platforms/options` is the header's platform list: name and slug only, a row without a
   slug dropped (as in `count-by-platform`), answered with `Cache-Control: public, max-age=3600,
-  stale-while-revalidate=86400`.** The full `GET /platforms` is 60 KB for 220 rows, and the header
+stale-while-revalidate=86400`.** The full `GET /platforms` is 60 KB for 220 rows, and the header
   on every page needs two fields of them; the response is the same for every viewer, because
   adult content never touches it. Keep that route's order after `GET /` and before any `:id`
   route.
@@ -924,7 +940,7 @@ Module` before a single test runs. `comments.controller.spec.ts` mocks it with `
   a parser can write conflicts without a cycle. A source with no registered handler answers 400.
 - **A re-parse re-matches a source's waiting conflicts against the catalogue and never touches a
   decision; it is the handler's `reparse` pass, not a rebuild of the queue.** `POST
-  /conflicts/reparse` and `/conflicts/:source/reparse` answer `202` and run in the background,
+/conflicts/reparse` and `/conflicts/:source/reparse` answer `202` and run in the background,
   reporting through `conflicts:reparsed`. A source without the pass answers `400` naming the ones
   that have it, and a pass already running answers `409` — the guard is an in-process `Set`,
   because the route must refuse before it touches the database.
@@ -1036,7 +1052,7 @@ Module` before a single test runs. `comments.controller.spec.ts` mocks it with `
   either tier; every other entry is refused, and the game stays unlinked.** It usually is not out yet, and its
   namesake on HLTB is dated years back, so a partial title is not enough evidence: an unreleased
   "Atomic Heart: The CUBE" took the times of HLTB's 2017 "The Cube" through the exact-title tier,
-  which needed no corroboration at all. Platform ids come from `platformIds` *and*
+  which needed no corroboration at all. Platform ids come from `platformIds` _and_
   `release_dates[].platformId`, because a game imported without IGDB has the first empty and the
   second filled. A game with no release rows at all keeps the old rules, so a re-released or
   relabelled old game still matches. `isImplausibleHltbLink` is the same check applied to a stored
