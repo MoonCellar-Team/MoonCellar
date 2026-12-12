@@ -1,7 +1,10 @@
 import mongoose from "mongoose";
 import { config } from "dotenv";
 import { ADULT_THEME_NAME } from "@mooncellar/schemas";
-import { getCharacterDerivedFields } from "../src/shared/character-derived";
+import {
+  getCharacterDerivedFields,
+  toCharacterAdultKeys,
+} from "../src/shared/character-derived";
 
 config();
 
@@ -28,6 +31,7 @@ const run = async () => {
   const adultGameIds = (await games.distinct("_id", {
     themes: ADULT_THEME_NAME,
   })) as mongoose.Types.ObjectId[];
+  const adultKeys = toCharacterAdultKeys(adultGameIds);
 
   console.log(`adult games: ${adultGameIds.length}`);
 
@@ -49,7 +53,7 @@ const run = async () => {
   for await (const character of cursor) {
     scanned++;
 
-    const fields = getCharacterDerivedFields(character, adultGameIds);
+    const fields = getCharacterDerivedFields(character, adultKeys);
     const isMissing =
       character.isListed === undefined || character.isAdult === undefined;
 

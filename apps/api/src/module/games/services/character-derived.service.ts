@@ -12,6 +12,9 @@ import {
   getAdultGameIds,
   getCharacterDerivedFields,
   markCharacterDerivedFieldsReady,
+  persistCharacterDerivedReady,
+  readCharacterDerivedReady,
+  toCharacterAdultKeys,
 } from "../../../shared/character-derived";
 import { sleep } from "../../../shared/utils";
 import {
@@ -41,8 +44,35 @@ export class CharacterDerivedService implements OnModuleInit {
     this.logger.setContext(CharacterDerivedService.name);
   }
 
-  onModuleInit() {
+  async onModuleInit() {
+    await this.restoreReadiness();
     void this.fillMissingFieldsInBackground();
+  }
+
+  private async restoreReadiness() {
+    try {
+      if (await readCharacterDerivedReady(this.charactersModel.db)) {
+        markCharacterDerivedFieldsReady();
+      }
+    } catch (error) {
+      this.logger.error(
+        { err: error },
+        "Could not read the character fields readiness flag"
+      );
+    }
+  }
+
+  private async rememberReadiness() {
+    markCharacterDerivedFieldsReady();
+
+    try {
+      await persistCharacterDerivedReady(this.charactersModel.db);
+    } catch (error) {
+      this.logger.error(
+        { err: error },
+        "Could not store the character fields readiness flag"
+      );
+    }
   }
 
   private async fillMissingFieldsInBackground() {
@@ -54,7 +84,7 @@ export class CharacterDerivedService implements OnModuleInit {
           async () => {
             const result = await this.backfillCharacterDerivedFields();
 
-            markCharacterDerivedFieldsReady();
+            await this.rememberReadiness();
 
             return result;
           }
@@ -97,7 +127,9 @@ export class CharacterDerivedService implements OnModuleInit {
   private async applyDerivedFields(
     filter: FilterQuery<CharacterDocument>
   ): Promise<TCharacterDerivedFieldsResult> {
-    const adultGameIds = await getAdultGameIds(this.gamesModel);
+    const adultKeys = toCharacterAdultKeys(
+      await getAdultGameIds(this.gamesModel)
+    );
     const cursor = this.charactersModel
       .find(filter)
       .select("_id name slug gameIds isListed isAdult")
@@ -118,7 +150,7 @@ export class CharacterDerivedService implements OnModuleInit {
     for await (const character of cursor) {
       scanned++;
 
-      const fields = getCharacterDerivedFields(character, adultGameIds);
+      const fields = getCharacterDerivedFields(character, adultKeys);
 
       if (
         character.isListed === fields.isListed &&

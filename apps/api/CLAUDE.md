@@ -701,7 +701,13 @@ stale-while-revalidate=86400`.** The full `GET /platforms` is 60 KB for 220 rows
   48,770 matching documents and the page took 360 ms. With the flags it is one range scan of
   `{ isListed: 1, isAdult: 1, name: 1, _id: 1 }` and 61 index keys. `CharacterDerivedService` fills
   them in the background under the `character-derived-backfill` lock and flips the readiness flag
-  after the write; until then the catalogue keeps the old filter, which is correct but slow.
+  only after the write; until then the catalogue keeps the old filter, which is correct but slow.
+  The flag is stored in the `flags` collection (`shared/runtime-flags.ts`) and read at boot, so a
+  restart keeps the fast filter once the fields are already there. The fill builds the adult game
+  key set **once per pass** (`toCharacterAdultKeys`) and walks the characters with a cursor: a `Set`
+  built inside `getCharacterDerivedFields`, i.e. once per character, made the 2026-12-12 boot fill
+  spend fifteen minutes of one core and answer `500` from every game page until it finished. Never
+  move that construction back into the per-document helper.
   `isAdult` is recalculated by every path that changes a character's games (`saveCharacter` save and
   approve, the IGDB and VNDB character links) and by every path that makes a game adult or stops it
   being one (`updateGame`, `fillEmptyFields`, `deleteGame`, the IGDB `parseGame` and the VNDB game
