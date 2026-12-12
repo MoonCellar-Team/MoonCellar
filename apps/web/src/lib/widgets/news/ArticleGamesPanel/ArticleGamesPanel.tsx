@@ -16,6 +16,7 @@ export const ArticleGamesPanel: FC<IArticleGamesPanelProps> = ({ games }) => (
     title="Games in this post"
     titleCount={games.length}
     isWithScrollBar
+    contentStyle={{ maxHeight: "calc(100% - var(--padding-x4))" }}
     scrollFadeType="both"
     scrollFadeColor="var(--color-bg-secondary)"
   >
