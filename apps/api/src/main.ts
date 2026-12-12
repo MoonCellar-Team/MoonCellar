@@ -5,7 +5,7 @@ import { type NestExpressApplication } from "@nestjs/platform-express";
 import { ValidationPipe } from "@nestjs/common";
 import cookieParser from "cookie-parser";
 import { json } from "body-parser";
-import { rootDir } from "./shared/constants";
+import { CORS_MAX_AGE_SECONDS, rootDir } from "./shared/constants";
 import { cleanupOpenApiDoc } from "nestjs-zod";
 import { Logger } from "nestjs-pino";
 import { getCorsOrigins } from "./shared/cors";
@@ -25,6 +25,7 @@ async function bootstrap() {
   app.enableCors({
     credentials: true,
     origin: getCorsOrigins(),
+    maxAge: CORS_MAX_AGE_SECONDS,
   });
   app.useWebSocketAdapter(new SocketIoAdapter(app));
   app.use((req, _res, next) =>

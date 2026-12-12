@@ -45,6 +45,7 @@ import { gamesApi } from "@/src/lib/shared/api";
 import { useRouter } from "next/navigation";
 import { useCloseEvents } from "@/src/lib/shared/hooks/useCloseEvents";
 import { HeaderHubs } from "./HeaderHubs";
+import { HeaderPrefetch } from "./HeaderPrefetch";
 import { Scrollbar } from "@/src/lib/shared/ui/Scrollbar";
 
 const HUBS_PANEL_ID = "header-hubs-panel";
@@ -268,6 +269,7 @@ export const Header: FC = () => {
 
   return (
     <div className={styles.container}>
+      <HeaderPrefetch />
       <div className={styles.container__left}>
         <Link href="/" className={styles.title} aria-label="MoonCellar">
           <Image

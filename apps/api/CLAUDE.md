@@ -440,7 +440,13 @@ directory` while the file is sitting on the host.
   `Platform` row was never created or was deleted. The header links every returned row, so such a
   count became a hub page that answered 404; the hub page resolves its slug from
   `platformsAPI.getAll`, so it has nothing to render without the document. The header filters the
-  same rows through the platform list for stale caches.
+  same rows through `GET /platforms/options` for stale caches.
+- **`GET /platforms/options` is the header's platform list: name and slug only, a row without a
+  slug dropped (as in `count-by-platform`), answered with `Cache-Control: public, max-age=3600,
+  stale-while-revalidate=86400`.** The full `GET /platforms` is 60 KB for 220 rows, and the header
+  on every page needs two fields of them; the response is the same for every viewer, because
+  adult content never touches it. Keep that route's order after `GET /` and before any `:id`
+  route.
 - **A platform filter puts games made for that platform family ahead of ports.** IGDB gives one
   release list for every platform a game shipped on, so a PlayStation filter used to open with
   titles that merely had a port — Euro Truck Simulator 2 sat at sixth place on the PS5, and the
