@@ -661,11 +661,16 @@ directory` while the file is sitting on the host.
   `igdb`, `averageRating` and `themes` after the update's own `$set`/`$unset`. `bulkWrite` cannot
   carry a pipeline, so those paths compute the fields in JS with `getGameDerivedFields` and must
   select the input fields (the HLTB catalogue sync reads `themes` for exactly that reason).
-- **`GameDerivedService.onModuleInit` fills games that have no stored fields, and the server starts
-  listening only after it finishes; the nightly reconcile repairs stale ones.** This is what makes
-  `ADULT_GAMES_MATCH = { isAdult: false }` safe — a game without the field matches no list at all,
-  so a boot that skipped the backfill would hide the catalogue. A field added to
-  `GAME_DERIVED_FIELDS` therefore reaches existing documents at the next start;
+- **`GameDerivedService.onModuleInit` starts the fill of games without stored fields in the
+  background, under the `game-derived-backfill` DB lock, and the server listens without waiting for
+  it** — a blocking fill kept the API answering 502 for the 2.5 minutes it rewrote 448k games on the
+  2026-12-12 deploy. The fill writes `isAdult` first and only then flips the in-process readiness
+  flag (`markGameDerivedFieldsReady` in `shared/game-derived.ts`); until the flag is set,
+  `shared/games.ts` filters adults by `$nor: [{ isAdult: true }, { themes: Erotic }]` instead of
+  `{ isAdult: false }`, so a game whose `isAdult` is not stored yet is neither hidden nor leaked. The
+  fallback cannot use an index, so it is a collection scan and must stay a boot-window measure only —
+  never make it the permanent filter. A second process that finds the lock held retries every 15 s
+  instead of running the fill twice, and the nightly reconcile repairs stale fields;
   `bun scripts/backfill-game-derived.ts` does the same by hand (dry run unless `--apply`).
 - **The list indexes lead with `isAdult` and `type` because those two are equalities in every list
   query; `genres` and `themes.0` follow, and the sort field comes last.** Theme lists come in two

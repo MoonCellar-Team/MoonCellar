@@ -62,6 +62,14 @@ export const GAME_DERIVED_FIELDS = [
   "isAdult",
 ] as const;
 
+let gameDerivedFieldsReady = false;
+
+export const areGameDerivedFieldsReady = () => gameDerivedFieldsReady;
+
+export const markGameDerivedFieldsReady = () => {
+  gameDerivedFieldsReady = true;
+};
+
 export const STRIP_GAME_DERIVED_STAGE = { $unset: [...GAME_DERIVED_FIELDS] };
 
 const averageIgnoringNulls = (values: (number | null | undefined)[]) => {
