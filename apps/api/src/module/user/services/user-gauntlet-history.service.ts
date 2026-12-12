@@ -10,6 +10,7 @@ import {
   STRIP_CHARACTERS_STAGE,
   TRIM_IGDB_STAGE,
 } from "../../games/services/games.service";
+import { STRIP_GAME_DERIVED_STAGE } from "../../../shared/game-derived";
 import { setPagination } from "../../../shared/pagination";
 import { GauntletHistory } from "../schemas/gauntlet-history.schema";
 
@@ -41,7 +42,11 @@ export class UserGauntletHistoryService {
                 localField: "gameId",
                 foreignField: "_id",
                 as: "game",
-                pipeline: [TRIM_IGDB_STAGE, STRIP_CHARACTERS_STAGE],
+                pipeline: [
+                  STRIP_GAME_DERIVED_STAGE,
+                  TRIM_IGDB_STAGE,
+                  STRIP_CHARACTERS_STAGE,
+                ],
               },
             },
             { $unwind: "$game" },

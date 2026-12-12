@@ -26,6 +26,7 @@ import {
 import { type ParserType } from "./interface/common.interface";
 import { getImageLink, isSameObjectIdList } from "../../shared/utils";
 import { normalizeTitle } from "../games/utils/title-match.utils";
+import { withGameDerivedFields } from "../../shared/game-derived";
 import { findSteamAppInfo, mergeSteamStore } from "../steam/utils/steam.utils";
 import { Game, type GameDocument } from "../games/schemas/game.schema";
 import {
@@ -1233,9 +1234,10 @@ export class IGDBService implements OnModuleInit {
 
     await this.Games.updateOne(
       { "igdb.gameId": igdbGame.id },
-      Object.keys(unsetPayload).length
-        ? { $set: setPayload, $unset: unsetPayload }
-        : { $set: setPayload },
+      withGameDerivedFields({
+        $set: setPayload,
+        ...(Object.keys(unsetPayload).length && { $unset: unsetPayload }),
+      }),
       { upsert: !options?.field }
     );
 

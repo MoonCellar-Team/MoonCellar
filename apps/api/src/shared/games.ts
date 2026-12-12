@@ -1,12 +1,11 @@
 import mongoose from "mongoose";
 import {
-  ADULT_THEME_NAME,
   type IAchievementsFilter,
   type IGetGamesRequest,
 } from "@mooncellar/schemas";
 import { isAdultAllowed } from "./adult-consent";
 
-export const ADULT_GAMES_MATCH = { themes: { $ne: ADULT_THEME_NAME } };
+export const ADULT_GAMES_MATCH = { isAdult: false };
 
 export const adultGamesCondition = () =>
   isAdultAllowed() ? [] : [ADULT_GAMES_MATCH];
@@ -16,64 +15,6 @@ export const adultGamesMatch = (): Record<string, unknown> =>
 
 export const withAdultMatch = <T extends Record<string, unknown>>(match: T) =>
   isAdultAllowed() ? match : { $and: [match, ADULT_GAMES_MATCH] };
-
-const avgIgnoringNulls = (input: unknown[]) => ({
-  $avg: {
-    $filter: {
-      input,
-      as: "value",
-      cond: { $ne: ["$$value", null] },
-    },
-  },
-});
-
-// averageRating is on a 1-10 scale, igdb.total_rating and hltb.reviewScore
-// are on a 0-100 scale; normalize before combining.
-export const combinedRatingExpr = avgIgnoringNulls([
-  "$igdb.total_rating",
-  "$hltb.reviewScore",
-  { $multiply: ["$averageRating", 10] },
-]);
-
-export const combinedRatingsCountExpr = avgIgnoringNulls([
-  "$igdb.total_rating_count",
-  "$ratingsCount",
-]);
-
-const RATING_PRIOR_MEAN = 65;
-
-// A weighted rating keeps a handful of votes from topping a list: with the
-// prior at ten, a game with 27 votes and a 97 average beat every game with
-// thousands of votes, which is how Umineko and Undertale Yellow led Visual
-// Novel and Indie. A thousand votes means the score mostly follows the vote
-// count and only rewards a high average among games people actually played.
-const RATING_PRIOR_VOTES = 1000;
-
-export const weightedRatingExpr = {
-  $let: {
-    vars: {
-      rating: combinedRatingExpr,
-      votes: { $ifNull: [combinedRatingsCountExpr, 0] },
-    },
-    in: {
-      $cond: [
-        { $eq: ["$$rating", null] },
-        null,
-        {
-          $divide: [
-            {
-              $add: [
-                { $multiply: ["$$rating", "$$votes"] },
-                RATING_PRIOR_MEAN * RATING_PRIOR_VOTES,
-              ],
-            },
-            { $add: ["$$votes", RATING_PRIOR_VOTES] },
-          ],
-        },
-      ],
-    },
-  },
-};
 
 const startOfYear = (year: number) => new Date(year, 0, 1).getTime() / 1000;
 
@@ -295,11 +236,9 @@ export const gamesFilters = (
           },
         ]
       : []),
-    ...(rating !== undefined
-      ? [{ $expr: { $gte: [combinedRatingExpr, +rating] } }]
-      : []),
+    ...(rating !== undefined ? [{ combinedRating: { $gte: +rating } }] : []),
     ...(votes !== undefined
-      ? [{ $expr: { $gte: [combinedRatingsCountExpr, +votes] } }]
+      ? [{ combinedRatingsCount: { $gte: +votes } }]
       : []),
     ...(!!selected?.keywords?.length
       ? [

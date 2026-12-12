@@ -20,6 +20,7 @@ import { PlatformsService } from "./services/platforms.service";
 import { CharactersController } from "./controllers/characters.controller";
 import { CharactersService } from "./services/characters.service";
 import { GamesService } from "./services/games.service";
+import { GameDerivedService } from "./services/game-derived.service";
 import { GameAiDraftService } from "./services/game-ai-draft.service";
 import {
   GameAiDraft,
@@ -68,6 +69,7 @@ import { NotificationsModule } from "../notifications/notifications.module";
   ],
   providers: [
     GamesService,
+    GameDerivedService,
     GameAiDraftService,
     HltbService,
     HltbAiService,

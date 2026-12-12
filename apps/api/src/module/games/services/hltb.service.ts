@@ -23,6 +23,11 @@ import { PinoLogger } from "nestjs-pino";
 import { sleep, uniqueSlug } from "../../../shared/utils";
 import { runInCronLogContext } from "../../../shared/cron-logging";
 import { runCronExclusive, withDbLock } from "../../../shared/cron-mutex";
+import {
+  getGameDerivedFields,
+  withGameDerivedFields,
+  type TGameDerivedSource,
+} from "../../../shared/game-derived";
 import { BusinessMetricsService } from "../../metrics/business-metrics.service";
 import {
   type IConflictSubject,
@@ -406,12 +411,12 @@ export class HltbService implements OnModuleInit {
 
       await this.gamesModel.updateOne(
         { _id: game._id },
-        {
+        withGameDerivedFields({
           $set: { ...(hltb && { hltb }), updatedAt: now },
           ...(unset.length && {
             $unset: Object.fromEntries(unset.map((key) => [key, ""])),
           }),
-        }
+        })
       );
       this.logger.info(
         `Unlinked ${gameId} from HLTB ${externalId}${reverted.length ? `, cleared ${reverted.join(", ")}` : ""}`
@@ -480,7 +485,7 @@ export class HltbService implements OnModuleInit {
     const games = this.gamesModel
       .find({})
       .select(
-        "_id slug name type relatedGames.version_parent hltb hltbNotFoundAt platformIds release_dates first_release"
+        "_id slug name type themes relatedGames.version_parent hltb hltbNotFoundAt platformIds release_dates first_release igdb.total_rating igdb.total_rating_count averageRating ratingsCount"
       )
       .lean()
       .cursor();
@@ -551,6 +556,10 @@ export class HltbService implements OnModuleInit {
       | "release_dates"
       | "first_release"
       | "hltbNotFoundAt"
+      | "igdb"
+      | "averageRating"
+      | "ratingsCount"
+      | "themes"
     > & { hltb?: IHltbField | null },
     catalog: HltbCatalog,
     platformNames: Map<string, string>,
@@ -586,7 +595,8 @@ export class HltbService implements OnModuleInit {
   }
 
   private storeCatalogMatch(
-    game: { hltb?: IHltbField | null; hltbNotFoundAt?: string },
+    game: { hltb?: IHltbField | null; hltbNotFoundAt?: string } &
+      TGameDerivedSource,
     hltb: IHltbField
   ): HltbCatalogOutcome {
     if (game.hltb && isSameHltb(game.hltb, hltb)) {
@@ -598,7 +608,11 @@ export class HltbService implements OnModuleInit {
     return {
       result: "updated",
       update: {
-        $set: { hltb, updatedAt: new Date().toISOString() },
+        $set: {
+          hltb,
+          updatedAt: new Date().toISOString(),
+          ...getGameDerivedFields({ ...game, hltb }),
+        },
         $unset: { hltbNotFoundAt: "" },
       },
     };
@@ -785,7 +799,15 @@ export class HltbService implements OnModuleInit {
       }
 
       if (!isKept) {
-        await this.gamesModel.updateOne({ _id: game._id }, update);
+        await this.gamesModel.updateOne(
+          { _id: game._id },
+          withGameDerivedFields(
+            update as {
+              $set: Record<string, unknown>;
+              $unset?: Record<string, unknown>;
+            }
+          )
+        );
       }
 
       const message = isKept
@@ -808,10 +830,10 @@ export class HltbService implements OnModuleInit {
 
     await this.gamesModel.updateOne(
       { _id: game._id },
-      {
+      withGameDerivedFields({
         $set: { hltb, updatedAt: now },
         $unset: { hltbNotFoundAt: "" },
-      }
+      })
     );
 
     this.metrics.recordGames("hltb", "updated", 1);
@@ -907,10 +929,10 @@ export class HltbService implements OnModuleInit {
 
     await this.gamesModel.updateOne(
       { _id: game._id },
-      {
+      withGameDerivedFields({
         $set: { hltb, updatedAt: now },
         $unset: { hltbNotFoundAt: "" },
-      }
+      })
     );
 
     await this.gamesService
@@ -983,10 +1005,10 @@ export class HltbService implements OnModuleInit {
           { hltbNotFoundAt: { $exists: true } },
         ],
       },
-      {
+      withGameDerivedFields({
         $unset: { hltb: "", hltbNotFoundAt: "" },
         $set: { updatedAt: new Date().toISOString() },
-      }
+      })
     );
 
     this.logger.info(
