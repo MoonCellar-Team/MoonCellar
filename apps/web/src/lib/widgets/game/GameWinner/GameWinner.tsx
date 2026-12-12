@@ -77,7 +77,7 @@ export const GameWinner: FC<IGameWinnerProps> = ({
         </div>
       </header>
 
-      <GameStatsBoxes game={game} isBoxed={false} />
+      {!isCompact && <GameStatsBoxes game={game} isBoxed={false} />}
 
       {!isCompact && !!game.summary && (
         <ExpandableBlock title="Summary" mode="scroll">
