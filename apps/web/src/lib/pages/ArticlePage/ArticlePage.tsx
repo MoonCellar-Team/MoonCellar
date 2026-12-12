@@ -101,7 +101,6 @@ export const ArticlePage: FC<IArticlePageProps> = ({
                 <Button
                   href={`/admin/news/${article._id}`}
                   color={ButtonColor.GHOST}
-                  compact
                 >
                   <SvgPen size="16" style={{ color: "inherit" }} />
                   Edit post

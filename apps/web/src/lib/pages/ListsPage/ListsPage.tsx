@@ -168,11 +168,7 @@ export const ListsPage: FC<IListsPageProps> = ({
         <SectionTitle
           as="h1"
           count={isLoading ? undefined : total}
-          action={
-            <Button href="/collections" compact>
-              Collections
-            </Button>
-          }
+          action={<Button href="/collections">Collections</Button>}
         >
           Lists
         </SectionTitle>

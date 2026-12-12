@@ -38,7 +38,7 @@ export const ListsPageSkeleton: FC<IListsPageSkeletonProps> = ({
           action={
             <Skeleton
               width="var(--padding-x25)"
-              height="var(--padding-x6)"
+              height="var(--padding-x8)"
               radius="var(--radius-button)"
             />
           }
