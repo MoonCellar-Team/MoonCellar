@@ -329,8 +329,8 @@ export const Header: FC = () => {
                 <Scrollbar
                   type="absolute"
                   fadeType="both"
+                  fadeColor="var(--color-bg-primary)"
                   classNameContainer={styles.sheet__scroll}
-                  classNameLine={styles.sheet__fade}
                   contentStyle={{
                     maxHeight: "100%",
                     padding: "0 var(--padding-x2) 0 0",

@@ -25,6 +25,7 @@ buttons with a masked fade at the cut edges. It also wraps the whole page as `#p
 | `isWithArrows`                                                               | `boolean`                               | —       | With `isHorizontal`: arrow buttons plus a masked fade at the edges.                                                          |
 | `isFaded`                                                                    | `boolean`                               | —       | With `isHorizontal`: the masked fade at the edges without the arrow buttons (the one-line applied filters).                  |
 | `fadeType`                                                                   | `"both" \| "top" \| "bottom"`           | —       | Renders gradient line overlays at those edges.                                                                               |
+| `fadeColor`                                                                  | `string`                                | `var(--color-bg-primary)` | Colour the fade resolves into. Pass the background of the block the scroller sits on, otherwise the fade ends in the wrong colour and leaves a visible seam. |
 | `isLine`                                                                     | `boolean`                               | —       | With `fadeType`, renders both lines regardless of its value.                                                                 |
 | `isChildrenOnly`                                                             | `boolean`                               | —       | Render `children` without the internal scrolling `div`; pair with `initialContentRef`.                                       |
 | `initialContentRef`                                                          | `RefObject<HTMLDivElement \| null>`     | —       | Use this element as the scrolling element instead of the internal one.                                                       |
@@ -49,6 +50,13 @@ import { Scrollbar } from "@/src/lib/shared/ui/Scrollbar";
   ))}
 </Scrollbar>;
 ```
+
+## Fade colour
+
+- **The fade must resolve into the colour of the surface behind the content, not into
+  `--color-bg-primary` by default.** Pass `fadeColor` (or `Box.scrollFadeColor`) with the block's
+  background — `var(--color-bg-secondary)` on a panel, the page colour on the page. A panel that
+  keeps the default paints a darker band over its own background where the fade ends.
 
 ## Rules and gotchas
 

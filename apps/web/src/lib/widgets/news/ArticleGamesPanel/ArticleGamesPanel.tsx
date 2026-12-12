@@ -17,6 +17,7 @@ export const ArticleGamesPanel: FC<IArticleGamesPanelProps> = ({ games }) => (
     titleCount={games.length}
     isWithScrollBar
     scrollFadeType="both"
+    scrollFadeColor="var(--color-bg-secondary)"
   >
     <ul className={styles.cards}>
       {games.map((game) => (

@@ -15,6 +15,7 @@ interface IScrollBarProps {
   classNameThumb?: string;
   classNameTrack?: string;
   classNameScrollbar?: string;
+  fadeColor?: string;
   isLine?: boolean;
   type?: "absolute";
   fadeType?: "both" | "top" | "bottom";
@@ -46,6 +47,7 @@ export const Scrollbar: FC<IScrollBarProps> = ({
   classNameThumb,
   classNameTrack,
   classNameScrollbar,
+  fadeColor,
   children,
   isLine,
   type,
@@ -89,7 +91,11 @@ export const Scrollbar: FC<IScrollBarProps> = ({
   return (
     <div
       ref={ref}
-      style={containerStyle}
+      style={
+        fadeColor
+          ? ({ ...containerStyle, "--scroll-fade-color": fadeColor } as CSSProperties)
+          : containerStyle
+      }
       className={cl(
         classNameContainer,
         styles.scrollbars__container,

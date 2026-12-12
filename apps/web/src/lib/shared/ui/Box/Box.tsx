@@ -27,6 +27,7 @@ interface IBoxProps {
   isWithoutBorder?: boolean;
   isResizable?: boolean;
   scrollFadeType?: "both" | "top" | "bottom";
+  scrollFadeColor?: string;
   onClose?: () => void;
   closeButtonRef?: Ref<HTMLButtonElement>;
   headStyle?: CSSProperties;
@@ -45,6 +46,7 @@ export const Box: FC<IBoxProps> = ({
   isWithoutBorder,
   isResizable,
   scrollFadeType,
+  scrollFadeColor,
   ...headProps
 }) => {
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -83,6 +85,7 @@ export const Box: FC<IBoxProps> = ({
                 classNameContent
               )}
               fadeType={scrollFadeType}
+              fadeColor={scrollFadeColor}
               contentStyle={contentStyle}
               classNameLine={styles.scrollbars__line}
               classNameScrollbar={styles.scrollbars__scrollbar}
