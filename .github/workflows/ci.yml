@@ -108,6 +108,10 @@ jobs:
        needs.changes.outputs.storybook == 'true')
     runs-on: ubuntu-latest
 
+    permissions:
+      contents: read
+      packages: write
+
     env:
       DEPLOY_WEB: ${{ needs.changes.outputs.web }}
       DEPLOY_API: ${{ needs.changes.outputs.api }}
@@ -120,6 +124,12 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Set the registry prefix
+        run: |
+          PACKAGE_PREFIX="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')/mooncellar"
+          echo "PACKAGE_PREFIX=$PACKAGE_PREFIX" >> "$GITHUB_ENV"
+          echo "IMAGE_PREFIX=ghcr.io/$PACKAGE_PREFIX" >> "$GITHUB_ENV"
 
       - name: Check the server
         uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2
@@ -136,6 +146,8 @@ jobs:
         if: env.BUILDS_IMAGES == 'true'
         env:
           TURN_SECRET: ${{ secrets.TURN_SECRET }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_ACTOR: ${{ github.actor }}
         run: |
           IMAGES=""
 
@@ -197,17 +209,36 @@ jobs:
             IMAGES="$IMAGES mooncellar-storybook:latest"
           fi
 
-          docker save $IMAGES | gzip > images.tar.gz
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_ACTOR" --password-stdin
 
-      - name: Copy images to server
+          for IMAGE in $IMAGES; do
+            REMOTE="$IMAGE_PREFIX-${IMAGE%%:*}:latest"
+            docker tag "$IMAGE" "$REMOTE"
+            docker push "$REMOTE"
+          done
+
+      - name: Check the package is private
         if: env.BUILDS_IMAGES == 'true'
-        uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          source: "images.tar.gz"
-          target: "/tmp/"
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for APP in frontend backend game docs storybook; do
+            case "$APP" in
+              frontend) BUILT="$DEPLOY_WEB" ;;
+              backend) BUILT="$DEPLOY_API" ;;
+              game) BUILT="$DEPLOY_GAME" ;;
+              docs) BUILT="$DEPLOY_DOCS" ;;
+              storybook) BUILT="$DEPLOY_STORYBOOK" ;;
+            esac
+            [ "$BUILT" = "true" ] || continue
+            CODE=$(curl -s -o /dev/null -w '%{http_code}' \
+              -H 'Accept: application/vnd.oci.image.index.v1+json' \
+              "https://ghcr.io/v2/$PACKAGE_PREFIX-$APP/manifests/latest")
+            if [ "$CODE" = "200" ]; then
+              echo "::error::$PACKAGE_PREFIX-$APP is publicly readable and carries the app's .env; make it private and delete the old versions"
+              exit 1
+            fi
+          done
 
       - name: Prepare infra files
         if: needs.changes.outputs.infra == 'true'
@@ -233,11 +264,15 @@ jobs:
 
       - name: Deploy on server
         uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_ACTOR: ${{ github.actor }}
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          envs: DEPLOY_WEB,DEPLOY_API,DEPLOY_GAME,DEPLOY_INFRA,DEPLOY_DOCS,DEPLOY_STORYBOOK
+          command_timeout: 30m
+          envs: DEPLOY_WEB,DEPLOY_API,DEPLOY_GAME,DEPLOY_INFRA,DEPLOY_DOCS,DEPLOY_STORYBOOK,GHCR_TOKEN,GHCR_ACTOR,IMAGE_PREFIX
           script: |
             set -e
 
@@ -324,28 +359,42 @@ jobs:
                 "$1:latest"
             }
 
-            if [ -f /tmp/images.tar.gz ]; then
-              docker load < /tmp/images.tar.gz
-              rm /tmp/images.tar.gz
+            pull_image() {
+              docker pull "$IMAGE_PREFIX-${1#mooncellar-}:latest"
+              docker tag "$IMAGE_PREFIX-${1#mooncellar-}:latest" "$1:latest"
+            }
+
+            if [ "$DEPLOY_WEB" = "true" ] || [ "$DEPLOY_API" = "true" ] \
+              || [ "$DEPLOY_GAME" = "true" ] || [ "$DEPLOY_DOCS" = "true" ] \
+              || [ "$DEPLOY_STORYBOOK" = "true" ]; then
+              GHCR_CONFIG=$(mktemp -d)
+              export DOCKER_CONFIG="$GHCR_CONFIG"
+              trap 'docker logout ghcr.io >/dev/null 2>&1 || true; rm -rf "$GHCR_CONFIG"' EXIT
+              echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_ACTOR" --password-stdin >/dev/null
             fi
 
             if [ "$DEPLOY_WEB" = "true" ]; then
-              run_app mooncellar-frontend 3111 1g
+              pull_image mooncellar-frontend
+              run_app mooncellar-frontend 3111 2g
             fi
 
             if [ "$DEPLOY_API" = "true" ]; then
+              pull_image mooncellar-backend
               run_app mooncellar-backend 3228
             fi
 
             if [ "$DEPLOY_GAME" = "true" ]; then
+              pull_image mooncellar-game
               run_app mooncellar-game 3229
             fi
 
             if [ "$DEPLOY_DOCS" = "true" ]; then
+              pull_image mooncellar-docs
               run_app mooncellar-docs 4333
             fi
 
             if [ "$DEPLOY_STORYBOOK" = "true" ]; then
+              pull_image mooncellar-storybook
               run_app mooncellar-storybook 4222
             fi
 

@@ -215,6 +215,13 @@ This project uses **bun** exclusively. Using `npm` is forbidden.
   requesting the previous build's chunks, which failed with "Failed to fetch dynamically
   imported module" (404).
 
+- **The deploy ships images through GHCR, never over `scp`.** The job pushes
+  `ghcr.io/mooncellar-team/mooncellar-<app>:latest` and the host pulls it, because a
+  `docker save | gzip` upload from a GitHub runner ran at 60–100 KB/s and held a deploy for
+  10–25 minutes. That package must stay private: the build writes `HOST_ENV_*` into
+  `apps/*/.env` and the Dockerfile copies it into the image, so public visibility would publish
+  every secret. The deploy fails on purpose if an anonymous manifest request answers `200`.
+
 - **The host's nginx site config is `infra/nginx/mooncellar.conf`, installed over
   `/etc/nginx/conf.d/mooncellar.conf` on every infra deploy.** Edits made on the server are lost
   on the next deploy, and so are the `ssl_*` lines `certbot --nginx` would write — certificates
