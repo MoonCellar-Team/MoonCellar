@@ -117,6 +117,9 @@ policy is only cosmetic. Cockpit is bound to loopback by a systemd drop-in:
   the second request; `/` and `/api/*` stay `DYNAMIC`.
 - Direct requests to `31.57.201.233:443` are dropped, while port 80 still answers the redirect.
 - Sign in, open a game page, open the discussion tab and confirm the socket connects.
+- **SSH reaches the origin by its address, never by the proxied name**: `ssh root@mooncellar.space`
+  resolves to a Cloudflare edge address and port 22 times out, while `ssh root@31.57.201.233`
+  lands on the host.
 
 ## Rollback
 
