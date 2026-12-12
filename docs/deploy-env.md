@@ -18,7 +18,7 @@ Repository settings → Secrets and variables → Actions → *Repository secret
 
 | Secret | Used by | Description |
 |---|---|---|
-| `SSH_HOST` | both workflows | Production host the image is copied to and deployed on |
+| `SSH_HOST` | both workflows | Production host the images are pulled on and deployed from |
 | `SSH_USER` | both workflows | SSH user on the production host. It must reach the root Docker daemon — `root` itself, or a user in the `docker` group |
 | `SSH_PRIVATE_KEY` | both workflows | Private key for that user, no passphrase |
 | `TURN_SECRET` | ci.yml deploy | Optional. coturn's REST `static-auth-secret` (random, `openssl rand -hex 32`). The deploy appends it to `infra/.env`, `apps/game/.env` and `apps/api/.env` together with `TURN_URLS=game.mooncellar.space:3478`, so it stays one value; without it the relay is off ([game-service.md](game-service.md#turn-relay), [stream.md](stream.md#turn)). Create it with `gh secret set TURN_SECRET --body "$(openssl rand -hex 32)"`, then deploy infra, game and the API (`gh workflow run ci.yml --ref main`) |
@@ -121,8 +121,9 @@ file is the local development stack and is never deployed.
 
 ### The host runs root Docker
 
-The deploy job builds both images on the runner, ships them as one gzipped archive and starts
-them with `docker run -d --restart always`. Two consequences worth knowing before touching it:
+The deploy job builds both images on the runner, pushes them to the GitHub Container Registry
+(`ghcr.io/mooncellar-team/mooncellar-<app>`) and starts them with
+`docker run -d --restart always`. Two consequences worth knowing before touching it:
 
 - **The container is the unit of deployment — there is no `run.sh` and no systemd unit on the
   host.** A redeploy is `docker rm -f` followed by `docker run`, and `--restart always` is what
@@ -158,8 +159,21 @@ them with `docker run -d --restart always`. Two consequences worth knowing befor
 ### Not secrets — these live in the workflow file
 
 A single `.github/workflows/ci.yml` deploys both apps: a `changes` job decides which
-workspaces were touched, and the deploy job builds only those, ships them in one
-multi-image archive over one SSH session, and restarts only the services it rebuilt.
+workspaces were touched, and the deploy job builds only those, pushes them to GHCR and pulls
+them back on the host, restarting only the services it rebuilt.
+
+**The images go through the registry, not over `scp`.** The earlier flow packed every built
+image into one `docker save | gzip` archive and copied it to the host; that upload ran at about
+60–100 KB/s (roughly 10–25 minutes for a frontend and backend change) because of the TCP path
+between a GitHub runner and the host, while a `docker pull` comes from GitHub's own edge. The
+host logs in with the job's `GITHUB_TOKEN` into a throwaway `DOCKER_CONFIG` directory and tags
+each pulled image back to its local name, so `run_app` and the container names are unchanged.
+
+**The package has to stay private.** The build writes `HOST_ENV_*` into `apps/*/.env` and the
+Dockerfile copies it into the image, so public package visibility would publish every secret.
+New GHCR packages are private by default (visibility is not inherited from the repository, only
+access permissions are), and the deploy job fails on purpose if an anonymous manifest request
+for one of them answers `200`.
 
 | Value | Frontend | Backend | Documentation | Storybook |
 |---|---|---|---|---|
@@ -421,7 +435,7 @@ Present in the current `.env` files, referenced nowhere in the code:
    `NEXT_PUBLIC_CORS_SERVER` and the API's CORS configuration.
 5. The first run after the migration touches root files, so the `changes` job marks both
    apps as changed and both are rebuilt and restarted in one pass. Watch that run: a failure
-   in either image build stops the deploy before anything is copied, so the host keeps
+   in either image build stops the deploy before anything is pulled, so the host keeps
    running the previous versions of both.
 
 ---
