@@ -58,6 +58,7 @@ export const ArticlePage: FC<IArticlePageProps> = ({
   const isAuthHydrated = useIsAuthHydrated();
   const isAdmin = useAuthStore((s) => s.isAdmin);
   const others = latest?.filter((item) => item._id !== article._id) ?? [];
+  const hasSide = !!game || !!article.games.length;
   const { mutate: registerView, status: viewStatus } =
     useRegisterArticleViewMutation();
   const isViewSettled = viewStatus === "success" || viewStatus === "error";
@@ -72,7 +73,13 @@ export const ArticlePage: FC<IArticlePageProps> = ({
   return (
     <>
       <BGImage game={game ?? undefined} />
-      <div className={classNames(styles.page, !game && styles.page_news)}>
+      <div
+        className={classNames(
+          styles.page,
+          !game && styles.page_news,
+          !hasSide && styles.page_withoutSide
+        )}
+      >
         <Box
           className={styles.page__head}
           contentStyle={{ ...PANEL_STYLE, gap: "var(--gap-x3)" }}

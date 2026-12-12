@@ -1,6 +1,6 @@
 .page {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--article-sidebar-width);
+  grid-template-columns: minmax(0, 1fr) var(--news-sidebar-width);
   grid-template-areas:
     "head side"
     "body side"
@@ -9,6 +9,19 @@
   gap: var(--gap-x4);
   align-items: start;
   width: 100%;
+
+  &_news {
+    grid-template-columns: minmax(0, 1fr) var(--article-sidebar-width);
+  }
+
+  &_withoutSide {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "head"
+      "body"
+      "comments"
+      "more";
+  }
 
   &__head {
     grid-area: head;
@@ -52,12 +65,22 @@
       position: static;
     }
 
-    &_news {
+    &_news,
+    &_withoutSide {
+      grid-template-columns: minmax(0, 1fr);
       grid-template-areas:
         "head"
         "body"
         "comments"
         "side"
+        "more";
+    }
+
+    &_withoutSide {
+      grid-template-areas:
+        "head"
+        "body"
+        "comments"
         "more";
     }
   }
