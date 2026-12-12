@@ -12,7 +12,8 @@ const createService = (aggregate: jest.Mock, platforms: object) =>
     {} as never,
     {} as never,
     {} as never,
-    platforms as never
+    platforms as never,
+    {} as never
   );
 
 const platformsModel = (rows: unknown[]) => ({

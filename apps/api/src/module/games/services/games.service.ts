@@ -10,7 +10,6 @@ import {
 } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import mongoose, { Model, type PipelineStage } from "mongoose";
-import * as fuzzysort from "fuzzysort";
 import {
   type IAddGameRequest,
   type IGetGameByIdRequest,
@@ -52,11 +51,12 @@ import { Rating } from "../../user/schemas/user-ratings.schema";
 import { UserLogs } from "../../user/schemas/user-logs.schema";
 import { IndexNowService } from "../../indexnow/indexnow.service";
 import { FRONT_URL } from "../../../shared/constants";
-import { normalizeSearchText } from "../../../shared/utils";
+import { normalizeTitle } from "../utils/title-match.utils";
+import { SEARCH_RELEVANCE_FALLBACK_TIER } from "../utils/game-search.utils";
 import {
-  normalizeTitle,
-  replaceRomanNumerals,
-} from "../utils/title-match.utils";
+  GameSearchService,
+  type TGameSearchSource,
+} from "./game-search.service";
 import {
   buildSimilarGamesMatch,
   buildSimilarGamesPipeline,
@@ -71,40 +71,14 @@ import {
 import { pickFollowingsStatus } from "../utils/followings-status.utils";
 import { parseS3ImageUrl, S3_FOLDERS, type S3Folder } from "../../../shared/s3";
 
-const SEARCH_CANDIDATES_LIMIT = 1000;
-const SEARCH_SCORE_THRESHOLD = 0.3;
-const SEARCH_INDEX_TTL_MS = 10 * 60 * 1000;
 const COUNTS_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
-const SEARCH_RELEVANCE_FALLBACK_TIER = 4;
 const SEARCH_RELEVANCE_FIELD = "_searchRelevanceTier";
 const PLATFORM_FAMILY_TTL_MS = 10 * 60 * 1000;
 const PLATFORM_FAMILY_EXTRA_SLUGS: Record<string, string[]> = {
   xbox: ["win"],
 };
 const ALSO_PLAYED_LIMIT = 6;
-
-export const getSearchRelevanceTier = (query: string, name: string) => {
-  if (name === query) return 0;
-  if (`${name} `.startsWith(`${query} `)) return 1;
-  if (` ${name} `.includes(` ${query} `)) return 2;
-  if (name.includes(query)) return 3;
-  return SEARCH_RELEVANCE_FALLBACK_TIER;
-};
-
-export const getSearchNames = ({
-  name,
-  alternative_names,
-}: {
-  name: string;
-  alternative_names?: string[] | null;
-}) => {
-  const names = [name, ...(alternative_names ?? [])]
-    .map(normalizeSearchText)
-    .filter(Boolean);
-
-  return [...new Set(names.flatMap((n) => [n, replaceRomanNumerals(n)]))];
-};
 
 const SORT_FIELD_MAP: Record<string, string> = {
   total_rating: "igdb.total_rating",
@@ -408,17 +382,9 @@ export const TRIM_IGDB_STAGE = {
   },
 };
 
-type SearchIndexEntry = {
-  _id: mongoose.Types.ObjectId;
-  name: string;
-};
-
 @Injectable()
 export class GamesService implements OnModuleInit {
   private readonly logger = new Logger(GamesService.name);
-  private searchIndexCache: SearchIndexEntry[] | null = null;
-  private searchIndexCachedAt = 0;
-  private searchIndexRefreshPromise: Promise<SearchIndexEntry[]> | null = null;
   private platformFamilyCache: Map<string, string | null> | null = null;
   private platformFamilyExtras = new Map<string, string[]>();
   private platformFamilyCachedAt = 0;
@@ -449,14 +415,12 @@ export class GamesService implements OnModuleInit {
     private gameMatcher: GameMatcherService,
     private conflicts: ConflictsService,
     @InjectModel(Platform.name)
-    private Platforms: Model<Platform>
+    private Platforms: Model<Platform>,
+    private gameSearch: GameSearchService
   ) {}
 
   onModuleInit() {
     this.conflicts.useDeleteGame((gameId) => this.deleteGame(gameId));
-    this.getSearchIndex().catch((err) =>
-      this.logger.error(err, "Failed to warm up search index")
-    );
   }
 
   private async getPlatformFamilies(): Promise<Map<string, string | null>> {
@@ -493,71 +457,6 @@ export class GamesService implements OnModuleInit {
     this.platformFamilyCachedAt = Date.now();
 
     return families;
-  }
-
-  private async getSearchIndex(): Promise<SearchIndexEntry[]> {
-    const isStale = Date.now() - this.searchIndexCachedAt > SEARCH_INDEX_TTL_MS;
-
-    if (this.searchIndexCache && !isStale) {
-      return this.searchIndexCache;
-    }
-
-    if (!this.searchIndexRefreshPromise) {
-      this.searchIndexRefreshPromise = this.Games.find({
-        _id: { $exists: true },
-      })
-        .select("_id name alternative_names")
-        .lean<
-          {
-            _id: mongoose.Types.ObjectId;
-            name: string;
-            alternative_names?: string[];
-          }[]
-        >()
-        .then((docs) => {
-          const entries = docs.flatMap((doc) =>
-            getSearchNames(doc).map((name) => ({ _id: doc._id, name }))
-          );
-          this.searchIndexCache = entries;
-          this.searchIndexCachedAt = Date.now();
-          this.searchIndexRefreshPromise = null;
-          return entries;
-        })
-        .catch((err) => {
-          this.searchIndexRefreshPromise = null;
-          throw err;
-        });
-    }
-
-    return this.searchIndexCache ?? this.searchIndexRefreshPromise;
-  }
-
-  private async searchIndex(
-    search: string,
-    filter?: (entry: SearchIndexEntry) => boolean
-  ) {
-    const query = normalizeSearchText(search);
-    const index = await this.getSearchIndex();
-    const matches = fuzzysort.go(query, filter ? index.filter(filter) : index, {
-      key: "name",
-      limit: SEARCH_CANDIDATES_LIMIT,
-      threshold: SEARCH_SCORE_THRESHOLD,
-    });
-    const best = new Map<
-      string,
-      { _id: mongoose.Types.ObjectId; tier: number }
-    >();
-
-    for (const match of matches) {
-      const id = match.obj._id.toString();
-      const tier = getSearchRelevanceTier(query, match.obj.name);
-
-      if ((best.get(id)?.tier ?? Infinity) > tier) {
-        best.set(id, { _id: match.obj._id, tier });
-      }
-    }
-
-    return [...best.values()];
   }
 
   async importImage(
@@ -682,10 +581,7 @@ export class GamesService implements OnModuleInit {
         ]);
       }
 
-      const idSet = new Set(ids);
-      const matches = await this.searchIndex(search, (entry) =>
-        idSet.has(entry._id.toString())
-      );
+      const matches = await this.gameSearch.searchInGames(search, ids);
 
       if (!matches.length) {
         return [];
@@ -746,7 +642,7 @@ export class GamesService implements OnModuleInit {
       let searchRelevanceTiers: number[] | undefined;
 
       if (search) {
-        const matches = await this.searchIndex(search);
+        const matches = await this.gameSearch.search(search);
 
         searchedIds = matches.map((match) => match._id);
         searchRelevanceTiers = matches.map((match) => match.tier);
@@ -877,8 +773,10 @@ export class GamesService implements OnModuleInit {
       ];
       const sortByField = { [sortField]: sortDirection as 1 | -1 };
 
-      let tiers: { topFilter: Record<string, unknown>; bottomFilter: Record<string, unknown> } | null =
-        null;
+      let tiers: {
+        topFilter: Record<string, unknown>;
+        bottomFilter: Record<string, unknown>;
+      } | null = null;
       let total = 0;
       let topCount = 0;
 
@@ -966,9 +864,7 @@ export class GamesService implements OnModuleInit {
               },
         },
         ...(isRandom ? [{ $sample: { size: +take } }] : pagination),
-        ...(isSimilaritySort
-          ? [{ $unset: SIMILAR_GAMES_SCORE_FIELD }]
-          : []),
+        ...(isSimilaritySort ? [{ $unset: SIMILAR_GAMES_SCORE_FIELD }] : []),
         ...(isDefaultSearchSort ? [{ $unset: SEARCH_RELEVANCE_FIELD }] : []),
         ...postStages,
       ]);
@@ -1068,6 +964,8 @@ export class GamesService implements OnModuleInit {
         updatedAt: now,
       });
 
+      await this.gameSearch.indexGame(game);
+
       if (data.retroachievements?.length) {
         await this.conflicts.pin(
           "ra",
@@ -1106,6 +1004,8 @@ export class GamesService implements OnModuleInit {
       fill as IAddGameRequest
     );
 
+    const updatedAt = new Date().toISOString();
+
     await this.Games.updateOne(
       { _id: gameId },
       withGameDerivedFields({
@@ -1114,10 +1014,19 @@ export class GamesService implements OnModuleInit {
           ...Object.fromEntries(
             Object.entries(images).filter(([key]) => key in fill)
           ),
-          updatedAt: new Date().toISOString(),
+          updatedAt,
         },
       })
     );
+
+    if ("name" in fill || "alternative_names" in fill) {
+      await this.gameSearch.indexGame({
+        ...(game as unknown as TGameSearchSource),
+        ...fill,
+        updatedAt,
+      });
+    }
+
     this.indexNow.submitUrl(`${FRONT_URL}/games/${game.slug}`);
 
     return keys;
@@ -1196,6 +1105,8 @@ export class GamesService implements OnModuleInit {
 
       if (!game) throw new NotFoundException(`Game not found: ${_id}`);
 
+      await this.gameSearch.indexGame(game);
+
       this.indexNow.submitUrl(`${FRONT_URL}/games/${game.slug}`);
 
       return game;
@@ -1212,6 +1123,7 @@ export class GamesService implements OnModuleInit {
       if (!game) throw new NotFoundException(`Game not found: ${_id}`);
 
       await Promise.all([
+        this.gameSearch.removeGame(_id),
         this.playthroughs.deleteMany({ gameId: _id }),
         this.ratings.deleteMany({ gameId: _id }),
         this.userLogs.deleteMany({ gameId: _id }),

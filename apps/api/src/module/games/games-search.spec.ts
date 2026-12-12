@@ -1,7 +1,9 @@
 import {
+  getSearchFuzzyGrams,
   getSearchNames,
   getSearchRelevanceTier,
-} from "./services/games.service";
+  getSearchSuffixes,
+} from "./utils/game-search.utils";
 
 const tier = (name: string) => getSearchRelevanceTier("eden", name);
 
@@ -57,5 +59,41 @@ describe("getSearchNames", () => {
     expect(
       getSearchNames({ name: "Pokémon", alternative_names: ["Ёжик"] })
     ).toEqual(["pokemon", "ежик"]);
+  });
+});
+
+describe("getSearchSuffixes", () => {
+  it("stores every suffix of every name variant without duplicates", () => {
+    expect(getSearchSuffixes(["yes", "yes"])).toEqual(["yes", "es", "s"]);
+  });
+
+  it("keeps the suffixes of each alternative name", () => {
+    expect(getSearchSuffixes(["witcher", "ведьмак"])).toEqual([
+      "witcher",
+      "itcher",
+      "tcher",
+      "cher",
+      "her",
+      "er",
+      "r",
+      "ведьмак",
+      "едьмак",
+      "дьмак",
+      "ьмак",
+      "мак",
+      "ак",
+      "к",
+    ]);
+  });
+});
+
+describe("getSearchFuzzyGrams", () => {
+  it("keeps no gram for a query the substring index already covers", () => {
+    expect(getSearchFuzzyGrams("ed")).toEqual([]);
+    expect(getSearchFuzzyGrams("eden")).toEqual(["ede", "den"]);
+  });
+
+  it("takes three grams across a longer query", () => {
+    expect(getSearchFuzzyGrams("witcher")).toEqual(["wit", "tch", "her"]);
   });
 });
