@@ -153,8 +153,37 @@ The deploy job builds both images on the runner, pushes them to the GitHub Conta
 - **Infrastructure is deployed only when `infra/**` or the workflow file changes.** The
   `changes` job has its own `infra` filter; the deploy `scp`s the directory to `/opt/mooncellar/infra` and runs
   `docker compose -f docker-compose.prod.yml up -d`, which is idempotent: it starts what is
-  missing and leaves what is already running. A push that only touches `apps/**` does not
-  restart MongoDB.
+  missing, leaves what is already running, and recreates a service whose image tag changed. A
+  push that only touches `apps/**` does not restart MongoDB.
+
+### Infrastructure images are pinned
+
+- **Every image in `infra/docker-compose.prod.yml` carries an exact version, never `:latest`.**
+  MongoDB is pinned to the release `mongo:8` resolves to (8.3.18) and must never go below
+  8.0.31: 8.0.30 and below carry CVE-2026-82067 (authorization can stay disabled at startup)
+  and CVE-2026-82064 (an unauthenticated request crashes the server). The other pinned services
+  are Loki, Alloy, Grafana, Prometheus and SearXNG. `:latest` turns any infra deploy — including
+  one that only touched nginx — into an unannounced upgrade of a database or a dashboard.
+- **A MongoDB pin is not lowered to an older release than the data was written with:** `mongod`
+  refuses to start on a data directory from a newer version, so read
+  `docker exec mongodb mongod --version` before changing the tag. A newer binary starts on older
+  data and keeps the old feature-compatibility version until it is raised; the reverse fails.
+- **A version bump is a one-line change to that file.** Push it to `main`, run the infra deploy,
+  and `up -d` pulls the new image and recreates only the service whose reference changed;
+  check with `docker ps --format '{{.Names}}\t{{.Image}}'` (it prints the tag, not the digest).
+  A database upgrade is a separate decision: read the release notes and the MongoDB upgrade
+  path for the running release before moving that tag.
+- **The nginx version is not advertised.** `server_tokens off` at the top of
+  `infra/nginx/mooncellar.conf` removes it from the `Server` header and from error pages.
+  Check the origin, not the public host — Cloudflare answers with `server: cloudflare` either
+  way: `curl -sI -H 'Host: mooncellar.space' http://127.0.0.1/ | grep -i '^server:'`.
+- **Host packages are patched by hand, and the host is not upgraded by a deploy.** On the host:
+  `apt-get update && apt-get upgrade` (nginx, OpenSSH and the kernel all live there), then
+  `apt-get -s upgrade` should list nothing left to install and `needrestart -b` should report no
+  service waiting on a newer library. A kernel upgrade needs a reboot; containers with
+  `restart: always` and `--restart always` come back on their own.
+- **There is no self-hosted GitLab any more** (removed on 2026-10-18, private repositories moved
+  to plain git over SSH), so there is no GitLab patch release to track.
 
 ### Not secrets — these live in the workflow file
 
