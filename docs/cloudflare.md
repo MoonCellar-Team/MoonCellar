@@ -57,10 +57,14 @@ origin's ISR store, and a cookie-aware edge cache for a signed-in layout is not 
 - The catch-all `expression: true` rule does not work here: it wins over the earlier cache rule and
   returns `cf-cache-status: DYNAMIC` for statics that should be hits. Express the bypass as
   `not (<cacheable list>)` instead.
-- Rate limit: game pages and `/games/*/related`, 10 requests per 10 seconds per IP, action block
-  for 10 seconds. The Free plan allows no other period, mitigation timeout or `matches` operator;
-  the API answers `not entitled to use the period 60` and
+- Rate limit: game pages and `/games/*/related` on the site hosts, 10 requests per 10 seconds per
+  IP, action block for 10 seconds. The Free plan allows no other period, mitigation timeout or
+  `matches` operator; the API answers `not entitled to use the period 60` and
   `the use of operator Matches is not allowed` otherwise.
+- **The rate-limit rule must not match `game.mooncellar.space`.** The game service's own throttler
+  is the limit for that host; while the edge rule covered it, a port sync answered `429` on every
+  request and the origin log showed none of them, because an edge rule answers before nginx ever
+  sees the request.
 - WebSockets: Cloudflare proxies them; keep `/socket.io/` out of every cache and rate-limit rule
   that would cut a long-polling connection.
 
