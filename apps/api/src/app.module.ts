@@ -25,6 +25,7 @@ import { THROTTLER_OPTIONS } from "./shared/throttle";
 import { ErrorResponseFilter } from "./shared/error-response.filter";
 import { ZodValidationPipe } from "nestjs-zod";
 import { AdminModule } from "./module/admin/admin.module";
+import { SwaggerAuthModule } from "./module/swagger/swagger-auth.module";
 import { DevAdminGuard } from "./module/dev-admin/dev-admin.guard";
 import { FaroModule } from "./module/faro/faro.module";
 import { LoggerModule } from "nestjs-pino";
@@ -64,6 +65,7 @@ import { StreamModule } from "./module/stream/stream.module";
     RetroachievementsModule,
     SteamModule,
     ProjectsModule,
+    SwaggerAuthModule,
     MailModule,
     StreamModule,
     ServeStaticModule.forRoot({
