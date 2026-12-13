@@ -438,6 +438,25 @@ The full setup is in [mail.md](mail.md); the deploy order is:
 
 ---
 
+## Swagger behind the admin password
+
+`https://api.mooncellar.space/api`, `https://game.mooncellar.space/api` and the two `*-dev` hosts
+answer `401` with `WWW-Authenticate: Basic realm="MoonCellar Swagger"` until the visitor sends the
+e-mail and password of a MoonCellar account with the `admin` role. The password is checked by the
+API's `GET /swagger-auth` (`apps/api/src/module/swagger/swagger-auth.controller.ts`) through a
+bcrypt comparison against the user document, and a successful pair is cached for a minute per
+credential string, so the dozen assets of one UI load cost one comparison.
+
+nginx asks it with `auth_request /_swagger-auth` on `location ^~ /api` and turns a `401` into a
+browser prompt; a check that passes but belongs to a non-admin answers `403`. The public
+`/swagger-auth` returns `404`, so the endpoint cannot be reached directly and only the internal
+subrequest gets an answer. The game service has its own account system and cannot check a
+MoonCellar password, so its Swagger is gated against the API instead: `game` asks `api`, `game-dev`
+asks `api_dev`.
+
+Because the gate lives in `infra/nginx/mooncellar.conf`, it arrives with the infra deploy — that
+is, from a push to `main`. A `dev` push alone does not change it.
+
 ## Not part of deployment
 
 These exist locally but must never end up in `HOST_ENV_*`:

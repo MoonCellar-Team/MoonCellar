@@ -261,6 +261,13 @@ This project uses **bun** exclusively. Using `npm` is forbidden.
   `Connection` and reads for 15 s, so WebSockets never connect and every long-polling GET ends as a
   504 that the browser shows as a CORS error on `socket.io/?EIO=4&transport=polling`, followed by
   `400` on the next POST. Details in `docs/sockets.md`.
+- **`/api` on the API and game hosts, in production and on the `*-dev` hosts, is behind HTTP
+  Basic checked against a MoonCellar admin account.** nginx asks the API's `/swagger-auth` with
+  `auth_request` and answers 401 with `WWW-Authenticate: Basic realm="MoonCellar Swagger"`; the
+  public `/swagger-auth` answers 404 so the check only exists as an internal subrequest. The game
+  service keeps its own accounts, so its Swagger is checked against the API too (`game` → `api`,
+  `game-dev` → `api_dev`). Removing the `auth_request` line, or pointing it at `/`, reopens every
+  route, schema and token screenshot in the docs to the internet.
 - **The `mooncellar.space` `location /` reads for 30 s, not 15 s, because a cold home page render
   takes about twelve seconds.** `getCatalogue` makes a dozen rating-sorted API calls on an empty
   cache; at a 15 s timeout every such request was cut off before it could finish, so the cache
