@@ -18,7 +18,7 @@ runs, how it is gated and what it costs.
 
 | Host                       | Container                 | Published        | Inside | Memory cap | Image                            |
 | -------------------------- | ------------------------- | ---------------- | ------ | ---------- | -------------------------------- |
-| `dev.mooncellar.space`     | `mooncellar-frontend-dev` | `127.0.0.1:3112` | 3111   | 768 MB     | `mooncellar-frontend-dev:latest` |
+| `dev.mooncellar.space`     | `mooncellar-frontend-dev` | `127.0.0.1:3112` | 3111   | 1 GB       | `mooncellar-frontend-dev:latest` |
 | `api.dev.mooncellar.space` | `mooncellar-backend-dev`  | `127.0.0.1:3230` | 3228   | 768 MB     | `mooncellar-backend-dev:latest`  |
 
 Both are on the `mooncellar` network, so the frontend reaches `http://mooncellar-backend-dev:3228`
@@ -205,12 +205,39 @@ far from the deployed `main` (different `bun.lock` invalidates the install layer
 reclaims 7.69 GB today, and dropping the unused `gitlab-ce` and `portainer` images another 3.9 GB,
 which together more than cover the dev server.
 
-Memory is the tighter constraint, not the disk. The stack already used 5.9 GB of 11.96 GB and had
-pushed 493 MB into swap; the dev cap is 768 + 768 = 1.5 GB. Measured production usage says the dev
-pair will actually sit at 0.9–1.4 GB (frontend 1.7 GB under load with a 2 GB cap, backend 439 MB),
-so the host will swap a little more than it does today. MongoDB's `wiredTigerCacheSizeGB` is
-5.34 GB and is shared with the dev database, so the dev data competes for the same cache rather
-than reserving its own.
+Memory is the tighter constraint, not the disk. Measured on the same host once `games_dev`
+existed:
+
+| Holder                                                                                     | Resident                                                                                                                                                           |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `mongodb`                                                                                  | **4.86 GB** — the WiredTiger cache is auto-sized to 5.34 GB and held 4.33 GB, while the whole catalogue is 3.0 GB on disk (2.3 GB of documents, 0.7 GB of indexes) |
+| `mooncellar-frontend` (1.5 GiB under real traffic, 2 GB cap)                               | 1.5 GB                                                                                                                                                             |
+| `grafana`                                                                                  | 484 MB                                                                                                                                                             |
+| `mooncellar-backend`                                                                       | 399 MB                                                                                                                                                             |
+| `loki`, `searxng`, `mooncellar-game`, `alloy`, `prometheus`, mail, coturn, portainer, xray | ≈0.55 GB together                                                                                                                                                  |
+
+That is 8.5 GB of 11.68 GB used, **3.45 GB available**, and 668 MB of the 975 MB swap already in
+use — with the memory pressure stall average at 0, so nothing is thrashing today.
+
+The dev pair adds:
+
+| What                      | Steady                                                      | Peak                                   |
+| ------------------------- | ----------------------------------------------------------- | -------------------------------------- |
+| `mooncellar-backend-dev`  | ≈0.4 GB, the same process as production without the traffic | 0.5 GB                                 |
+| `mooncellar-frontend-dev` | ≈0.3–0.5 GB, a Next.js server serving one person            | 1.0–1.5 GB for a cold catalogue render |
+
+**So dev fits, with 2.5 GB still available at steady state and about 1.5 GB at the worst render.**
+The 1 GB cap on the dev frontend is the one number to watch: production sits at 1.5 GiB under real
+traffic, so a first uncached render on dev can come close to the cap, and hitting it kills the
+container with exit 137 instead of swapping. If that happens, raise the cap to `2g` and take the
+memory back from MongoDB.
+
+MongoDB's cache is the real headroom. The image auto-sizes it to half of RAM minus 1 GB (5.34 GB
+here) while the whole dataset is 3.7 GB across both databases and only 4.33 GB of that cache is in
+use. `--wiredTigerCacheSizeGB 3` in `infra/docker-compose.prod.yml` would return about 2 GB to the
+system at the cost of one `mongod` restart; the same 2 GB could come from a swap file, at the price of swapping
+instead of evicting cache. New databases do not add memory: the dev database shares the same cache, which is why
+the dev copy costs disk and not RAM.
 
 Watch it with:
 
@@ -239,3 +266,7 @@ re-copy it later; nothing on dev is authoritative.
 - **The dev server's favicon, Open Graph and sitemap point at `dev.mooncellar.space`** — they come
   from `NEXT_PUBLIC_FRONT_URL`, which is why that value must be the dev host, not the production one.
 - **A dev deploy never touches nginx.** If a change needs a new location, merge it to `main` first.
+- **The dev containers are capped at 1 GB (frontend) and 768 MB (backend), and a cap is a kill, not
+  a limit.** Reaching it ends the container with exit 137 and `docker logs` shows nothing after the
+  last request; `docker inspect <name> --format '{{.State.OOMKilled}}'` is the proof. The host has
+  no spare gigabyte to raise both caps at once — take it from the MongoDB cache first.
