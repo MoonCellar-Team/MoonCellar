@@ -74,7 +74,7 @@ docker exec "$CONTAINER" rm -f "$ARCHIVE"
 
 if docker inspect mooncellar-backend-dev >/dev/null 2>&1; then
   echo "rekeying two-factor secrets from the production key to the dev key"
-  docker cp /root/infra/scripts/dev-2fa-rekey.mjs \
+  docker cp "$(dirname "$0")/dev-2fa-rekey.mjs" \
     mooncellar-backend-dev:/tmp/dev-2fa-rekey.mjs
   docker exec \
     -e SRC_JWT_SECRET="$(docker exec mooncellar-backend sh -c 'grep -m1 ^JWT_SECRET= /app/apps/api/.env | cut -d= -f2-')" \

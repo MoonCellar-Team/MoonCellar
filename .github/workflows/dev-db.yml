@@ -25,7 +25,7 @@ jobs:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          source: "infra/scripts/dev-db-copy.sh"
+          source: "infra/scripts/dev-db-copy.sh,infra/scripts/dev-2fa-rekey.mjs"
           target: "/root/"
 
       - name: Copy the database
