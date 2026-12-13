@@ -49,6 +49,12 @@ full account sends up to 728 files (64 + 256 + 400 + 8), and a new computer down
 `@Throttle(STORAGE_THROTTLE)` (2000 per minute), while the bucket quotas still cap what one account
 may store.
 
+**Nothing in front of the service may limit the host either.** The zone's edge rate limit for the
+site's game pages once matched `game.mooncellar.space` too, and a sync answered `429` on every
+request while the origin log showed none of them: an edge rule answers before nginx, so a `429`
+missing from `/var/log/nginx/access.log` points at Cloudflare, not at this table. Check
+`httpRequestsAdaptiveGroups` by `edgeResponseStatus` before changing a limit here.
+
 
 ## Game tokens in the game service
 
