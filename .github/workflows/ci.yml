@@ -447,12 +447,12 @@ jobs:
             if [ "$DEPLOY_ENV" = "dev" ]; then
               if [ "$DEPLOY_WEB" = "true" ]; then
                 pull_image mooncellar-frontend-dev
-                run_app mooncellar-frontend-dev 3112 3111 1g --log-opt max-size=25m --log-opt max-file=3
+                run_app mooncellar-frontend-dev 3112 3111 1g "--log-opt max-size=25m --log-opt max-file=3"
               fi
 
               if [ "$DEPLOY_API" = "true" ]; then
                 pull_image mooncellar-backend-dev
-                run_app mooncellar-backend-dev 3230 3228 768m --log-opt max-size=25m --log-opt max-file=3
+                run_app mooncellar-backend-dev 3230 3228 768m "--log-opt max-size=25m --log-opt max-file=3"
 
                 for ATTEMPT in $(seq 1 30); do
                   CODE=$(curl -s -o /dev/null --max-time 2 -w "%{http_code}" http://127.0.0.1:3230/ || true)
