@@ -114,14 +114,27 @@ stops before installing the config.
    once so the catalogue, the admin account and the search index are there:
 
    ```sh
-   docker exec mongodb mongodump --gzip --archive=/tmp/games.gz --db games
+   docker exec mongodb sh -c 'mongodump --gzip --archive=/tmp/games.gz --db games \
+     -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" \
+     --authenticationDatabase admin'
    docker cp mongodb:/tmp/games.gz /root/games.gz
-   docker exec mongodb mongosh --quiet -u "$MONGO_ROOT_USERNAME" -p "$MONGO_ROOT_PASSWORD" \
-     --authenticationDatabase admin --eval 'db.getSiblingDB("games_dev").dropDatabase()'
-   cat /root/games.gz | docker exec -i mongodb mongorestore --gzip --archive \
-     --nsFrom 'games.*' --nsTo 'games_dev.*'
+   docker exec mongodb sh -c 'mongosh --quiet -u "$MONGO_INITDB_ROOT_USERNAME" \
+     -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin \
+     --eval "db.getSiblingDB(\"games_dev\").dropDatabase()"'
+   cat /root/games.gz | docker exec -i mongodb sh -c 'mongorestore --gzip --archive \
+     --nsFrom "games.*" --nsTo "games_dev.*" \
+     -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" \
+     --authenticationDatabase admin'
+   docker exec mongodb rm /tmp/games.gz
    rm /root/games.gz
    ```
+
+   The credentials are the `mongodb` container's own `MONGO_INITDB_ROOT_USERNAME` and
+   `MONGO_INITDB_ROOT_PASSWORD` — the names compose passes to the official image, **not** the
+   `MONGO_ROOT_*` names used in `infra/.env`. That is why `mongodump`, `mongosh` and
+   `mongorestore` run through `docker exec ... sh -c` and read them inside the container: a
+   `mongodump` without `-u`/`-p` connects anonymously and fails with
+   `Command dbStats requires authentication`, and the host's variable names do not exist there.
 
    **The copied users keep their production password hashes** — reset the admin password in
    `games_dev` if the dev server must not accept a production password. Writes on dev land in
