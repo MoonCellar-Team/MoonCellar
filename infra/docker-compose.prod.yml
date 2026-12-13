@@ -2,7 +2,7 @@ name: mooncellar-infra
 
 services:
   mongodb:
-    image: mongo:8
+    image: mongo:8.3.18
     container_name: mongodb
     command: ["mongod", "--auth"]
     restart: always
@@ -22,7 +22,7 @@ services:
       - mooncellar
 
   loki:
-    image: grafana/loki:latest
+    image: grafana/loki:3.7.11
     container_name: loki
     command: -config.file=/etc/loki/local-config.yaml
     restart: always
@@ -32,7 +32,7 @@ services:
       - mooncellar
 
   alloy:
-    image: grafana/alloy:latest
+    image: grafana/alloy:v1.22.1
     container_name: alloy
     command:
       - run
@@ -47,7 +47,7 @@ services:
       - mooncellar
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:13.4.0
     container_name: grafana
     restart: always
     ports:
@@ -68,7 +68,7 @@ services:
       - mooncellar
 
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus:v3.17.0
     container_name: prometheus
     command:
       - --config.file=/etc/prometheus/prometheus.yml
@@ -88,7 +88,7 @@ services:
       - mooncellar
 
   searxng:
-    image: docker.io/searxng/searxng:latest
+    image: docker.io/searxng/searxng:2026.12.12-24d2ed53d
     container_name: searxng
     restart: always
     environment:
