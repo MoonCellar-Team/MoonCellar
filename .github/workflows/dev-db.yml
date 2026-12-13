@@ -43,4 +43,5 @@ jobs:
               ARGS="--force"
             fi
             sh "$SCRIPT" $ARGS
+            SRC=game DST=game_dev sh "$SCRIPT" $ARGS
             rm -rf /root/infra

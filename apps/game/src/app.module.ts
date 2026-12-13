@@ -26,7 +26,7 @@ import { THROTTLER_OPTIONS } from "./shared/throttle";
     MetricsModule,
     ThrottlerModule.forRoot(THROTTLER_OPTIONS),
     MongooseModule.forRoot(process.env.MONGO_CONNECTION_STRING, {
-      dbName: "game",
+      dbName: process.env.MONGO_DB_NAME || "game",
     }),
     HealthModule,
     GamesModule,
