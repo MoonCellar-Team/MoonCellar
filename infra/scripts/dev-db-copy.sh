@@ -42,8 +42,9 @@ fi
 
 if [ "$FORCE" -eq 0 ]; then
   EXISTING=$(collections "$DST")
-  if [ "${EXISTING:-0}" -gt 0 ] 2>/dev/null; then
-    echo "$DST already holds $EXISTING collections ($(documents "$DST") documents); nothing copied."
+  EXISTING_DOCS=$(documents "$DST")
+  if [ "${EXISTING:-0}" -gt 0 ] 2>/dev/null && [ "${EXISTING_DOCS:-0}" -gt 0 ] 2>/dev/null; then
+    echo "$DST already holds $EXISTING collections ($EXISTING_DOCS documents); nothing copied."
     echo "run with --force to replace it."
     exit 0
   fi
