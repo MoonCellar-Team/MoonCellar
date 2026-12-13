@@ -1,10 +1,13 @@
+import { ADULT_THEME_NAME } from "@mooncellar/schemas";
+import { runWithAdultConsent } from "./adult-consent";
+import * as gameDerived from "./game-derived";
 import { gamesFilters } from "./games";
 
 const HAS_RA = { "retroachievements.0": { $exists: true } };
 const HAS_STEAM = { "steamAchievements.total": { $gt: 0 } };
 
 const match = (filters: Parameters<typeof gamesFilters>[0]) =>
-  gamesFilters(filters).$match;
+  runWithAdultConsent(true, () => gamesFilters(filters)).$match;
 
 describe("gamesFilters achievements", () => {
   it.each([
@@ -141,5 +144,30 @@ describe("gamesFilters themes", () => {
     ).toEqual({
       $and: [{ themes: { $all: ["Fantasy", "Sci-fi"] } }],
     });
+  });
+});
+
+describe("gamesFilters adult content", () => {
+  const ADULT_FALLBACK = {
+    $nor: [{ isAdult: true }, { themes: ADULT_THEME_NAME }],
+  };
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it("falls back to the themes check while the derived fields are not stored", () => {
+    expect(gamesFilters({}).$match).toEqual({ $and: [ADULT_FALLBACK] });
+    expect(
+      gamesFilters({ selected: { genres: ["Strategy"] } }).$match
+    ).toEqual({
+      $and: [{ genres: { $in: ["Strategy"] } }, ADULT_FALLBACK],
+    });
+  });
+
+  it("reads the stored flag once the derived fields are ready", () => {
+    jest.spyOn(gameDerived, "areGameDerivedFieldsReady").mockReturnValue(true);
+
+    expect(gamesFilters({}).$match).toEqual({ $and: [{ isAdult: false }] });
   });
 });
