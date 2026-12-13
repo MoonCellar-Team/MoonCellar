@@ -19,7 +19,7 @@ runs, how it is gated and what it costs.
 | Host                       | Container                 | Published        | Inside | Memory cap | Image                            |
 | -------------------------- | ------------------------- | ---------------- | ------ | ---------- | -------------------------------- |
 | `dev.mooncellar.space`     | `mooncellar-frontend-dev` | `127.0.0.1:3112` | 3111   | 1 GB       | `mooncellar-frontend-dev:latest` |
-| `api.dev.mooncellar.space` | `mooncellar-backend-dev`  | `127.0.0.1:3230` | 3228   | 768 MB     | `mooncellar-backend-dev:latest`  |
+| `api-dev.mooncellar.space` | `mooncellar-backend-dev`  | `127.0.0.1:3230` | 3228   | 768 MB     | `mooncellar-backend-dev:latest`  |
 
 Both are on the `mooncellar` network, so the frontend reaches `http://mooncellar-backend-dev:3228`
 by name. MongoDB is not duplicated either: the dev API joins the production stack's network and
@@ -78,7 +78,7 @@ prefix hides it from the browser, not from anyone who sends it by hand.
 ### Search engines
 
 `dev.mooncellar.space` answers `X-Robots-Tag: noindex, nofollow` on every response and a
-`Disallow: /` `robots.txt`; `api.dev` does the same. The API also runs with `DISABLE_CRONS=true`, so
+`Disallow: /` `robots.txt`; `api-dev` does the same. The API also runs with `DISABLE_CRONS=true`, so
 the IndexNow job does not submit dev URLs to search engines.
 
 ## How a deploy works
@@ -102,7 +102,7 @@ stops before installing the config.
 
 ## One-time setup
 
-1. **DNS** — two `A` records pointing at the host: `dev` and `api.dev.mooncellar.space`. Same proxy
+1. **DNS** — two `A` records pointing at the host: `dev` and `api-dev.mooncellar.space`. Same proxy
    mode as the existing records.
 2. **Secrets** — `HOST_ENV_WEB_DEV` and `HOST_ENV_API_DEV`
    (`gh secret set HOST_ENV_WEB_DEV < web-dev.env`). The contents are listed below. `HOST_ENV_INFRA`
@@ -147,7 +147,7 @@ Only what differs from production is listed; everything else is copied from the 
 
 | Variable                                                                 | Value                                                                                                                                    |
 | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_API_URL`                                                    | `https://api.dev.mooncellar.space`                                                                                                       |
+| `NEXT_PUBLIC_API_URL`                                                    | `https://api-dev.mooncellar.space`                                                                                                       |
 | `INTERNAL_API_URL`                                                       | `http://mooncellar-backend-dev:3228`                                                                                                     |
 | `NEXT_PUBLIC_FRONT_URL`                                                  | `https://dev.mooncellar.space`                                                                                                           |
 | `NEXT_PUBLIC_GAME_URL`                                                   | the production `https://game.mooncellar.space` — the game service is not deployed on dev                                                 |
