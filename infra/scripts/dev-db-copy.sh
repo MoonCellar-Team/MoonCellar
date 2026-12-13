@@ -29,7 +29,7 @@ collections() {
 }
 
 documents() {
-  printf 'print(db.getSiblingDB("%s").stats().objects)\n' "$1" | mongo
+  printf 'print(Number(db.getSiblingDB("%s").stats().objects))\n' "$1" | mongo
 }
 
 size_mb() {
