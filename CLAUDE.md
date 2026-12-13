@@ -223,7 +223,7 @@ This project uses **bun** exclusively. Using `npm` is forbidden.
   every secret. The deploy fails on purpose if an anonymous manifest request answers `200`.
 
 - **There is a second, admin-only deployment at `dev.mooncellar.space` and
-  `api.dev.mooncellar.space`, deployed from the `dev` branch by the same workflow; it is the
+  `api-dev.mooncellar.space`, deployed from the `dev` branch by the same workflow; it is the
   web app, the API and a copy of the database, and nothing else.** A push to `dev` builds
   `mooncellar-{frontend,backend}-dev:latest` and rolls out the two `-dev` containers; the
   database is a `games_dev` copy inside the existing `mongod`, and the game service, Loki,
@@ -317,6 +317,7 @@ This project uses **bun** exclusively. Using `npm` is forbidden.
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
 
 Rules:
+
 - When graphify-out/graph.json exists, run `graphify query "<question>"` before your first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt that explores code. Read raw files only for lines the graph or an earlier read already located. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
 - If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.

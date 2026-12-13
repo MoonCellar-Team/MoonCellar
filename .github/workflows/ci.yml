@@ -19,62 +19,50 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     outputs:
-      web: ${{ steps.filter.outputs.web == 'true' || github.event_name == 'workflow_dispatch' }}
-      api: ${{ steps.filter.outputs.api == 'true' || github.event_name == 'workflow_dispatch' }}
-      game: ${{ steps.filter.outputs.game == 'true' || github.event_name == 'workflow_dispatch' }}
-      infra: ${{ steps.filter.outputs.infra == 'true' || github.event_name == 'workflow_dispatch' }}
-      docs: ${{ steps.filter.outputs.docs == 'true' || github.event_name == 'workflow_dispatch' }}
-      storybook: ${{ steps.filter.outputs.storybook == 'true' || github.event_name == 'workflow_dispatch' }}
+      web: ${{ steps.filter.outputs.web }}
+      api: ${{ steps.filter.outputs.api }}
+      game: ${{ steps.filter.outputs.game }}
+      infra: ${{ steps.filter.outputs.infra }}
+      docs: ${{ steps.filter.outputs.docs }}
+      storybook: ${{ steps.filter.outputs.storybook }}
 
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
 
       - name: Detect changed workspaces
-        if: github.event_name != 'workflow_dispatch'
-        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d
         id: filter
-        with:
-          filters: |
-            web:
-              - 'apps/web/**'
-              - 'packages/**'
-              - 'scripts/hub-client.ts'
-              - 'scripts/hub-connect.ts'
-              - 'scripts/tasks.ts'
-              - 'scripts/hub-connector/**'
-              - 'scripts/build-hub-connector.ts'
-              - 'package.json'
-              - 'bun.lock'
-              - '.github/workflows/ci.yml'
-            api:
-              - 'apps/api/**'
-              - 'packages/**'
-              - 'package.json'
-              - 'bun.lock'
-              - '.github/workflows/ci.yml'
-            game:
-              - 'apps/game/**'
-              - 'packages/**'
-              - 'package.json'
-              - 'bun.lock'
-              - '.github/workflows/ci.yml'
-            infra:
-              - 'infra/**'
-              - '.github/workflows/ci.yml'
-            docs:
-              - 'docs/**'
-              - 'package.json'
-              - 'bun.lock'
-              - 'static.Dockerfile'
-              - '.github/workflows/ci.yml'
-            storybook:
-              - 'apps/web/**'
-              - 'packages/**'
-              - 'package.json'
-              - 'bun.lock'
-              - 'static.Dockerfile'
-              - '.github/workflows/ci.yml'
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            CHANGED="$(git ls-tree -r --name-only HEAD)"
+          else
+            BASE="$BEFORE"
+            if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+              git fetch --no-tags origin main:refs/remotes/origin/main
+              BASE="$(git merge-base origin/main HEAD)"
+            fi
+            CHANGED="$(git diff --name-only "$BASE" HEAD)"
+          fi
+
+          has() {
+            COUNT="$(printf '%s\n' "$CHANGED" | grep -Ec "$1" || true)"
+            if [ "${COUNT:-0}" -gt 0 ]; then echo true; else echo false; fi
+          }
+
+          {
+            echo "web=$(has '^(apps/web/|packages/|scripts/|package\.json$|bun\.lock$|\.github/workflows/ci\.yml$)')"
+            echo "api=$(has '^(apps/api/|packages/|package\.json$|bun\.lock$|\.github/workflows/ci\.yml$)')"
+            echo "game=$(has '^(apps/game/|packages/|package\.json$|bun\.lock$|\.github/workflows/ci\.yml$)')"
+            echo "infra=$(has '^(infra/|\.github/workflows/ci\.yml$)')"
+            echo "docs=$(has '^(docs/|package\.json$|bun\.lock$|static\.Dockerfile$|\.github/workflows/ci\.yml$)')"
+            echo "storybook=$(has '^(apps/web/|packages/|package\.json$|bun\.lock$|static\.Dockerfile$|\.github/workflows/ci\.yml$)')"
+          } >> "$GITHUB_OUTPUT"
 
   lint:
     runs-on: ubuntu-latest
@@ -459,12 +447,12 @@ jobs:
             if [ "$DEPLOY_ENV" = "dev" ]; then
               if [ "$DEPLOY_WEB" = "true" ]; then
                 pull_image mooncellar-frontend-dev
-                run_app mooncellar-frontend-dev 3112 3111 1g --log-opt max-size=25m --log-opt max-file=3
+                run_app mooncellar-frontend-dev 3112 3111 1g "--log-opt max-size=25m --log-opt max-file=3"
               fi
 
               if [ "$DEPLOY_API" = "true" ]; then
                 pull_image mooncellar-backend-dev
-                run_app mooncellar-backend-dev 3230 3228 768m --log-opt max-size=25m --log-opt max-file=3
+                run_app mooncellar-backend-dev 3230 3228 768m "--log-opt max-size=25m --log-opt max-file=3"
 
                 for ATTEMPT in $(seq 1 30); do
                   CODE=$(curl -s -o /dev/null --max-time 2 -w "%{http_code}" http://127.0.0.1:3230/ || true)
