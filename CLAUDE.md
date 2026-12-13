@@ -153,6 +153,10 @@ This project uses **bun** exclusively. Using `npm` is forbidden.
   approved review, a request to do a task or an already merged `dev` pull request is not a
   confirmation. Merge as a merge commit, only when the checks pass, and only once the confirmation
   arrives.
+- **`main` and `dev` are protected by repository rulesets: neither can be deleted and neither
+  accepts a force-push.** History on `dev` is what the next release hands to production, so a
+  rewrite there loses work that no pull request records; enable the check on the ruleset page, not
+  in the workflow, when another branch needs the same.
 - **A critical fix may ship alone.** Cut that branch from `main`, open its pull request to `main`
   with the same explicit confirmation, and merge `main` back into `dev` afterwards so the two
   branches do not drift.
