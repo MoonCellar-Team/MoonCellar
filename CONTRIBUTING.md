@@ -34,6 +34,18 @@ This project uses **bun** exclusively. Do not run `npm install`, and never commi
 `package-lock.json` — the lockfile is shared across the whole monorepo and `bun.lock` is the
 only one allowed.
 
+## Node version
+
+The dev server and Storybook run on the Node version pinned in [`.nvmrc`](.nvmrc) (Node 26);
+the root [`package.json`](package.json) repeats it as `engines.node`, and CI installs the same
+file with `actions/setup-node`, so a fresh checkout, your machine and CI all use one version.
+After cloning, `nvm install && nvm use` (or your version manager reading `.nvmrc`) picks it up.
+
+Do not run the dev server on a different major: Node 27 makes every App Router page fail with
+`rawHeaders.hasOwnProperty is not a function` (Next.js reads that method off plain request
+headers, which Node 27 no longer provides), and Storybook refuses runtimes outside
+`>=20.19 <22 || >=22.12` with "To run Storybook, you need Node.js version …".
+
 ## Before you open the pull request
 
 ```bash
