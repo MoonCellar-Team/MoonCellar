@@ -1,6 +1,7 @@
 import { BadRequestException, NotFoundException } from "@nestjs/common";
 import type { IHltbField } from "@mooncellar/schemas";
 import mongoose from "mongoose";
+import { GAME_DERIVED_FIELDS_STAGE } from "../../shared/game-derived";
 import { HltbService } from "./services/hltb.service";
 import { mapHltbEntryToField, mapRawHltbEntry } from "./utils/hltb.utils";
 
@@ -33,6 +34,15 @@ const buildEntry = (overrides: Record<string, unknown> = {}) => ({
   releaseYear: 1991,
   ...overrides,
 });
+
+const ownStages = (update: any): any[] =>
+  update.filter((stage: any) => stage !== GAME_DERIVED_FIELDS_STAGE);
+
+const setOf = (update: any) =>
+  ownStages(update).find((stage: any) => "$set" in stage)?.$set;
+
+const unsetOf = (update: any) =>
+  ownStages(update).find((stage: any) => "$unset" in stage)?.$unset;
 
 const buildService = (
   game: unknown,
@@ -127,8 +137,8 @@ describe("HltbService.syncGame", () => {
 
     const [filter, update] = updateOne.mock.calls[0];
     expect(filter).toEqual({ _id: new mongoose.Types.ObjectId(GAME_ID) });
-    expect(update.$set.hltb.hltbId).toBe("6910");
-    expect(update.$unset).toEqual({ hltbNotFoundAt: "" });
+    expect(setOf(update).hltb.hltbId).toBe("6910");
+    expect(unsetOf(update)).toEqual({ hltbNotFoundAt: "" });
   });
 
   it("looks the game up by slug when no id is given", async () => {
@@ -156,7 +166,7 @@ describe("HltbService.syncGame", () => {
     expect(findById).toHaveBeenCalledWith(String(parentId));
     expect(getById).toHaveBeenCalledWith(6910);
     expect(result.status).toBe("updated");
-    expect(updateOne.mock.calls[0][1].$set.hltb.hltbId).toBe("6910");
+    expect(setOf(updateOne.mock.calls[0][1]).hltb.hltbId).toBe("6910");
     expect(conflicts.removeForGame).toHaveBeenCalled();
   });
 
@@ -172,8 +182,8 @@ describe("HltbService.syncGame", () => {
     expect(result.hltb).toBeNull();
 
     const [, update] = updateOne.mock.calls[0];
-    expect(update.$set.hltbNotFoundAt).toEqual(expect.any(String));
-    expect(update.$unset).toEqual({ hltb: "" });
+    expect(setOf(update).hltbNotFoundAt).toEqual(expect.any(String));
+    expect(unsetOf(update)).toEqual({ hltb: "" });
   });
 
   it("stores co-op and versus times for a game HLTB lists without a single-player block", async () => {
@@ -198,7 +208,7 @@ describe("HltbService.syncGame", () => {
     expect(result.status).toBe("updated");
     expect(result.hltb?.coop).toBe(14.2);
     expect(result.hltb?.multiplayer).toBe(2.3);
-    expect(updateOne.mock.calls[0][1].$unset).toEqual({ hltbNotFoundAt: "" });
+    expect(unsetOf(updateOne.mock.calls[0][1])).toEqual({ hltbNotFoundAt: "" });
   });
 
   it("sends a match without times to review with the entries that have them", async () => {
@@ -280,8 +290,8 @@ describe("HltbService.syncGame with an explicit HLTB id", () => {
     expect(result.hltb?.sourceName).toBe("Akumajou Dracula");
 
     const [, update] = updateOne.mock.calls[0];
-    expect(update.$set.hltb.hltbId).toBe("4242");
-    expect(update.$unset).toEqual({ hltbNotFoundAt: "" });
+    expect(setOf(update).hltb.hltbId).toBe("4242");
+    expect(unsetOf(update)).toEqual({ hltbNotFoundAt: "" });
     expect(conflicts.removeForGame).toHaveBeenCalledWith(
       "hltb",
       new mongoose.Types.ObjectId(GAME_ID),
@@ -739,7 +749,7 @@ describe("HltbService conflict handler", () => {
     ]);
 
     expect(applied.get("6910")).toEqual(new mongoose.Types.ObjectId(GAME_ID));
-    expect(built.updateOne.mock.calls[0][1].$set.hltb.hltbId).toBe("6910");
+    expect(setOf(built.updateOne.mock.calls[0][1]).hltb.hltbId).toBe("6910");
     expect(built.gamesService.fillEmptyFields).toHaveBeenCalledWith(
       new mongoose.Types.ObjectId(GAME_ID),
       expect.objectContaining({
@@ -814,7 +824,7 @@ describe("HltbService conflict handler", () => {
     });
 
     expect(built.updateOne).toHaveBeenCalledTimes(1);
-    expect(built.updateOne.mock.calls[0][1].$unset).toEqual({
+    expect(unsetOf(built.updateOne.mock.calls[0][1])).toEqual({
       hltb: "",
       summary: "",
     });

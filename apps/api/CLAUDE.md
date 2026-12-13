@@ -771,6 +771,21 @@ Module` before a single test runs. `comments.controller.spec.ts` mocks it with `
   packages are ESM-only, and Jest only takes Node's native `require(esm)` path when
   `vm.SourceTextModule` exists. Without the flag every suite that imports a Nest package dies with
   `Must use import to load ES Module`.
+- **A spec that asserts a game `updateOne` must expect the `withGameDerivedFields` pipeline, not
+  a plain update object.** A game write sends `[$set, $unset, GAME_DERIVED_FIELDS_STAGE]`
+  (`shared/game-derived.ts`), so reading `update.$set` off the call's second argument gets
+  `undefined` and the assertion fails; read the own stages instead — `update[0].$set`, or filter
+  out `GAME_DERIVED_FIELDS_STAGE`, which is always the last stage — or expect the whole array with
+  `toHaveBeenCalledWith`. A `bulkWrite` still takes the object form with the derived fields merged
+  into `$set`, because a bulk update cannot carry a pipeline.
+- **`gamesFilters` in a spec always carries the adult condition, and outside a consent context it
+  is the themes fallback.** The filter appends `adultGamesCondition()` to every match; with no
+  consent ALS context and `areGameDerivedFieldsReady()` false that is
+  `{$nor: [{isAdult: true}, {themes: ADULT_THEME_NAME}]}`, so `gamesFilters({}).$match` answers
+  `{$and: [{$nor …}]}` and never `{}`. Wrap the call in `runWithAdultConsent(true, …)` to assert
+  the filter's own shape, and keep one test for the fallback and one for the ready
+  `isAdult: false` form (spy `areGameDerivedFieldsReady`) — both forms are deliberate
+  (`shared/games.ts`), so a suite failing on them is stale, not a product bug.
 
 ## Storage
 

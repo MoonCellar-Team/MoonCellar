@@ -212,7 +212,8 @@ describe("IGDBService conflicts for new games", () => {
       { _id: new Types.ObjectId(), slug: "my-doom", isCustom: true } as never
     );
 
-    const [, { $set }] = updateOne.mock.calls[0];
+    const [, update] = updateOne.mock.calls[0];
+    const { $set } = update[0];
 
     expect($set).not.toHaveProperty("name");
     expect($set).not.toHaveProperty("summary");
