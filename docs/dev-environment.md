@@ -133,7 +133,14 @@ stops before installing the config.
    ```
 
    The action takes a `force` input; the script is idempotent, so a second run without `--force`
-   prints what `games_dev` already holds and exits 0. Measured on the production host: the dump is
+   prints what `games_dev` already holds and exits 0.
+
+   The copy re-encrypts every `twoFactor.totpSecretEncrypted` with the dev `JWT_SECRET`
+   (`infra/scripts/dev-2fa-rekey.mjs`, run inside `mooncellar-backend-dev`). The TOTP secret is
+   encrypted with a key derived from `JWT_SECRET`, and the two environments deliberately use
+   different ones — without the rekey the dev sign-in answers `500` with "Something went wrong on
+   the server" as soon as a code is submitted, because the cached secret cannot be decrypted. The
+   script skips a value it can already decrypt with the dev key, so it is safe to re-run. Measured on the production host: the dump is
    487 MB and takes 29 s, the restore about 40 s for 1,126,332 documents across 35 collections,
    and a fresh `games_dev` occupies 1.3 GB (894 MB of data files and 425 MB of indexes — less than
    production's 2.4 GB, because a bulk restore writes everything once, without the fragmentation

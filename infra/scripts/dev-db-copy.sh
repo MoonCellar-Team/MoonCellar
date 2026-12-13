@@ -72,6 +72,20 @@ docker exec "$CONTAINER" sh -c "cat $ARCHIVE | mongorestore --gzip --archive \
 
 docker exec "$CONTAINER" rm -f "$ARCHIVE"
 
+if docker inspect mooncellar-backend-dev >/dev/null 2>&1; then
+  echo "rekeying two-factor secrets from the production key to the dev key"
+  docker cp /root/infra/scripts/dev-2fa-rekey.mjs \
+    mooncellar-backend-dev:/tmp/dev-2fa-rekey.mjs
+  docker exec \
+    -e SRC_JWT_SECRET="$(docker exec mooncellar-backend sh -c 'grep -m1 ^JWT_SECRET= /app/apps/api/.env | cut -d= -f2-')" \
+    -e DST_JWT_SECRET="$(docker exec mooncellar-backend-dev sh -c 'grep -m1 ^JWT_SECRET= /app/apps/api/.env | cut -d= -f2-')" \
+    -e MONGO_DB_NAME="$DST" \
+    -w /app/apps/api mooncellar-backend-dev \
+    bun --env-file=/app/apps/api/.env /tmp/dev-2fa-rekey.mjs
+else
+  echo "mooncellar-backend-dev is not running; two-factor secrets keep the production key"
+fi
+
 echo "$SRC: $(collections "$SRC") collections, $(documents "$SRC") documents"
 echo "$DST: $(collections "$DST") collections, $(documents "$DST") documents, $(size_mb "$DST") MB"
 df -h / | tail -1
