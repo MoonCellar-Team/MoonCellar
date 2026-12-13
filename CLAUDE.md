@@ -143,17 +143,23 @@ This project uses **bun** exclusively. Using `npm` is forbidden.
   comes from `.claude/status-hub.json`, never from a default.
 - The agent commands live in `.claude/commands/` (`/hub`, `/task`). A command that changes how work
   is done (branches, PRs, checks) is updated together with `CONTRIBUTING.md` and this file.
-- **Never merge a pull request into `main` without an explicit confirmation from the person who
-  asked for the work.** Opening the PR is where the agent's part ends; a merge is a separate
-  decision, so a green CI run, an approved review or a request to "do the task" is not one. Merge
-  as a merge commit, only a PR whose checks pass, and only once that confirmation arrives —
-  otherwise the PR waits. This repository keeps the rule even where a broader agent instruction
-  would allow an automatic merge.
-- **A task taken from the hub waits for a local check before it is merged, and only the merge marks
-  it done.** When the branch is ready the agent opens the PR, says what it checked and how to try
-  the change locally, and stops; the person runs it on their machine and confirms the merge after
-  that. The task stays open in the hub until the PR is merged — a finished branch, a green CI run
-  or "done when" holding is not a finished task.
+- **Tasks land on `dev`; production is released in batches, never per task.** A task branch is cut
+  from `dev` and its pull request targets `dev`, so a merge rolls the dev server
+  (`dev.mooncellar.space`, `api-dev.mooncellar.space`) and touches nothing else. `dev` reaches
+  `main` as a separate `dev` → `main` pull request that the release owner opens once enough changes
+  have accumulated or something critical cannot wait — a finished task is never a reason to update
+  production. `main` deploys only from a push to it.
+- **Never merge into `main` without an explicit confirmation for that release.** A green CI run, an
+  approved review, a request to do a task or an already merged `dev` pull request is not a
+  confirmation. Merge as a merge commit, only when the checks pass, and only once the confirmation
+  arrives.
+- **A critical fix may ship alone.** Cut that branch from `main`, open its pull request to `main`
+  with the same explicit confirmation, and merge `main` back into `dev` afterwards so the two
+  branches do not drift.
+- **A task taken from the hub is finished when its pull request is merged into `dev` and the change
+  has been tried on the dev server.** The agent opens the pull request, says what it checked and how
+  to try the change, and stops; the person confirms that merge, and only it marks the task done. A
+  finished branch, a green CI run or "done when" holding is not a finished task.
 - **Codex uses the same instructions through `AGENTS.md` and the `CLAUDE.md` fallback in
   `.codex/config.toml`.** Its `$hub` and `$task` skills in `.agents/skills/` mirror the Claude
   commands; keep both workflows consistent. Shared MCP changes update both `.mcp.json` and

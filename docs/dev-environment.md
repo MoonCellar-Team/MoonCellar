@@ -81,6 +81,18 @@ prefix hides it from the browser, not from anyone who sends it by hand.
 `Disallow: /` `robots.txt`; `api-dev` does the same. The API also runs with `DISABLE_CRONS=true`, so
 the IndexNow job does not submit dev URLs to search engines.
 
+## Release flow
+
+A task lives on `dev` and ends there: its pull request targets `dev`, the merge rolls the dev
+server, and the change is tried on `dev.mooncellar.space` before the task is marked done.
+
+Production is a separate, batched release. `dev` is merged into `main` as its own pull request once
+enough changes have accumulated or something critical cannot wait, and only that merge deploys
+production — a finished task is never a reason to update production. A fix that cannot wait is cut
+from `main`, gets its own pull request to `main` with the same explicit confirmation, and `main` is
+merged back into `dev` afterwards so the branches do not drift. The rules are in
+[`CLAUDE.md`](../CLAUDE.md) and [`CONTRIBUTING.md`](../CONTRIBUTING.md).
+
 ## How a deploy works
 
 `dev` and `main` share one workflow. `.github/workflows/ci.yml` deploys on a push to either branch
