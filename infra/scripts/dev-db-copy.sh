@@ -1,0 +1,77 @@
+#!/bin/sh
+set -eu
+
+CONTAINER="${MONGO_CONTAINER:-mongodb}"
+SRC="${SRC:-games}"
+DST="${DST:-games_dev}"
+ARCHIVE="/tmp/mooncellar-db-copy.gz"
+FORCE=0
+
+for arg in "$@"; do
+  case "$arg" in
+    --force) FORCE=1 ;;
+    *) echo "usage: $0 [--force]" >&2; exit 2 ;;
+  esac
+done
+
+if ! docker inspect "$CONTAINER" >/dev/null 2>&1; then
+  echo "::error::container $CONTAINER is not running" >&2
+  exit 1
+fi
+
+mongo() {
+  docker exec -i "$CONTAINER" sh -c \
+    'mongosh --quiet -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --file /dev/stdin'
+}
+
+collections() {
+  printf 'print(db.getSiblingDB("%s").getCollectionNames().length)\n' "$1" | mongo
+}
+
+documents() {
+  printf 'print(db.getSiblingDB("%s").stats().objects)\n' "$1" | mongo
+}
+
+size_mb() {
+  printf 'print(Math.round(db.getSiblingDB("%s").stats().storageSize / 1048576))\n' "$1" | mongo
+}
+
+if [ -f "$ARCHIVE" ] || docker exec "$CONTAINER" test -f "$ARCHIVE" 2>/dev/null; then
+  docker exec "$CONTAINER" rm -f "$ARCHIVE"
+fi
+
+if [ "$FORCE" -eq 0 ]; then
+  EXISTING=$(collections "$DST")
+  if [ "${EXISTING:-0}" -gt 0 ] 2>/dev/null; then
+    echo "$DST already holds $EXISTING collections ($(documents "$DST") documents); nothing copied."
+    echo "run with --force to replace it."
+    exit 0
+  fi
+fi
+
+echo "dumping $SRC from $CONTAINER"
+docker exec "$CONTAINER" sh -c "mongodump --gzip --archive=$ARCHIVE --db $SRC \
+  -u \"\$MONGO_INITDB_ROOT_USERNAME\" -p \"\$MONGO_INITDB_ROOT_PASSWORD\" --authenticationDatabase admin"
+
+if ! docker exec "$CONTAINER" test -s "$ARCHIVE"; then
+  echo "::error::the dump is empty, $SRC was not touched" >&2
+  exit 1
+fi
+
+echo "archive: $(docker exec "$CONTAINER" du -h "$ARCHIVE" | cut -f1)"
+df -h / | tail -1
+
+echo "dropping $DST"
+printf 'db.getSiblingDB("%s").dropDatabase()\n' "$DST" | mongo >/dev/null
+
+echo "restoring into $DST"
+docker exec "$CONTAINER" sh -c "cat $ARCHIVE | mongorestore --gzip --archive \
+  --nsFrom '$SRC.*' --nsTo '$DST.*' \
+  -u \"\$MONGO_INITDB_ROOT_USERNAME\" -p \"\$MONGO_INITDB_ROOT_PASSWORD\" --authenticationDatabase admin" \
+  2>&1 | tail -3
+
+docker exec "$CONTAINER" rm -f "$ARCHIVE"
+
+echo "$SRC: $(collections "$SRC") collections, $(documents "$SRC") documents"
+echo "$DST: $(collections "$DST") collections, $(documents "$DST") documents, $(size_mb "$DST") MB"
+df -h / | tail -1

@@ -16,10 +16,10 @@ runs, how it is gated and what it costs.
 
 ## What runs
 
-| Host | Container | Published | Inside | Memory cap | Image |
-|---|---|---|---|---|---|
-| `dev.mooncellar.space` | `mooncellar-frontend-dev` | `127.0.0.1:3112` | 3111 | 768 MB | `mooncellar-frontend-dev:latest` |
-| `api.dev.mooncellar.space` | `mooncellar-backend-dev` | `127.0.0.1:3230` | 3228 | 768 MB | `mooncellar-backend-dev:latest` |
+| Host                       | Container                 | Published        | Inside | Memory cap | Image                            |
+| -------------------------- | ------------------------- | ---------------- | ------ | ---------- | -------------------------------- |
+| `dev.mooncellar.space`     | `mooncellar-frontend-dev` | `127.0.0.1:3112` | 3111   | 768 MB     | `mooncellar-frontend-dev:latest` |
+| `api.dev.mooncellar.space` | `mooncellar-backend-dev`  | `127.0.0.1:3230` | 3228   | 768 MB     | `mooncellar-backend-dev:latest`  |
 
 Both are on the `mooncellar` network, so the frontend reaches `http://mooncellar-backend-dev:3228`
 by name. MongoDB is not duplicated either: the dev API joins the production stack's network and
@@ -86,10 +86,10 @@ the IndexNow job does not submit dev URLs to search engines.
 `dev` and `main` share one workflow. `.github/workflows/ci.yml` deploys on a push to either branch
 and picks the environment from the branch name:
 
-| Push to | Images | Containers | Docs, Storybook | Infra (nginx, compose, certificate) |
-|---|---|---|---|---|
-| `dev` | `mooncellar-{frontend,backend}-dev:latest` | the `-dev` two | skipped | **never** |
-| `main` | `mooncellar-{frontend,backend,game}:latest` | the production three | built and deployed | applied |
+| Push to | Images                                      | Containers           | Docs, Storybook    | Infra (nginx, compose, certificate) |
+| ------- | ------------------------------------------- | -------------------- | ------------------ | ----------------------------------- |
+| `dev`   | `mooncellar-{frontend,backend}-dev:latest`  | the `-dev` two       | skipped            | **never**                           |
+| `main`  | `mooncellar-{frontend,backend,game}:latest` | the production three | built and deployed | applied                             |
 
 So a dev push is a plain rollout of two containers behind the config nginx already has. A change
 to `infra/nginx/mooncellar.conf` reaches the server only from `main`: merge it there first, and the
@@ -110,31 +110,30 @@ stops before installing the config.
 3. **The branch** — `git push origin main:dev` (or a PR that merges into `dev`), then merge the
    nginx and workflow change to `main` so the dev hosts exist. The next push to `dev` rolls the
    containers out.
-4. **The database** — the dev API starts against an empty `games_dev` database; copy production
-   once so the catalogue, the admin account and the search index are there:
+4. **The database** — the dev API starts against an empty `games_dev`; copy production once so the
+   catalogue, the admin account and the search index are there. Run the **Seed dev database**
+   action (Actions → _Seed dev database_ → _Run workflow_), which copies
+   `infra/scripts/dev-db-copy.sh` to the host and runs it:
 
    ```sh
-   docker exec mongodb sh -c 'mongodump --gzip --archive=/tmp/games.gz --db games \
-     -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" \
-     --authenticationDatabase admin'
-   docker cp mongodb:/tmp/games.gz /root/games.gz
-   docker exec mongodb sh -c 'mongosh --quiet -u "$MONGO_INITDB_ROOT_USERNAME" \
-     -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin \
-     --eval "db.getSiblingDB(\"games_dev\").dropDatabase()"'
-   cat /root/games.gz | docker exec -i mongodb sh -c 'mongorestore --gzip --archive \
-     --nsFrom "games.*" --nsTo "games_dev.*" \
-     -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" \
-     --authenticationDatabase admin'
-   docker exec mongodb rm /tmp/games.gz
-   rm /root/games.gz
+   sh /root/infra/scripts/dev-db-copy.sh          # skips a games_dev that already has collections
+   sh /root/infra/scripts/dev-db-copy.sh --force  # replaces it
    ```
+
+   The action takes a `force` input; the script is idempotent, so a second run without `--force`
+   prints what `games_dev` already holds and exits 0. Measured on the production host: the dump is
+   487 MB and takes 29 s, the restore about 40 s for 1,126,332 documents across 35 collections,
+   and a fresh `games_dev` occupies 1.3 GB (894 MB of data files and 425 MB of indexes — less than
+   production's 2.4 GB, because a bulk restore writes everything once, without the fragmentation
+   a live database accumulates).
 
    The credentials are the `mongodb` container's own `MONGO_INITDB_ROOT_USERNAME` and
    `MONGO_INITDB_ROOT_PASSWORD` — the names compose passes to the official image, **not** the
-   `MONGO_ROOT_*` names used in `infra/.env`. That is why `mongodump`, `mongosh` and
-   `mongorestore` run through `docker exec ... sh -c` and read them inside the container: a
-   `mongodump` without `-u`/`-p` connects anonymously and fails with
-   `Command dbStats requires authentication`, and the host's variable names do not exist there.
+   `MONGO_ROOT_*` names used in `infra/.env`. That is why every command runs through
+   `docker exec ... sh -c` and reads them inside the container: a `mongodump` without `-u`/`-p`
+   connects anonymously and fails with `Command dbStats requires authentication`, and the host's
+   variable names do not exist there. The script deletes its archive as the last step, so the
+   487 MB never stays on the disk.
 
    **The copied users keep their production password hashes** — reset the admin password in
    `games_dev` if the dev server must not accept a production password. Writes on dev land in
@@ -146,37 +145,37 @@ Only what differs from production is listed; everything else is copied from the 
 
 ### `HOST_ENV_WEB_DEV`
 
-| Variable | Value |
-|---|---|
-| `NEXT_PUBLIC_API_URL` | `https://api.dev.mooncellar.space` |
-| `INTERNAL_API_URL` | `http://mooncellar-backend-dev:3228` |
-| `NEXT_PUBLIC_FRONT_URL` | `https://dev.mooncellar.space` |
-| `NEXT_PUBLIC_GAME_URL` | the production `https://game.mooncellar.space` — the game service is not deployed on dev |
-| `INTERNAL_GAME_URL` | the production `http://mooncellar-game:3229` |
-| `NEXT_PUBLIC_CORS_SERVER` | `https://dev.mooncellar.space` |
-| `NEXT_PUBLIC_AUTH_COOKIE_PREFIX` | `dev_` |
-| `NEXT_PUBLIC_APP_VERSION` | `dev` |
-| `NEXT_PUBLIC_FARO_APP_NAME` | `mooncellar-dev` — a production build always starts Faro, so without its own name the dev telemetry mixes into the production dashboards |
-| `REVALIDATE_SECRET`, `METRICS_TOKEN`, `LOKI_HOST`, `GEO_BLOCK_COUNTRIES` | same as production |
+| Variable                                                                 | Value                                                                                                                                    |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_API_URL`                                                    | `https://api.dev.mooncellar.space`                                                                                                       |
+| `INTERNAL_API_URL`                                                       | `http://mooncellar-backend-dev:3228`                                                                                                     |
+| `NEXT_PUBLIC_FRONT_URL`                                                  | `https://dev.mooncellar.space`                                                                                                           |
+| `NEXT_PUBLIC_GAME_URL`                                                   | the production `https://game.mooncellar.space` — the game service is not deployed on dev                                                 |
+| `INTERNAL_GAME_URL`                                                      | the production `http://mooncellar-game:3229`                                                                                             |
+| `NEXT_PUBLIC_CORS_SERVER`                                                | `https://dev.mooncellar.space`                                                                                                           |
+| `NEXT_PUBLIC_AUTH_COOKIE_PREFIX`                                         | `dev_`                                                                                                                                   |
+| `NEXT_PUBLIC_APP_VERSION`                                                | `dev`                                                                                                                                    |
+| `NEXT_PUBLIC_FARO_APP_NAME`                                              | `mooncellar-dev` — a production build always starts Faro, so without its own name the dev telemetry mixes into the production dashboards |
+| `REVALIDATE_SECRET`, `METRICS_TOKEN`, `LOKI_HOST`, `GEO_BLOCK_COUNTRIES` | same as production                                                                                                                       |
 
 `NEXT_PUBLIC_*` is inlined at build time, so changing a dev value needs a rebuild — push to `dev`,
 not a restart.
 
 ### `HOST_ENV_API_DEV`
 
-| Variable | Value |
-|---|---|
-| `MONGO_CONNECTION_STRING` | the production URI |
-| `MONGO_DB_NAME` | `games_dev` |
-| `JWT_SECRET` | a **different** long random string |
-| `AUTH_COOKIE_PREFIX` | `dev_` |
-| `ADMIN_ONLY` | `true` |
-| `FRONT_URL` | `https://dev.mooncellar.space` |
-| `EXTRA_CORS_ORIGINS` | `https://dev.mooncellar.space` |
-| `DISABLE_CRONS` | `true` |
-| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | the same pair as production, or push subscriptions from dev break |
-| `SMTP_HOST` | unset — no mail is sent from dev |
-| `LOKI_HOST`, `METRICS_TOKEN`, the AI and Steam keys | same as production |
+| Variable                                            | Value                                                             |
+| --------------------------------------------------- | ----------------------------------------------------------------- |
+| `MONGO_CONNECTION_STRING`                           | the production URI                                                |
+| `MONGO_DB_NAME`                                     | `games_dev`                                                       |
+| `JWT_SECRET`                                        | a **different** long random string                                |
+| `AUTH_COOKIE_PREFIX`                                | `dev_`                                                            |
+| `ADMIN_ONLY`                                        | `true`                                                            |
+| `FRONT_URL`                                         | `https://dev.mooncellar.space`                                    |
+| `EXTRA_CORS_ORIGINS`                                | `https://dev.mooncellar.space`                                    |
+| `DISABLE_CRONS`                                     | `true`                                                            |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`             | the same pair as production, or push subscriptions from dev break |
+| `SMTP_HOST`                                         | unset — no mail is sent from dev                                  |
+| `LOKI_HOST`, `METRICS_TOKEN`, the AI and Steam keys | same as production                                                |
 
 `ADMIN_ONLY=true` registers `DevAdminGuard` for every route. The API listens on 3228 inside the
 container; the deploy publishes 3230 for nginx and health-checks that port.
@@ -191,15 +190,15 @@ reclaimable), 2.15 GB of container writable layers and 1.73 GB of volumes; `/var
 33 GB in total, because old image versions are never pruned and an unused `gitlab/gitlab-ce` image
 sits at 3.78 GB.
 
-| What the dev server adds | Size |
-|---|---|
-| Two images (`frontend` 1.62 GB and `backend` 1.44 GB as they measure today) | **≈3 GB**, of which about half is shared with the production images when both are built from a nearby commit — Docker deduplicates the base and the `bun install` layer, and the `-dev` images are built from a different commit than the running ones, so expect **1.2–3 GB** |
-| The `games_dev` database inside the existing `mongod` (production is 2.25 GB of data, 1.66 GB stored, 0.71 GB of indexes) | **≈3 GB**, plus ≈0.6 GB of the journal, inside `/root/mongodb` (3.1 GB today → ≈6 GB) |
-| The dump used for the one-time copy, deleted afterwards | ≈0.8 GB, transient |
-| Container writable layers and their log files (capped at 3 × 25 MB per container) | ≈0.3 GB |
-| Dev log lines forwarded to the production Loki | 0.1–0.5 GB/month, unbounded — Loki has no retention configured on this host |
+| What the dev server adds                                                                                                                                                                                                                    | Size                                                                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Two images (`frontend` 1.62 GB and `backend` 1.44 GB as they measure today)                                                                                                                                                                 | **≈3 GB**, of which about half is shared with the production images when both are built from a nearby commit — Docker deduplicates the base and the `bun install` layer, and the `-dev` images are built from a different commit than the running ones, so expect **1.2–3 GB** |
+| The `games_dev` database inside the existing `mongod` — production holds 2.3 GB of documents and takes 2.4 GB on disk (1702 MB of data files and 726 MB of indexes); a fresh copy measured 1.3 GB (894 MB of data files, 425 MB of indexes) | **1.3–2.4 GB**, plus ≈0.6 GB of the journal, inside `/root/mongodb` (3.1 GB today → ≈5–6 GB)                                                                                                                                                                                   |
+| The dump used for the one-time copy, deleted by the script when it finishes                                                                                                                                                                 | 487 MB, transient                                                                                                                                                                                                                                                              |
+| Container writable layers and their log files (capped at 3 × 25 MB per container)                                                                                                                                                           | ≈0.3 GB                                                                                                                                                                                                                                                                        |
+| Dev log lines forwarded to the production Loki                                                                                                                                                                                              | 0.1–0.5 GB/month, unbounded — Loki has no retention configured on this host                                                                                                                                                                                                    |
 
-**Budget: 4.5–6.5 GB of the 45 GB free, so 38.5–40.5 GB stay free.** The assumption behind it: the
+**Budget: 4.1–6.1 GB of the 43 GB free, so 37–39 GB stay free.** The assumption behind it: the
 dev images share their heavy layers with production. Two things break that assumption — a dev branch
 far from the deployed `main` (different `bun.lock` invalidates the install layer, adding the whole
 3 GB) and images that are never pruned. Pruning is the cheap headroom: `docker image prune -a`
@@ -219,8 +218,9 @@ Watch it with:
 docker system df -v                            # images, their sizes and reclaimable space
 docker stats --no-stream                       # per-container memory
 du -sh /root/mongodb                           # both databases plus the journal
-docker exec mongodb mongosh --quiet -u "$MONGO_ROOT_USERNAME" -p "$MONGO_ROOT_PASSWORD" \
-  --authenticationDatabase admin --eval 'db.getSiblingDB("games_dev").stats()'
+docker exec mongodb sh -c 'mongosh --quiet -u "$MONGO_INITDB_ROOT_USERNAME" \
+  -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin \
+  --eval "db.getSiblingDB(\"games_dev\").stats()"'
 ```
 
 If space runs short, drop dev's own data first — `db.getSiblingDB("games_dev").dropDatabase()` — and
