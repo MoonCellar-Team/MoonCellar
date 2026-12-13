@@ -5,6 +5,7 @@ import {
   BadRequestException,
 } from "@nestjs/common";
 import { jwtDecode } from "jwt-decode";
+import { ACCESS_TOKEN } from "../../shared/constants";
 
 @Injectable()
 export class UserIdGuard implements CanActivate {
@@ -13,7 +14,7 @@ export class UserIdGuard implements CanActivate {
 
     const userIdFromClient = request.headers["x-user-id"];
 
-    const token: { id: string } = jwtDecode(request.cookies.accessMoonToken);
+    const token: { id: string } = jwtDecode(request.cookies[ACCESS_TOKEN]);
 
     if (
       !token?.id ||

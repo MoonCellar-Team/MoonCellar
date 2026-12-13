@@ -1,3 +1,5 @@
+import { ACCESS_TOKEN } from "@/src/lib/shared/constants";
+
 type LogLevel = "error" | "warn" | "info" | "debug";
 
 interface LogEntry {
@@ -85,7 +87,7 @@ class Logger {
     if (typeof document !== "undefined") {
       const cookies = document.cookie.split(";");
       const accessToken = cookies.find((c) =>
-        c.trim().startsWith("accessMoonToken=")
+        c.trim().startsWith(`${ACCESS_TOKEN}=`)
       );
       if (accessToken) {
         try {

@@ -34,6 +34,13 @@ below (`SSH_HOST_WEB` / `SSH_HOST_API`).
 | `HOST_ENV_API` | `HOST_ENV` (backend repo) | Whole `.env` file for `apps/api` |
 | `HOST_ENV_GAME` | new | Whole `.env` file for `apps/game` — see below |
 | `HOST_ENV_INFRA` | new | Whole `.env` file for `infra/docker-compose.prod.yml` — see below |
+| `HOST_ENV_WEB_DEV` | new | The same for the dev site (`dev.mooncellar.space`) — [dev-environment.md](dev-environment.md) |
+| `HOST_ENV_API_DEV` | new | The same for the dev API (`api.dev.mooncellar.space`) |
+
+The two `_DEV` files are read only by a deploy from the `dev` branch, which builds the `-dev` images
+of the web app and the API and rolls out their containers; `main` never reads them, and the game
+service, the log stack and the rest of the infrastructure have no dev copy. What they contain, and
+the gate that keeps the dev site admin-only, is in [dev-environment.md](dev-environment.md).
 
 There is no path secret any more. The deploy owns the containers outright — `docker run
 --restart always` from the workflow — so nothing has to exist on the host beforehand and no
@@ -227,6 +234,10 @@ file on the server, the next infra deploy overwrites it.
   --cert-name mooncellar.space --keep-until-expiring --renew-with-new-domains` with them: a no-op
   while the list is unchanged, a reissue of the shared certificate when a domain was added. The
   DNS record must exist before that deploy, or certbot fails and the deploy stops there.
+- **The dev hosts live in the same file and are installed by the same infra deploy**, which runs
+  only from `main`: `dev.` and `api.dev.mooncellar.space` are two more `server` blocks in it, gated
+  by the web middleware and the API guard rather than by nginx
+  ([dev-environment.md](dev-environment.md)). A change to them needs a merge to `main`.
 - **Use `certbot certonly`, never `certbot --nginx` without it** — the installer writes `ssl_*`
   lines into the live file, which the next deploy discards.
 - **A config that fails `nginx -t` is rolled back:** the previous file is kept as

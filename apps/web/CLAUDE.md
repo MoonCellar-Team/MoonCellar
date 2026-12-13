@@ -486,6 +486,21 @@ break silently when ignored:
   refresh an expired session, which is why the server layouts and the client `isAdmin` checks
   remain. `/404` exists only as this rewrite target; its page calls `notFound()`.
 
+- **On a `dev.` host the same middleware gates the whole site, not just `/admin`.** `isDevHost`
+  sends every path except `/dev/login` and `/dev/no-access` through the API's `GET /admin/access`:
+  no cookie redirects to `/dev/login?next=…`, 403 rewrites to `/dev/no-access`, 401 re-renders the
+  sign-in through `StatusGate`, and an unreachable API answers a 503 instead of letting the page
+  through. Those two routes are the only ungated ones, and `/dev` on any other host rewrites to
+  `/404`, so the paths do not exist on `mooncellar.space`. The matcher's exclusion list is the
+  whole gate: a path added there is public on the dev host too
+  ([`docs/dev-environment.md`](../../docs/dev-environment.md)).
+
+- **The cookie names come from `ACCESS_TOKEN`/`REFRESH_TOKEN` in `shared/constants`, never from a
+  string literal.** `NEXT_PUBLIC_AUTH_COOKIE_PREFIX` is inlined at build time and prepends both
+  names, which is what keeps a `dev.` session from overwriting the production one — the two
+  environments share the `.mooncellar.space` cookie jar. A literal `"accessMoonToken"` reads the
+  wrong cookie on the dev host, and the gate then sees no session and redirects in a loop.
+
 - **The auth cookies are `httpOnly` and set by the API, so only an API response can remove
   them.** `deleteCookie` writes `document.cookie`, which cannot touch an `httpOnly` cookie —
   every call on `accessMoonToken`/`refreshMoonToken` is a no-op. A session ends only through

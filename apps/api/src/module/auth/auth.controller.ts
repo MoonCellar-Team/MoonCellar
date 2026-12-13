@@ -23,6 +23,7 @@ import { LoginDto } from "./dto/login.dto";
 import { SignUpDto } from "./dto/signup.dto";
 import { JwtRefreshGuard } from "./jwt-refresh.guard";
 import { SIGN_IN_THROTTLE, SIGN_UP_THROTTLE } from "../../shared/throttle";
+import { REFRESH_TOKEN } from "../../shared/constants";
 import {
   ResendEmailCodeDto,
   TwoFactorConfirmDto,
@@ -196,7 +197,7 @@ export class AuthController {
     @Req() req: Request,
     @Headers() headers?: any
   ): Promise<Response> {
-    const oldRefreshToken = req.cookies.refreshMoonToken;
+    const oldRefreshToken = req.cookies[REFRESH_TOKEN];
 
     if (oldRefreshToken) {
       const payload = this.jwtService.verify(oldRefreshToken, {

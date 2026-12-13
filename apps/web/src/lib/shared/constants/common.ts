@@ -16,8 +16,10 @@ export const GAME_URL =
     ? process.env.INTERNAL_GAME_URL || GAME_PUBLIC_URL
     : GAME_PUBLIC_URL;
 
-export const ACCESS_TOKEN = "accessMoonToken";
-export const REFRESH_TOKEN = "refreshMoonToken";
+const AUTH_COOKIE_PREFIX = process.env.NEXT_PUBLIC_AUTH_COOKIE_PREFIX ?? "";
+
+export const ACCESS_TOKEN = `${AUTH_COOKIE_PREFIX}accessMoonToken`;
+export const REFRESH_TOKEN = `${AUTH_COOKIE_PREFIX}refreshMoonToken`;
 
 export const CALENDAR_PATH = "/calendar";
 
