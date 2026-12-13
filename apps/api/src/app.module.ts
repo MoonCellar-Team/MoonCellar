@@ -25,6 +25,7 @@ import { THROTTLER_OPTIONS } from "./shared/throttle";
 import { ErrorResponseFilter } from "./shared/error-response.filter";
 import { ZodValidationPipe } from "nestjs-zod";
 import { AdminModule } from "./module/admin/admin.module";
+import { DevAdminGuard } from "./module/dev-admin/dev-admin.guard";
 import { FaroModule } from "./module/faro/faro.module";
 import { LoggerModule } from "nestjs-pino";
 import { pinoConfig } from "./module/logger/logger.module";
@@ -42,7 +43,7 @@ import { StreamModule } from "./module/stream/stream.module";
     ThrottlerModule.forRoot(THROTTLER_OPTIONS),
     ...(process.env.DISABLE_CRONS === "true" ? [] : [ScheduleModule.forRoot()]),
     MongooseModule.forRoot(process.env.MONGO_CONNECTION_STRING, {
-      dbName: "games",
+      dbName: process.env.MONGO_DB_NAME || "games",
       monitorCommands: true,
     }),
     HttpModule,
@@ -75,6 +76,9 @@ import { StreamModule } from "./module/stream/stream.module";
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
     },
+    ...(process.env.ADMIN_ONLY === "true"
+      ? [{ provide: APP_GUARD, useClass: DevAdminGuard }]
+      : []),
     {
       provide: APP_FILTER,
       useClass: ErrorResponseFilter,

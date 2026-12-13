@@ -101,7 +101,7 @@ jobs:
     needs: [changes, lint]
     if: >-
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
-      github.ref == 'refs/heads/main' &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev') &&
       (needs.changes.outputs.web == 'true' || needs.changes.outputs.api == 'true' ||
        needs.changes.outputs.game == 'true' ||
        needs.changes.outputs.infra == 'true' || needs.changes.outputs.docs == 'true' ||
@@ -113,6 +113,12 @@ jobs:
       packages: write
 
     env:
+      DEPLOY_ENV: ${{ github.ref == 'refs/heads/dev' && 'dev' || 'prod' }}
+      HOST_ENV_WEB: ${{ secrets.HOST_ENV_WEB }}
+      HOST_ENV_API: ${{ secrets.HOST_ENV_API }}
+      HOST_ENV_GAME: ${{ secrets.HOST_ENV_GAME }}
+      HOST_ENV_WEB_DEV: ${{ secrets.HOST_ENV_WEB_DEV }}
+      HOST_ENV_API_DEV: ${{ secrets.HOST_ENV_API_DEV }}
       DEPLOY_WEB: ${{ needs.changes.outputs.web }}
       DEPLOY_API: ${{ needs.changes.outputs.api }}
       DEPLOY_GAME: ${{ needs.changes.outputs.game }}
@@ -150,18 +156,32 @@ jobs:
           GHCR_ACTOR: ${{ github.actor }}
         run: |
           IMAGES=""
+          SUFFIX=""
+
+          if [ "$DEPLOY_ENV" = "dev" ]; then
+            SUFFIX="-dev"
+            WEB_ENV="$HOST_ENV_WEB_DEV"
+            API_ENV="$HOST_ENV_API_DEV"
+            GAME_ENV=""
+          else
+            WEB_ENV="$HOST_ENV_WEB"
+            API_ENV="$HOST_ENV_API"
+            GAME_ENV="$HOST_ENV_GAME"
+          fi
 
           if [ "$DEPLOY_WEB" = "true" ]; then
-            echo "${{ secrets.HOST_ENV_WEB }}" > apps/web/.env;
+            [ -n "$WEB_ENV" ] || { echo "::error::no web environment file for $DEPLOY_ENV"; exit 1; }
+            printf '%s\n' "$WEB_ENV" > apps/web/.env;
             docker build \
               -f apps/web/Dockerfile \
-              -t mooncellar-frontend:latest \
+              -t "mooncellar-frontend$SUFFIX:latest" \
               .
-            IMAGES="$IMAGES mooncellar-frontend:latest"
+            IMAGES="$IMAGES mooncellar-frontend$SUFFIX:latest"
           fi
 
           if [ "$DEPLOY_API" = "true" ]; then
-            echo "${{ secrets.HOST_ENV_API }}" > apps/api/.env;
+            [ -n "$API_ENV" ] || { echo "::error::no api environment file for $DEPLOY_ENV"; exit 1; }
+            printf '%s\n' "$API_ENV" > apps/api/.env;
             if ! grep -q '^SMTP_HOST=' apps/api/.env; then
               printf 'SMTP_HOST=mail\nSMTP_PORT=587\nSMTP_SECURE=false\nSMTP_FROM="MoonCellar <noreply@mooncellar.space>"\n' >> apps/api/.env;
             fi
@@ -170,24 +190,25 @@ jobs:
             fi
             docker build \
               -f apps/api/Dockerfile \
-              -t mooncellar-backend:latest \
+              -t "mooncellar-backend$SUFFIX:latest" \
               .
-            IMAGES="$IMAGES mooncellar-backend:latest"
+            IMAGES="$IMAGES mooncellar-backend$SUFFIX:latest"
           fi
 
-          if [ "$DEPLOY_GAME" = "true" ]; then
-            echo "${{ secrets.HOST_ENV_GAME }}" > apps/game/.env;
+          if [ "$DEPLOY_GAME" = "true" ] && [ "$DEPLOY_ENV" != "dev" ]; then
+            [ -n "$GAME_ENV" ] || { echo "::error::no game environment file for $DEPLOY_ENV"; exit 1; }
+            printf '%s\n' "$GAME_ENV" > apps/game/.env;
             if [ -n "$TURN_SECRET" ]; then
               printf 'TURN_SECRET=%s\nTURN_URLS=game.mooncellar.space:3478\n' "$TURN_SECRET" >> apps/game/.env
             fi
             docker build \
               -f apps/game/Dockerfile \
-              -t mooncellar-game:latest \
+              -t "mooncellar-game$SUFFIX:latest" \
               .
-            IMAGES="$IMAGES mooncellar-game:latest"
+            IMAGES="$IMAGES mooncellar-game$SUFFIX:latest"
           fi
 
-          if [ "$DEPLOY_DOCS" = "true" ]; then
+          if [ "$DEPLOY_DOCS" = "true" ] && [ "$DEPLOY_ENV" != "dev" ]; then
             docker build \
               -f static.Dockerfile \
               --build-arg BUILD="bun run docs:build" \
@@ -198,7 +219,7 @@ jobs:
             IMAGES="$IMAGES mooncellar-docs:latest"
           fi
 
-          if [ "$DEPLOY_STORYBOOK" = "true" ]; then
+          if [ "$DEPLOY_STORYBOOK" = "true" ] && [ "$DEPLOY_ENV" != "dev" ]; then
             docker build \
               -f static.Dockerfile \
               --build-arg BUILD="bun --filter web build-storybook" \
@@ -231,6 +252,10 @@ jobs:
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          SUFFIX=""
+          if [ "$DEPLOY_ENV" = "dev" ]; then
+            SUFFIX="-dev"
+          fi
           for APP in frontend backend game docs storybook; do
             case "$APP" in
               frontend) BUILT="$DEPLOY_WEB" ;;
@@ -240,9 +265,14 @@ jobs:
               storybook) BUILT="$DEPLOY_STORYBOOK" ;;
             esac
             [ "$BUILT" = "true" ] || continue
+            if [ "$DEPLOY_ENV" = "dev" ]; then
+              case "$APP" in
+                docs|storybook) continue ;;
+              esac
+            fi
             CODE=$(curl -s -o /dev/null -w '%{http_code}' \
               -H 'Accept: application/vnd.oci.image.index.v1+json' \
-              "https://ghcr.io/v2/$PACKAGE_PREFIX-$APP/manifests/latest")
+              "https://ghcr.io/v2/$PACKAGE_PREFIX-$APP$SUFFIX/manifests/latest")
             if [ "$CODE" = "200" ]; then
               echo "::error::$PACKAGE_PREFIX-$APP is publicly readable and carries the app's .env; make it private and delete the old versions"
               exit 1
@@ -250,7 +280,7 @@ jobs:
           done
 
       - name: Prepare infra files
-        if: needs.changes.outputs.infra == 'true'
+        if: needs.changes.outputs.infra == 'true' && github.ref == 'refs/heads/main'
         env:
           TURN_SECRET: ${{ secrets.TURN_SECRET }}
         run: |
@@ -262,7 +292,7 @@ jobs:
           test -s infra/prometheus/metrics_token
 
       - name: Copy infra to server
-        if: needs.changes.outputs.infra == 'true'
+        if: needs.changes.outputs.infra == 'true' && github.ref == 'refs/heads/main'
         uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345
         with:
           host: ${{ secrets.SSH_HOST }}
@@ -281,14 +311,14 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           command_timeout: 30m
-          envs: DEPLOY_WEB,DEPLOY_API,DEPLOY_GAME,DEPLOY_INFRA,DEPLOY_DOCS,DEPLOY_STORYBOOK,GHCR_TOKEN,GHCR_ACTOR,IMAGE_PREFIX
+          envs: DEPLOY_ENV,DEPLOY_WEB,DEPLOY_API,DEPLOY_GAME,DEPLOY_INFRA,DEPLOY_DOCS,DEPLOY_STORYBOOK,GHCR_TOKEN,GHCR_ACTOR,IMAGE_PREFIX
           script: |
             set -e
 
             docker network inspect mooncellar >/dev/null 2>&1 \
               || docker network create mooncellar
 
-            if [ "$DEPLOY_INFRA" = "true" ]; then
+            if [ "$DEPLOY_INFRA" = "true" ] && [ "$DEPLOY_ENV" != "dev" ]; then
               docker compose -f /opt/mooncellar/infra/docker-compose.prod.yml up -d
 
               UFW=ufw
@@ -353,18 +383,21 @@ jobs:
 
             run_app() {
               docker rm -f "$1" 2>/dev/null || true
+              CONTAINER_PORT="${3:-$2}"
               memory_args=""
-              if [ -n "${3:-}" ]; then
-                memory_args="--memory $3 --memory-swap $3"
+              if [ -n "${4:-}" ]; then
+                memory_args="--memory $4 --memory-swap $4"
               fi
+              extra_args="${5:-}"
               docker run -d \
                 --name "$1" \
                 --restart always \
                 --network mooncellar \
-                -p "127.0.0.1:$2:$2" \
+                -p "127.0.0.1:$2:$CONTAINER_PORT" \
                 --add-host host.docker.internal:host-gateway \
                 --add-host host.containers.internal:host-gateway \
                 $memory_args \
+                $extra_args \
                 "$1:latest"
             }
 
@@ -382,14 +415,14 @@ jobs:
               echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_ACTOR" --password-stdin >/dev/null
             fi
 
-            if [ "$DEPLOY_WEB" = "true" ]; then
+            if [ "$DEPLOY_ENV" != "dev" ] && [ "$DEPLOY_WEB" = "true" ]; then
               pull_image mooncellar-frontend
-              run_app mooncellar-frontend 3111 2g
+              run_app mooncellar-frontend 3111 3111 2g
             fi
 
-            if [ "$DEPLOY_API" = "true" ]; then
+            if [ "$DEPLOY_ENV" != "dev" ] && [ "$DEPLOY_API" = "true" ]; then
               pull_image mooncellar-backend
-              run_app mooncellar-backend 3228
+              run_app mooncellar-backend 3228 3228
 
               for ATTEMPT in $(seq 1 30); do
                 CODE=$(curl -s -o /dev/null --max-time 2 -w "%{http_code}" http://127.0.0.1:3228/ || true)
@@ -408,19 +441,48 @@ jobs:
               done
             fi
 
-            if [ "$DEPLOY_GAME" = "true" ]; then
+            if [ "$DEPLOY_ENV" != "dev" ] && [ "$DEPLOY_GAME" = "true" ]; then
               pull_image mooncellar-game
-              run_app mooncellar-game 3229
+              run_app mooncellar-game 3229 3229
             fi
 
-            if [ "$DEPLOY_DOCS" = "true" ]; then
+            if [ "$DEPLOY_ENV" != "dev" ] && [ "$DEPLOY_DOCS" = "true" ]; then
               pull_image mooncellar-docs
-              run_app mooncellar-docs 4333
+              run_app mooncellar-docs 4333 4333
             fi
 
-            if [ "$DEPLOY_STORYBOOK" = "true" ]; then
+            if [ "$DEPLOY_ENV" != "dev" ] && [ "$DEPLOY_STORYBOOK" = "true" ]; then
               pull_image mooncellar-storybook
-              run_app mooncellar-storybook 4222
+              run_app mooncellar-storybook 4222 4222
+            fi
+
+            if [ "$DEPLOY_ENV" = "dev" ]; then
+              if [ "$DEPLOY_WEB" = "true" ]; then
+                pull_image mooncellar-frontend-dev
+                run_app mooncellar-frontend-dev 3112 3111 1g --log-opt max-size=25m --log-opt max-file=3
+              fi
+
+              if [ "$DEPLOY_API" = "true" ]; then
+                pull_image mooncellar-backend-dev
+                run_app mooncellar-backend-dev 3230 3228 768m --log-opt max-size=25m --log-opt max-file=3
+
+                for ATTEMPT in $(seq 1 30); do
+                  CODE=$(curl -s -o /dev/null --max-time 2 -w "%{http_code}" http://127.0.0.1:3230/ || true)
+
+                  if [ "$CODE" != "000" ]; then
+                    break
+                  fi
+
+                  if [ "$ATTEMPT" = "30" ]; then
+                    echo "::error::the dev API accepted no request within a minute of the restart"
+                    docker logs --tail 50 mooncellar-backend-dev || true
+                    exit 1
+                  fi
+
+                  sleep 2
+                done
+              fi
+
             fi
 
             docker image prune -f

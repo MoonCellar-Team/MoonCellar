@@ -9,7 +9,15 @@ import { Box } from "@/src/lib/shared/ui/Box";
 import { isSafeStatusPath } from "@/src/lib/shared/utils/status-path.utils";
 import styles from "./StatusLoginPage.module.scss";
 
-export const StatusLoginPage: FC = () => {
+interface IStatusLoginPageProps {
+  title?: string;
+  hint?: string;
+}
+
+export const StatusLoginPage: FC<IStatusLoginPageProps> = ({
+  title = "Sign in to Status",
+  hint = "Project status for the MoonCellar team.",
+}) => {
   const router = useRouter();
   const next = useSearchParams().get("next");
 
@@ -35,10 +43,8 @@ export const StatusLoginPage: FC = () => {
             priority
             className={styles.card__logo}
           />
-          <h1 className={styles.card__title}>Sign in to Status</h1>
-          <p className={styles.card__hint}>
-            Project status for the MoonCellar team.
-          </p>
+          <h1 className={styles.card__title}>{title}</h1>
+          <p className={styles.card__hint}>{hint}</p>
         </div>
         <AuthModal isPage isSignIn />
       </Box>

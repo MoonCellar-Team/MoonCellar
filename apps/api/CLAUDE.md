@@ -70,6 +70,22 @@ an instance of Module)`. Use a default import; tsc reports the call as `TS2349`.
   cookie is host-only: Chromium refuses one whose `Domain` is `.localhost`, which is why a local
   sign-in on a `status.*` host needs that pair rather than a subdomain of `localhost`.
 
+- **The session cookie names come from `ACCESS_TOKEN`/`REFRESH_TOKEN` in `shared/constants`, and
+  `AUTH_COOKIE_PREFIX` prepends both.** It is empty in production and `dev_` on the dev server,
+  whose host shares the `.mooncellar.space` cookie jar with production: unprefixed dev cookies
+  would overwrite the admin's production session, and `clearAuthCookies` on one host would end the
+  other's session. A guard that reads `request.cookies["accessMoonToken"]` directly breaks the dev
+  sign-in, and `apps/web` must set the matching `NEXT_PUBLIC_AUTH_COOKIE_PREFIX`.
+
+- **`ADMIN_ONLY=true` registers `DevAdminGuard` (`src/module/dev-admin/`) as a second global
+  guard, after `ThrottlerGuard`, and it is what keeps the dev API admin-only.** It lets `/auth`, `/health` and `/metrics` (exact path or a `/` prefix)
+  through, demands the admin role for everything else, and **trusts a request without
+  `X-Forwarded-For` as internal** — the web container's server renders and other containers carry
+  no session. That is the same model as the rate limits, so a new public endpoint (a webhook, a
+  health probe) must be added to the guard's open list or it answers 403 on the dev server. The
+  production API never sets the variable. A new `APP_GUARD` provider goes after this one, never
+  before it: a guard that answers before the admin check would open a route on the dev server.
+
 - **Every path that ends a session clears the cookies in its own response, before anything
   that can throw.** The browser cannot drop the `httpOnly` cookies itself, so a logout that
   fails on the user update, or a refresh rejected because a logout elsewhere nulled

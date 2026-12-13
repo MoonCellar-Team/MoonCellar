@@ -2,8 +2,10 @@ import { dirname, join } from "path";
 
 export const rootDir = join(dirname(process.argv[1]), "..");
 
-export const ACCESS_TOKEN = "accessMoonToken";
-export const REFRESH_TOKEN = "refreshMoonToken";
+const AUTH_COOKIE_PREFIX = process.env.AUTH_COOKIE_PREFIX ?? "";
+
+export const ACCESS_TOKEN = `${AUTH_COOKIE_PREFIX}accessMoonToken`;
+export const REFRESH_TOKEN = `${AUTH_COOKIE_PREFIX}refreshMoonToken`;
 
 export const accessExpire = 7 * 24 * 60 * 60 * 1000;
 export const refreshExpire = 30 * 24 * 60 * 60 * 1000;

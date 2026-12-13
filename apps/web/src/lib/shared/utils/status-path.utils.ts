@@ -10,10 +10,13 @@ export const isSafeStatusPath = (
   !path.startsWith("//") &&
   !path.startsWith("/\\");
 
-export const getStatusSignInPath = (from: string | null) =>
-  isSafeStatusPath(from) && from !== "/" && from !== STATUS_SIGN_IN_PATH
-    ? `${STATUS_SIGN_IN_PATH}?next=${encodeURIComponent(from)}`
-    : STATUS_SIGN_IN_PATH;
+export const getStatusSignInPath = (
+  from: string | null,
+  signInPath = STATUS_SIGN_IN_PATH
+) =>
+  isSafeStatusPath(from) && from !== "/" && from !== signInPath
+    ? `${signInPath}?next=${encodeURIComponent(from)}`
+    : signInPath;
 export interface IConnectRequest {
   project: string;
   name: string;

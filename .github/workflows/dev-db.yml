@@ -1,0 +1,46 @@
+name: Seed dev database
+
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Replace an existing games_dev instead of skipping
+        type: boolean
+        default: false
+
+concurrency:
+  group: seed-dev-database
+  cancel-in-progress: false
+
+jobs:
+  seed:
+    name: Copy games into games_dev
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Copy the script to the host
+        uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: "infra/scripts/dev-db-copy.sh"
+          target: "/root/"
+
+      - name: Copy the database
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            set -eu
+            SCRIPT=$(find /root/infra -name dev-db-copy.sh -type f | head -1)
+            test -n "$SCRIPT"
+            ARGS=""
+            if [ "${{ inputs.force }}" = "true" ]; then
+              ARGS="--force"
+            fi
+            sh "$SCRIPT" $ARGS
+            rm -rf /root/infra
