@@ -28,14 +28,15 @@ below (`SSH_HOST_WEB` / `SSH_HOST_API`).
 
 ### Per app — must be split
 
-| Secret             | Replaces                   | Description                                                                                   |
-| ------------------ | -------------------------- | --------------------------------------------------------------------------------------------- |
-| `HOST_ENV_WEB`     | `HOST_ENV` (frontend repo) | Whole `.env` file for `apps/web`, written by the workflow before `docker build`               |
-| `HOST_ENV_API`     | `HOST_ENV` (backend repo)  | Whole `.env` file for `apps/api`                                                              |
-| `HOST_ENV_GAME`    | new                        | Whole `.env` file for `apps/game` — see below                                                 |
-| `HOST_ENV_INFRA`   | new                        | Whole `.env` file for `infra/docker-compose.prod.yml` — see below                             |
-| `HOST_ENV_WEB_DEV` | new                        | The same for the dev site (`dev.mooncellar.space`) — [dev-environment.md](dev-environment.md) |
-| `HOST_ENV_API_DEV` | new                        | The same for the dev API (`api-dev.mooncellar.space`)                                         |
+| Secret              | Replaces                   | Description                                                                                   |
+| ------------------- | -------------------------- | --------------------------------------------------------------------------------------------- |
+| `HOST_ENV_WEB`      | `HOST_ENV` (frontend repo) | Whole `.env` file for `apps/web`, written by the workflow before `docker build`               |
+| `HOST_ENV_API`      | `HOST_ENV` (backend repo)  | Whole `.env` file for `apps/api`                                                              |
+| `HOST_ENV_GAME`     | new                        | Whole `.env` file for `apps/game` — see below                                                 |
+| `HOST_ENV_INFRA`    | new                        | Whole `.env` file for `infra/docker-compose.prod.yml` — see below                             |
+| `HOST_ENV_WEB_DEV`  | new                        | The same for the dev site (`dev.mooncellar.space`) — [dev-environment.md](dev-environment.md) |
+| `HOST_ENV_API_DEV`  | new                        | The same for the dev API (`api-dev.mooncellar.space`)                                         |
+| `HOST_ENV_GAME_DEV` | new                        | The same for the dev game service (`game-dev.mooncellar.space`)                               |
 
 The two `_DEV` files are read only by a deploy from the `dev` branch, which builds the `-dev` images
 of the web app and the API and rolls out their containers; `main` never reads them, and the game
@@ -235,7 +236,8 @@ file on the server, the next infra deploy overwrites it.
   while the list is unchanged, a reissue of the shared certificate when a domain was added. The
   DNS record must exist before that deploy, or certbot fails and the deploy stops there.
 - **The dev hosts live in the same file and are installed by the same infra deploy**, which runs
-  only from `main`: `dev.` and `api-dev.mooncellar.space` are two more `server` blocks in it, gated
+  only from `main`: `dev.`, `api-dev.mooncellar.space` and `game-dev.mooncellar.space` are more
+  `server` blocks in it, gated
   by the web middleware and the API guard rather than by nginx
   ([dev-environment.md](dev-environment.md)). A change to them needs a merge to `main`.
 - **Use `certbot certonly`, never `certbot --nginx` without it** — the installer writes `ssl_*`
@@ -319,7 +321,7 @@ Two keys were set in production but referenced nowhere in the code — `NEXT_PUB
 | --------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_API_URL`       | no      | Public API URL used from the browser — `https://api.mooncellar.space` in production, `http://localhost:3228` in dev                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `INTERNAL_API_URL`          | no      | API URL used from server components and route handlers — `http://mooncellar-backend:3228`, the container name on the `mooncellar` network. Separate from the public one, and it must be set: the fallback points at the host gateway, where nothing listens. Never the public `https://api.mooncellar.space`: requests through nginx are rate-limited per address, and every server-side render would share the server's one ([rate-limits.md](rate-limits.md))                                                           |
-| `NEXT_PUBLIC_GAME_URL`      | no      | Public URL of the game service (`apps/game`), for the achievements of the MoonCellar Team ports on game pages and profiles; defaults to `https://game.mooncellar.space`                                                                                                                                                                                                                                                                                                                                                   |
+| `NEXT_PUBLIC_GAME_URL`      | no      | Public URL of the game service (`apps/game`), for the achievements of the MoonCellar Team ports on game pages and profiles; defaults to `https://game.mooncellar.space`, or `https://game-dev.mooncellar.space` when the browser is on a `dev.` host                                                                                                                                                                                                                                                                      |
 | `INTERNAL_GAME_URL`         | no      | The game service from server components — `http://mooncellar-game:3229` on the `mooncellar` network; unset, the server goes through the public URL                                                                                                                                                                                                                                                                                                                                                                        |
 | `NEXT_PUBLIC_FRONT_URL`     | no      | Public URL of the site. Canonical links, sitemap and Open Graph URLs are built from it — a wrong value here is an SEO incident, not a cosmetic bug                                                                                                                                                                                                                                                                                                                                                                        |
 | `NEXT_PUBLIC_CORS_SERVER`   | no      | Origin sent as the CORS credentials target; must match the API's `FRONT_URL`                                                                                                                                                                                                                                                                                                                                                                                                                                              |
