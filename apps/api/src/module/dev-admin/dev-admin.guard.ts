@@ -6,7 +6,7 @@ import {
 import { AuthGuard } from "@nestjs/passport";
 import { RolesEnum } from "@mooncellar/schemas";
 
-const OPEN_PATHS = ["/auth", "/health", "/metrics"];
+const OPEN_PATHS = ["/auth", "/health", "/metrics", "/swagger-auth"];
 
 export const BaseJwtGuard = AuthGuard("jwt");
 
