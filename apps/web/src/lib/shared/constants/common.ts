@@ -13,7 +13,8 @@ const defaultGameUrl = () =>
     ? "https://game-dev.mooncellar.space"
     : "https://game.mooncellar.space";
 
-export const GAME_PUBLIC_URL = process.env.NEXT_PUBLIC_GAME_URL || defaultGameUrl();
+export const GAME_PUBLIC_URL =
+  process.env.NEXT_PUBLIC_GAME_URL || defaultGameUrl();
 
 export const GAME_URL =
   typeof window === "undefined"
