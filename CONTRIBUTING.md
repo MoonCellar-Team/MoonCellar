@@ -34,6 +34,18 @@ This project uses **bun** exclusively. Do not run `npm install`, and never commi
 `package-lock.json` — the lockfile is shared across the whole monorepo and `bun.lock` is the
 only one allowed.
 
+## Node version
+
+The dev server and Storybook run on the Node version pinned in [`.nvmrc`](.nvmrc) (Node 26);
+the root [`package.json`](package.json) repeats it as `engines.node`, and CI installs the same
+file with `actions/setup-node`, so a fresh checkout, your machine and CI all use one version.
+After cloning, `nvm install && nvm use` (or your version manager reading `.nvmrc`) picks it up.
+
+Do not run the dev server on a different major: Node 27 makes every App Router page fail with
+`rawHeaders.hasOwnProperty is not a function` (Next.js reads that method off plain request
+headers, which Node 27 no longer provides), and Storybook refuses runtimes outside
+`>=20.19 <22 || >=22.12` with "To run Storybook, you need Node.js version …".
+
 ## Before you open the pull request
 
 ```bash
@@ -66,14 +78,20 @@ easier to review as its own commit inside the same pull request than mixed into 
 
 ## Merging
 
-A pull request goes into `main` only after an explicit confirmation that this one should be
-merged. A green CI run, an approved review or a request to do the work are not confirmations:
-whoever asked for the change says when it goes in, and until then the pull request waits. Agents
-open the pull request and stop there — see the rule in [`CLAUDE.md`](CLAUDE.md).
+A task's pull request goes into `dev`, which rolls the dev server; production is not part of a
+task. A merge into `dev` still waits for an explicit confirmation, and for the person to try the
+change on `dev.mooncellar.space` first — a green CI run, an approved review or a request to do the
+work are not confirmations. Agents open the pull request and stop there.
 
-A task from the plan waits for a local check as well: the person who asked runs the change on
-their machine, and the confirmation to merge comes after that. The task stays open in the hub
-until the pull request is merged — a finished branch is not a finished task.
+Production is released in batches: `dev` reaches `main` as its own `dev` → `main` pull request,
+opened by the release owner once enough changes have accumulated or something critical cannot
+wait. A finished task never triggers that release. A fix that cannot wait is cut from `main`,
+gets a pull request to `main` with the same confirmation, and `main` is merged back into `dev`
+afterwards.
+
+The task stays open in the hub until its pull request is merged into `dev` — a finished branch is
+not a finished task. The rules are in [`CLAUDE.md`](CLAUDE.md) and
+[`docs/dev-environment.md`](docs/dev-environment.md).
 
 Repository-wide conventions that reviewers will check are collected in
 [`CLAUDE.md`](CLAUDE.md) — the monorepo rules, the shared `@mooncellar/schemas` package, and the

@@ -8,8 +8,13 @@ export const FRONT_URL =
 
 // The game service of the MoonCellar Team ports (apps/game): their achievements. Links and icons
 // in the page always take the public address; server components may reach the container directly
+const defaultGameUrl = () =>
+  typeof window !== "undefined" && window.location.hostname.startsWith("dev.")
+    ? "https://game-dev.mooncellar.space"
+    : "https://game.mooncellar.space";
+
 export const GAME_PUBLIC_URL =
-  process.env.NEXT_PUBLIC_GAME_URL || "https://game.mooncellar.space";
+  process.env.NEXT_PUBLIC_GAME_URL || defaultGameUrl();
 
 export const GAME_URL =
   typeof window === "undefined"

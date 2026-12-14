@@ -1,5 +1,6 @@
 import { BadRequestException, ConflictException } from "@nestjs/common";
 import { Types } from "mongoose";
+import { GAME_DERIVED_FIELDS_STAGE } from "../../../shared/game-derived";
 import { ConflictsService } from "./conflicts.service";
 import type { IConflictSourceHandler } from "../types/conflicts.types";
 
@@ -288,10 +289,11 @@ describe("ConflictsService", () => {
     expect(gamesUpdate).toHaveBeenCalledTimes(1);
     expect(gamesUpdate).toHaveBeenCalledWith(
       { _id: String(gameId) },
-      {
-        $set: { name: "Old", updatedAt: expect.any(String) },
-        $unset: { vndb: "", cover: "" },
-      }
+      [
+        { $set: { name: "Old", updatedAt: expect.any(String) } },
+        { $unset: { vndb: "", cover: "" } },
+        GAME_DERIVED_FIELDS_STAGE,
+      ]
     );
   });
 
@@ -324,7 +326,11 @@ describe("ConflictsService", () => {
 
     expect(gamesUpdate).toHaveBeenCalledWith(
       { _id: String(gameId) },
-      { $set: { updatedAt: expect.any(String) }, $unset: { vndb: "" } }
+      [
+        { $set: { updatedAt: expect.any(String) } },
+        { $unset: { vndb: "" } },
+        GAME_DERIVED_FIELDS_STAGE,
+      ]
     );
   });
 

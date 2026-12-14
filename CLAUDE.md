@@ -143,17 +143,27 @@ This project uses **bun** exclusively. Using `npm` is forbidden.
   comes from `.claude/status-hub.json`, never from a default.
 - The agent commands live in `.claude/commands/` (`/hub`, `/task`). A command that changes how work
   is done (branches, PRs, checks) is updated together with `CONTRIBUTING.md` and this file.
-- **Never merge a pull request into `main` without an explicit confirmation from the person who
-  asked for the work.** Opening the PR is where the agent's part ends; a merge is a separate
-  decision, so a green CI run, an approved review or a request to "do the task" is not one. Merge
-  as a merge commit, only a PR whose checks pass, and only once that confirmation arrives —
-  otherwise the PR waits. This repository keeps the rule even where a broader agent instruction
-  would allow an automatic merge.
-- **A task taken from the hub waits for a local check before it is merged, and only the merge marks
-  it done.** When the branch is ready the agent opens the PR, says what it checked and how to try
-  the change locally, and stops; the person runs it on their machine and confirms the merge after
-  that. The task stays open in the hub until the PR is merged — a finished branch, a green CI run
-  or "done when" holding is not a finished task.
+- **Tasks land on `dev`; production is released in batches, never per task.** A task branch is cut
+  from `dev` and its pull request targets `dev`, so a merge rolls the dev server
+  (`dev.mooncellar.space`, `api-dev.mooncellar.space`) and touches nothing else. `dev` reaches
+  `main` as a separate `dev` → `main` pull request that the release owner opens once enough changes
+  have accumulated or something critical cannot wait — a finished task is never a reason to update
+  production. `main` deploys only from a push to it.
+- **Never merge into `main` without an explicit confirmation for that release.** A green CI run, an
+  approved review, a request to do a task or an already merged `dev` pull request is not a
+  confirmation. Merge as a merge commit, only when the checks pass, and only once the confirmation
+  arrives.
+- **`main` and `dev` are protected by repository rulesets: neither can be deleted and neither
+  accepts a force-push.** History on `dev` is what the next release hands to production, so a
+  rewrite there loses work that no pull request records; enable the check on the ruleset page, not
+  in the workflow, when another branch needs the same.
+- **A critical fix may ship alone.** Cut that branch from `main`, open its pull request to `main`
+  with the same explicit confirmation, and merge `main` back into `dev` afterwards so the two
+  branches do not drift.
+- **A task taken from the hub is finished when its pull request is merged into `dev` and the change
+  has been tried on the dev server.** The agent opens the pull request, says what it checked and how
+  to try the change, and stops; the person confirms that merge, and only it marks the task done. A
+  finished branch, a green CI run or "done when" holding is not a finished task.
 - **Codex uses the same instructions through `AGENTS.md` and the `CLAUDE.md` fallback in
   `.codex/config.toml`.** Its `$hub` and `$task` skills in `.agents/skills/` mirror the Claude
   commands; keep both workflows consistent. Shared MCP changes update both `.mcp.json` and
@@ -222,18 +232,24 @@ This project uses **bun** exclusively. Using `npm` is forbidden.
   `apps/*/.env` and the Dockerfile copies it into the image, so public visibility would publish
   every secret. The deploy fails on purpose if an anonymous manifest request answers `200`.
 
-- **There is a second, admin-only deployment at `dev.mooncellar.space` and
-  `api-dev.mooncellar.space`, deployed from the `dev` branch by the same workflow; it is the
-  web app, the API and a copy of the database, and nothing else.** A push to `dev` builds
-  `mooncellar-{frontend,backend}-dev:latest` and rolls out the two `-dev` containers; the
-  database is a `games_dev` copy inside the existing `mongod`, and the game service, Loki,
-  Alloy, Grafana, Prometheus, SearXNG, mail and coturn are not duplicated. `main` builds the
-  production tags and the docs, and only `main` applies infra and nginx. Every dev page is gated
-  twice — `apps/web/src/proxy.ts` on a `dev.` host, and `DevAdminGuard` in the API behind
-  `ADMIN_ONLY=true` — and its cookies carry the `NEXT_PUBLIC_AUTH_COOKIE_PREFIX`/
-  `AUTH_COOKIE_PREFIX` prefix, because both environments share the `.mooncellar.space` cookie
-  jar and `JWT_SECRET` must differ for the same reason. The setup, the gate details and the
-  measured disk and memory budget are in [`docs/dev-environment.md`](docs/dev-environment.md).
+- **There is a second, admin-only deployment at `dev.mooncellar.space`,
+  `api-dev.mooncellar.space` and `game-dev.mooncellar.space`, deployed from the `dev` branch by
+  the same workflow; it is the web app, the API, the game service and copies of the databases,
+  and nothing else.** A push to `dev` builds `mooncellar-{frontend,backend,game}-dev:latest` and
+  rolls out the three `-dev` containers; the databases are `games_dev` and `game_dev` inside the
+  existing `mongod`, and Loki, Alloy, Grafana, Prometheus, SearXNG, mail and coturn are not
+  duplicated. `main` builds the production tags and the docs, and only `main` applies infra and
+  nginx. Every dev page is gated twice — `apps/web/src/proxy.ts` on a `dev.` host, and
+  `DevAdminGuard` in the API behind `ADMIN_ONLY=true` — and its cookies carry the
+  `NEXT_PUBLIC_AUTH_COOKIE_PREFIX`/`AUTH_COOKIE_PREFIX` prefix, because both environments share
+  the `.mooncellar.space` cookie jar and `JWT_SECRET` must differ for the same reason. The dev
+  game service has no such gate and is reachable from the internet on purpose: a game port sends
+  an `Authorization: Bearer` token and cannot also answer a password prompt, so the protection is
+  the data — `game_dev` holds the copied accounts, and the dev site calls `game-dev` rather than
+  production. `apps/game` therefore reads `MONGO_DB_NAME` and `CORS_ORIGIN` from the environment;
+  hard-coding them again would point the dev copy at the production database. The setup, the gate
+  details and the measured disk and memory budget are in
+  [`docs/dev-environment.md`](docs/dev-environment.md).
 
 - **The host's nginx site config is `infra/nginx/mooncellar.conf`, installed over
   `/etc/nginx/conf.d/mooncellar.conf` on every infra deploy.** Edits made on the server are lost
@@ -245,6 +261,13 @@ This project uses **bun** exclusively. Using `npm` is forbidden.
   `Connection` and reads for 15 s, so WebSockets never connect and every long-polling GET ends as a
   504 that the browser shows as a CORS error on `socket.io/?EIO=4&transport=polling`, followed by
   `400` on the next POST. Details in `docs/sockets.md`.
+- **`/api` on the API and game hosts, in production and on the `*-dev` hosts, is behind HTTP
+  Basic checked against a MoonCellar admin account.** nginx asks the API's `/swagger-auth` with
+  `auth_request` and answers 401 with `WWW-Authenticate: Basic realm="MoonCellar Swagger"`; the
+  public `/swagger-auth` answers 404 so the check only exists as an internal subrequest. The game
+  service keeps its own accounts, so its Swagger is checked against the API too (`game` → `api`,
+  `game-dev` → `api_dev`). Removing the `auth_request` line, or pointing it at `/`, reopens every
+  route, schema and token screenshot in the docs to the internet.
 - **The `mooncellar.space` `location /` reads for 30 s, not 15 s, because a cold home page render
   takes about twelve seconds.** `getCatalogue` makes a dozen rating-sorted API calls on an empty
   cache; at a 15 s timeout every such request was cut off before it could finish, so the cache

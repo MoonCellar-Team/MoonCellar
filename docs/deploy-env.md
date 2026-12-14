@@ -28,14 +28,15 @@ below (`SSH_HOST_WEB` / `SSH_HOST_API`).
 
 ### Per app — must be split
 
-| Secret             | Replaces                   | Description                                                                                   |
-| ------------------ | -------------------------- | --------------------------------------------------------------------------------------------- |
-| `HOST_ENV_WEB`     | `HOST_ENV` (frontend repo) | Whole `.env` file for `apps/web`, written by the workflow before `docker build`               |
-| `HOST_ENV_API`     | `HOST_ENV` (backend repo)  | Whole `.env` file for `apps/api`                                                              |
-| `HOST_ENV_GAME`    | new                        | Whole `.env` file for `apps/game` — see below                                                 |
-| `HOST_ENV_INFRA`   | new                        | Whole `.env` file for `infra/docker-compose.prod.yml` — see below                             |
-| `HOST_ENV_WEB_DEV` | new                        | The same for the dev site (`dev.mooncellar.space`) — [dev-environment.md](dev-environment.md) |
-| `HOST_ENV_API_DEV` | new                        | The same for the dev API (`api-dev.mooncellar.space`)                                         |
+| Secret              | Replaces                   | Description                                                                                   |
+| ------------------- | -------------------------- | --------------------------------------------------------------------------------------------- |
+| `HOST_ENV_WEB`      | `HOST_ENV` (frontend repo) | Whole `.env` file for `apps/web`, written by the workflow before `docker build`               |
+| `HOST_ENV_API`      | `HOST_ENV` (backend repo)  | Whole `.env` file for `apps/api`                                                              |
+| `HOST_ENV_GAME`     | new                        | Whole `.env` file for `apps/game` — see below                                                 |
+| `HOST_ENV_INFRA`    | new                        | Whole `.env` file for `infra/docker-compose.prod.yml` — see below                             |
+| `HOST_ENV_WEB_DEV`  | new                        | The same for the dev site (`dev.mooncellar.space`) — [dev-environment.md](dev-environment.md) |
+| `HOST_ENV_API_DEV`  | new                        | The same for the dev API (`api-dev.mooncellar.space`)                                         |
+| `HOST_ENV_GAME_DEV` | new                        | The same for the dev game service (`game-dev.mooncellar.space`)                               |
 
 The two `_DEV` files are read only by a deploy from the `dev` branch, which builds the `-dev` images
 of the web app and the API and rolls out their containers; `main` never reads them, and the game
@@ -235,7 +236,8 @@ file on the server, the next infra deploy overwrites it.
   while the list is unchanged, a reissue of the shared certificate when a domain was added. The
   DNS record must exist before that deploy, or certbot fails and the deploy stops there.
 - **The dev hosts live in the same file and are installed by the same infra deploy**, which runs
-  only from `main`: `dev.` and `api-dev.mooncellar.space` are two more `server` blocks in it, gated
+  only from `main`: `dev.`, `api-dev.mooncellar.space` and `game-dev.mooncellar.space` are more
+  `server` blocks in it, gated
   by the web middleware and the API guard rather than by nginx
   ([dev-environment.md](dev-environment.md)). A change to them needs a merge to `main`.
 - **Use `certbot certonly`, never `certbot --nginx` without it** — the installer writes `ssl_*`
@@ -319,7 +321,7 @@ Two keys were set in production but referenced nowhere in the code — `NEXT_PUB
 | --------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_API_URL`       | no      | Public API URL used from the browser — `https://api.mooncellar.space` in production, `http://localhost:3228` in dev                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `INTERNAL_API_URL`          | no      | API URL used from server components and route handlers — `http://mooncellar-backend:3228`, the container name on the `mooncellar` network. Separate from the public one, and it must be set: the fallback points at the host gateway, where nothing listens. Never the public `https://api.mooncellar.space`: requests through nginx are rate-limited per address, and every server-side render would share the server's one ([rate-limits.md](rate-limits.md))                                                           |
-| `NEXT_PUBLIC_GAME_URL`      | no      | Public URL of the game service (`apps/game`), for the achievements of the MoonCellar Team ports on game pages and profiles; defaults to `https://game.mooncellar.space`                                                                                                                                                                                                                                                                                                                                                   |
+| `NEXT_PUBLIC_GAME_URL`      | no      | Public URL of the game service (`apps/game`), for the achievements of the MoonCellar Team ports on game pages and profiles; defaults to `https://game.mooncellar.space`, or `https://game-dev.mooncellar.space` when the browser is on a `dev.` host                                                                                                                                                                                                                                                                      |
 | `INTERNAL_GAME_URL`         | no      | The game service from server components — `http://mooncellar-game:3229` on the `mooncellar` network; unset, the server goes through the public URL                                                                                                                                                                                                                                                                                                                                                                        |
 | `NEXT_PUBLIC_FRONT_URL`     | no      | Public URL of the site. Canonical links, sitemap and Open Graph URLs are built from it — a wrong value here is an SEO incident, not a cosmetic bug                                                                                                                                                                                                                                                                                                                                                                        |
 | `NEXT_PUBLIC_CORS_SERVER`   | no      | Origin sent as the CORS credentials target; must match the API's `FRONT_URL`                                                                                                                                                                                                                                                                                                                                                                                                                                              |
@@ -329,10 +331,11 @@ Two keys were set in production but referenced nowhere in the code — `NEXT_PUB
 | `LOKI_HOST`                 | no      | Loki push endpoint for the `/api/logs` route handler — `http://loki:3100`. Server-side only — it must not become `NEXT_PUBLIC_*`, or the endpoint ends up in the browser bundle. Must be set: in a production build the fallback is `http://host.containers.internal:3100` (`LOKI_HOST` in `apps/web/src/lib/shared/utils/logger.utils.ts`), and Loki no longer publishes a port on the host. In development there is no fallback: unset, the server logger and `/api/logs` ship nothing and the logs stay in the console |
 | `GEO_BLOCK_COUNTRIES`       | no      | Comma-separated ISO country codes for which adult content is hidden, e.g. `RU,BY`. Unset or empty falls back to `RU`; it cannot be switched off this way. The country comes from `/app/geo/GeoLite2-Country.mmdb`, downloaded by the web `Dockerfile`, and the client IP from `X-Real-IP` / `X-Forwarded-For`. Outside `next dev` an unknown country — no IP header, no match, or a missing database — counts as blocked, so a proxy that does not forward the client IP blocks every visitor                             |
 | `REVALIDATE_SECRET`         | **yes** | Shared secret for `POST /api/revalidate`, compared against the `x-revalidate-secret` header. Server-side only — never `NEXT_PUBLIC_*`, or the secret ships in the browser bundle. Unset disables the endpoint: it answers 503 instead of falling back to an unguarded default                                                                                                                                                                                                                                             |
-| `METRICS_TOKEN`             | **yes** | Bearer token guarding `GET /metrics`, which Prometheus scrapes as the job `mooncellar-frontend`. Must equal `METRICS_TOKEN` of `HOST_ENV_INFRA`, because Prometheus sends the same credentials file to every job. Unset disables the endpoint: it answers 401                                                                                                                                                                                                                                                             |
+| `METRICS_TOKEN`             | no      | Optional bearer token for `GET /metrics`. Prometheus scrapes the container directly (`mooncellar-frontend:3111`), reaches it without `X-Forwarded-For`, and needs no token; a request that arrives through nginx carries that header and is answered 401 unless it presents the token. Set it only when the same value is in `HOST_ENV_INFRA`, whose `metrics_token` file Prometheus sends — the token then keeps the public `/metrics` locked while the scrape keeps working without it. Unset, the public route stays 401 and the scrape still succeeds |
 
-Everything the frontend needs is public by design except `REVALIDATE_SECRET` and
-`METRICS_TOKEN`; the file also pins the internal API address, so it stays a secret on both counts.
+Everything the frontend needs is public by design except `REVALIDATE_SECRET`; `METRICS_TOKEN`
+is optional and only guards the public `/metrics` route. The file also pins the internal API
+address, so it stays a secret on that count.
 
 ---
 
@@ -435,6 +438,25 @@ The full setup is in [mail.md](mail.md); the deploy order is:
    letter: SPF, DKIM and DMARC must all read `pass`.
 
 ---
+
+## Swagger behind the admin password
+
+`https://api.mooncellar.space/api`, `https://game.mooncellar.space/api` and the two `*-dev` hosts
+answer `401` with `WWW-Authenticate: Basic realm="MoonCellar Swagger"` until the visitor sends the
+e-mail and password of a MoonCellar account with the `admin` role. The password is checked by the
+API's `GET /swagger-auth` (`apps/api/src/module/swagger/swagger-auth.controller.ts`) through a
+bcrypt comparison against the user document, and a successful pair is cached for a minute per
+credential string, so the dozen assets of one UI load cost one comparison.
+
+nginx asks it with `auth_request /_swagger-auth` on `location ^~ /api` and turns a `401` into a
+browser prompt; a check that passes but belongs to a non-admin answers `403`. The public
+`/swagger-auth` returns `404`, so the endpoint cannot be reached directly and only the internal
+subrequest gets an answer. The game service has its own account system and cannot check a
+MoonCellar password, so its Swagger is gated against the API instead: `game` asks `api`, `game-dev`
+asks `api_dev`.
+
+Because the gate lives in `infra/nginx/mooncellar.conf`, it arrives with the infra deploy — that
+is, from a push to `main`. A `dev` push alone does not change it.
 
 ## Not part of deployment
 

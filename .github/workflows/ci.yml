@@ -72,6 +72,11 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Use Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .nvmrc
+
       - name: Use Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
@@ -107,6 +112,7 @@ jobs:
       HOST_ENV_GAME: ${{ secrets.HOST_ENV_GAME }}
       HOST_ENV_WEB_DEV: ${{ secrets.HOST_ENV_WEB_DEV }}
       HOST_ENV_API_DEV: ${{ secrets.HOST_ENV_API_DEV }}
+      HOST_ENV_GAME_DEV: ${{ secrets.HOST_ENV_GAME_DEV }}
       DEPLOY_WEB: ${{ needs.changes.outputs.web }}
       DEPLOY_API: ${{ needs.changes.outputs.api }}
       DEPLOY_GAME: ${{ needs.changes.outputs.game }}
@@ -150,7 +156,7 @@ jobs:
             SUFFIX="-dev"
             WEB_ENV="$HOST_ENV_WEB_DEV"
             API_ENV="$HOST_ENV_API_DEV"
-            GAME_ENV=""
+            GAME_ENV="$HOST_ENV_GAME_DEV"
           else
             WEB_ENV="$HOST_ENV_WEB"
             API_ENV="$HOST_ENV_API"
@@ -183,7 +189,7 @@ jobs:
             IMAGES="$IMAGES mooncellar-backend$SUFFIX:latest"
           fi
 
-          if [ "$DEPLOY_GAME" = "true" ] && [ "$DEPLOY_ENV" != "dev" ]; then
+          if [ "$DEPLOY_GAME" = "true" ]; then
             [ -n "$GAME_ENV" ] || { echo "::error::no game environment file for $DEPLOY_ENV"; exit 1; }
             printf '%s\n' "$GAME_ENV" > apps/game/.env;
             if [ -n "$TURN_SECRET" ]; then
@@ -469,6 +475,30 @@ jobs:
 
                   sleep 2
                 done
+              fi
+
+              if [ "$DEPLOY_GAME" = "true" ]; then
+                if pull_image mooncellar-game-dev; then
+                  run_app mooncellar-game-dev 3231 3229 512m "--log-opt max-size=25m --log-opt max-file=3"
+
+                  for ATTEMPT in $(seq 1 30); do
+                    CODE=$(curl -s -o /dev/null --max-time 2 -w "%{http_code}" http://127.0.0.1:3231/health || true)
+
+                    if [ "$CODE" = "200" ]; then
+                      break
+                    fi
+
+                    if [ "$ATTEMPT" = "30" ]; then
+                      echo "::error::the dev game service did not answer /health within a minute"
+                      docker logs --tail 50 mooncellar-game-dev || true
+                      exit 1
+                    fi
+
+                    sleep 2
+                  done
+                else
+                  echo "::warning::mooncellar-game-dev was not published yet; the dev game service was left as it is"
+                fi
               fi
 
             fi

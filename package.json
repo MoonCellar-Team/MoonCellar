@@ -3,6 +3,9 @@
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
   "packageManager": "bun@1.3.12",
+  "engines": {
+    "node": ">=26 <27"
+  },
   "workspaces": {
     "packages": [
       "apps/*",

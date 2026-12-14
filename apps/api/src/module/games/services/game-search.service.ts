@@ -14,6 +14,7 @@ import { runInCronLogContext } from "../../../shared/cron-logging";
 import { normalizeSearchText } from "../../../shared/utils";
 import {
   SEARCH_RELEVANCE_FALLBACK_TIER,
+  compactSearchText,
   getSearchFuzzyGrams,
   getSearchNames,
   getSearchRelevanceTier,
@@ -21,6 +22,7 @@ import {
 } from "../utils/game-search.utils";
 import {
   GAME_SEARCH_FUZZY_GRAM_LIMIT,
+  GAME_SEARCH_INDEX_VERSION,
   GAME_SEARCH_ORPHANS_LIMIT,
   GAME_SEARCH_RECONCILE_CRON,
   GAME_SEARCH_RECONCILE_CRON_OPTIONS,
@@ -55,8 +57,10 @@ export type TGameSearchSyncResult = {
 const SEARCH_ROW_PROJECTION = { _id: 0, gameId: 1, names: 1 } as const;
 
 const getSuffixFilter = (value: string) => ({
-  $gte: value,
-  $lt: `${value}\u{10FFFF}`,
+  $elemMatch: {
+    $gte: value,
+    $lt: `${value}\u{10FFFF}`,
+  },
 });
 
 @Injectable()
@@ -72,7 +76,7 @@ export class GameSearchService implements OnModuleInit {
   }
 
   onModuleInit() {
-    void this.indexEmptyCollection();
+    void this.syncOutdatedIndex();
   }
 
   async search(rawQuery: string): Promise<TGameSearchMatch[]> {
@@ -80,12 +84,13 @@ export class GameSearchService implements OnModuleInit {
 
     if (!query) return [];
 
+    const lookupQuery = compactSearchText(query);
     const matches = new Map<string, TGameSearchMatch>();
-    const rows = await this.findRows(query, GAME_SEARCH_RESULT_LIMIT);
+    const rows = await this.findRows(lookupQuery, GAME_SEARCH_RESULT_LIMIT);
 
     this.addMatches(matches, query, rows, false);
 
-    const grams = getSearchFuzzyGrams(query);
+    const grams = getSearchFuzzyGrams(lookupQuery);
 
     if (grams.length) {
       const fuzzyRows = (
@@ -138,6 +143,7 @@ export class GameSearchService implements OnModuleInit {
             names,
             suffixes: getSearchSuffixes(names),
             indexedAt: game.updatedAt ?? null,
+            indexVersion: GAME_SEARCH_INDEX_VERSION,
           },
         },
         { upsert: true }
@@ -188,11 +194,18 @@ export class GameSearchService implements OnModuleInit {
     );
   }
 
-  private async indexEmptyCollection() {
+  private async syncOutdatedIndex() {
     try {
       const count = await this.searchNames.estimatedDocumentCount();
 
-      if (count) return;
+      if (
+        count &&
+        !(await this.searchNames.exists({
+          indexVersion: { $ne: GAME_SEARCH_INDEX_VERSION },
+        }))
+      ) {
+        return;
+      }
 
       const lock = await withDbLock(
         this.searchNames.db,
@@ -227,19 +240,27 @@ export class GameSearchService implements OnModuleInit {
 
       const stored = await this.searchNames
         .find({ gameId: { $in: games.map((game) => game._id) } })
-        .select("gameId indexedAt")
+        .select("gameId indexedAt indexVersion")
         .lean<
-          { gameId: mongoose.Types.ObjectId; indexedAt?: string | null }[]
+          {
+            gameId: mongoose.Types.ObjectId;
+            indexedAt?: string | null;
+            indexVersion?: number;
+          }[]
         >()
         .exec();
-      const indexedAt = new Map(
-        stored.map((row) => [row.gameId.toString(), row.indexedAt ?? null])
+      const storedRows = new Map(
+        stored.map((row) => [row.gameId.toString(), row])
       );
       const operations = games
-        .filter(
-          (game) =>
-            indexedAt.get(game._id.toString()) !== (game.updatedAt ?? null)
-        )
+        .filter((game) => {
+          const row = storedRows.get(game._id.toString());
+
+          return (
+            row?.indexedAt !== (game.updatedAt ?? null) ||
+            (row?.indexVersion ?? 0) !== GAME_SEARCH_INDEX_VERSION
+          );
+        })
         .map((game) => {
           const names = getSearchNames(game);
 
@@ -251,6 +272,7 @@ export class GameSearchService implements OnModuleInit {
                   names,
                   suffixes: getSearchSuffixes(names),
                   indexedAt: game.updatedAt ?? null,
+                  indexVersion: GAME_SEARCH_INDEX_VERSION,
                 },
               },
               upsert: true,
