@@ -55,8 +55,10 @@ export type TGameSearchSyncResult = {
 const SEARCH_ROW_PROJECTION = { _id: 0, gameId: 1, names: 1 } as const;
 
 const getSuffixFilter = (value: string) => ({
-  $gte: value,
-  $lt: `${value}\u{10FFFF}`,
+  $elemMatch: {
+    $gte: value,
+    $lt: `${value}\u{10FFFF}`,
+  },
 });
 
 @Injectable()
