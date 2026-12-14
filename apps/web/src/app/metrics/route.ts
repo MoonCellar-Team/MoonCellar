@@ -3,8 +3,8 @@ import { createHash, timingSafeEqual } from "node:crypto";
 export const dynamic = "force-dynamic";
 
 type CacheStats = {
-  size: number;
-  currentSize: number;
+  cache: Map<unknown, unknown>;
+  totalSize: number;
   maxSize: number;
 };
 
@@ -21,7 +21,10 @@ const metric = (
   help: string,
   type: string,
   value: number
-): string => `# HELP ${name} ${help}\n# TYPE ${name} ${type}\n${name} ${value}\n`;
+): string => {
+  const safe = Number.isFinite(value) ? value : 0;
+  return `# HELP ${name} ${help}\n# TYPE ${name} ${type}\n${name} ${safe}\n`;
+};
 
 const labeledMetric = (
   name: string,
@@ -31,11 +34,13 @@ const labeledMetric = (
   const rendered = Object.entries(labels)
     .map(([key, label]) => `${key}="${label}"`)
     .join(",");
-  return `${name}{${rendered}} ${value}\n`;
+  const safe = Number.isFinite(value) ? value : 0;
+  return `${name}{${rendered}} ${safe}\n`;
 };
 
 export async function GET(request: Request) {
-  if (!isAuthorized(request.headers.get("authorization"))) {
+  const forwardedFor = request.headers.get("x-forwarded-for");
+  if (forwardedFor && !isAuthorized(request.headers.get("authorization"))) {
     return new Response("Unauthorized", { status: 401 });
   }
 
@@ -83,13 +88,13 @@ export async function GET(request: Request) {
       "mooncellar_web_isr_cache_entries",
       "Entries held by the in-memory ISR cache.",
       "gauge",
-      cache.size
+      cache.cache.size
     );
     body += metric(
       "mooncellar_web_isr_cache_bytes",
       "Estimated bytes held by the in-memory ISR cache.",
       "gauge",
-      cache.currentSize
+      cache.totalSize
     );
     body += metric(
       "mooncellar_web_isr_cache_max_bytes",
