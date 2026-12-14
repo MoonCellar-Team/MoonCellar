@@ -60,6 +60,31 @@ export const projectsApi = {
     agent.patch<IPlanBlock>(`${PROJECTS_URL}/${slug}/plan/tasks/${id}`, dto),
   deletePlanTask: (slug: string, id: string) =>
     agent.delete<IPlanBlock>(`${PROJECTS_URL}/${slug}/plan/tasks/${id}`),
+  uploadPlanAttachment: (slug: string, taskId: string, file: File) => {
+    const data = new FormData();
+    data.append("file", file);
+    return agent.post<IPlanBlock>(
+      `${PROJECTS_URL}/${slug}/plan/tasks/${taskId}/attachments`,
+      data
+    );
+  },
+  deletePlanAttachment: (slug: string, taskId: string, id: string) =>
+    agent.delete<IPlanBlock>(
+      `${PROJECTS_URL}/${slug}/plan/tasks/${taskId}/attachments/${id}`
+    ),
+  getPlanAttachment: (
+    slug: string,
+    taskId: string,
+    id: string,
+    download = false
+  ) =>
+    agent.get<Blob>(
+      `${PROJECTS_URL}/${slug}/plan/tasks/${taskId}/attachments/${id}/content`,
+      {
+        params: download ? { download: "1" } : undefined,
+        responseType: "blob",
+      }
+    ),
   actOnPlanTask: (
     slug: string,
     id: string,

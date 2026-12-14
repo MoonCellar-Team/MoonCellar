@@ -192,6 +192,16 @@ export const useUpdatePlanTaskMutation = (slug: string) =>
 export const useDeletePlanTaskMutation = (slug: string) =>
   usePlanMutation(slug, (id: string) => projectsApi.deletePlanTask(slug, id));
 
+export const useUploadPlanAttachmentMutation = (slug: string, taskId: string) =>
+  usePlanMutation(slug, (file: File) =>
+    projectsApi.uploadPlanAttachment(slug, taskId, file)
+  );
+
+export const useDeletePlanAttachmentMutation = (slug: string, taskId: string) =>
+  usePlanMutation(slug, (id: string) =>
+    projectsApi.deletePlanAttachment(slug, taskId, id)
+  );
+
 export const useCreatePlanSectionMutation = (slug: string) =>
   usePlanMutation(slug, (dto: ICreatePlanSectionRequest) =>
     projectsApi.createPlanSection(slug, dto)

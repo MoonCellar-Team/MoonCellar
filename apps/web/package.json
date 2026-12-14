@@ -45,6 +45,7 @@
     "react-resize-detector": "^12.3.0",
     "react-spinners": "^0.17.0",
     "react-virtualized": "^9.22.6",
+    "remark-gfm": "^4.0.1",
     "sass": "^1.101.0",
     "scss": "^0.2.4",
     "socket.io-client": "^4.8.3",

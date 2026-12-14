@@ -34,6 +34,7 @@ import { Project, type ProjectToken } from "./schemas/project.schema";
 import { ProjectData } from "./schemas/project-data.schema";
 import { ProjectConnectCode } from "./schemas/project-connect-code.schema";
 import { ProjectPlan, ProjectPlanEvent } from "./schemas/project-plan.schema";
+import { PlanAttachmentsService } from "./plan-attachments.service";
 
 export const PROJECT_TOKEN_PREFIX = "mcp_";
 export const CONNECT_CODE_TTL_MS = 10 * 60 * 1000;
@@ -141,7 +142,8 @@ export class ProjectsService implements OnModuleInit {
     private readonly codes: Model<ProjectConnectCode>,
     @InjectModel(ProjectPlan.name) private readonly plans: Model<ProjectPlan>,
     @InjectModel(ProjectPlanEvent.name)
-    private readonly planEvents: Model<ProjectPlanEvent>
+    private readonly planEvents: Model<ProjectPlanEvent>,
+    private readonly attachments: PlanAttachmentsService
   ) {}
 
   async onModuleInit() {
@@ -242,6 +244,9 @@ export class ProjectsService implements OnModuleInit {
         ...BLOCK_EXTRAS[block],
       ]);
       await this.data.deleteMany({ slug, block: { $in: stored } });
+      if (dropped.includes("plan")) {
+        await this.attachments.removeForProject(slug);
+      }
     }
     return toProject(updated ?? project);
   }
@@ -251,6 +256,7 @@ export class ProjectsService implements OnModuleInit {
     await this.projects.deleteOne({ slug });
     await this.data.deleteMany({ slug });
     await this.codes.deleteMany({ slug });
+    await this.attachments.removeForProject(slug);
     await this.plans.deleteMany({ slug });
     await this.planEvents.deleteMany({ slug });
   }

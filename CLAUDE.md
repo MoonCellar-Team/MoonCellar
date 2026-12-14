@@ -278,8 +278,9 @@ This project uses **bun** exclusively. Using `npm` is forbidden.
   a call from inside the stack that is never rate-limited (`docs/rate-limits.md`), so a location
   without it would be an unlimited door from the internet.
 - **Every `server` block in that file whose app takes uploads sets `client_max_body_size` above
-  the app's own largest limit** — `api.mooncellar.space` and `game.mooncellar.space` take `8m`
-  (the editor's images are 5 MiB, `COMMENT_IMAGE_MAX_BYTES`). nginx's default of 1 MB answers 413
+  the app's own largest limit** — `api.mooncellar.space` and `api-dev.mooncellar.space` take `10m`
+  (plan attachments are up to 8 MiB, `PLAN_ATTACHMENT_MAX_BYTES`), and `game.mooncellar.space`
+  takes `8m` (the editor's images are 5 MiB, `COMMENT_IMAGE_MAX_BYTES`). nginx's default of 1 MB answers 413
   without CORS headers, so the browser shows a CORS error on the upload and the app says "The
   server could not be reached"; raising an upload limit in the API means raising it here too.
 - **The `api.mooncellar.space` block enables `gzip` for `application/json`, and nothing upstream

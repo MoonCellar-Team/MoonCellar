@@ -382,6 +382,17 @@ export const Upload: Story = {
   render: () => <UploadButton onFile={() => {}} tooltip="PNG or JPG" />,
 };
 
+export const UploadAnyFile: Story = {
+  render: () => (
+    <UploadButton
+      onFile={() => {}}
+      accept="*/*"
+      label="Choose file"
+      tooltip="Any file"
+    />
+  ),
+};
+
 export const UploadResettable: Story = {
   render: () => <UploadResettableDemo />,
 };
