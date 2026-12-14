@@ -14,6 +14,7 @@ import {
   type ICreatePlanTaskRequest,
   type IPlanBlock,
   type IPlanEvent,
+  type IPlanTaskAttachment,
   type IPlanTaskAction,
   type IPlanTaskActionRequest,
   type IUpdatePlanSectionRequest,
@@ -25,6 +26,7 @@ import {
   type PlanTaskEntry,
 } from "./schemas/project-plan.schema";
 import { ProjectsService } from "./projects.service";
+import { PlanAttachmentsService } from "./plan-attachments.service";
 
 export interface IPlanActor {
   kind: "admin" | "token";
@@ -44,7 +46,13 @@ const toIso = (date: Date | string | null | undefined) =>
 const clean = (value: string | null | undefined) =>
   value === undefined ? undefined : value?.trim() || null;
 
-export const toPlanBlock = (plan: IStoredPlan | null): IPlanBlock => {
+const cleanDescription = (value: string | null | undefined) =>
+  value === undefined ? undefined : value.trim() ? value : null;
+
+export const toPlanBlock = (
+  plan: IStoredPlan | null,
+  attachments: Map<string, IPlanTaskAttachment[]> = new Map()
+): IPlanBlock => {
   if (!plan) return { version: 0, sections: [] };
   const done = new Set(
     plan.tasks.filter((task) => task.done).map((task) => task.id)
@@ -61,6 +69,7 @@ export const toPlanBlock = (plan: IStoredPlan | null): IPlanBlock => {
           return {
             id: task.id,
             title: task.title,
+            ...(task.description && { description: task.description }),
             state,
             ...(task.owner && !task.done && { owner: task.owner }),
             ...(waitsFor.length && !task.done && { waitsFor }),
@@ -72,6 +81,9 @@ export const toPlanBlock = (plan: IStoredPlan | null): IPlanBlock => {
             takenAt: task.done ? null : toIso(task.takenAt),
             doneAt: toIso(task.doneAt),
             doneBy: task.doneBy,
+            ...(attachments.get(task.id)?.length && {
+              attachments: attachments.get(task.id),
+            }),
           };
         }),
     })),
@@ -108,12 +120,14 @@ export class ProjectPlansService {
     @InjectModel(ProjectPlan.name) private readonly plans: Model<ProjectPlan>,
     @InjectModel(ProjectPlanEvent.name)
     private readonly events: Model<ProjectPlanEvent>,
-    private readonly projects: ProjectsService
+    private readonly projects: ProjectsService,
+    private readonly attachments: PlanAttachmentsService
   ) {}
 
   async getPlan(slug: string): Promise<IPlanBlock> {
     await this.findPlanProject(slug);
-    return toPlanBlock(await this.plans.findOne({ slug }).lean());
+    const plan = await this.plans.findOne({ slug }).lean();
+    return toPlanBlock(plan, await this.attachments.listBySlug(slug));
   }
 
   async importPlan(
@@ -140,6 +154,7 @@ export class ProjectPlansService {
         id: task.id,
         section: section.id,
         title: task.title,
+        description: task.description ?? null,
         where: task.where ?? null,
         depends: task.depends ?? task.waitsFor ?? [],
         doneWhen: task.doneWhen ?? null,
@@ -253,6 +268,7 @@ export class ProjectPlansService {
         id,
         section: dto.section,
         title: dto.title,
+        description: cleanDescription(dto.description) ?? null,
         where: clean(dto.where) ?? null,
         depends: dto.depends ?? [],
         doneWhen: clean(dto.doneWhen) ?? null,
@@ -307,6 +323,9 @@ export class ProjectPlansService {
     for (const key of ["where", "doneWhen", "size"] as const) {
       if (dto[key] !== undefined) set[`tasks.$.${key}`] = clean(dto[key]);
     }
+    if (dto.description !== undefined) {
+      set["tasks.$.description"] = cleanDescription(dto.description);
+    }
     const updated = await this.plans
       .findOneAndUpdate(
         { slug, "tasks.id": taskId },
@@ -332,6 +351,7 @@ export class ProjectPlansService {
       )
       .lean();
     if (!updated) throw this.noTask(taskId);
+    await this.attachments.removeForTask(slug, taskId);
     await this.log(slug, actor, "delete", { taskId });
     return this.afterChange(slug, updated);
   }
@@ -461,7 +481,7 @@ export class ProjectPlansService {
   }
 
   private async afterChange(slug: string, plan: IStoredPlan | null) {
-    const block = toPlanBlock(plan);
+    const block = toPlanBlock(plan, await this.attachments.listBySlug(slug));
     const tasks = block.sections.flatMap((section) => section.tasks);
     await this.projects.recordProgress(slug, "plan", {
       done: tasks.filter((task) => task.state === "done").length,

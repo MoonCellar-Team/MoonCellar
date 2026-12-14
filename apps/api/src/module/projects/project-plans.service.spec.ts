@@ -10,6 +10,7 @@ const task = (id: string, extra: Record<string, unknown> = {}) => ({
   id,
   section: id[0],
   title: `Task ${id}`,
+  description: null,
   where: null,
   depends: [],
   doneWhen: null,
@@ -59,6 +60,44 @@ describe("toPlanBlock", () => {
     });
     expect(hub.tasks[2].waitsFor).toEqual(["H2"]);
     expect(hub.tasks[0].owner).toBeUndefined();
+  });
+
+  it("carries the task description and attachments", () => {
+    const block = toPlanBlock(
+      {
+        version: 1,
+        sections: [{ id: "H", title: "Status hub" }],
+        tasks: [
+          task("H1", {
+            description: "## Notes\n\n- [x] Done",
+          }),
+        ],
+      },
+      new Map([
+        [
+          "H1",
+          [
+            {
+              id: "file1",
+              fileName: "notes.md",
+              contentType: "text/markdown",
+              size: 12,
+              isImage: false,
+              createdAt: CREATED.toISOString(),
+            },
+          ],
+        ],
+      ])
+    );
+    expect(block.sections[0].tasks[0]).toMatchObject({
+      description: "## Notes\n\n- [x] Done",
+      attachments: [
+        {
+          id: "file1",
+          fileName: "notes.md",
+        },
+      ],
+    });
   });
 });
 

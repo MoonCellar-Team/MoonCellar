@@ -236,6 +236,9 @@ an instance of Module)`. Use a default import; tsc reports the call as `TS2349`.
   409 "changed meanwhile". Never write `tasks.$` with a query that matches the array a second way (a
   top-level `"tasks.done"` next to the `$elemMatch`): the positional operator then points at whichever
   element matched last. A task's state is derived on read (`getPlanTaskState`), never stored.
+- **`PlanAttachmentsController` is registered before `ProjectPlansController` in `projects.module.ts`.**
+  The plan controller's `POST tasks/:taskId/:action` matches `POST .../tasks/:taskId/attachments` otherwise
+  and answers with an unknown-action 400 instead of uploading the file.
 - **What a project uploads beside a block (`decomp/functions` in `projectdata`) is listed in
   `BLOCK_EXTRAS` and goes away with the block; deleting a project also deletes its plan and plan
   events.** A new kind of upload beside a block goes into that list, or a dropped block leaves it behind.
@@ -243,8 +246,8 @@ an instance of Module)`. Use a default import; tsc reports the call as `TS2349`.
   project that used to upload its plan migrates by itself; once the plan lives in the hub, a stale
   uploader must not overwrite what people changed on the site.
 - **The global JSON limit is 2 MB of decoded body, gzip or not;** the API's nginx block passes up
-  to 8 MB (`client_max_body_size`, sized for the 5 MiB `COMMENT_IMAGE_MAX_BYTES` plus multipart
-  overhead), so for a JSON upload the API's limit is the one that answers.
+  to 10 MB (`client_max_body_size`, sized for the 8 MiB `PLAN_ATTACHMENT_MAX_BYTES` plus
+  multipart overhead), so for a JSON upload the API's limit is the one that answers.
 - **Project addresses in `RESERVED_PROJECT_SLUGS` are routes of the hub** (`login`, `manage`, …); a
   project there would never be reachable. Extend the list together with a new top-level hub route.
 

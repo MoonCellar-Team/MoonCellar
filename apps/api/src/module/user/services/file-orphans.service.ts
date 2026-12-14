@@ -16,7 +16,7 @@ import {
 } from "../types/file-orphans.types";
 
 export const ORPHAN_SCAN_FOLDERS: S3Folder[] = Object.values(S3_FOLDERS).filter(
-  (folder) => folder !== S3_FOLDERS.common
+  (folder) => folder !== S3_FOLDERS.common && folder !== S3_FOLDERS.plans
 );
 
 const REFERENCE_SOURCES = [

@@ -140,13 +140,27 @@ export type IPlanTaskState = z.infer<typeof PlanTaskStateSchema>;
 
 const PlanTaskIdSchema = z.string().trim().min(1).max(16);
 const PlanTextSchema = z.string().max(20_000);
+const PlanMarkdownSchema = z.string().max(40_000);
 const PlanShortTextSchema = z.string().max(4_000);
 const PlanSizeSchema = z.string().trim().max(8);
 const PlanPersonSchema = z.string().trim().min(1).max(64);
+export const PLAN_ATTACHMENT_MAX_BYTES = 8 * 1024 * 1024;
+export const PLAN_ATTACHMENT_MAX_COUNT = 50;
+
+export const PlanTaskAttachmentSchema = z.object({
+  id: z.string().max(64),
+  fileName: z.string().max(255),
+  contentType: z.string().max(150),
+  size: z.number().int().nonnegative(),
+  isImage: z.boolean(),
+  createdAt: z.string(),
+});
+export type IPlanTaskAttachment = z.infer<typeof PlanTaskAttachmentSchema>;
 
 export const PlanTaskSchema = z.object({
   id: PlanTaskIdSchema,
   title: PlanTextSchema,
+  description: PlanMarkdownSchema.optional(),
   state: PlanTaskStateSchema,
   owner: z.string().max(64).optional(),
   waitsFor: z.array(z.string().max(16)).max(50).optional(),
@@ -158,6 +172,10 @@ export const PlanTaskSchema = z.object({
   takenAt: z.string().nullable().optional(),
   doneAt: z.string().nullable().optional(),
   doneBy: z.string().max(64).nullable().optional(),
+  attachments: z
+    .array(PlanTaskAttachmentSchema)
+    .max(PLAN_ATTACHMENT_MAX_COUNT)
+    .optional(),
 });
 export type IPlanTask = z.infer<typeof PlanTaskSchema>;
 
@@ -350,6 +368,7 @@ export type IUpdatePlanSectionRequest = z.infer<
 export const CreatePlanTaskRequestSchema = z.object({
   section: PlanSectionIdSchema,
   title: PlanTextSchema.trim().min(1),
+  description: PlanMarkdownSchema.optional(),
   where: PlanShortTextSchema.trim().optional(),
   depends: z.array(PlanTaskIdSchema).max(50).optional(),
   doneWhen: PlanShortTextSchema.trim().optional(),

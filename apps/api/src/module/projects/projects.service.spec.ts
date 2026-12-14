@@ -91,14 +91,16 @@ const createService = (stored: Record<string, unknown> | null) => {
   };
   const plans = { deleteMany: jest.fn() };
   const planEvents = { deleteMany: jest.fn() };
+  const attachments = { removeForProject: jest.fn() };
   const service = new ProjectsService(
     projects as never,
     data as never,
     codes as never,
     plans as never,
-    planEvents as never
+    planEvents as never,
+    attachments as never
   );
-  return { service, projects, data, codes, plans, planEvents };
+  return { service, projects, data, codes, plans, planEvents, attachments };
 };
 
 describe("project tokens", () => {
@@ -398,18 +400,28 @@ describe("ProjectsService.update", () => {
       block: { $in: ["decomp", "decomp/functions"] },
     });
   });
+
+  it("removes plan attachments when the plan block is dropped", async () => {
+    const { service, attachments } = createService({
+      blocks: ["decomp", "plan"],
+    });
+
+    await service.update("mooncellar", { blocks: ["decomp"] });
+
+    expect(attachments.removeForProject).toHaveBeenCalledWith("mooncellar");
+  });
 });
 
 describe("ProjectsService.remove", () => {
   it("deletes the project with its uploads, codes, plan and plan history", async () => {
-    const { service, projects, data, codes, plans, planEvents } = createService(
-      {}
-    );
+    const { service, projects, data, codes, plans, planEvents, attachments } =
+      createService({});
     await service.remove("mooncellar");
     expect(projects.deleteOne).toHaveBeenCalledWith({ slug: "mooncellar" });
     for (const model of [data, codes, plans, planEvents]) {
       expect(model.deleteMany).toHaveBeenCalledWith({ slug: "mooncellar" });
     }
+    expect(attachments.removeForProject).toHaveBeenCalledWith("mooncellar");
   });
 });
 

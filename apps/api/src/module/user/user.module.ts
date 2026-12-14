@@ -123,6 +123,6 @@ import {
     RoyalGamesGateway,
     AccountDeletionService,
   ],
-  exports: [AccountDeletionService],
+  exports: [AccountDeletionService, FileService],
 })
 export class UserModule {}

@@ -5,6 +5,7 @@ import styles from "./fields.module.scss";
 
 interface IUploadButtonProps {
   onFile: (file: File) => void;
+  accept?: string;
   disabled?: boolean;
   tooltip?: string;
   label?: string;
@@ -16,6 +17,7 @@ interface IUploadButtonProps {
 
 export const UploadButton: FC<IUploadButtonProps> = ({
   onFile,
+  accept = "image/*",
   disabled,
   tooltip,
   label = "Choose file",
@@ -43,7 +45,7 @@ export const UploadButton: FC<IUploadButtonProps> = ({
       <input
         ref={inputRef}
         type="file"
-        accept="image/*"
+        accept={accept}
         hidden
         onChange={(e) => {
           const file = e.target.files?.[0];
