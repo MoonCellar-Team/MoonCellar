@@ -26,6 +26,12 @@ describe("getSearchRelevanceTier", () => {
   it("puts subsequence-only matches last", () => {
     expect(tier("elden ring")).toBe(4);
   });
+
+  it("treats spacing as irrelevant for matching and ranking", () => {
+    expect(getSearchRelevanceTier("dj max", "djmax respect v")).toBe(1);
+    expect(getSearchRelevanceTier("djmax", "dj max fever")).toBe(1);
+    expect(getSearchRelevanceTier("dj max", "djmax")).toBe(0);
+  });
 });
 
 describe("getSearchNames", () => {
@@ -83,6 +89,16 @@ describe("getSearchSuffixes", () => {
       "мак",
       "ак",
       "к",
+    ]);
+  });
+
+  it("stores suffix keys without spaces so spacing does not affect lookup", () => {
+    expect(getSearchSuffixes(["dj max"])).toEqual([
+      "djmax",
+      "jmax",
+      "max",
+      "ax",
+      "x",
     ]);
   });
 });
