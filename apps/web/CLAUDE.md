@@ -282,9 +282,18 @@ before:
   under `--memory 1g` (`run_app mooncellar-frontend 3111 1g` in `ci.yml`), so a regression that
   grows past it is OOM-killed and restarted instead of taking the host's swap. `/metrics`
   (Prometheus job `mooncellar-frontend`, Grafana "Frontend memory") reports the process RSS and
-  the cache size, so the plateau is measured, not guessed. The image proxy fetches
-  `cache: "no-store"` for the same reason: image bodies would evict rendered pages from the
-  shared budget, and the `next/image` optimizer already disk-caches them.
+  the cache size, so the plateau is measured, not guessed.
+- **`/metrics` lets the scrape in without a token and keeps the public route closed by checking
+  `X-Forwarded-For`.** Prometheus scrapes `mooncellar-frontend:3111` over the docker network, where
+  that header does not exist; nginx always adds it on the public path, which then needs
+  `METRICS_TOKEN`. Requiring the token unconditionally took the job down for a day after the deploy,
+  because production never received the secret: the endpoint answered 401, the "Frontend memory"
+  panel stayed empty and nothing failed loudly. Read the cache through `totalSize`, `maxSize` and
+  `cache.size` — `LRUCache` has no `currentSize`, and an `undefined` sample makes Prometheus reject
+  the whole scrape, so every metric goes through `Number.isFinite` before it is printed.
+- **The image proxy fetches its source with `cache: "no-store"`** for the same reason: image bodies
+  would evict rendered pages from the shared budget, and the `next/image` optimizer already
+  disk-caches them.
 - **`router.refresh()` does not clear the ISR cache.** Game pages are cached for an hour
   (`revalidate = 3600`), and a refresh only drops the client Router Cache — the server answers
   from the same cached entry, so a game edited from the browser keeps showing the old data until
