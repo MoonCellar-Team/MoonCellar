@@ -432,9 +432,12 @@ directory` while the file is sitting on the host.
   `gamesearchnames` collection, one row per game holding every suffix of every name variant —
   the name, each `alternative_names` entry and the Arabic-numeral form of each, built by
   `getSearchNames`/`getSearchSuffixes` so a game matched twice cannot appear twice.** The tiers
-  that need no score are one anchored range query on `suffixes` (`$gte: query, $lt: query +
-"\u{10FFFF}"`); the fuzzy tier is up to three 3-grams of the query as further range queries,
-  each row scored with `fuzzysort.single(...) >= 0.3`. The removed in-memory index took 0.6–1.9 s
+  that need no score are one anchored range query on `suffixes` (`$elemMatch` with `$gte: query`
+  and `$lt: query + "\u{10FFFF}"`); the fuzzy tier is up to three 3-grams of the query as further
+  range queries, each row scored with `fuzzysort.single(...) >= 0.3`. The `$elemMatch` is
+  required: on an array, separate `$gte`/`$lt` bounds can be satisfied by different suffixes, so
+  nearly every row matches and the limit returns arbitrary games instead of the title searched
+  for. The removed in-memory index took 0.6–1.9 s
   warm and pulled 448k games into every process on the first search; the range query answers in
   ~10 ms. The suffix rows are what makes a substring search an index seek — a `$regex` or a
   `$text` index cannot do it.
