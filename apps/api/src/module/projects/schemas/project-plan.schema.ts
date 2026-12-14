@@ -23,6 +23,8 @@ export class PlanTaskEntry {
   @Prop({ type: String, required: true })
   title: string;
   @Prop({ type: String, default: null })
+  description: string | null;
+  @Prop({ type: String, default: null })
   where: string | null;
   @Prop({ type: [String], default: [] })
   depends: string[];
@@ -49,6 +51,36 @@ export class PlanTaskEntry {
 }
 
 export const PlanTaskEntrySchema = SchemaFactory.createForClass(PlanTaskEntry);
+
+@Schema({ collection: "projectplanattachments" })
+export class ProjectPlanAttachment {
+  @Prop({ type: String, required: true })
+  id: string;
+  @Prop({ type: String, required: true })
+  slug: string;
+  @Prop({ type: String, required: true })
+  taskId: string;
+  @Prop({ type: String, required: true })
+  fileName: string;
+  @Prop({ type: String, required: true })
+  contentType: string;
+  @Prop({ type: Number, required: true })
+  size: number;
+  @Prop({ type: String, required: true })
+  key: string;
+  @Prop({ type: Boolean, required: true })
+  isImage: boolean;
+  @Prop({ type: Date, required: true })
+  createdAt: Date;
+  @Prop({ type: String, default: null })
+  createdBy: string | null;
+}
+
+export const ProjectPlanAttachmentSchema = SchemaFactory.createForClass(
+  ProjectPlanAttachment
+);
+ProjectPlanAttachmentSchema.index({ slug: 1, taskId: 1, createdAt: 1 });
+ProjectPlanAttachmentSchema.index({ id: 1 }, { unique: true });
 
 @Schema({ collection: "projectplans", timestamps: true })
 export class ProjectPlan {

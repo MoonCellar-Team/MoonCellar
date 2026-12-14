@@ -2,11 +2,14 @@ import { FC } from "react";
 import {
   usePlanEventsQuery,
   useProjectPlanQuery,
+  useUpdatePlanTaskMutation,
 } from "@/src/lib/entities/project/api";
 import { Button, ButtonColor } from "@/src/lib/shared/ui/Button";
 import { commonUtils } from "@/src/lib/shared/utils/common.utils";
 import { PlanStateBadge } from "./PlanStateBadge";
 import { PlanText } from "./PlanText";
+import { PlanAttachments } from "./PlanAttachments";
+import { PlanMarkdown } from "./PlanMarkdown";
 import { getTaskActionLabels, usePlanTaskActions } from "./usePlanTaskActions";
 import styles from "./PlanBlock.module.scss";
 
@@ -19,6 +22,8 @@ const ACTION_WORDS: Record<string, string> = {
   edit: "edited it",
   delete: "deleted it",
   import: "imported the plan",
+  attach: "attached a file",
+  detach: "removed a file",
 };
 
 interface IPlanTaskPanelProps {
@@ -30,6 +35,7 @@ export const PlanTaskPanel: FC<IPlanTaskPanelProps> = ({ slug, taskId }) => {
   const { data: plan } = useProjectPlanQuery(slug, true);
   const { data: events = [] } = usePlanEventsQuery(slug, taskId);
   const { run, edit, askDelete, isPending } = usePlanTaskActions(slug);
+  const update = useUpdatePlanTaskMutation(slug);
   const section = plan?.sections.find((item) =>
     item.tasks.some((task) => task.id === taskId)
   );
@@ -89,6 +95,26 @@ export const PlanTaskPanel: FC<IPlanTaskPanelProps> = ({ slug, taskId }) => {
       <p className={styles.details__text}>
         <PlanText text={task.title} />
       </p>
+      {task.description && (
+        <div className={styles.details__fact}>
+          <h4>Details</h4>
+          <PlanMarkdown
+            value={task.description}
+            isDisabled={isPending || update.isPending}
+            onChange={(description) =>
+              update.mutate({ id: task.id, dto: { description } })
+            }
+          />
+        </div>
+      )}
+      <div className={styles.details__fact}>
+        <h4>Attachments</h4>
+        <PlanAttachments
+          slug={slug}
+          taskId={task.id}
+          attachments={task.attachments ?? []}
+        />
+      </div>
       {task.where && (
         <div className={styles.details__fact}>
           <h4>Where</h4>

@@ -83,6 +83,10 @@ through the API. Nobody keeps it in a file any more; a project with a markdown p
 - **State** is derived, never stored: done; taken (has an owner); waiting (a task it depends on is not
   done); free. A task id is its section's letter and the next number (`H6`); a new section takes the
   first free letter unless one is given.
+- **A task carries Markdown and files.** Its description is rendered as GFM Markdown, and the
+  checkboxes in that description toggle the matching `- [x]`/`- [ ]` line in place. Attachments are
+  private files (up to 8 MB each, 50 per task) served through the authenticated plan API; deleting a
+  task, the plan block or the project removes them.
 - **Every change is logged** (`projectplanevents`: who, what, when) and shown as the task's history.
 - **Tools act with a project token and say for whom**: `"as": "<name>"` in the body of take, release,
   done and reopen. With a token, taking a task someone else holds, releasing it or finishing it answers
@@ -215,6 +219,9 @@ now): read and change it on the site or with `bun scripts/tasks.ts`.
 | `POST /projects/:slug/plan/tasks`                                   | admin or token                 | Add a task                                                |
 | `PATCH`, `DELETE /projects/:slug/plan/tasks/:id`                    | admin or token; delete — admin | Edit; delete                                              |
 | `POST /projects/:slug/plan/tasks/:id/<take, release, done, reopen>` | admin or token                 | Change the state (`as`, `note`, `force`)                  |
+| `POST /projects/:slug/plan/tasks/:taskId/attachments`               | admin or token                 | Attach a file (`multipart/form-data`, up to 8 MB)         |
+| `GET /projects/:slug/plan/tasks/:taskId/attachments/:id/content`    | admin or token                 | Preview an image or download a file                       |
+| `DELETE /projects/:slug/plan/tasks/:taskId/attachments/:id`         | admin or token                 | Remove an attachment                                      |
 | `GET /projects/:slug/plan/events?task=<id>`                         | admin or token                 | Recent changes, of the plan or of one task                |
 | `PUT /projects/:slug/data/:block`                                   | project token                  | Upload a block                                            |
 | `PATCH /projects/:slug/data/decomp/live`                            | project token                  | Live claims between uploads                               |

@@ -36,6 +36,7 @@ export const PlanTaskForm: FC<IPlanTaskFormProps> = ({
     `${id} · ${sections.find((section) => section.id === id)?.title ?? ""}`;
   const [section, setSection] = useState(sectionId);
   const [title, setTitle] = useState(task?.title ?? "");
+  const [description, setDescription] = useState(task?.description ?? "");
   const [where, setWhere] = useState(task?.where ?? "");
   const [depends, setDepends] = useState<string[]>(task?.depends ?? []);
   const [doneWhen, setDoneWhen] = useState(task?.doneWhen ?? "");
@@ -46,6 +47,7 @@ export const PlanTaskForm: FC<IPlanTaskFormProps> = ({
   const values = {
     section,
     title: title.trim(),
+    description,
     where: where.trim(),
     depends: depends.map((id) => id.trim().toUpperCase()).filter(Boolean),
     doneWhen: doneWhen.trim(),
@@ -74,6 +76,12 @@ export const PlanTaskForm: FC<IPlanTaskFormProps> = ({
           onChange={(label) => label && setSection(label.split(" · ")[0])}
         />
         <TextareaField label="Task" value={title} onChange={setTitle} />
+        <TextareaField
+          label="Description (Markdown)"
+          value={description}
+          onChange={setDescription}
+          rows={4}
+        />
         <TextField label="Where" value={where} onChange={setWhere} />
         <StringListField
           label="Depends on (task ids)"
