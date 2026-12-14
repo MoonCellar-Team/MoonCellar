@@ -18,6 +18,8 @@ export class GameSearchName {
   suffixes: string[];
   @Prop({ type: String, default: null })
   indexedAt: string | null;
+  @Prop({ type: Number, default: 0 })
+  indexVersion: number;
 }
 
 export const GameSearchNameDatabaseSchema =

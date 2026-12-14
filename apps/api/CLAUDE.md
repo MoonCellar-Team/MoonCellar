@@ -427,17 +427,20 @@ directory` while the file is sitting on the host.
   a whole word, then names holding it as a whole word later, then substrings, then fuzzy matches,
   and sorts by votes inside each tier. The score mostly measures title length:
   "eden" scored `edengrad` 0.907 and `metal eden` 0.884, so score thresholds put a dozen unrated
-  short titles above every popular game with the word in its name.
+  short titles above every popular game with the word in its name. The tiers compare names and
+  queries with spaces removed, while word boundaries come from the spaced name: `dj max` and
+  `djmax` match each other, but `edengrad` still ranks below `metal eden` for `eden`.
 - **A search never loads the catalogue into the API process: `GameSearchService` queries the
   `gamesearchnames` collection, one row per game holding every suffix of every name variant —
   the name, each `alternative_names` entry and the Arabic-numeral form of each, built by
-  `getSearchNames`/`getSearchSuffixes` so a game matched twice cannot appear twice.** The tiers
-  that need no score are one anchored range query on `suffixes` (`$elemMatch` with `$gte: query`
-  and `$lt: query + "\u{10FFFF}"`); the fuzzy tier is up to three 3-grams of the query as further
-  range queries, each row scored with `fuzzysort.single(...) >= 0.3`. The `$elemMatch` is
-  required: on an array, separate `$gte`/`$lt` bounds can be satisfied by different suffixes, so
-  nearly every row matches and the limit returns arbitrary games instead of the title searched
-  for. The removed in-memory index took 0.6–1.9 s
+  `getSearchNames`/`getSearchSuffixes` so a game matched twice cannot appear twice. Spaces are
+  removed when suffixes are built and from the query before lookup, so `dj max` and `djmax` never
+  differ; `names` keep their spacing for ranking.** The tiers that need no score are one anchored
+  range query on `suffixes` (`$elemMatch` with `$gte: query` and `$lt: query + "\u{10FFFF}"`); the
+  fuzzy tier is up to three 3-grams of the compacted query as further range queries, each row
+  scored with `fuzzysort.single(...) >= 0.3`. The `$elemMatch` is required: on an array, separate
+  `$gte`/`$lt` bounds can be satisfied by different suffixes, so nearly every row matches and the
+  limit returns arbitrary games instead of the title searched for. The removed in-memory index took 0.6–1.9 s
   warm and pulled 448k games into every process on the first search; the range query answers in
   ~10 ms. The suffix rows are what makes a substring search an index seek — a `$regex` or a
   `$text` index cannot do it.
@@ -446,10 +449,12 @@ directory` while the file is sitting on the host.
   `deleteGame`. A path that skips it leaves a game the search cannot find until the nightly
   reconcile (`GAME_SEARCH_RECONCILE_CRON`, guarded by `runCronExclusive` and `withDbLock`), so a new
   write path for `name` or `alternative_names` needs the same call.
-- **The collection seeds itself in the background only while it is empty** (`onModuleInit` ->
-  `indexEmptyCollection`, under `withDbLock`, never awaited), and `syncAll` rebuilds it row by row:
-  `indexedAt` is the game's `updatedAt` at index time, so the reconcile rewrites only rows whose
-  game changed and never scans for a diff twice. `removeOrphans` runs only when the row count
+- **The collection seeds itself in the background when it is empty or holds rows with an older
+  index version** (`onModuleInit` -> `syncOutdatedIndex`, under `withDbLock`, never awaited); bump
+  `GAME_SEARCH_INDEX_VERSION` whenever the stored suffix form changes, or existing rows keep the
+  old keys. `syncAll` rebuilds it row by row: `indexedAt` is the game's `updatedAt` at index time
+  and `indexVersion` marks the stored form, so the reconcile rewrites only rows whose game changed
+  or whose version is stale and never scans for a diff twice. `removeOrphans` runs only when the row count
   exceeds the game count, because the `$lookup` sweep is the expensive half.
 - **A genre filter is ranked by where the genre sits in a game's list, not narrowed by it.**
   IGDB sends `genres` in its own order and the filter matches a genre anywhere in the list, so a
