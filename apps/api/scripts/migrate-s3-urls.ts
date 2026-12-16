@@ -2,41 +2,108 @@ import mongoose from "mongoose";
 import { config } from "dotenv";
 import {
   getS3CdnUrl,
-  LEGACY_BUCKET_PREFIX,
-  resolveS3Folder,
+  getS3LegacyOrigins,
+  parseS3ImageUrl,
+  toShardedObjectKey,
 } from "../src/shared/s3";
 
 config();
 
-const APPLY = process.argv.includes("--apply");
+const HELP = `Rewrite stored storage URLs to the sharded layout.
+
+Usage: bun scripts/migrate-s3-urls.ts [options]
+
+  --apply            write changes (default: dry run)
+  --to=<origin>      target CDN origin, default S3_CDN_URL
+  --from=<origins>   comma-separated old origins to recognize, added to S3_LEGACY_CDN_URLS
+  --layout=legacy    write the old folder/key URL layout instead of the sharded one
+  --help             print this text
+
+Environment:
+  MONGO_CONNECTION_STRING  database connection (same as the API)
+  S3_CDN_URL               the CDN origin stored URLs are built from
+  S3_LEGACY_CDN_URLS       extra old CDN origins, comma-separated
+`;
+
+const args = process.argv.slice(2);
+const hasFlag = (name: string) => args.includes(`--${name}`);
+const optionValue = (name: string) =>
+  args.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
+
+if (hasFlag("help")) {
+  console.log(HELP);
+  process.exit(0);
+}
+
+const suppliedFrom = optionValue("from");
+if (suppliedFrom) {
+  process.env.S3_LEGACY_CDN_URLS = [
+    process.env.S3_LEGACY_CDN_URLS,
+    ...suppliedFrom.split(","),
+  ]
+    .map((value) => value?.trim())
+    .filter(Boolean)
+    .join(",");
+}
+
+const APPLY = hasFlag("apply");
 const BATCH_SIZE = 1000;
+const targetCdn = (optionValue("to") || getS3CdnUrl()).replace(/\/+$/, "");
+const legacyLayout = optionValue("layout") === "legacy";
 
 const TARGETS = [
-  { collection: "games", fields: ["cover", "screenshots", "artworks"] },
+  {
+    collection: "games",
+    fields: [
+      "cover",
+      "screenshots",
+      "artworks",
+      "backgroundImage",
+      "bannerImage",
+    ],
+  },
   { collection: "characters", fields: ["mugShot"] },
   { collection: "users", fields: ["avatar", "background"] },
+  { collection: "gamecomments", fields: ["body"] },
   { collection: "playthroughs", fields: ["comment"] },
   { collection: "userlogs", fields: ["text"] },
+  { collection: "generatedimages", fields: ["url"] },
+  { collection: "articles", fields: ["image", "content"] },
 ];
 
-const LEGACY_URL =
-  /https?:\/\/(?:s3\.regru\.cloud\/mooncellar-([a-z0-9-]+)|mooncellar-([a-z0-9-]+)\.s3\.regru\.cloud)\//gi;
-const LEGACY_URL_ONLY = /https?:\/\/[^\s"'<>]*regru\.cloud[^\s"'<>]*/i;
+const URL_PATTERN = /https?:\/\/[^\s"'<>)\\]+/g;
 
-const cdnUrl = getS3CdnUrl();
-const unknownBuckets = new Map<string, number>();
+const escapeRegex = (value: string) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const sourceHosts = new Set<string>(["regru\\.cloud"]);
+
+for (const origin of [
+  ...getS3LegacyOrigins(),
+  ...(getS3CdnUrl() === targetCdn ? [] : [getS3CdnUrl()]),
+]) {
+  let hostname: string | undefined;
+
+  try {
+    hostname = new URL(origin).hostname;
+  } catch {
+    hostname = undefined;
+  }
+
+  if (hostname) sourceHosts.add(escapeRegex(hostname));
+}
+
+const sourceHostPattern = [...sourceHosts].join("|");
 
 const rewrite = (value: string) =>
-  value.replace(LEGACY_URL, (match, pathBucket, hostBucket) => {
-    const bucket = `${LEGACY_BUCKET_PREFIX}${pathBucket ?? hostBucket}`;
-    const folder = resolveS3Folder(bucket);
+  value.replace(URL_PATTERN, (url) => {
+    const ref = parseS3ImageUrl(url);
 
-    if (!folder) {
-      unknownBuckets.set(bucket, (unknownBuckets.get(bucket) ?? 0) + 1);
-      return match;
-    }
+    if (!ref) return url;
 
-    return `${cdnUrl}/${folder}/`;
+    return legacyLayout
+      ? `${targetCdn}/${ref.folder}/${ref.key}`
+      : `${targetCdn}/${toShardedObjectKey(ref.folder, ref.key)}`;
   });
 
 const rewriteValue = (value: unknown): unknown => {
@@ -45,12 +112,13 @@ const rewriteValue = (value: unknown): unknown => {
   return value;
 };
 
-const firstLegacyUrl = (value: unknown): string | undefined => {
+const firstUrl = (value: unknown): string | undefined => {
   const values = Array.isArray(value) ? value : [value];
 
   for (const item of values) {
     if (typeof item !== "string") continue;
-    const match = item.match(LEGACY_URL_ONLY);
+
+    const match = item.match(URL_PATTERN);
     if (match) return match[0];
   }
 
@@ -65,12 +133,14 @@ async function main() {
   const db = mongoose.connection.db!;
 
   console.log(
-    `${APPLY ? "APPLY" : "DRY RUN"}: legacy regru URLs -> ${cdnUrl}/<folder>/`
+    `${APPLY ? "APPLY" : "DRY RUN"}: storage URLs -> ${targetCdn}/<${legacyLayout ? "legacy" : "sharded"}>`
   );
 
   for (const { collection, fields } of TARGETS) {
     const filter = {
-      $or: fields.map((field) => ({ [field]: { $regex: "regru\\.cloud" } })),
+      $or: fields.map((field) => ({
+        [field]: { $regex: sourceHostPattern },
+      })),
     };
     const cursor = db
       .collection(collection)
@@ -99,9 +169,11 @@ async function main() {
         set[field] = after;
         fieldCounts[field] = (fieldCounts[field] ?? 0) + 1;
 
-        const url = firstLegacyUrl(before);
-        if (url && samples.length < 2) {
-          samples.push(`${field}: ${url}\n      -> ${rewrite(url)}`);
+        if (samples.length < 2) {
+          const url = firstUrl(before);
+          if (url) {
+            samples.push(`${field}: ${url}\n      -> ${rewrite(url)}`);
+          }
         }
       }
 
@@ -110,7 +182,9 @@ async function main() {
       changed++;
 
       if (APPLY) {
-        ops.push({ updateOne: { filter: { _id: doc._id }, update: { $set: set } } });
+        ops.push({
+          updateOne: { filter: { _id: doc._id }, update: { $set: set } },
+        });
 
         if (ops.length >= BATCH_SIZE) {
           await db.collection(collection).bulkWrite(ops, { ordered: false });
@@ -130,13 +204,6 @@ async function main() {
       console.log(`   ${field}: ${count}`);
     }
     for (const sample of samples) console.log(`   ${sample}`);
-  }
-
-  if (unknownBuckets.size) {
-    console.log("\nLeft untouched, no folder mapping for:");
-    for (const [bucket, count] of unknownBuckets) {
-      console.log(`   ${bucket}: ${count}`);
-    }
   }
 
   await mongoose.disconnect();

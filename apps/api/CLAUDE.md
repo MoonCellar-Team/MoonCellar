@@ -724,7 +724,7 @@ stale-while-revalidate=86400`.** The full `GET /platforms` is 60 KB for 220 rows
 - **A character carries the same two stored fields: `isListed` (name and slug both set) and `isAdult`
   (one of its `gameIds` is an adult game), written through `shared/character-derived.ts`.** The
   characters catalogue used to filter `{ name: { $nin: ["", null] }, slug: { $nin: ["", null] },
-  gameIds: { $nin: adultIds } }` and sort by `name`, which no index can answer: the sort ran over all
+gameIds: { $nin: adultIds } }` and sort by `name`, which no index can answer: the sort ran over all
   48,770 matching documents and the page took 360 ms. With the flags it is one range scan of
   `{ isListed: 1, isAdult: 1, name: 1, _id: 1 }` and 61 index keys. `CharacterDerivedService` fills
   them in the background under the `character-derived-backfill` lock and flips the readiness flag
@@ -743,7 +743,7 @@ stale-while-revalidate=86400`.** The full `GET /platforms` is 60 KB for 220 rows
   `bun scripts/backfill-character-derived.ts` does the same by hand (dry run unless `--apply`).
 - **An index whose sort tiebreaker is `_id` must declare `_id` in the sort's direction, and the
   query must sort `_id` the same way.** `{ name: 1, _id: 1 }` matches `{ isListed: 1, isAdult: 1,
-  name: 1, _id: 1 }` forwards and backwards for `name`, but a sort of `{ name: -1, _id: 1 }` matches
+name: 1, _id: 1 }` forwards and backwards for `name`, but a sort of `{ name: -1, _id: 1 }` matches
   neither direction of that index and falls back to a blocking sort over every matching document.
   The catalogue therefore sorts `{ [sortField]: order, _id: order }`, with `name` indexed ascending
   and `updatedAt` descending (a descending field is traversed backwards for `asc`).
@@ -800,11 +800,23 @@ Module` before a single test runs. `comments.controller.spec.ts` mocks it with `
 
 ## Storage
 
-- **Everything lives in one DigitalOcean Space (`S3_BUCKET`, `mooncellar`); the former buckets are
-  top-level folders listed in `S3_FOLDERS` (`src/shared/s3.ts`).** Keys go through `FileService`,
-  which prefixes the folder — never build a `Bucket`/`Key` pair anywhere else. The one exception is
-  the standalone `mcp/game-adder`, which runs outside Nest's DI; it takes the bucket, folders and
-  CDN from the same `src/shared/s3`, so the two cannot drift apart.
+- **Everything lives in one bucket (`S3_BUCKET`, `mooncellar`); the former buckets are top-level
+  folders listed in `S3_FOLDERS` (`src/shared/s3.ts`).** Object keys and public URLs go through
+  the helpers in `src/shared/s3.ts` (`getS3ObjectKey`, `getS3PublicUrl`, `getS3KeyFromUrl`), never
+  build a `Bucket`/`Key` pair or a CDN URL anywhere else. The one exception is the standalone
+  `mcp/game-adder`, which runs outside Nest's DI; it takes the bucket, folders and helpers from the
+  same `src/shared/s3`, so the two cannot drift apart.
+- **`S3_SHARDED_LAYOUT` selects how a logical key is stored.** Off, the storage key is
+  `<folder>/<key>` as before. On, it is `<folder>/<two-hex sha256 shard>/<base64url(key)><ext>`,
+  with the shard derived from the key's first path segment. Listings and `parseS3ImageUrl` must
+  decode back to the logical key, or delete, dedupe and the orphan sweep compare different
+  objects. A prefix containing `/` lists only its shard folder; a listing must still decode each
+  row and filter by the logical prefix. The Drive setup and migration are in
+  [`docs/storage-drive.md`](../../docs/storage-drive.md).
+- **The rclone S3 gateway needs `S3_FORCE_PATH_STYLE=true` and `S3_SKIP_ACL=true`.** rclone only
+  accepts the `private` ACL, so public reads come from the separate read-only `rclone-http`
+  process behind nginx's `cdn.mooncellar.space` block; without `S3_SKIP_ACL` every public upload
+  fails. Spaces keeps the defaults (virtual-host style and `public-read`).
 - **`mcp/game-adder` runs `sharp` in a `node` subprocess, never in its own Bun process.** Under
   Bun 1.4 the first `sharp(...)` call (even `.metadata()`) never resolves on the dev machine, while
   the same call under Node answers in milliseconds, so an in-process call hangs `create_game` with
@@ -835,10 +847,18 @@ Module` before a single test runs. `comments.controller.spec.ts` mocks it with `
   per second older Spaces allow — above it Spaces answers `503 SlowDown`. Run `--check` before
   applying the URL migration.
 - **Stored URLs are rewritten by `scripts/migrate-s3-urls.ts`, not at read time.** It maps both
-  legacy forms (`s3.regru.cloud/mooncellar-<folder>/…` and `mooncellar-<folder>.s3.regru.cloud/…`)
-  to `S3_CDN_URL/<folder>/…` across `games`, `characters`, `users`, `playthroughs` and `userlogs`.
-  It is a dry run unless called with `--apply`; apply it only after the objects are copied into the
-  Space, or every rewritten link 404s.
+  regru forms (`s3.regru.cloud/mooncellar-<folder>/…` and
+  `mooncellar-<folder>.s3.regru.cloud/…`) and old CDN origins (the former Spaces hosts plus
+  `S3_LEGACY_CDN_URLS`) to `S3_CDN_URL` in the current layout across the full `REFERENCE_SOURCES`
+  list plus the legacy `userlogs.text`; `--layout=legacy` writes the old `<folder>/<key>` URLs for
+  a rollback. It is a dry run unless called with `--apply`; apply it only after the objects are
+  copied, or every rewritten link 404s.
+- **Objects are moved into the sharded layout by `scripts/migrate-s3-layout.ts`, which copies
+  from explicit `SOURCE_S3_*` credentials to `DEST_S3_*`.** It derives the destination key with
+  the same helper the API uses, skips an object whose destination already has the same size, and
+  never deletes the source, so an interrupted run resumes and the old Space stays as the rollback
+  copy. `--check` compares sizes and `--concurrency` bounds parallel copies; Drive accepts a PUT
+  in about 2-3 seconds, so the full archive takes days.
 - **Duplicate game images are found by md5 _and_ by perceptual hash, because neither alone finds
   them all.** `ImageDedupeService` (`POST /games/images/dedupe/:slug`, and the background run on
   `POST /games/images/dedupe`) needs both: IGDB serves the same picture under several `image_id`s,
