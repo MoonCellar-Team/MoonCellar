@@ -164,6 +164,60 @@ services:
           $${TURN_EXTERNAL_IP:+--external-ip=$$TURN_EXTERNAL_IP}
     mem_limit: 128m
 
+  rclone-s3:
+    image: rclone/rclone:1.76.1
+    container_name: rclone-s3
+    restart: always
+    command:
+      - serve
+      - s3
+      - ${RCLONE_S3_REMOTE:-gdrive:MoonCellar}
+      - --config
+      - /config/rclone.conf
+      - --addr
+      - ":9000"
+      - --auth-key
+      - "${RCLONE_S3_ID:?missing in infra/.env},${RCLONE_S3_KEY:?missing in infra/.env}"
+      - --drive-use-trash=false
+      - --drive-chunk-size
+      - 8M
+      - --dir-cache-time
+      - 1m
+    volumes:
+      - type: bind
+        source: ${RCLONE_CONFIG_DIR:-/opt/mooncellar/rclone}
+        target: /config
+        bind:
+          create_host_path: false
+    networks:
+      - mooncellar
+
+  rclone-http:
+    image: rclone/rclone:1.76.1
+    container_name: rclone-http
+    restart: always
+    command:
+      - serve
+      - http
+      - ${RCLONE_PUBLIC_REMOTE:-gdrive:MoonCellar/mooncellar}
+      - --config
+      - /config/rclone.conf
+      - --addr
+      - ":9001"
+      - --drive-use-trash=false
+      - --dir-cache-time
+      - 1m
+    ports:
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - type: bind
+        source: ${RCLONE_CONFIG_DIR:-/opt/mooncellar/rclone}
+        target: /config
+        bind:
+          create_host_path: false
+    networks:
+      - mooncellar
+
 volumes:
   loki_data:
 

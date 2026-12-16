@@ -35,7 +35,7 @@ own country. `trust proxy` stays `1` (`apps/api/CLAUDE.md`); do not raise it.
 ## The zone as configured
 
 - Proxied hosts: `mooncellar.space`, `www`, `api`, `game`, `play`, `status`, `docs`, `storybook`,
-  `grafana`, `portainer`, `cockpit`, `vpn`, `mail`, `git`. `cockpit` answers only through the
+  `grafana`, `portainer`, `cockpit`, `vpn`, `mail`, `git`, `cdn`. `cockpit` answers only through the
   zone (its socket is bound to `127.0.0.1`, see below); `portainer` is an admin panel that still
   answers from the internet, and moving it behind Cloudflare Access or the VPN is task I3.
 - SSL/TLS mode **Full (strict)**, Always Use HTTPS on. Rocket Loader and HTML/CSS/JS minification
@@ -43,9 +43,24 @@ own country. `trust proxy` stays `1` (`apps/api/CLAUDE.md`); do not raise it.
 - Managed WAF: the Cloudflare Managed Free Ruleset is executed from the
   `http_request_firewall_managed` entrypoint with `overrides.action: log`, so a match is written to
   Security Events before it blocks anything.
-- Bot Fight Mode must be switched on in the dashboard (Security → Bots). The API has no
-  entitlement for it on the Free plan (`GET /zones/{id}/bot_management` answers 10000
-  Authentication error), so this is the one setting the repository cannot manage.
+- Bot Fight Mode must be switched on in the dashboard (Security → Bots). The API token answers
+  `10000 Authentication error` on `GET /zones/{id}/bot_management`, so bot settings stay
+  dashboard-only until the token includes Bot Management read/write permission.
+- **AI crawler controls also cover verified search engines.** The account-level
+  "Cloudflare Bot Management rules for all plans" ruleset runs in the `http_request_sbfm`
+  phase. When AI training is set to block, Cloudflare refuses mixed-use search crawlers
+  (Googlebot, Bingbot) as well as pure AI crawlers. The site symptom is Google Search
+  Console reporting `Sitemap could not be read` / `General HTTP error`, Cloudflare Security
+  Events showing `securitySource: firewallManaged`, `verifiedBotCategory: Search Engine
+Crawler` and `originResponseStatus: 0` for `/sitemap.xml`, while a plain `curl` answers
+  `200`. The dashboard fix (Security → Settings → Bot traffic → AI Crawler and Agent access
+  policies) is Search allow, Training **Disallow AI Training**, not `Block AI bots`; keep
+  Bot Preference Sync on. Until the token can change that policy, a custom WAF skip rule in
+  the `http_request_firewall_custom` entrypoint ruleset
+  `ee399822381b42549ca85f8f16f391a7` (rule `c01bd3b4fcd646159a5c9b0fe5d381b1`, created
+  2026-12-14) bypasses `http_request_sbfm` for
+  `cf.verified_bot_category eq "Search Engine Crawler"`. Do not disable it while AI training
+  is set to block, or Googlebot and Bingbot get `403` again.
 
 ### Edge rules
 
@@ -54,6 +69,11 @@ origin's ISR store, and a cookie-aware edge cache for a signed-in layout is not 
 
 - Cache rule: cache only `/_next/static/*`, `/images/*` and `/games/*/related`. Everything else is
   bypassed by a second rule whose expression is the **negation** of that list.
+- The `cdn.mooncellar.space` host (the Google Drive image origin from
+  [`storage-drive.md`](storage-drive.md)) is not covered by those two site-host rules and has its
+  own cache rule, `http.host eq "cdn.mooncellar.space"` → cache eligible. It respects the nginx
+  block's `Cache-Control: public, max-age=86400, stale-while-revalidate=604800`; a longer Edge TTL
+  is fine because object URLs are content-addressed.
 - The catch-all `expression: true` rule does not work here: it wins over the earlier cache rule and
   returns `cf-cache-status: DYNAMIC` for statics that should be hits. Express the bypass as
   `not (<cacheable list>)` instead.
@@ -119,6 +139,14 @@ policy is only cosmetic. Cockpit is bound to loopback by a systemd drop-in:
   real-IP is not applied.
 - `curl -sI https://mooncellar.space/_next/static/<any chunk>.js` shows `cf-cache-status: HIT` on
   the second request; `/` and `/api/*` stay `DYNAMIC`.
+- `curl -sI https://cdn.mooncellar.space/<folder>/<key>` shows `cf-cache-status: HIT` on the
+  second request for an existing Drive image, and the origin's `rclone-http` log is silent on
+  the repeated request.
+- A Googlebot user agent on `curl` from a non-Google address answers `200` even while real
+  crawlers are blocked, because only verified bots are refused. Check Cloudflare Security
+  Events for `firewallManaged` blocks with `verifiedBotCategory: Search Engine Crawler` on
+  `/sitemap.xml` instead; after the skip rule above the event count for that combination must
+  stay `0`.
 - Direct requests to `31.57.201.233:443` are dropped, while port 80 still answers the redirect.
 - Sign in, open a game page, open the discussion tab and confirm the socket connects.
 - **SSH reaches the origin by `ssh.mooncellar.space` or `31.57.201.233`, never by the proxied

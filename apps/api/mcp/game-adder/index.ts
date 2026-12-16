@@ -14,11 +14,16 @@ import { randomBytes } from "crypto";
 import { spawnSync } from "child_process";
 import { AddGameRequestSchema } from "@mooncellar/schemas";
 import {
+  fromShardedObjectKey,
   getS3Bucket,
-  getS3CdnUrl,
   getS3Config,
+  getS3ObjectKey,
+  getS3PublicUrl,
+  getS3Shard,
+  isS3ShardedLayout,
   S3_FOLDERS,
   S3Folder,
+  shouldSkipS3Acl,
 } from "../../src/shared/s3";
 import {
   searchImages,
@@ -40,15 +45,40 @@ const IMAGE_FOLDERS = {
 
 const s3 = new S3Client(getS3Config());
 const bucket = getS3Bucket();
-const cdnUrl = getS3CdnUrl();
 
 const clearExistingImages = async (folder: S3Folder, slug: string) => {
-  const existing = await s3.send(
-    new ListObjectsV2Command({ Bucket: bucket, Prefix: `${folder}/${slug}/` })
-  );
-  const keys = (existing.Contents || [])
-    .map((o) => o.Key)
-    .filter((k): k is string => !!k);
+  const sharded = isS3ShardedLayout();
+  const keys: string[] = [];
+  let continuationToken: string | undefined;
+
+  do {
+    const existing = await s3.send(
+      new ListObjectsV2Command({
+        Bucket: bucket,
+        Prefix: sharded
+          ? `${folder}/${getS3Shard(slug)}/`
+          : `${folder}/${slug}/`,
+        ContinuationToken: continuationToken,
+      })
+    );
+
+    for (const item of existing.Contents ?? []) {
+      if (!item.Key) continue;
+
+      if (sharded) {
+        const ref = fromShardedObjectKey(item.Key);
+        if (!ref || ref.folder !== folder || !ref.key.startsWith(`${slug}/`)) {
+          continue;
+        }
+      }
+
+      keys.push(item.Key);
+    }
+
+    continuationToken = existing.IsTruncated
+      ? existing.NextContinuationToken
+      : undefined;
+  } while (continuationToken);
 
   if (keys.length) {
     await s3.send(
@@ -203,17 +233,18 @@ const uploadImagesToS3 = async (
     }
 
     const key = `${slug}/${randomBytes(12).toString("hex")}`;
+    const storedKey = `${key}.${ext}`;
     await s3.send(
       new PutObjectCommand({
         Bucket: bucket,
-        Key: `${folder}/${key}.${ext}`,
+        Key: getS3ObjectKey(folder, storedKey),
         Body: bytes,
         ContentType: contentType || "image/jpeg",
-        ACL: "public-read",
+        ...(shouldSkipS3Acl() ? {} : { ACL: "public-read" as const }),
       })
     );
 
-    links.set(url, `${cdnUrl}/${folder}/${key}.${ext}`);
+    links.set(url, getS3PublicUrl(folder, storedKey));
   }
 
   return links;

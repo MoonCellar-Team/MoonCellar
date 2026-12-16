@@ -7,6 +7,7 @@ const ALLOWED_HOSTNAME_PATTERNS = [
   /^mooncellar-[^.]+\.s3\.regru\.cloud$/,
   /^[^.]+\.sfo3\.cdn\.digitaloceanspaces\.com$/,
   /^[^.]+\.sfo3\.digitaloceanspaces\.com$/,
+  /^cdn\.mooncellar\.space$/,
   /^images\.igdb\.com$/,
 ];
 

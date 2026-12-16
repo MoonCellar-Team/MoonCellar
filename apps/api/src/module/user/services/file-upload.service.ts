@@ -23,14 +23,21 @@ import {
   type IRemoteFetchOptions,
 } from "../../../shared/remote-image";
 import {
+  fromShardedObjectKey,
   getS3Bucket,
-  getS3CdnUrl,
   getS3Config,
+  getS3KeyFromUrl,
+  getS3ObjectKey,
+  getS3PublicUrl,
+  getS3Shard,
+  isS3ShardedLayout,
   S3_FOLDERS,
+  shouldSkipS3Acl,
   type S3Folder,
 } from "../../../shared/s3";
 
 const DELETE_BATCH_SIZE = 1000;
+const SHARDED_DELETE_CONCURRENCY = 16;
 
 export interface IStoredObject {
   key: string;
@@ -45,18 +52,12 @@ export class FileService {
   private readonly s3Client = new S3Client(getS3Config());
   private readonly bucket = getS3Bucket();
 
-  private toKey(folder: S3Folder, key: string) {
-    return `${folder}/${key.replace(/^\/+/, "")}`;
-  }
-
   getPublicUrl(folder: S3Folder, key: string) {
-    return `${getS3CdnUrl()}/${this.toKey(folder, key)}`;
+    return getS3PublicUrl(folder, key);
   }
 
   getKeyFromUrl(folder: S3Folder, url?: string | null) {
-    const prefix = this.getPublicUrl(folder, "");
-
-    return url?.startsWith(prefix) ? url.slice(prefix.length) : null;
+    return getS3KeyFromUrl(folder, url);
   }
 
   getFolders(): S3Folder[] {
@@ -72,7 +73,7 @@ export class FileService {
       return await this.s3Client.send(
         new PutObjectCommand({
           Bucket: this.bucket,
-          Key: this.toKey(folder, key),
+          Key: getS3ObjectKey(folder, key),
           Body,
         })
       );
@@ -96,15 +97,18 @@ export class FileService {
       const ext = mimeToExt[contentType];
       const storedKey = ext ? `${key}.${ext}` : key;
 
-      await this.s3Client.send(
-        new PutObjectCommand({
-          Bucket: this.bucket,
-          Key: this.toKey(folder, storedKey),
-          Body: file.buffer,
-          ContentType: contentType,
-          ACL: isPrivate ? "private" : "public-read",
-        })
-      );
+      const command: PutObjectCommandInput = {
+        Bucket: this.bucket,
+        Key: getS3ObjectKey(folder, storedKey),
+        Body: file.buffer,
+        ContentType: contentType,
+      };
+
+      if (!shouldSkipS3Acl()) {
+        command.ACL = isPrivate ? "private" : "public-read";
+      }
+
+      await this.s3Client.send(new PutObjectCommand(command));
 
       return storedKey;
     } catch (err) {
@@ -151,14 +155,58 @@ export class FileService {
     folder: S3Folder,
     prefix = ""
   ): AsyncGenerator<IStoredObject[]> {
-    const folderPrefix = this.toKey(folder, "");
+    const folderPrefix = `${folder}/`;
+
+    if (isS3ShardedLayout()) {
+      const slash = prefix.indexOf("/");
+      const shard = slash > 0 ? getS3Shard(prefix) : undefined;
+      const listPrefix = shard ? `${folder}/${shard}/` : folderPrefix;
+      let continuationToken: string | undefined;
+
+      do {
+        const response = await this.s3Client.send(
+          new ListObjectsV2Command({
+            Bucket: this.bucket,
+            Prefix: listPrefix,
+            ContinuationToken: continuationToken,
+          })
+        );
+
+        const page: IStoredObject[] = [];
+
+        for (const item of response.Contents ?? []) {
+          if (!item.Key?.startsWith(folderPrefix)) continue;
+
+          const ref = fromShardedObjectKey(item.Key);
+
+          if (!ref || ref.folder !== folder) continue;
+          if (prefix && !ref.key.startsWith(prefix)) continue;
+
+          page.push({
+            key: ref.key,
+            etag: item.ETag?.replace(/"/g, ""),
+            size: item.Size,
+            lastModified: item.LastModified,
+          });
+        }
+
+        if (page.length) yield page;
+
+        continuationToken = response.IsTruncated
+          ? response.NextContinuationToken
+          : undefined;
+      } while (continuationToken);
+
+      return;
+    }
+
     let continuationToken: string | undefined;
 
     do {
       const response = await this.s3Client.send(
         new ListObjectsV2Command({
           Bucket: this.bucket,
-          Prefix: this.toKey(folder, prefix),
+          Prefix: `${folder}/${prefix}`,
           ContinuationToken: continuationToken,
         })
       );
@@ -231,7 +279,7 @@ export class FileService {
         .send(
           new GetObjectCommand({
             Bucket: this.bucket,
-            Key: this.toKey(folder, key),
+            Key: getS3ObjectKey(folder, key),
           })
         )
         .catch((err) => {
@@ -262,7 +310,7 @@ export class FileService {
       return await this.s3Client.send(
         new DeleteObjectCommand({
           Bucket: this.bucket,
-          Key: this.toKey(folder, key),
+          Key: getS3ObjectKey(folder, key),
         })
       );
     } catch (err) {
@@ -273,6 +321,22 @@ export class FileService {
 
   async deleteFiles(keys: string[], folder: S3Folder) {
     try {
+      if (isS3ShardedLayout()) {
+        const results = [];
+        let index = 0;
+        const workers = Array.from(
+          { length: Math.min(SHARDED_DELETE_CONCURRENCY, keys.length) },
+          async () => {
+            while (index < keys.length) {
+              const key = keys[index++];
+              results.push(await this.deleteFile(key, folder));
+            }
+          }
+        );
+        await Promise.all(workers);
+        return results;
+      }
+
       const results = [];
 
       for (let i = 0; i < keys.length; i += DELETE_BATCH_SIZE) {
@@ -283,7 +347,9 @@ export class FileService {
             new DeleteObjectsCommand({
               Bucket: this.bucket,
               Delete: {
-                Objects: batch.map((key) => ({ Key: this.toKey(folder, key) })),
+                Objects: batch.map((key) => ({
+                  Key: getS3ObjectKey(folder, key),
+                })),
               },
             })
           )
