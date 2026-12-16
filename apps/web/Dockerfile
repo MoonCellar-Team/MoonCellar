@@ -9,7 +9,7 @@ COPY apps/game/package.json apps/game/
 COPY packages/schemas/package.json packages/schemas/
 RUN bun install --frozen-lockfile
 
-ADD https://git.io/GeoLite2-Country.mmdb /app/geo/GeoLite2-Country.mmdb
+ADD https://raw.githubusercontent.com/P3TERX/GeoLite.mmdb/download/GeoLite2-Country.mmdb /app/geo/GeoLite2-Country.mmdb
 
 COPY . .
 RUN bun --filter web build

@@ -113,6 +113,8 @@ jobs:
       HOST_ENV_WEB_DEV: ${{ secrets.HOST_ENV_WEB_DEV }}
       HOST_ENV_API_DEV: ${{ secrets.HOST_ENV_API_DEV }}
       HOST_ENV_GAME_DEV: ${{ secrets.HOST_ENV_GAME_DEV }}
+      RCLONE_ENV: ${{ secrets.RCLONE_ENV }}
+      STORAGE_DRIVE_ENV: ${{ secrets.STORAGE_DRIVE_ENV }}
       DEPLOY_WEB: ${{ needs.changes.outputs.web }}
       DEPLOY_API: ${{ needs.changes.outputs.api }}
       DEPLOY_GAME: ${{ needs.changes.outputs.game }}
@@ -182,6 +184,7 @@ jobs:
             if [ -n "$TURN_SECRET" ]; then
               printf 'TURN_SECRET=%s\nTURN_URLS=game.mooncellar.space:3478\n' "$TURN_SECRET" >> apps/api/.env
             fi
+            sh scripts/apply-env-overrides.sh apps/api/.env "$STORAGE_DRIVE_ENV"
             docker build \
               -f apps/api/Dockerfile \
               -t "mooncellar-backend$SUFFIX:latest" \
@@ -282,6 +285,7 @@ jobs:
           if [ -n "$TURN_SECRET" ]; then
             printf 'TURN_SECRET=%s\n' "$TURN_SECRET" >> infra/.env
           fi
+          sh scripts/apply-env-overrides.sh infra/.env "$RCLONE_ENV"
           grep -E '^METRICS_TOKEN=' infra/.env | cut -d= -f2- > infra/prometheus/metrics_token
           test -s infra/prometheus/metrics_token
 

@@ -124,6 +124,10 @@ const nextConfig = {
       },
       {
         protocol: "https",
+        hostname: "cdn.mooncellar.space",
+      },
+      {
+        protocol: "https",
         hostname: "img.youtube.com",
       },
       {
