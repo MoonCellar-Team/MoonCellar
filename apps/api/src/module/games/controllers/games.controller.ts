@@ -12,6 +12,7 @@ import {
   Put,
   Query,
   Req,
+  Res,
   UploadedFile,
   UseGuards,
   UseInterceptors,
@@ -27,6 +28,7 @@ import {
   ApiQuery,
   ApiTags,
 } from "@nestjs/swagger";
+import type { Response } from "express";
 import mongoose from "mongoose";
 import { GameMatcherService } from "../matching/game-matcher.service";
 import {
@@ -73,6 +75,14 @@ import { RolesEnum } from "@mooncellar/schemas";
 import { UserIdGuard } from "../../auth/user.guard";
 import { CacheInterceptor, CacheTTL } from "@nestjs/cache-manager";
 import { HOUR, MINUTE } from "../../../shared/constants";
+import { ADULT_CONSENT_HEADER } from "../../../shared/adult-consent";
+
+const HUB_COUNTS_CACHE_CONTROL = "private, max-age=600";
+
+const cacheHubCounts = (res: Response) => {
+  res.setHeader("Cache-Control", HUB_COUNTS_CACHE_CONTROL);
+  res.vary(ADULT_CONSENT_HEADER);
+};
 
 @ApiTags("Games")
 @Controller("games")
@@ -185,8 +195,12 @@ export class GamesController {
       },
     },
   })
-  async getTotalGamesCountByGenre() {
-    return this.games.getTotalGamesCountByGenre();
+  async getTotalGamesCountByGenre(@Res({ passthrough: true }) res: Response) {
+    const counts = await this.games.getTotalGamesCountByGenre();
+
+    cacheHubCounts(res);
+
+    return counts;
   }
 
   @Get("/count-by-platform")
@@ -204,8 +218,14 @@ export class GamesController {
       },
     },
   })
-  async getTotalGamesCountByPlatform() {
-    return this.games.getTotalGamesCountByPlatform();
+  async getTotalGamesCountByPlatform(
+    @Res({ passthrough: true }) res: Response
+  ) {
+    const counts = await this.games.getTotalGamesCountByPlatform();
+
+    cacheHubCounts(res);
+
+    return counts;
   }
 
   @Get("/count-by-theme")
@@ -226,8 +246,12 @@ export class GamesController {
       },
     },
   })
-  async getTotalGamesCountByTheme() {
-    return this.games.getTotalGamesCountByTheme();
+  async getTotalGamesCountByTheme(@Res({ passthrough: true }) res: Response) {
+    const counts = await this.games.getTotalGamesCountByTheme();
+
+    cacheHubCounts(res);
+
+    return counts;
   }
 
   @Get("/upcoming")

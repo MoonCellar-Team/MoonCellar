@@ -149,7 +149,9 @@ an instance of Module)`. Use a default import; tsc reports the call as `TS2349`.
   minute cache). A new aggregate that returns games or characters must add them, or it leaks.
 - **Never cache a consent-dependent result by URL.** `CacheInterceptor` keys on the route, so it
   served one group's counts to the other; the count endpoints use the service's `countsCache`,
-  keyed by consent. The same rule applies to any new cache in front of a filtered query.
+  keyed by consent, and their private browser cache carries `Vary: x-adult-consent` so the two
+  variants never share an entry. The same rule applies to any new cache in front of a filtered
+  query.
 - **The detail routes return `isAdult` whatever the consent**, because the web page needs it to
   render the "content unavailable" state and set `noindex`. The contract is in
   [`docs/adult-content.md`](../../docs/adult-content.md).
