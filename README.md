@@ -54,10 +54,10 @@ MoonCellar/
 
 ## Documentation and Storybook
 
-| Site          | Hosted                                                           | Local                           | What it holds                                                                                     |
-| ------------- | ---------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Site          | Hosted                                                           | Local                           | What it holds                                                                                                 |
+| ------------- | ---------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | Documentation | [docs.mooncellar.space](https://docs.mooncellar.space)           | `bun run docs` → port 4333      | The user guides in `docs/help/` and the licence page; engineering notes stay in `docs/` and are not published |
-| Storybook     | [storybook.mooncellar.space](https://storybook.mooncellar.space) | `bun run storybook` → port 4222 | Every shared UI component of `apps/web` in each of its states                                     |
+| Storybook     | [storybook.mooncellar.space](https://storybook.mooncellar.space) | `bun run storybook` → port 4222 | Every shared UI component of `apps/web` in each of its states                                                 |
 
 Rules for working in the code live next to it, in the `CLAUDE.md` files: the repository root,
 each app, every shared UI component and every page.
@@ -183,22 +183,22 @@ Two things that are easy to get wrong here:
 
 ### Root commands
 
-| Command                                | Effect                                                                                                             |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `bun install`                          | Installs all workspaces into one hoisted `node_modules`                                                            |
-| `bun install --filter './apps/api...'` | Installs one app and its workspace dependencies only                                                               |
-| `bun run dev`                          | Runs the API, web and game service watchers in one terminal                                                        |
-| `bun run dev:api`                      | `api start:dev` only — Bun watch mode on :3228                                                                     |
-| `bun run dev:web`                      | `web dev` only — Next.js on :3000                                                                                  |
-| `bun run dev:game`                     | `game start:dev` only — Bun watch mode on :3229                                                                    |
-| `bun run build`                        | `build` in every workspace — the Next.js build, and a type check plus preview boot for the API                     |
-| `bun run lint`                         | `lint` in every workspace                                                                                          |
-| `bun run mongo`                        | Opens a background SSH tunnel to the production MongoDB on `localhost:27017` — see _Reaching a production service_ |
-| `bun run mongo:stop`                   | Closes it                                                                                                          |
-| `bun run format:check`                 | Prettier over the whole repo                                                                                       |
-| `bun --filter web <script>`            | Runs a script in one workspace                                                                                     |
-| `bun add <pkg> --filter web`           | Adds a dependency to one workspace, never to the root                                                              |
-| `bun add -d <pkg>`                     | Adds shared tooling to the root workspace                                                                          |
+| Command                                | Effect                                                                                                                                                                          |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bun install`                          | Installs all workspaces into one hoisted `node_modules`                                                                                                                         |
+| `bun install --filter './apps/api...'` | Installs one app and its workspace dependencies only                                                                                                                            |
+| `bun run dev`                          | Runs the API, web and game service watchers in one terminal                                                                                                                     |
+| `bun run dev:api`                      | `api start:dev` only — Bun watch mode on :3228                                                                                                                                  |
+| `bun run dev:web`                      | `web dev` only — Next.js on :3000                                                                                                                                               |
+| `bun run dev:game`                     | `game start:dev` only — Bun watch mode on :3229                                                                                                                                 |
+| `bun run build`                        | `build` in every workspace — the Next.js build, and a type check plus preview boot for the API                                                                                  |
+| `bun run lint`                         | `lint` in every workspace                                                                                                                                                       |
+| `bun run mongo [dev\|main]`            | Opens a background SSH tunnel to the production MongoDB on `localhost:27017`; `dev` (default) selects `games_dev`, `main` selects `games` — see _Reaching a production service_ |
+| `bun run mongo:stop`                   | Closes it                                                                                                                                                                       |
+| `bun run format:check`                 | Prettier over the whole repo                                                                                                                                                    |
+| `bun --filter web <script>`            | Runs a script in one workspace                                                                                                                                                  |
+| `bun add <pkg> --filter web`           | Adds a dependency to one workspace, never to the root                                                                                                                           |
+| `bun add -d <pkg>`                     | Adds shared tooling to the root workspace                                                                                                                                       |
 
 Dependency versions shared by both apps (zod, typescript, eslint, prettier, `@types/node`) are
 pinned once in the root `catalog` — bump them there, not in the app manifests. Two copies of
@@ -372,7 +372,7 @@ frontend parses with, and annotated with cookie auth (`accessMoonToken`).
 | `metrics`  | Prometheus HTTP, business and MongoDB metrics                                                                       |
 | `logger`   | Structured logging via pino, shipped to Loki                                                                        |
 | `faro`     | Collector endpoint for frontend telemetry (Grafana Faro)                                                            |
-| `indexnow` | IndexNow pings so new game pages and news posts get indexed by search engines                                    |
+| `indexnow` | IndexNow pings so new game pages and news posts get indexed by search engines                                       |
 
 ### Data model
 
@@ -421,21 +421,21 @@ config in `infra/prometheus/`, and the Alloy receiver config in `infra/monitorin
 <details>
 <summary>Environment — <code>apps/api/.env</code></summary>
 
-| Variable                                                       | Purpose                                                      |
-| -------------------------------------------------------------- | ------------------------------------------------------------ |
-| `MONGO_CONNECTION_STRING`                                      | MongoDB connection string (database `games`)                 |
-| `JWT_SECRET` / `JWT_EXPIRE`                                    | Signing key and lifetime for access and refresh tokens       |
-| `FRONT_URL`                                                    | Public frontend URL — CORS, links in generated content       |
-| `LOCAL_CONNECTION`                                             | Extra comma-separated origins allowed by CORS in dev         |
-| `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET`                    | IGDB API credentials (IGDB authenticates via Twitch)         |
-| `RETROACHIEVEMENTS_API_KEY`                                    | RetroAchievements API key                                    |
-| `S3_ID`, `S3_KEY`, `S3_ENDPOINT`, `S3_BUCKET`, `S3_CDN_URL`    | DigitalOcean Spaces: one bucket, one folder per content type |
-| `LOKI_HOST`                                                    | Loki endpoint for log shipping                               |
-| `FARO_COLLECTOR_URL`                                           | Grafana Alloy / Faro collector endpoint                      |
-| `PROMETHEUS_ENABLED`                                           | Toggle the metrics endpoint                                  |
-| `METRICS_TOKEN`                                                | Bearer token guarding `/metrics`                             |
-| `INDEXNOW_KEY`                                                 | IndexNow key for search engine submission                    |
-| `SEARXNG_URL`, `API_BASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Used by the `game-adder` MCP server                          |
+| Variable                                                                                                                                     | Purpose                                                                                                                                     |
+| -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MONGO_CONNECTION_STRING`                                                                                                                    | MongoDB connection string (database `games`)                                                                                                |
+| `JWT_SECRET` / `JWT_EXPIRE`                                                                                                                  | Signing key and lifetime for access and refresh tokens                                                                                      |
+| `FRONT_URL`                                                                                                                                  | Public frontend URL — CORS, links in generated content                                                                                      |
+| `LOCAL_CONNECTION`                                                                                                                           | Extra comma-separated origins allowed by CORS in dev                                                                                        |
+| `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET`                                                                                                  | IGDB API credentials (IGDB authenticates via Twitch)                                                                                        |
+| `RETROACHIEVEMENTS_API_KEY`                                                                                                                  | RetroAchievements API key                                                                                                                   |
+| `S3_ID`, `S3_KEY`, `S3_ENDPOINT`, `S3_BUCKET`, `S3_CDN_URL`, `S3_FORCE_PATH_STYLE`, `S3_SKIP_ACL`, `S3_SHARDED_LAYOUT`, `S3_LEGACY_CDN_URLS` | Object storage: DigitalOcean Spaces by default, or Google Drive through the rclone gateway ([docs/storage-drive.md](docs/storage-drive.md)) |
+| `LOKI_HOST`                                                                                                                                  | Loki endpoint for log shipping                                                                                                              |
+| `FARO_COLLECTOR_URL`                                                                                                                         | Grafana Alloy / Faro collector endpoint                                                                                                     |
+| `PROMETHEUS_ENABLED`                                                                                                                         | Toggle the metrics endpoint                                                                                                                 |
+| `METRICS_TOKEN`                                                                                                                              | Bearer token guarding `/metrics`                                                                                                            |
+| `INDEXNOW_KEY`                                                                                                                               | IndexNow key for search engine submission                                                                                                   |
+| `SEARXNG_URL`, `API_BASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`                                                                               | Used by the `game-adder` MCP server                                                                                                         |
 
 </details>
 
@@ -513,6 +513,8 @@ with Prometheus behind the `monitoring` profile. Config files live next to it �
 `infra/**` changes. Same services minus SearXNG, every one of them `restart: always`, all on the
 external `mooncellar` network the app containers join — so nothing but Grafana
 (`127.0.0.1:3001`) publishes a port, and the apps reach `mongodb`, `loki` and `alloy` by name.
+It also carries the `rclone-s3` and `rclone-http` containers for the optional Google Drive
+storage described in [`docs/storage-drive.md`](docs/storage-drive.md).
 Credentials come from `infra/.env`, written from the `HOST_ENV_INFRA` secret; the local file's
 `admin`/`admin` defaults never leave a developer machine.
 
@@ -538,10 +540,14 @@ The connection stays open for as long as the SSH session does; use the tunnel fr
 terminal, and close the session to take it down. MongoDB has a shortcut:
 
 ```bash
-bun run mongo
-mongosh "mongodb://<user>:<password>@localhost:27017/games?authSource=admin"
+bun run mongo          # dev (default), database games_dev
+bun run mongo main     # production, database games
+mongosh "mongodb://<user>:<password>@localhost:27017/games_dev?authSource=admin"
 bun run mongo:stop
 ```
+
+The tunnel is the same for both targets; the argument only picks the database printed with the
+connection string (`dev` → `games_dev`, `main` → `games`).
 
 `-f -N` puts that session in the background — no shell, no terminal to keep open — so it is not
 tied to the window it was started from and `mongo:stop` is how it goes away
