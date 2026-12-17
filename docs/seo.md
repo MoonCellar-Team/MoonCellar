@@ -315,14 +315,16 @@ counted towards it; raising it back means writing longer notes, not restoring th
 ## Images
 
 - `/img/image-proxy` (`src/app/img/image-proxy/route.ts`) streams remote covers. It requires
-  `https`, matches the hostname against an allowlist (IGDB, the S3 and DigitalOcean Spaces
-  buckets), verifies that the upstream content type starts with `image/`, and answers 400 for a
-  missing or malformed URL, 403 for a disallowed host, 404 when the upstream answers 403, 404 or
-  410, and 502 on upstream 5xx, non-image responses or network timeouts (10 s). It sits outside
-  `/api` so that `robots.txt` does not block the images the sitemap and Open Graph tags reference.
-  The upstream `fetch` is `cache: "no-store"`: image bodies in the shared ISR data cache evict
-  rendered pages, while repeat views of in-page covers go through the `next/image` optimizer and its
-  2 GB disk cache anyway.
+  `https`, answers 410 immediately for retired legacy `s3.regru.cloud` hosts without calling the
+  network, matches active hostnames against an allowlist (IGDB, DigitalOcean Spaces and
+  `cdn.mooncellar.space`), and verifies the upstream payload is an image (either an `image/*`
+  content type or, when Spaces answers `application/octet-stream`, image magic bytes sniffed from
+  the first 12 bytes). It answers 400 for a missing or malformed URL, 403 for a disallowed host,
+  404 when the upstream answers 403, 404 or 410, and 502 on upstream 5xx, non-image responses or
+  network timeouts (10 s). It sits outside `/api` so that `robots.txt` does not block the images
+  the sitemap and Open Graph tags reference. The upstream `fetch` is `cache: "no-store"`: image
+  bodies in the shared ISR data cache evict rendered pages, while repeat views of in-page covers
+  go through the `next/image` optimizer and its 2 GB disk cache anyway.
 - `next.config.mjs` lists the same hosts in `images.remotePatterns` for `next/image`, plus
   RetroAchievements, YouTube thumbnails, VNDB, Alphacoders, the API host and `localhost`.
 - `/_next/static/media/*` is served with `X-Robots-Tag: noindex`.
