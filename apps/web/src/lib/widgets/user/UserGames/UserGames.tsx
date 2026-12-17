@@ -65,20 +65,26 @@ export const UserGames: FC<UserGamesProps> = ({
   const page = Number(query.get("page"));
 
   const parsedGamesRatings = useMemo(() => {
-    return ratings?.reduce(
-      (res: { [key: string]: number | null }, rating) => ({
-        ...res,
-        [rating.gameId]: rating.rating,
-      }),
-      {}
-    );
+    const map: Record<string, number | null> = {};
+
+    ratings?.forEach((rating) => {
+      map[rating.gameId] = rating.rating;
+    });
+
+    return map;
   }, [ratings]);
 
-  const playthroughsCountByGame = useMemo(() => {
-    return playthroughs?.reduce((res: { [key: string]: number }, play) => {
-      res[play.gameId] = (res[play.gameId] || 0) + 1;
-      return res;
-    }, {});
+  const playthroughsByGame = useMemo(() => {
+    const map = new Map<string, IPlaythrough[]>();
+
+    playthroughs?.forEach((play) => {
+      if (!play.gameId) return;
+      const listForGame = map.get(play.gameId);
+      if (listForGame) listForGame.push(play);
+      else map.set(play.gameId, [play]);
+    });
+
+    return map;
   }, [playthroughs]);
 
   const gameIdsByTab = useMemo(() => {
@@ -117,24 +123,30 @@ export const UserGames: FC<UserGamesProps> = ({
   }, [playthroughs]);
 
   const gameIds = useMemo(() => {
-    const plays = playthroughs
-      ?.filter(
-        (play) =>
-          list === "all" ||
-          (play.category === list && !play.isMastered) ||
-          (list === "mastered" && play.isMastered)
-      )
-      .reduce((res: IPlaythrough[], play) => {
-        let existed = res.find((item) => item.gameId === play.gameId);
-        if (!!existed) {
-          new Date(existed.updatedAt).getTime() <
-            new Date(play.updatedAt).getTime() && (existed = play);
-        } else {
-          res.push(play);
-        }
+    const latestByGame = new Map<string, IPlaythrough>();
 
-        return res;
-      }, []);
+    playthroughs?.forEach((play) => {
+      if (!play.gameId) return;
+      if (
+        list !== "all" &&
+        !(play.category === list && !play.isMastered) &&
+        !(list === "mastered" && play.isMastered)
+      ) {
+        return;
+      }
+
+      const existing = latestByGame.get(play.gameId);
+
+      if (
+        !existing ||
+        new Date(existing.updatedAt).getTime() <
+          new Date(play.updatedAt).getTime()
+      ) {
+        latestByGame.set(play.gameId, play);
+      }
+    });
+
+    const plays = [...latestByGame.values()];
 
     switch (selectedSort) {
       case SortType.RATING:
@@ -157,8 +169,8 @@ export const UserGames: FC<UserGamesProps> = ({
         break;
       case SortType.PLAYTHROUGHS:
         plays?.sort((a, b) => {
-          const countA = playthroughsCountByGame[a.gameId] || 0;
-          const countB = playthroughsCountByGame[b.gameId] || 0;
+          const countA = playthroughsByGame.get(a.gameId)?.length || 0;
+          const countB = playthroughsByGame.get(b.gameId)?.length || 0;
 
           return sortOrder === "asc" ? countA - countB : countB - countA;
         });
@@ -172,13 +184,13 @@ export const UserGames: FC<UserGamesProps> = ({
         });
         break;
     }
-    return plays.filter((play) => !!play.gameId).map((play) => play.gameId);
+    return plays.map((play) => play.gameId);
   }, [
     commentsCountByGame,
     list,
     parsedGamesRatings,
     playthroughs,
-    playthroughsCountByGame,
+    playthroughsByGame,
     selectedSort,
     sortOrder,
   ]);
@@ -316,9 +328,7 @@ export const UserGames: FC<UserGamesProps> = ({
         columns={5}
         additionalGameNode={(game) => {
           const rating = parsedGamesRatings?.[game._id];
-          const gamePlaythroughs = playthroughs.filter(
-            (play) => play.gameId === game._id
-          );
+          const gamePlaythroughs = playthroughsByGame.get(game._id) ?? [];
           const hasComment = gamePlaythroughs.some((play) => !!play.comment);
           const hideGamePlaysInfo =
             gamePlaythroughs.length === 1 &&

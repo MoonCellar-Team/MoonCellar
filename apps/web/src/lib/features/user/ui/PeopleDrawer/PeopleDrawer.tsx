@@ -88,6 +88,7 @@ export const PeopleDrawer: FC<IPeopleDrawerProps> = ({
             <li key={person._id} className={styles.person}>
               <Link
                 href={`/user/${person.userName}`}
+                prefetch={false}
                 className={styles.link}
                 onClick={() => drawer.close()}
               >

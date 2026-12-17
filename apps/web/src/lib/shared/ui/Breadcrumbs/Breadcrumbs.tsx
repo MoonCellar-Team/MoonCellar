@@ -24,7 +24,7 @@ export const Breadcrumbs: FC<IBreadcrumbsProps> = ({ items, className }) => (
             {name}
           </span>
         ) : (
-          <Link href={href} className={styles.crumbs__link}>
+          <Link href={href} prefetch={false} className={styles.crumbs__link}>
             {index === items.length - 2 && (
               <SvgChevron
                 size="16"

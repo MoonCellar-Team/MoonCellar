@@ -40,6 +40,10 @@ export interface IUser {
   steam?: ISteamAccount | null;
 }
 
+export interface IAdminUser extends IUser {
+  gamesCount: number;
+}
+
 export interface IAuthToken {
   id: string;
   username: string;

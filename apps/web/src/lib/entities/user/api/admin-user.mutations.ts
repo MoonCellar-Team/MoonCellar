@@ -1,5 +1,6 @@
 import { adminUsersApi } from "@/src/lib/shared/api";
-import { IRole, IUser } from "@mooncellar/schemas";
+import { IAdminUser } from "@/src/lib/shared/types/auth.type";
+import { IRole } from "@mooncellar/schemas";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { adminUserQueryKeys } from "./admin-user.query-keys";
 
@@ -35,10 +36,12 @@ export const useUpdateAdminUserRolesMutation = () => {
       return { userId, newRoles };
     },
     onSuccess: ({ userId, newRoles }) => {
-      queryClient.setQueryData<IUser[]>(adminUserQueryKeys.list(), (users) =>
-        users?.map((user) =>
-          user._id === userId ? { ...user, roles: newRoles } : user
-        )
+      queryClient.setQueryData<IAdminUser[]>(
+        adminUserQueryKeys.list(),
+        (users) =>
+          users?.map((user) =>
+            user._id === userId ? { ...user, roles: newRoles } : user
+          )
       );
     },
     onError: () => {
@@ -56,8 +59,9 @@ export const useDeleteAdminUserMutation = () => {
       return userId;
     },
     onSuccess: (userId) => {
-      queryClient.setQueryData<IUser[]>(adminUserQueryKeys.list(), (users) =>
-        users?.filter((user) => user._id !== userId)
+      queryClient.setQueryData<IAdminUser[]>(
+        adminUserQueryKeys.list(),
+        (users) => users?.filter((user) => user._id !== userId)
       );
     },
   });

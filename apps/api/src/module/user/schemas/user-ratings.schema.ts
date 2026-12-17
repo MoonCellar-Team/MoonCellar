@@ -14,3 +14,6 @@ export class Rating {
 }
 
 export const UserRatingsDatabaseSchema = SchemaFactory.createForClass(Rating);
+
+UserRatingsDatabaseSchema.index({ userId: 1, gameId: 1 });
+UserRatingsDatabaseSchema.index({ gameId: 1 });

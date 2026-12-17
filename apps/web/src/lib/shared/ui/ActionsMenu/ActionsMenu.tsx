@@ -92,6 +92,7 @@ export const ActionsMenu: FC<IActionsMenuProps> = ({
         <Link
           key={item.label}
           href={item.href}
+          prefetch={false}
           role={itemRole}
           className={className}
           target={item.isExternal ? "_blank" : undefined}

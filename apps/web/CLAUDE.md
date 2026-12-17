@@ -448,6 +448,14 @@ none`.** `useDelayedUnmount` drops the node on `animationend`; with no animation
   swapped the cards later with no loader, even for pages already in the cache. `pushState`
   updates `useSearchParams` immediately without a server request — `GamesPage` pagination and
   `Filters` both go through it.
+- **Pass `prefetch={false}` to `<Link>` / `<Button href>` on dynamic routes, card grids and
+  navigation chrome (`Header`, `HeaderHubs`, `UserNavigation`, `Tabs`, `TabsMenu`, `ActionsMenu`,
+  `Breadcrumbs`, `GameCard`, `CharacterCard`, `ListCard`, `PeopleDrawer`).** Next.js 16 sends
+  every `<Link>` prefetch with `fetchPriority: "low"`, which in Firefox over HTTP/2 stalls batches
+  of `_rsc` prefetches for 20–70 s and blocks client navigation on click until the pending
+  segment prefetch resolves — even when the click's own `_rsc` request already returned `200` in
+  ~100 ms. Prefetching uncached game cards and `/` also triggers cold 3.5 s `similarGames`
+  queries and 12 s `getCatalogue` renders on every visit.
 
 ## Mockups
 

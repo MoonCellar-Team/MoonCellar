@@ -199,6 +199,7 @@ export const GameCard = memo(
       >
         <Link
           href={`/games/${game.slug}`}
+          prefetch={false}
           key={game._id}
           className={classNames(
             styles.card,
