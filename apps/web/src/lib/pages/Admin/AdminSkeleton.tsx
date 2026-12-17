@@ -140,7 +140,7 @@ const Table: FC<ITableSkeletonProps> = ({
 const TAB_BODIES: Record<TAdminTab, ReactNode> = {
   users: (
     <Table
-      columns={["1fr", "1fr", "1fr", "1fr", "1fr"]}
+      columns={["1fr", "1fr", "1fr", "1fr", "1fr", "1fr"]}
       rowHeight="var(--padding-x14)"
     />
   ),

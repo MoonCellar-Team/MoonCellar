@@ -1,12 +1,12 @@
 import { API_URL } from "@/src/lib/shared/constants";
 import { IGameResponse, IRole } from "@mooncellar/schemas";
-import { IUser } from "@/src/lib/shared/types/auth.type";
+import { IAdminUser } from "@/src/lib/shared/types/auth.type";
 import agent from "./agent.api";
 
 const ADMIN_URL = `${API_URL}/admin`;
 
 const getUsers = () => {
-  return agent.get<IUser[]>(`${ADMIN_URL}/users`);
+  return agent.get<IAdminUser[]>(`${ADMIN_URL}/users`);
 };
 
 const getUserById = (id: string) => {

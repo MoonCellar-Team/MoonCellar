@@ -10,6 +10,7 @@ import {
   toLogUpdate,
 } from "../user/utils/user-logs.utils";
 import { Game, type GameDocument } from "../games/schemas/game.schema";
+import { Playthrough } from "../games/schemas/playthroughs.schema";
 import { AccountDeletionService } from "../user/services/account-deletion.service";
 import { type ILogChanges, type IRole } from "@mooncellar/schemas";
 
@@ -20,16 +21,48 @@ export class AdminService {
     @InjectModel(User.name) private userModel: Model<User>,
     @InjectModel(UserLogs.name) private userLogsModel: Model<UserLogs>,
     @InjectModel(Game.name) private Games: Model<GameDocument>,
+    @InjectModel(Playthrough.name)
+    private playthroughModel: Model<Playthrough>,
     private readonly accountDeletion: AccountDeletionService
   ) {}
 
   async getAllUsers() {
     this.logger.log("Getting all users");
     try {
-      return this.userModel
-        .find()
-        .select("-password -__v -logs -gamesRating")
-        .exec();
+      const [users, gameCounts] = await Promise.all([
+        this.userModel
+          .find()
+          .select(
+            "-password -__v -logs -gamesRating -verificationCode -twoFactorCode -twoFactor"
+          )
+          .exec(),
+        this.playthroughModel.aggregate<{ _id: string; count: number }>([
+          {
+            $match: {
+              userId: { $ne: null },
+              gameId: { $ne: null },
+            },
+          },
+          {
+            $group: {
+              _id: {
+                userId: { $toString: "$userId" },
+                gameId: { $toString: "$gameId" },
+              },
+            },
+          },
+          { $group: { _id: "$_id.userId", count: { $sum: 1 } } },
+        ]),
+      ]);
+
+      const gamesCountByUserId = new Map(
+        gameCounts.map((row) => [row._id, row.count])
+      );
+
+      return users.map((user) => ({
+        ...user.toObject(),
+        gamesCount: gamesCountByUserId.get(String(user._id)) ?? 0,
+      }));
     } catch (error) {
       this.logger.error(error, "Error getting all users");
       throw error;
