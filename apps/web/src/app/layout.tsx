@@ -4,6 +4,7 @@ import classNames from "classnames";
 import { ReactNode } from "react";
 import { polyfill } from "interweave-ssr";
 import { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { FaroInit } from "@/src/lib/shared/ui/FaroInit";
 import { FaroRouteTracker } from "@/src/lib/shared/ui/FaroRouteTracker";
 import { GeoInit } from "@/src/lib/shared/ui/GeoInit";
@@ -13,6 +14,7 @@ import "@/src/lib/app/styles/root.scss";
 import { QueryProvider } from "@/src/lib/app/providers/QueryProvider";
 import { FRONT_URL } from "@/src/lib/shared/constants";
 import { JsonLd } from "@/src/lib/shared/ui/JsonLd";
+import { isDevHost } from "@/src/lib/shared/utils/dev-host.utils";
 import { getWebSiteJsonLd } from "@/src/lib/shared/utils/json-ld.utils";
 import Providers from "./providers";
 
@@ -93,6 +95,11 @@ const pentagra = localFont({
 });
 polyfill();
 
+const GTM_ID = "GTM-NHS7PCBR";
+const isGoogleTagEnabled =
+  process.env.NODE_ENV === "production" &&
+  !isDevHost(new URL(FRONT_URL).hostname);
+
 export default function App({ children }: { children: ReactNode }) {
   return (
     <html lang="en" data-scroll-behavior="smooth">
@@ -106,6 +113,19 @@ export default function App({ children }: { children: ReactNode }) {
           background: "var(--color-bg-primary)",
         }}
       >
+        {isGoogleTagEnabled && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`}
+              strategy="afterInteractive"
+            />
+            <Script id="google-tag" strategy="afterInteractive">
+              {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`}
+            </Script>
+          </>
+        )}
         <QueryProvider>
           <FaroInit />
           <GeoInit />
