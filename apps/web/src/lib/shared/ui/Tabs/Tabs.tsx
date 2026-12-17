@@ -93,6 +93,7 @@ export const Tabs: FC<ITabs> = ({
             <Link
               key={i}
               href={content.tabLink}
+              prefetch={false}
               className={cl(styles.tabs__link, content.className)}
             >
               <Button

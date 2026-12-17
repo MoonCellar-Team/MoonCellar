@@ -46,3 +46,4 @@ export const PlaythroughDatabaseSchema =
 
 PlaythroughDatabaseSchema.index({ gameId: 1, userId: 1 });
 PlaythroughDatabaseSchema.index({ gameId: 1, isPublic: 1, helpfulCount: -1 });
+PlaythroughDatabaseSchema.index({ userId: 1, updatedAt: -1 });

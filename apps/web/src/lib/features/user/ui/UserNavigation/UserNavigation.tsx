@@ -72,12 +72,10 @@ export const UserNavigation: FC<{
     (play) => !!play.comment && play.category !== "wishlist"
   ).length;
 
-  const allPlays = playthroughs?.reduce((res: IPlaythrough[], play) => {
-    if (!res.some((p) => p.gameId === play.gameId)) {
-      res.push(play);
-    }
-    return res;
-  }, []);
+  const allPlaysCount = useMemo(
+    () => new Set(playthroughs?.map((play) => play.gameId)).size,
+    [playthroughs]
+  );
 
   return (
     <div className={styles.panel}>
@@ -87,6 +85,7 @@ export const UserNavigation: FC<{
           active={isProfileTab}
           color={ButtonColor.TRANSPARENT}
           href={getProfileHref(user.userName, "profile")}
+          prefetch={false}
           onClick={closeMenu}
         >
           <div className={styles.profile}>
@@ -106,6 +105,7 @@ export const UserNavigation: FC<{
             color={ButtonColor.TRANSPARENT}
             active={currentList === "settings"}
             href={getProfileHref(user.userName, "settings")}
+            prefetch={false}
             tooltip="Settings"
             isOnlyIcon
             onClick={closeMenu}
@@ -120,16 +120,18 @@ export const UserNavigation: FC<{
           active={isGamesTab}
           color={ButtonColor.TRANSPARENT}
           href={getProfileHref(user.userName, "playing")}
+          prefetch={false}
           onClick={closeMenu}
         >
           <span className={styles.label}>Games</span>
-          <span className={styles.count}>{allPlays.length}</span>
+          <span className={styles.count}>{allPlaysCount}</span>
         </Button>
         <Button
           className={styles.btn}
           active={isReviewsTab}
           color={ButtonColor.TRANSPARENT}
           href={getProfileHref(user.userName, "reviews")}
+          prefetch={false}
           onClick={closeMenu}
         >
           <span className={styles.label}>Reviews</span>
@@ -146,6 +148,7 @@ export const UserNavigation: FC<{
                 ? FAVOURITE_CHARACTERS_TAB
                 : FAVOURITE_GAMES_TAB
             )}
+            prefetch={false}
             onClick={closeMenu}
           >
             <span className={styles.label}>Favourites</span>
@@ -160,6 +163,7 @@ export const UserNavigation: FC<{
             active={currentList === RETROACHIEVEMENTS_TAB}
             color={ButtonColor.TRANSPARENT}
             href={getProfileHref(user.userName, RETROACHIEVEMENTS_TAB)}
+            prefetch={false}
             onClick={closeMenu}
           >
             <span className={styles.label}>RetroAchievements</span>
@@ -172,6 +176,7 @@ export const UserNavigation: FC<{
             active={currentList === STEAM_TAB}
             color={ButtonColor.TRANSPARENT}
             href={getProfileHref(user.userName, STEAM_TAB)}
+            prefetch={false}
             onClick={closeMenu}
           >
             <span className={styles.label}>Steam</span>
@@ -189,6 +194,7 @@ export const UserNavigation: FC<{
             active={currentList === PORTS_TAB}
             color={ButtonColor.TRANSPARENT}
             href={getProfileHref(user.userName, PORTS_TAB)}
+            prefetch={false}
             onClick={closeMenu}
           >
             <span className={styles.label}>MoonCellar</span>
@@ -201,6 +207,7 @@ export const UserNavigation: FC<{
             active={isListsTab}
             color={ButtonColor.TRANSPARENT}
             href={getProfileHref(user.userName, "lists")}
+            prefetch={false}
             onClick={closeMenu}
           >
             <span className={styles.label}>Lists</span>
@@ -213,6 +220,7 @@ export const UserNavigation: FC<{
             active={isLikedTab}
             color={ButtonColor.TRANSPARENT}
             href={getProfileHref(user.userName, "liked")}
+            prefetch={false}
             onClick={closeMenu}
           >
             <span className={styles.label}>Liked lists</span>
@@ -224,6 +232,7 @@ export const UserNavigation: FC<{
           active={currentList === ACTIVITY_TAB}
           color={ButtonColor.TRANSPARENT}
           href={getProfileHref(user.userName, ACTIVITY_TAB)}
+          prefetch={false}
           onClick={closeMenu}
         >
           <span className={styles.label}>Activity</span>

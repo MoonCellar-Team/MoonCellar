@@ -83,7 +83,12 @@ export const TabsMenu: FC<ITabsMenuProps> = ({
             );
 
             return tab.href ? (
-              <Link key={tab.tabName} href={tab.href} {...itemProps}>
+              <Link
+                key={tab.tabName}
+                href={tab.href}
+                prefetch={false}
+                {...itemProps}
+              >
                 {content}
               </Link>
             ) : (

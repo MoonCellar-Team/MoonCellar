@@ -185,6 +185,7 @@ export const Header: FC = () => {
             <span key="label">Gauntlet</span>,
           ],
           link: "/gauntlet",
+          prefetch: false,
           color: ButtonColor.TRANSPARENT,
           onClick: closeMenu,
         },
@@ -194,6 +195,7 @@ export const Header: FC = () => {
             <span key="label">Calendar</span>,
           ],
           link: CALENDAR_PATH,
+          prefetch: false,
           color: ButtonColor.TRANSPARENT,
           onClick: closeMenu,
         },
@@ -211,6 +213,7 @@ export const Header: FC = () => {
             <span key="label">Lists</span>,
           ],
           link: "/lists",
+          prefetch: false,
           color: ButtonColor.TRANSPARENT,
           onClick: closeMenu,
         },
@@ -220,6 +223,7 @@ export const Header: FC = () => {
             <span key="label">Characters</span>,
           ],
           link: "/characters",
+          prefetch: false,
           color: ButtonColor.TRANSPARENT,
           onClick: closeMenu,
         },
@@ -229,6 +233,7 @@ export const Header: FC = () => {
             <span key="label">News</span>,
           ],
           link: "/news",
+          prefetch: false,
           color: ButtonColor.TRANSPARENT,
           onClick: closeMenu,
         },
@@ -240,6 +245,7 @@ export const Header: FC = () => {
                   <span key="label">MoonStream</span>,
                 ],
                 link: STREAM_PATH,
+                prefetch: false,
                 color: ButtonColor.TRANSPARENT,
                 onClick: closeMenu,
               },
@@ -271,7 +277,12 @@ export const Header: FC = () => {
     <div className={styles.container}>
       <HeaderPrefetch />
       <div className={styles.container__left}>
-        <Link href="/" className={styles.title} aria-label="MoonCellar">
+        <Link
+          href="/"
+          prefetch={false}
+          className={styles.title}
+          aria-label="MoonCellar"
+        >
           <Image
             src="/images/logo-text.png"
             alt="MoonCellar"
@@ -344,6 +355,7 @@ export const Header: FC = () => {
                   <Button
                     color={ButtonColor.ACCENT}
                     href="/games"
+                    prefetch={false}
                     onClick={closeAll}
                   >
                     Browse games
@@ -366,6 +378,7 @@ export const Header: FC = () => {
               compact
               color={ButtonColor.TRANSPARENT}
               href="/games"
+              prefetch={false}
               aria-haspopup="true"
               aria-expanded={isHubsOpen}
               aria-controls={HUBS_PANEL_ID}

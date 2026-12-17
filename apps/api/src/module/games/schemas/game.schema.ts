@@ -144,6 +144,7 @@ GameDatabaseSchema.index(
   { partialFilterExpression: { "hltb.hltbId": { $exists: true } } }
 );
 GameDatabaseSchema.index({ "externalPages.name": 1, "externalPages.uid": 1 });
+GameDatabaseSchema.index({ "retroachievements.gameId": 1 });
 GameDatabaseSchema.index({ hltbNotFoundAt: 1 });
 GameDatabaseSchema.index({ createdAt: -1 });
 GameDatabaseSchema.index({ "igdb.total_rating_count": -1 });
