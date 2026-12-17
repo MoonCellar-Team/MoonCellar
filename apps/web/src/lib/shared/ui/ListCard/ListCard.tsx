@@ -93,6 +93,7 @@ export const ListCard: FC<IListCardProps> = ({
     return (
       <Link
         href={getListHref(list)}
+        prefetch={false}
         className={classNames(styles.row, className)}
         onClick={onClick}
       >
@@ -140,6 +141,7 @@ export const ListCard: FC<IListCardProps> = ({
   return (
     <Link
       href={getListHref(list)}
+      prefetch={false}
       className={classNames(styles.tile, className)}
       onClick={onClick}
     >

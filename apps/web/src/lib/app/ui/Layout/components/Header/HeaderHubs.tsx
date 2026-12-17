@@ -154,6 +154,7 @@ export const HeaderHubs: FC<IHeaderHubsProps> = ({
                   <li key={item.href}>
                     <Link
                       href={item.href}
+                      prefetch={false}
                       className={styles.item}
                       onClick={onNavigate}
                     >
