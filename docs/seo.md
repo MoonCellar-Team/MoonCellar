@@ -23,10 +23,10 @@ Each route adds its own metadata on top:
 | `/games`                         | `Games`                                     | `/games`                         | own `keywords`                                                                                                                                                                                                                                                                                                                                                      |
 | `/calendar`                      | `Release calendar`                          | `/calendar`                      | own `keywords`, breadcrumb JSON-LD; the month switcher, the selected day and the my-games switch are client state, so the canonical never carries them                                                                                                                                                                                                              |
 | `/games/[slug]`                  | game name                                   | `/games/<slug>`                  | description from `game.summary`, keywords from name + genres + themes + IGDB keywords, Open Graph block restated in full with the cover as `og:image` (200×266); `robots: { index: false, follow: true }` unless the slug is in `INDEXABLE_GAME_SLUGS`; an edition in `GAME_CARD_REDIRECTS` or a duplicate in `GAME_CARD_DUPLICATES` answers a 308 to its base card |
-| `/characters` | `Characters` | `/characters` | own `keywords`; the catalogue of every character, filterable by name, gender, species and country |
+| `/characters`                    | `Characters`                                | `/characters`                    | own `keywords`; the catalogue of every character, filterable by name, gender, species and country                                                                                                                                                                                                                                                                   |
 | `/games/genre/[slug]`            | `<Genre> Games`                             | `/games/genre/<slug>`            | description carries the game count; `robots: { index: false, follow: true }` when the genre has fewer than 100 games                                                                                                                                                                                                                                                |
 | `/games/platform/[slug]`         | `<Platform> Games`                          | `/games/platform/<slug>`         | same shape as the genre hub, count fetched with a `take: 1` query                                                                                                                                                                                                                                                                                                   |
-| `/games/theme/[slug]`            | `<Theme> Games`                             | `/games/theme/<slug>`            | same shape as the genre hub, count of games led by the theme from `GET /games/count-by-theme`                                                                                                                                                                                                                                                                        |
+| `/games/theme/[slug]`            | `<Theme> Games`                             | `/games/theme/<slug>`            | same shape as the genre hub, count of games led by the theme from `GET /games/count-by-theme`                                                                                                                                                                                                                                                                       |
 | `/gauntlet`                      | `Gauntlet`                                  | `/gauntlet`                      | own `keywords`                                                                                                                                                                                                                                                                                                                                                      |
 | `/collections`                   | `Collections`                               | `/collections`                   | own `keywords`; a generated list on a profile URL 308s here instead of duplicating the ranking                                                                                                                                                                                                                                                                      |
 | `/collections/[slug]`            | collection name                             | `/collections/<slug>`            | description from the generated text, `openGraph` with the first cover through `/img/image-proxy` (200×266), else `og-default.png`                                                                                                                                                                                                                                   |
@@ -194,10 +194,10 @@ A cached game page is purged on demand by `revalidateGamePage`
 filled the server disk with ISR and image caches (`ClaudeBot`, `Applebot`, `SemrushBot`,
 `AhrefsBot`, …) and gives them `/_next/image` disallowed and a `Crawl-delay`.
 
-`api.mooncellar.space` answers its own `robots.txt` from the API's nginx block
-(`infra/nginx/mooncellar.conf`) with `Disallow: /`. The API serves JSON and has no page to index,
-while Googlebot was spending a third of the site's crawl requests on it (25 511 of 71 500 in the
-ninety days to 2026-10-31).
+`api.mooncellar.space` and `game.mooncellar.space` answer their own `robots.txt` from their nginx
+blocks (`infra/nginx/mooncellar.conf`) with `Disallow: /`. Both serve API traffic with no page to
+index, while Googlebot was spending a third of the site's crawl requests on the API (25 511 of
+71 500 in the ninety days to 2026-10-31) and hitting `game.mooncellar.space/` with 404s.
 
 `src/app/sitemap.ts` emits, in order:
 
@@ -316,11 +316,13 @@ counted towards it; raising it back means writing longer notes, not restoring th
 
 - `/img/image-proxy` (`src/app/img/image-proxy/route.ts`) streams remote covers. It requires
   `https`, matches the hostname against an allowlist (IGDB, the S3 and DigitalOcean Spaces
-  buckets), verifies that the upstream content type starts with `image/`, and answers 400, 403
-  or 502 otherwise. It sits outside `/api` so that `robots.txt` does not block the images the
-  sitemap and Open Graph tags reference. The upstream `fetch` is `cache: "no-store"`: image
-  bodies in the shared ISR data cache evict rendered pages, while repeat views of in-page covers
-  go through the `next/image` optimizer and its 2 GB disk cache anyway.
+  buckets), verifies that the upstream content type starts with `image/`, and answers 400 for a
+  missing or malformed URL, 403 for a disallowed host, 404 when the upstream answers 403, 404 or
+  410, and 502 on upstream 5xx, non-image responses or network timeouts (10 s). It sits outside
+  `/api` so that `robots.txt` does not block the images the sitemap and Open Graph tags reference.
+  The upstream `fetch` is `cache: "no-store"`: image bodies in the shared ISR data cache evict
+  rendered pages, while repeat views of in-page covers go through the `next/image` optimizer and its
+  2 GB disk cache anyway.
 - `next.config.mjs` lists the same hosts in `images.remotePatterns` for `next/image`, plus
   RetroAchievements, YouTube thumbnails, VNDB, Alphacoders, the API host and `localhost`.
 - `/_next/static/media/*` is served with `X-Robots-Tag: noindex`.

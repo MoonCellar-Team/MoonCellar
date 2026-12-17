@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+const UPSTREAM_TIMEOUT_MS = 10_000;
+
+const MISSING_UPSTREAM_STATUSES = new Set([403, 404, 410]);
+
 const ALLOWED_HOSTNAME_PATTERNS = [
   /^s3\.regru\.cloud$/,
   /^mooncellar-[^.]+\.s3\.regru\.cloud$/,
@@ -35,11 +39,26 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ message: "Host not allowed" }, { status: 403 });
   }
 
-  const upstreamResponse = await fetch(parsedUrl, {
-    cache: "no-store",
-  });
+  let upstreamResponse: Response;
+  try {
+    upstreamResponse = await fetch(parsedUrl, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+    });
+  } catch {
+    return NextResponse.json(
+      { message: "Failed to fetch image" },
+      { status: 502 }
+    );
+  }
+
+  if (MISSING_UPSTREAM_STATUSES.has(upstreamResponse.status)) {
+    await upstreamResponse.body?.cancel();
+    return NextResponse.json({ message: "Image not found" }, { status: 404 });
+  }
 
   if (!upstreamResponse.ok || !upstreamResponse.body) {
+    await upstreamResponse.body?.cancel();
     return NextResponse.json(
       { message: "Failed to fetch image" },
       { status: 502 }
@@ -48,6 +67,7 @@ export async function GET(request: NextRequest) {
 
   const contentType = upstreamResponse.headers.get("content-type");
   if (!contentType || !contentType.startsWith("image/")) {
+    await upstreamResponse.body.cancel();
     return NextResponse.json({ message: "Not an image" }, { status: 502 });
   }
 

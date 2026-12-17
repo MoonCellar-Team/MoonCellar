@@ -37,7 +37,9 @@ crawlers and internal callers never carry a viewer's consent, so they must see t
   that filter still serves the game page's character tab.
 - **Counts**: `/games/count-by-genre|-platform|-theme` no longer use `CacheInterceptor` — its key
   is the URL, so it served one consent group's numbers to the other. They use the service's
-  `countsCache`, keyed by consent and refreshed weekly.
+  `countsCache`, keyed by consent and refreshed weekly. Their responses also carry
+  `Cache-Control: private, max-age=600` and `Vary: x-adult-consent`, so the browser may replay a
+  cached variant only for the same consent state.
 - **Character detail** always returns `isAdult`, whatever the consent, so the page can decide.
 
 ## What the pages do
@@ -68,8 +70,8 @@ the header menu beside it asks `/games/count-by-*` with the header. `useHubCount
 instead, so the two numbers cannot disagree, and it withholds the number while the decision is
 `pending`.
 
-The header warms that query — and the platform names beside it — once, silently, when the page goes
-idle (`HeaderPrefetch`). The consent header is the same one every client request carries, so the
+The header warms that query — and the platform names beside it — once, silently, as soon as it
+mounts (`HeaderPrefetch`). The consent header is the same one every client request carries, so the
 warm cache holds the same numbers the menu would have fetched; a viewer whose decision changes gets
 it refetched by `AdultConsentSync`'s invalidation, so a prefetch made before the consent is known
 never reaches them as the final state.
