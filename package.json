@@ -31,7 +31,7 @@
     "dev:hub": "bun scripts/dev-hub.ts",
     "build": "bun --filter '*' build",
     "lint": "bun --filter '*' lint",
-    "mongo": "ssh -f -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -L 27017:localhost:27017 root@31.57.201.233",
+    "mongo": "bun scripts/mongo.ts",
     "mongo:stop": "pkill -f 'ssh .*-L 27017:localhost:27017' || true",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
