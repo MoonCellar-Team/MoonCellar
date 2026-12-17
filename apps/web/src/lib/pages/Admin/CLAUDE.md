@@ -69,7 +69,7 @@ whose account is an admin ever see it — everyone else gets a 404.
   between rows) and draws a header row plus eight rows: 72px for the game covers, 56px for the
   user avatars, 48px for the character portraits, 40px for the text rows; the tracks are Games
   `100px minmax(160px, 250px) 1fr 1fr 1fr 90px`, News `40%` + six `1fr`, Characters and Sites the
-  widget's `width` as a minimum with `1fr`, Conflicts five equal columns, Users five equal
+  widget's `width` as a minimum with `1fr`, Conflicts five equal columns, Users six equal
   columns. Change a widget's `columnStyles` or the height of its cells and change its block in
   the same edit, or the list jumps when the rows arrive. The shared `Table` paints the same shape
   once it mounts: it derives its columns from `columnStyles` itself, and each widget passes the

@@ -93,6 +93,7 @@ export const UserList: FC = () => {
         skeletonRowHeight="var(--padding-x14)"
         headers={{
           userName: { content: "User" },
+          games: { content: "Games" },
           raUsername: { content: "RA Username" },
           roles: { content: "Roles" },
           created: { content: "Created" },
@@ -117,6 +118,10 @@ export const UserList: FC = () => {
                 </div>
               ),
               sortingValue: user.userName,
+            },
+            games: {
+              content: String(user.gamesCount ?? 0),
+              sortingValue: user.gamesCount ?? 0,
             },
             raUsername: { content: user.raUsername || "N/A" },
 
