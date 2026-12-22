@@ -860,7 +860,9 @@ Module` before a single test runs. `comments.controller.spec.ts` mocks it with `
   the same helper the API uses, skips an object whose destination already has the same size, and
   never deletes the source, so an interrupted run resumes and the old Space stays as the rollback
   copy. `--check` compares sizes and `--concurrency` bounds parallel copies; Drive accepts a PUT
-  in about 2-3 seconds, so the full archive takes days.
+  in about 2-3 seconds, so the full archive takes days. `--fast-skip` lists the destination once
+  per folder and skips existing keys without a `HEAD` per object, which makes the delta pass after
+  the main copy practical.
 - **Duplicate game images are found by md5 _and_ by perceptual hash, because neither alone finds
   them all.** `ImageDedupeService` (`POST /games/images/dedupe/:slug`, and the background run on
   `POST /games/images/dedupe`) needs both: IGDB serves the same picture under several `image_id`s,
