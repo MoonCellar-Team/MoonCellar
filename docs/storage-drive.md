@@ -109,6 +109,11 @@ so the Spaces credentials never appear on the command line; `SOURCE_S3_*` overri
 seconds, so the full archive (millions of objects) takes days; watch `rclone-s3` logs and Drive's
 storage usage during the run. `--check` compares sizes at the destination without writing.
 
+For the later delta pass — objects uploaded to the Space while the main copy was running — add
+`--fast-skip`: the script lists the destination keys once per folder (the sharded folders keep
+that listing small) and skips matching sizes without a `HEAD` per existing object. Use
+`--check --fast-skip` to verify that pass; plain copy still sends a `HEAD` for every object.
+
 After the objects are copied, rewrite the stored URLs. Run the script against every database
 that stores them — production `games`, and the dev copy (a separate database) if its API will
 use the Drive storage:
@@ -131,7 +136,7 @@ Cutover order:
 
 1. Stop writes (the API container and any local API pointed at the same database; crons stop
    with the API).
-2. Run the copy again to pick up objects uploaded during the migration.
+2. Run the copy again with `--fast-skip` to pick up objects uploaded during the migration.
 3. Run the URL rewrite dry run, then `--apply`.
 4. Set the API environment and deploy the new code (below).
 5. Start the API and web, verify an upload, a public image from `cdn.mooncellar.space`, a plan

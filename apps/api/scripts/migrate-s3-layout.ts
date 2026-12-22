@@ -6,6 +6,7 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import {
+  fromShardedObjectKey,
   S3_FOLDERS,
   toShardedObjectKey,
   type S3Folder,
@@ -20,6 +21,7 @@ Usage: bun scripts/migrate-s3-layout.ts [options]
   --limit=100               stop after this many source objects
   --dry-run                 list what would be copied without reading objects
   --check                   compare destination sizes instead of copying
+  --fast-skip               list destination keys once per folder and skip them without HEAD
   --stop-on-error           stop after the first failed object
   --help                    print this text
 
@@ -84,6 +86,7 @@ const concurrency = Math.max(1, Number(optionValue("concurrency") ?? 16) || 16);
 const limit = optionValue("limit") ? Number(optionValue("limit")) : undefined;
 const dryRun = hasFlag("dry-run");
 const check = hasFlag("check");
+const fastSkip = hasFlag("fast-skip");
 
 if (limit !== undefined && (!Number.isInteger(limit) || limit < 1)) {
   fail("--limit must be a positive integer");
@@ -126,6 +129,35 @@ const isNotFound = (error: unknown) => {
 
   return value?.name === "NotFound" || value?.$metadata?.httpStatusCode === 404;
 };
+
+async function listDestination(
+  folder: S3Folder
+): Promise<Map<string, number | undefined>> {
+  const existing = new Map<string, number | undefined>();
+  let token: string | undefined;
+
+  do {
+    const response = await dest.send(
+      new ListObjectsV2Command({
+        Bucket: destBucket,
+        Prefix: `${folder}/`,
+        ContinuationToken: token,
+      })
+    );
+
+    for (const item of response.Contents ?? []) {
+      if (!item.Key) continue;
+
+      const ref = fromShardedObjectKey(item.Key);
+
+      if (ref?.folder === folder) existing.set(ref.key, item.Size);
+    }
+
+    token = response.IsTruncated ? response.NextContinuationToken : undefined;
+  } while (token);
+
+  return existing;
+}
 
 async function runPool<T>(
   items: T[],
@@ -176,6 +208,13 @@ for (const folder of folders) {
     `\n== ${folder}: ${dryRun ? "dry run" : check ? "check" : "copy"} ${sourceBucket}/${folder}/ -> ${destBucket}/<sharded>`
   );
 
+  const existing =
+    fastSkip && !dryRun ? await listDestination(folder) : undefined;
+
+  if (existing) {
+    console.log(`   ${folder}: listed ${existing.size} destination object(s)`);
+  }
+
   while (remaining === undefined || remaining > 0) {
     const pageSize = remaining === undefined ? 1000 : Math.min(1000, remaining);
     const response = await source.send(
@@ -209,17 +248,19 @@ for (const folder of folders) {
       }
 
       try {
-        let exists = false;
-        let destSize: number | undefined;
+        let exists = existing?.has(key) ?? false;
+        let destSize = existing?.get(key);
 
-        try {
-          const head = await dest.send(
-            new HeadObjectCommand({ Bucket: destBucket, Key: destKey })
-          );
-          exists = true;
-          destSize = head.ContentLength;
-        } catch (error) {
-          if (!isNotFound(error)) throw error;
+        if (!existing) {
+          try {
+            const head = await dest.send(
+              new HeadObjectCommand({ Bucket: destBucket, Key: destKey })
+            );
+            exists = true;
+            destSize = head.ContentLength;
+          } catch (error) {
+            if (!isNotFound(error)) throw error;
+          }
         }
 
         if (exists && destSize === item.Size) {
