@@ -9,19 +9,20 @@ if ! podman image exists "$IMAGE"; then
   podman build -t "$IMAGE" -f "$ROOT/tools/linux-dist/Containerfile" "$ROOT/tools/linux-dist"
 fi
 
-mkdir -p "${HOME}/.cache/mooncellar-tauri-cargo"
-echo "==> building frontend + Rust/Tauri Linux binary inside $IMAGE"
+mkdir -p "${HOME}/.cache/mooncellar-tauri-cargo" "${HOME}/.cache/mooncellar-tauri-linuxdeploy"
+echo "==> building Tauri 2 AppImage (with bundled webkit2gtk-4.1) inside $IMAGE"
 podman run --rm \
+  -e APPIMAGE_EXTRACT_AND_RUN=1 \
+  -e NO_STRIP=true \
   -v "$ROOT:/work:Z" \
   -v "${HOME}/.cache/mooncellar-tauri-cargo:/usr/local/cargo/registry:Z" \
+  -v "${HOME}/.cache/mooncellar-tauri-linuxdeploy:/root/.cache/tauri:Z" \
   -w /work \
   "$IMAGE" \
   bash -euo pipefail -c '
     bun install
-    bun run build
-    cd src-tauri
-    cargo build --release
+    bunx tauri build --bundles appimage
   '
 
-echo "==> done: $ROOT/src-tauri/target/release/"
-ls -lh "$ROOT/src-tauri/target/release/" | head -n 20
+echo "==> done:"
+ls -lh "$ROOT"/src-tauri/target/release/bundle/appimage/*.AppImage
