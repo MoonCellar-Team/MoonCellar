@@ -221,7 +221,46 @@ export function useGamepadNav(options: GamepadNavOptions) {
     };
     window.addEventListener("keydown", onKeyDown);
 
+    const handleAction = (action: string) => {
+      if (action === "up" || action === "down" || action === "left" || action === "right") {
+        moveFocus(action);
+      } else if (action === "confirm") {
+        activateFocused();
+      } else if (action === "back") {
+        optsRef.current.onBack?.();
+      } else if (action === "prev_tab") {
+        optsRef.current.onPrevTab?.();
+        requestAnimationFrame(() => focusFirstContentControl());
+      } else if (action === "next_tab") {
+        optsRef.current.onNextTab?.();
+        requestAnimationFrame(() => focusFirstContentControl());
+      }
+    };
+
+    const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+    let disposed = false;
+    const unlisteners: Array<() => void> = [];
+
+    if (isTauri) {
+      import("@tauri-apps/api/event")
+        .then(async ({ listen }) => {
+          if (disposed) return;
+          const u1 = await listen<string>("mc-gamepad", (ev) => handleAction(ev.payload));
+          const u2 = await listen<string | null>("mc-gamepad-device", (ev) => {
+            optsRef.current.onGamepadChange?.(Boolean(ev.payload), ev.payload);
+          });
+          if (disposed) {
+            u1();
+            u2();
+          } else {
+            unlisteners.push(u1, u2);
+          }
+        })
+        .catch(() => {});
+    }
+
     const notifyConnection = () => {
+      if (isTauri) return;
       const pads = navigator.getGamepads
         ? Array.from(navigator.getGamepads()).filter((p): p is Gamepad => Boolean(p && p.connected))
         : [];
@@ -252,16 +291,10 @@ export function useGamepadNav(options: GamepadNavOptions) {
           return cur && !was;
         };
 
-        if (edge(0)) activateFocused(); // A
-        if (edge(1)) optsRef.current.onBack?.(); // B
-        if (edge(4)) {
-          optsRef.current.onPrevTab?.(); // LB
-          requestAnimationFrame(() => focusFirstContentControl());
-        }
-        if (edge(5)) {
-          optsRef.current.onNextTab?.(); // RB
-          requestAnimationFrame(() => focusFirstContentControl());
-        }
+        if (edge(0)) handleAction("confirm"); // A
+        if (edge(1)) handleAction("back"); // B
+        if (edge(4)) handleAction("prev_tab"); // LB
+        if (edge(5)) handleAction("next_tab"); // RB
 
         if (!activeDir) {
           activeDir = readPadDirection(pad);
@@ -283,9 +316,13 @@ export function useGamepadNav(options: GamepadNavOptions) {
       rafId = requestAnimationFrame(poll);
     };
 
-    rafId = requestAnimationFrame(poll);
+    if (!isTauri) {
+      rafId = requestAnimationFrame(poll);
+    }
     return () => {
-      cancelAnimationFrame(rafId);
+      disposed = true;
+      unlisteners.forEach((u) => u());
+      if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("gamepadconnected", notifyConnection);
