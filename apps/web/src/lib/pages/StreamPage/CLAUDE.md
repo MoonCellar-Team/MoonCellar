@@ -3,7 +3,7 @@
 The host side of MoonStream, the admin-only screen-sharing module. It lives at `/stream`, its
 own top-level segment that `src/proxy.ts` filters before the render and whose server layout gates
 it on the `admin` role; the `/stream` Socket.IO namespace checks the role again on the handshake.
-Admins reach it from the header navigation, where the MoonStream button is rendered only for them.
+Admins reach it from the user menu, where the MoonStream item is rendered only for them.
 
 ## Routes
 
