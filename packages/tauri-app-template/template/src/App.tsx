@@ -1,16 +1,18 @@
 import { useCallback, useState } from "react";
 import { invokeOrFallback, isTauriRuntime } from "./lib/tauri";
 import {
+  Box,
+  BrandLogo,
   Button,
   GamepadHints,
-  Panel,
   SectionTitle,
   Segmented,
+  StatusBadge,
   ToastHost,
-  Toggle,
+  ToggleSwitch,
   type ToastItem,
-} from "./ui/components";
-import { useGamepadNav } from "./ui/gamepad";
+} from "./mooncellar-ui";
+import { useGamepadNav } from "./mooncellar-ui";
 
 const TABS = ["Обзор", "Настройки"];
 
@@ -25,7 +27,7 @@ export function App() {
     setToasts((prev) => [...prev, { id, title, text }]);
     window.setTimeout(() => {
       setToasts((prev) => prev.filter((item) => item.id !== id));
-    }, 4000);
+    }, 4500);
   }, []);
 
   useGamepadNav({
@@ -44,12 +46,9 @@ export function App() {
   return (
     <main className="mc-shell">
       <header className="mc-header">
-        <div className="mc-brand">
-          <div className="mc-logo" />
-          <div>
-            <h1 className="mc-title">MoonCellar App Template</h1>
-            <p className="mc-caption">Tauri 2 + Rust + дизайн-токены сайта</p>
-          </div>
+        <div className="mc-brand-bar">
+          <BrandLogo variant="text" />
+          <p className="mc-brand-subtitle">App Template · Tauri 2 + Rust</p>
         </div>
         <Button kind="accent" onClick={pingBackend}>
           Проверить Rust-ядро
@@ -59,22 +58,23 @@ export function App() {
       <Segmented items={TABS} current={tab} onChange={setTab} showShoulders />
 
       {tab === 0 ? (
-        <Panel>
+        <Box>
           <SectionTitle>Стартовая заготовка</SectionTitle>
           <p className="mc-caption">
-            Используйте D-Pad, стрелки клавиатуры или LB/RB для навигации по интерфейсу.
+            Компоненты и токены синхронизированы из packages/tauri-ui и docs/design-tokens.css.
           </p>
           <div className="mc-row">
-            <Button onClick={() => pushToast("MoonCellar", "Тост-уведомление работает")}>
+            <Button onClick={() => pushToast("Уведомление", "Тост с официальным брендингом")}>
               Показать тост
             </Button>
+            <StatusBadge tone="positive">Токены активны</StatusBadge>
           </div>
-        </Panel>
+        </Box>
       ) : (
-        <Panel>
+        <Box>
           <SectionTitle>Параметры</SectionTitle>
-          <Toggle label="Аппаратное ускорение" checked={flag} onChange={setFlag} />
-        </Panel>
+          <ToggleSwitch label="Аппаратное ускорение" checked={flag} onChange={setFlag} />
+        </Box>
       )}
 
       <ToastHost items={toasts} />

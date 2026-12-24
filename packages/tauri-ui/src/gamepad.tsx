@@ -10,7 +10,9 @@ export interface GamepadNavOptions {
 }
 
 function getFocusables(): HTMLElement[] {
-  return Array.from(document.querySelectorAll<HTMLElement>("[data-mc-focusable]")).filter(
+  const modal = document.querySelector<HTMLElement>(".mc-modal");
+  const root: ParentNode = modal ?? document;
+  return Array.from(root.querySelectorAll<HTMLElement>("[data-mc-focusable]")).filter(
     (el) => !el.hasAttribute("disabled") && el.offsetParent !== null,
   );
 }
@@ -25,7 +27,11 @@ function setFocus(el: HTMLElement | null) {
   el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
 }
 
-function findNextInDirection(current: HTMLElement, dir: Direction, list: HTMLElement[]): HTMLElement | null {
+function findNextInDirection(
+  current: HTMLElement,
+  dir: Direction,
+  list: HTMLElement[],
+): HTMLElement | null {
   const from = current.getBoundingClientRect();
   const cx = from.left + from.width / 2;
   const cy = from.top + from.height / 2;
@@ -82,7 +88,11 @@ function moveFocus(dir: Direction) {
     return;
   }
 
-  if (active instanceof HTMLInputElement && active.type === "range" && (dir === "left" || dir === "right")) {
+  if (
+    active instanceof HTMLInputElement &&
+    active.type === "range" &&
+    (dir === "left" || dir === "right")
+  ) {
     const step = Number(active.step) || 5;
     const nextVal = Number(active.value) + (dir === "right" ? step : -step);
     const min = Number(active.min || 0);
@@ -145,7 +155,9 @@ export function useGamepadNav(options: GamepadNavOptions) {
     window.addEventListener("keydown", onKeyDown);
 
     const notifyConnection = () => {
-      const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
+      const pads = navigator.getGamepads
+        ? Array.from(navigator.getGamepads()).filter(Boolean)
+        : [];
       const first = pads[0] ?? null;
       optsRef.current.onGamepadChange?.(Boolean(first), first?.id ?? null);
     };
@@ -200,4 +212,29 @@ export function useGamepadNav(options: GamepadNavOptions) {
       window.removeEventListener("gamepaddisconnected", notifyConnection);
     };
   }, []);
+}
+
+export function GamepadHints({
+  gamepadName,
+  runtimeLabel,
+}: {
+  gamepadName: string | null;
+  runtimeLabel: string;
+}) {
+  return (
+    <footer className="mc-footer-bar">
+      <div className="mc-hints">
+        <span className="mc-hint">
+          <span className="mc-kbd">D-Pad / ↑↓←→</span> Навигация
+        </span>
+        <span className="mc-hint">
+          <span className="mc-kbd">A / Enter</span> Выбрать
+        </span>
+        <span className="mc-hint">
+          <span className="mc-kbd">LB / RB</span> Вкладки
+        </span>
+      </div>
+      <div>{gamepadName ? `Геймпад: ${gamepadName.slice(0, 32)}` : runtimeLabel}</div>
+    </footer>
+  );
 }

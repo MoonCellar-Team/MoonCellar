@@ -1,37 +1,55 @@
-// Syncs docs/design-tokens.css into template/src/styles/tokens.css so Tauri/Web apps share the
-// exact same CSS custom properties as apps/web. With --check it only compares and exits 1 when stale.
+// Syncs packages/tauri-ui/src/ (tokens, brand logos, components) into
+// packages/tauri-app-template/template/src/mooncellar-ui/.
+// With --check it only compares and exits 1 when anything is missing or stale.
 //
 //   bun packages/tauri-app-template/sync-tokens.ts [--check]
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 
-const root = join(import.meta.dir, "..", "..");
-const srcPath = join(root, "docs", "design-tokens.css");
-const outPath = join(import.meta.dir, "template", "src", "styles", "tokens.css");
+const checkOnly = process.argv.includes("--check");
+const uiSrcDir = join(import.meta.dir, "..", "tauri-ui", "src");
+const templateUiDir = join(import.meta.dir, "template", "src", "mooncellar-ui");
 
-const header =
-  "/* Synced from MoonCellar docs/design-tokens.css via\n" +
-  "   `bun packages/tauri-app-template/sync-tokens.ts`. Do not edit by hand. */\n";
-
-const next = header + readFileSync(srcPath, "utf8");
-
-if (process.argv.includes("--check")) {
-  let current = "";
-  try {
-    current = readFileSync(outPath, "utf8");
-  } catch {
-    console.error("tokens.css is missing — run `bun packages/tauri-app-template/sync-tokens.ts`");
-    process.exit(1);
+function walk(dir: string): string[] {
+  const out: string[] = [];
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) {
+      out.push(...walk(full));
+    } else {
+      out.push(full);
+    }
   }
-  if (current !== next) {
-    console.error("tokens.css is out of date — run `bun packages/tauri-app-template/sync-tokens.ts`");
-    process.exit(1);
-  }
-  console.log("tokens.css is up to date");
-  process.exit(0);
+  return out;
 }
 
-mkdirSync(dirname(outPath), { recursive: true });
-writeFileSync(outPath, next, "utf8");
-console.log(`wrote ${outPath}`);
+let stale = false;
+for (const srcFile of walk(uiSrcDir)) {
+  const rel = relative(uiSrcDir, srcFile);
+  const dstFile = join(templateUiDir, rel);
+  const expected = readFileSync(srcFile);
+  let current: Buffer | null = null;
+  try {
+    current = readFileSync(dstFile);
+  } catch {
+    current = null;
+  }
+  if (current && current.equals(expected)) continue;
+  if (checkOnly) {
+    console.error(`stale: template/src/mooncellar-ui/${rel}`);
+    stale = true;
+    continue;
+  }
+  mkdirSync(dirname(dstFile), { recursive: true });
+  writeFileSync(dstFile, expected);
+  console.log(`synced: template/src/mooncellar-ui/${rel}`);
+}
+
+if (checkOnly) {
+  if (stale) {
+    console.error("Run `bun packages/tauri-app-template/sync-tokens.ts` to update.");
+    process.exit(1);
+  }
+  console.log("template/src/mooncellar-ui is up to date");
+}
