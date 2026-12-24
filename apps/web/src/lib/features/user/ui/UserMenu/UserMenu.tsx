@@ -1,6 +1,7 @@
 "use client";
 
 import { FC } from "react";
+import { STREAM_PATH } from "@/src/lib/shared/constants";
 import { useAuth } from "@/src/lib/shared/hooks/auth";
 import { useAuthStore } from "@/src/lib/shared/store/auth.store";
 import { Avatar } from "@/src/lib/shared/ui/Avatar";
@@ -47,7 +48,12 @@ export const UserMenu: FC = () => {
         { label: "Lists", href: getProfileHref(profile.userName, "lists") },
         { label: "Reviews", href: getProfileHref(profile.userName, "reviews") },
         { label: "Requests", href: "/requests" },
-        ...(isAdmin ? [{ label: "Admin", href: "/admin" }] : []),
+        ...(isAdmin
+          ? [
+              { label: "Admin", href: "/admin" },
+              { label: "MoonStream", href: STREAM_PATH },
+            ]
+          : []),
         {
           label: "Settings",
           href: getProfileHref(profile.userName, "settings"),

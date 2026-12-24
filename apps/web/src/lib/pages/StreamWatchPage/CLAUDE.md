@@ -2,8 +2,8 @@
 
 The viewer side of MoonStream. It lives under `/stream`, which `src/proxy.ts` filters before the
 render and whose server layout gates it on the `admin` role; the `/stream` socket checks the role
-again on the handshake. The host page is reached from the header navigation, where the MoonStream
-button is rendered only for admins.
+again on the handshake. The host page is reached from the user menu, where the MoonStream item is
+rendered only for admins.
 
 ## Routes
 

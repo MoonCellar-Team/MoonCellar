@@ -1,7 +1,7 @@
 # MoonStream
 
 MoonStream shares one admin's screen with another admin's browser. An admin opens it from the
-**MoonStream** button in the header, which is rendered only for accounts with the admin role. The
+**MoonStream** item in the user menu, which is rendered only for accounts with the admin role. The
 host opens `/stream`, gets a six-character code, and picks a screen, a window or a tab. The viewer opens
 `/stream/watch/<code>` (or `/stream/watch` and types the code), enters it and watches.
 
