@@ -8,9 +8,7 @@ the same ones.
 ## Name
 
 - Write the product name as **MoonCellar** — one word, capital M and capital C — in every
-  sentence, title, label, `alt` text and metadata.
-- The wordmark image is drawn as "Mooncellar". That is lettering, not spelling: never type the
-  name that way.
+  sentence, title, label, `alt` text, metadata, and logo.
 - The domain is `mooncellar.space`. Page titles follow the template `%s | MoonCellar`; the
   default title is **MoonCellar — Game Tracker & Database**.
 - Feature names are proper nouns and keep their capital: the **Gauntlet**, **Favourite games**,

@@ -12,16 +12,14 @@ import {
   SvgSearch,
   SvgGames,
   SvgGauntlet,
-  SvgRandom,
   SvgBurger,
   SvgListBullet,
   SvgCharacters,
   SvgNews,
   SvgCalendar,
-  SvgVideoPlay,
   SvgChevron,
 } from "@/src/lib/shared/ui/svg";
-import { CALENDAR_PATH, STREAM_PATH } from "@/src/lib/shared/constants";
+import { CALENDAR_PATH } from "@/src/lib/shared/constants";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -41,8 +39,6 @@ import styles from "./Header.module.scss";
 import { ButtonGroup } from "@/src/lib/shared/ui/Button/ButtonGroup";
 import { IButtonGroupItem } from "@/src/lib/shared/types/buttons.type";
 import { Button, ButtonColor } from "@/src/lib/shared/ui/Button";
-import { gamesApi } from "@/src/lib/shared/api";
-import { useRouter } from "next/navigation";
 import { useCloseEvents } from "@/src/lib/shared/hooks/useCloseEvents";
 import { HeaderHubs } from "./HeaderHubs";
 import { HeaderPrefetch } from "./HeaderPrefetch";
@@ -66,9 +62,7 @@ const isHoverable = (): boolean => window.matchMedia("(hover: hover)").matches;
 export const Header: FC = () => {
   const isAuthHydrated = useIsAuthHydrated();
   const isAuth = useAuthStore((state) => state.isAuth);
-  const isAdmin = useAuthStore((state) => state.isAdmin);
 
-  const router = useRouter();
   const pathname = usePathname();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -169,13 +163,6 @@ export const Header: FC = () => {
     modal.open(<SearchModal />, { id: "search-games" });
   }, [closeMenu]);
 
-  const randomClickHandler = useCallback(async () => {
-    closeMenu();
-    const res = await gamesApi.getRandomSlug();
-
-    router.push(`/games/${res.data.slug}`);
-  }, [router, closeMenu]);
-
   const menuButtons = useMemo(
     () =>
       [
@@ -198,14 +185,6 @@ export const Header: FC = () => {
           prefetch: false,
           color: ButtonColor.TRANSPARENT,
           onClick: closeMenu,
-        },
-        {
-          title: [
-            <SvgRandom key="icon" className={styles.svg} />,
-            <span key="label">Random</span>,
-          ],
-          onClick: randomClickHandler,
-          color: ButtonColor.TRANSPARENT,
         },
         {
           title: [
@@ -237,22 +216,8 @@ export const Header: FC = () => {
           color: ButtonColor.TRANSPARENT,
           onClick: closeMenu,
         },
-        ...(isAuthHydrated && isAdmin
-          ? [
-              {
-                title: [
-                  <SvgVideoPlay key="icon" className={styles.svg} />,
-                  <span key="label">MoonStream</span>,
-                ],
-                link: STREAM_PATH,
-                prefetch: false,
-                color: ButtonColor.TRANSPARENT,
-                onClick: closeMenu,
-              },
-            ]
-          : []),
       ] as IButtonGroupItem[],
-    [randomClickHandler, closeMenu, isAuthHydrated, isAdmin]
+    [closeMenu]
   );
 
   const buttons = useMemo(
@@ -302,14 +267,20 @@ export const Header: FC = () => {
                 aria-expanded={isMenuOpen}
                 onClick={() => setIsMenuOpen((prev) => !prev)}
               >
-                <SvgBurger size="24" className={styles.svg} isOpen={isMenuOpen} />
+                <SvgBurger
+                  size="24"
+                  className={styles.svg}
+                  isOpen={isMenuOpen}
+                />
               </Button>
               {isMenuOpen && (
                 <div className={styles.burger__dropdown}>
                   <Box
                     isWithBlur
                     classNameContent={styles.burger__content}
-                    templateStyle={{ backgroundColor: "var(--color-bg-primary)" }}
+                    templateStyle={{
+                      backgroundColor: "var(--color-bg-primary)",
+                    }}
                   >
                     <div className={styles.burger__buttons}>
                       <Button
