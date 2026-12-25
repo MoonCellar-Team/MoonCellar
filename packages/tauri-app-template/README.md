@@ -11,12 +11,12 @@
 
 | Путь | Назначение |
 | --- | --- |
-| `sync-tokens.ts` | Копирует `docs/design-tokens.css` в `template/src/styles/tokens.css`; `--check` проверяет актуальность |
-| `template/src/styles/mcui.css` | Базовые стили и контролы MoonCellar поверх токенов сайта |
-| `template/src/ui/components.tsx` | `Button`, `Toggle`, `Segmented`, `Panel`, `SectionTitle`, `ProgressBar`, `AchievementCard`, `ToastHost`, `GamepadHints` |
-| `template/src/ui/gamepad.ts` | 2D-навигация с геймпада (`Gamepad API`): D-pad / левый стик, `A` (выбор), `B` (назад), `LB`/`RB` (вкладки), автоскролл |
+| `sync-tokens.ts` | Копирует `packages/tauri-ui/src/` (токены, логотипы, стили и компоненты) в `template/src/mooncellar-ui/`; `--check` проверяет актуальность |
+| `template/src/mooncellar-ui/tauri-ui.css` | Стили и контролы MoonCellar поверх токенов сайта (`Scrollbar`, `Select`/Dropdown, `Modal`, `ToggleSwitch`, `Segmented` и т. д.) |
+| `template/src/mooncellar-ui/index.ts` | `BrandLogo`, `Icon`, `Box`, `SectionTitle`, `Modal`, `Scrollbar`, `Button`, `ToggleSwitch`, `Segmented`, `Input`, `RangeSlider`, `Select`, `ProgressBar`, `StatusBadge`, `AchievementCard`, `DeviceCode`, `ToastHost`, `GamepadHints` |
+| `template/src/mooncellar-ui/gamepad.tsx` | 2D-навигация с геймпада (`Gamepad API` + события `gilrs`): D-pad / левый стик, `A` (выбор), `B` (назад), `LB`/`RB` (вкладки), автоскролл |
 | `template/src/lib/tauri.ts` | Обёртка над `invoke()` с безопасным fallback для чистого Web-режима |
-| `template/src-tauri/` | Rust-ядро Tauri 2 с `tauri::mobile_entry_point` (готовность к Desktop + Android/iOS) |
+| `template/src-tauri/` | Rust-ядро Tauri 2 с `tauri::mobile_entry_point` и `gamepad.rs` (`gilrs`, пауза ввода при скрытом окне) |
 | `template/tools/linux-dist/` | `Containerfile` и `build.sh` для воспроизводимой сборки Linux-бинарника через `podman` |
 
 ## Синхронизация токенов

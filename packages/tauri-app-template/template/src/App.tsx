@@ -7,6 +7,7 @@ import {
   GamepadHints,
   SectionTitle,
   Segmented,
+  Select,
   StatusBadge,
   ToastHost,
   ToggleSwitch,
@@ -15,10 +16,16 @@ import {
 import { useGamepadNav } from "./mooncellar-ui";
 
 const TABS = ["Обзор", "Настройки"];
+const PROFILE_OPTIONS = [
+  { value: "balanced", label: "Сбалансированный", sub: "по умолчанию" },
+  { value: "performance", label: "Производительность", sub: "60 FPS" },
+  { value: "battery", label: "Энергосбережение", sub: "Steam Deck" },
+];
 
 export function App() {
   const [tab, setTab] = useState(0);
   const [flag, setFlag] = useState(true);
+  const [profile, setProfile] = useState("balanced");
   const [gamepadName, setGamepadName] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
@@ -74,6 +81,13 @@ export function App() {
         <Box>
           <SectionTitle>Параметры</SectionTitle>
           <ToggleSwitch label="Аппаратное ускорение" checked={flag} onChange={setFlag} />
+          <Select
+            value={profile}
+            options={PROFILE_OPTIONS}
+            isWithReset
+            placeholder="Выберите профиль..."
+            onChange={setProfile}
+          />
         </Box>
       )}
 
