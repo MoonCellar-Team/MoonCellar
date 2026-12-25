@@ -2,7 +2,13 @@
 pub fn spawn(app: tauri::AppHandle) {
     use gilrs::{Axis, Button, EventType, Gilrs};
     use std::time::{Duration, Instant};
-    use tauri::Emitter;
+    use tauri::{Emitter, Manager};
+
+    let is_main_visible = |app: &tauri::AppHandle| -> bool {
+        app.get_webview_window("main")
+            .and_then(|w| w.is_visible().ok())
+            .unwrap_or(false)
+    };
 
     std::thread::spawn(move || {
         let mut gilrs = match Gilrs::new() {
@@ -23,12 +29,16 @@ pub fn spawn(app: tauri::AppHandle) {
         let mut last_dir_at = Instant::now();
 
         loop {
+            let visible = is_main_visible(&app);
             while let Some(ev) = gilrs.next_event() {
                 match ev.event {
                     EventType::Connected | EventType::Disconnected => {
                         emit_connected(&gilrs);
                     }
                     EventType::ButtonPressed(btn, _) => {
+                        if !visible {
+                            continue;
+                        }
                         let action = match btn {
                             Button::South => Some("confirm"),
                             Button::East => Some("back"),
@@ -42,6 +52,12 @@ pub fn spawn(app: tauri::AppHandle) {
                     }
                     _ => {}
                 }
+            }
+
+            if !visible {
+                last_dir = None;
+                std::thread::sleep(Duration::from_millis(100));
+                continue;
             }
 
             let mut cur_dir: Option<&'static str> = None;

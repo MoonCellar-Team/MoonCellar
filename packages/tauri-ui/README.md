@@ -22,7 +22,7 @@ bun packages/tauri-ui/sync-assets.ts --check
 ## Компоненты (`src/index.ts`)
 
 * **Брендинг и графика:** `BrandLogo` (`text` / `icon` / `full`), `Icon` (24×24 outline SVG, stroke `1.8`).
-* **Поверхности и типографика:** `Box`, `SectionTitle`, `Modal`.
-* **Контролы:** `Button` (`default` / `accent` / `danger` / `ghost`), `ToggleSwitch`, `Segmented` (с поддержкой LB/RB), `Input`, `RangeSlider`.
+* **Поверхности и типографика:** `Box`, `SectionTitle`, `Modal` (`size`: `default` / `wide`, липкий `header`/`footer`, прокручиваемое тело со `Scrollbar`), `Scrollbar` (`default` и `absolute` режимы с отступами, 1-в-1 с `apps/web`).
+* **Контролы:** `Button` (`default` / `accent` / `danger` / `ghost`), `ToggleSwitch`, `Segmented` (с поддержкой LB/RB), `Input`, `RangeSlider`, `Select` (дропдаун 1-в-1 с `apps/web`: общая акцентная рамка, поиск, сброс, круглый индикатор выбора и `Scrollbar`).
 * **Данные и статусы:** `ProgressBar`, `StatusBadge`, `AchievementCard`, `DeviceCode`, `ToastHost`.
 * **Геймпад:** `useGamepadNav` (2D spatial focus, D-Pad/стик, `A`/`B`, `LB`/`RB`), `GamepadHints`.
