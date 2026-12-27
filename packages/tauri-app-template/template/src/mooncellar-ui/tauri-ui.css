@@ -190,7 +190,7 @@ body,
   justify-content: center;
   gap: var(--gap-x2);
   padding: var(--padding-x2) var(--padding-x4);
-  min-height: 36px;
+  min-height: var(--field-control-height, 40px);
   border-radius: var(--radius-button);
   border: none;
   font: inherit;
@@ -321,6 +321,7 @@ body,
 .mc-input {
   flex: 1;
   min-width: 200px;
+  min-height: var(--field-control-height, 40px);
   background: var(--color-bg-primary);
   border: 1px solid var(--color-border-primary);
   border-radius: var(--radius-control);
