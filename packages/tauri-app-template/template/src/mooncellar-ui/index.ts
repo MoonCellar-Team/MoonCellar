@@ -13,7 +13,12 @@ export {
 } from "./BrandLogo";
 export { Button, type ButtonKind } from "./Button";
 export { DeviceCode } from "./DeviceCode";
-export { GamepadHints, useGamepadNav, type GamepadNavOptions } from "./gamepad";
+export {
+  GamepadHints,
+  useGamepadNav,
+  type GamepadHintsLabels,
+  type GamepadNavOptions,
+} from "./gamepad";
 export { Icon, type IconName } from "./Icon";
 export { Input, RangeSlider } from "./Input";
 export { Modal } from "./Modal";

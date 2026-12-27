@@ -86,6 +86,9 @@ export function App() {
             options={PROFILE_OPTIONS}
             isWithReset
             placeholder="Выберите профиль..."
+            searchPlaceholder="Поиск..."
+            resetLabel="Сброс"
+            emptyLabel="Ничего не найдено"
             onChange={setProfile}
           />
         </Box>
@@ -95,6 +98,15 @@ export function App() {
       <GamepadHints
         gamepadName={gamepadName}
         runtimeLabel={isTauriRuntime() ? "Tauri 2 (Desktop/Mobile)" : "Web режим"}
+        labels={{
+          navKeys: "D-Pad / Стик",
+          navAction: "Навигация",
+          selectKeys: "A / Enter",
+          selectAction: "Выбрать",
+          tabsKeys: "LB / RB",
+          tabsAction: "Вкладки",
+          connected: (name) => `Геймпад: ${name}`,
+        }}
       />
     </main>
   );

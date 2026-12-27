@@ -16,7 +16,7 @@
 | `template/src/mooncellar-ui/index.ts` | `BrandLogo`, `Icon`, `Box`, `SectionTitle`, `Modal`, `Scrollbar`, `Button`, `ToggleSwitch`, `Segmented`, `Input`, `RangeSlider`, `Select`, `ProgressBar`, `StatusBadge`, `AchievementCard`, `DeviceCode`, `ToastHost`, `GamepadHints` |
 | `template/src/mooncellar-ui/gamepad.tsx` | 2D-навигация с геймпада (`Gamepad API` + события `gilrs`): D-pad / левый стик, `A` (выбор), `B` (назад), `LB`/`RB` (вкладки), автоскролл |
 | `template/src/lib/tauri.ts` | Обёртка над `invoke()` с безопасным fallback для чистого Web-режима |
-| `template/src-tauri/` | Rust-ядро Tauri 2 с `tauri::mobile_entry_point` и `gamepad.rs` (`gilrs`, пауза ввода при скрытом окне) |
+| `template/src-tauri/` | Rust-ядро Tauri 2 с `tauri::mobile_entry_point`, `gamepad.rs` (`gilrs`, пауза ввода при скрытом окне), `tray.rs` (системный трей и `--background` на desktop) и `host_env.rs` (очистка AppImage-окружения для дочерних команд) |
 | `template/tools/linux-dist/` | `Containerfile` и `build.sh` для воспроизводимой сборки Linux-бинарника через `podman` |
 
 ## Синхронизация токенов

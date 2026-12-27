@@ -331,27 +331,49 @@ export function useGamepadNav(options: GamepadNavOptions) {
   }, []);
 }
 
+export interface GamepadHintsLabels {
+  navKeys: string;
+  navAction: string;
+  selectKeys: string;
+  selectAction: string;
+  tabsKeys: string;
+  tabsAction: string;
+  connected: (name: string) => string;
+}
+
+const DEFAULT_GAMEPAD_LABELS: GamepadHintsLabels = {
+  navKeys: "D-Pad / Stick",
+  navAction: "Navigate",
+  selectKeys: "A / Enter",
+  selectAction: "Select",
+  tabsKeys: "LB / RB",
+  tabsAction: "Tabs",
+  connected: (name) => `Gamepad: ${name}`,
+};
+
 export function GamepadHints({
   gamepadName,
   runtimeLabel,
+  labels = DEFAULT_GAMEPAD_LABELS,
 }: {
   gamepadName: string | null;
   runtimeLabel: string;
+  labels?: GamepadHintsLabels;
 }) {
   return (
     <footer className="mc-footer-bar">
       <div className="mc-hints">
         <span className="mc-hint">
-          <span className="mc-kbd">D-Pad / Стик</span> Навигация
+          <span className="mc-kbd">{labels.navKeys}</span> {labels.navAction}
         </span>
         <span className="mc-hint">
-          <span className="mc-kbd">A / Enter</span> Выбрать
+          <span className="mc-kbd">{labels.selectKeys}</span> {labels.selectAction}
         </span>
         <span className="mc-hint">
-          <span className="mc-kbd">LB / RB</span> Вкладки
+          <span className="mc-kbd">{labels.tabsKeys}</span> {labels.tabsAction}
         </span>
       </div>
-      <div>{gamepadName ? `Геймпад: ${gamepadName.slice(0, 32)}` : runtimeLabel}</div>
+      <div>{gamepadName ? labels.connected(gamepadName.slice(0, 32)) : runtimeLabel}</div>
     </footer>
   );
 }

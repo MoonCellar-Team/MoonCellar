@@ -10,11 +10,12 @@ export interface SelectOption {
 export function Select({
   value,
   options,
-  placeholder = "— Выберите —",
-  searchPlaceholder = "Поиск...",
+  placeholder = "— Select —",
+  searchPlaceholder = "Search...",
   isWithSearch,
   isWithReset = false,
-  resetLabel = "Сброс",
+  resetLabel = "Reset",
+  emptyLabel = "Nothing found",
   maxHeight = 300,
   onChange,
   disabled = false,
@@ -26,6 +27,7 @@ export function Select({
   isWithSearch?: boolean;
   isWithReset?: boolean;
   resetLabel?: string;
+  emptyLabel?: string;
   maxHeight?: number;
   onChange: (value: string) => void;
   disabled?: boolean;
@@ -173,7 +175,7 @@ export function Select({
           >
             <div className="mc-dropdown__list">
               {filtered.length === 0 ? (
-                <div className="mc-dropdown__empty">Ничего не найдено</div>
+                <div className="mc-dropdown__empty">{emptyLabel}</div>
               ) : (
                 filtered.map((opt) => {
                   const isSelected = opt.value === value;
