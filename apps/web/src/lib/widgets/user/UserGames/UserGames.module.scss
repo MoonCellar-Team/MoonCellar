@@ -69,7 +69,6 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
     gap: var(--gap-x3);
 
     @include mediaSm {
@@ -93,10 +92,9 @@
     align-items: center;
     flex-wrap: wrap;
     gap: var(--gap-x2);
-    margin-left: auto;
+    max-width: 100%;
 
     @include mediaSm {
-      margin-left: 0;
       width: 100%;
     }
   }
@@ -106,7 +104,9 @@
   }
 
   &__sort {
-    width: min(100%, var(--list-sort-width));
+    flex: 0 1 var(--list-sort-width);
+    width: var(--list-sort-width);
+    max-width: 100%;
 
     @include mediaSm {
       flex: 1 1 100%;

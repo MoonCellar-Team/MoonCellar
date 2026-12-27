@@ -343,7 +343,7 @@ export const UserGames: FC<UserGamesProps> = ({
       <Scrollbar
         id={GAMES_TABS_SCROLL_ID}
         isHorizontal
-        type="absolute"
+        isFaded
         contentStyle={{ paddingInline: 0 }}
       >
         <Tabs
@@ -439,6 +439,16 @@ export const UserGames: FC<UserGamesProps> = ({
           />
         </div>
         <div className={styles.games__controls}>
+          <SortControl
+            className={styles.games__sort}
+            options={GAME_SORT_OPTIONS}
+            sortBy={selectedSort}
+            sortOrder={sortOrder}
+            onChange={(nextSort, nextOrder) => {
+              setSelectedSort(nextSort ?? selectedSort);
+              setSortOrder(nextOrder);
+            }}
+          />
           <Button
             type="button"
             color={ButtonColor.DEFAULT}
@@ -450,16 +460,6 @@ export const UserGames: FC<UserGamesProps> = ({
             <SvgComment size="16" className={styles.games__comment} />
             With notes
           </Button>
-          <SortControl
-            className={styles.games__sort}
-            options={GAME_SORT_OPTIONS}
-            sortBy={selectedSort}
-            sortOrder={sortOrder}
-            onChange={(nextSort, nextOrder) => {
-              setSelectedSort(nextSort ?? selectedSort);
-              setSortOrder(nextOrder);
-            }}
-          />
           <Tabs
             theme="segmented"
             ariaLabel="View mode"
