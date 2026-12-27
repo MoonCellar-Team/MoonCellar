@@ -17,7 +17,7 @@ export function ToastHost({ items }: { items: ToastItem[] }) {
           <span className="mc-toast__tile">
             <Icon name={t.icon ?? "bolt"} size={22} />
           </span>
-          <div>
+          <div className="mc-toast__body">
             <b className="mc-toast__title">{t.title}</b>
             <p className="mc-toast__text">{t.text}</p>
           </div>
