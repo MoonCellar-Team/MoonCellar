@@ -65,12 +65,20 @@ editing controls.
      its texts in a `Tooltip` (`UserPortGame`). The navigation shows its MoonCellar entry only
      when the user has port achievements
    - `all` and each status → `widgets/user/UserGames`. It is one Games page: a `Tabs` row
-     (`isFit` in a horizontal `Scrollbar`) of All, Playing … Dropped with their game counts sits
-     on top, each tab a `tabLink` to its route, so the URL is the selected tab. Below `$screenMd` it
-     is a `TabsMenu` selector titled "Games" (`mobileMenuTitle`), as in the admin; above it, a row
-     too wide for the panel scrolls the selected tab into view. The navigation has a single Games entry, active on
-     all of these routes, that opens Playing (so does Games in the header's account menu); the
-     Profile tab's Games counter opens All. Status categories are never rows of the navigation
+     (`isFit` in a horizontal `Scrollbar`) of All, Playing … Dropped with status-colour dots and
+     game counts sits on top, each tab a `tabLink` to its route, so the URL is the selected tab,
+     followed by a proportional status distribution bar and summary line (count, logged hours,
+     average `ScoreValue`). Below `$screenMd` the tabs collapse into a `TabsMenu` selector titled
+     "Games" (`mobileMenuTitle`), as in the admin; above it, a row too wide for the panel scrolls
+     the selected tab into view. The toolbar provides search, a "With notes" filter, `SortControl`,
+     and a `Cards` / `Rows` view switcher (defaults to `cards`, persisted in `localStorage` under
+     `mooncellar:profile-games-view`). Cards use `GamesCards` with integrated owner metadata
+     (`ScoreValue`, `StatusBadge` on `all`, and a `Drawer` trigger for `GamePlaysInfo`); Rows show
+     `GameCoverImage`, `StatusBadge`, `StatusDetails`, the latest non-empty playthrough note in
+     plain text (spoiler notes are masked, extra notes shown as `+N`), and `ScoreValue`. The
+     navigation has a single Games entry, active on all of these routes, that opens Playing (so does
+     Games in the header's account menu); the Profile tab's Games counter opens All. Status
+     categories are never rows of the navigation
    - `lists` / `liked` → `widgets/user/UserLists` (`kind="liked"`)
    - `favourites/games` → `widgets/user/FavoriteGames`; `favourites/characters` →
      `FavoriteCharacters`. They are one Favourites page: both routes render a `Tabs` row

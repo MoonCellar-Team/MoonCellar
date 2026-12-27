@@ -1,0 +1,2501 @@
+<title>Profile Games — MoonCellar Mockup</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* mooncellar-tokens:start */
+/* Generated from apps/web/src/lib/app/styles/vars by
+   `bun --filter web sync:tokens`. Do not edit by hand. */
+:root {
+  /* vars/_colors.scss */
+  --color-neutral-5: #080a0b;
+  --color-neutral-10: #0d1011;
+  --color-neutral-15: #121516;
+  --color-neutral-20: #161b1d;
+  --color-neutral-25: #1a2022;
+  --color-neutral-30: #1f2628;
+  --color-neutral-35: #262d2f;
+  --color-neutral-40: #2f3537;
+  --color-neutral-45: #383e40;
+  --color-neutral-50: #3f4750;
+  --color-neutral-55: #50575d;
+  --color-neutral-60: #5e6a6e;
+  --color-neutral-70: #747d82;
+  --color-neutral-80: #9192a1;
+  --color-neutral-85: #b0b2bc;
+  --color-neutral-90: #d9d9d9;
+  --color-neutral-95: #eaeaea;
+  --color-neutral-100: #ffffff;
+  --color-blue: #3d6bff;
+  --color-blue-light: #00d4ff;
+  --color-cyan: #48cae4;
+  --color-gray: #afb3b9;
+  --color-white: #e8edf5;
+  --color-yellow: #ffc451;
+  --color-yellow-light: #f9f871;
+  --color-orange: #ff8862;
+  --color-pink: #ff4b8f;
+  --color-violet: #9b5de5;
+  --color-green: #2dc653;
+  --color-red: #e5383b;
+  --color-positive: #00c292;
+  --color-negative: #d02729;
+  --color-primary: var(--color-neutral-30);
+  --color-secondary: var(--color-neutral-90);
+  --color-contrast: var(--color-neutral-100);
+  --color-contrast-reverse: var(--color-neutral-5);
+  --color-attention: #ffc451;
+  --color-text-primary: var(--color-neutral-100);
+  --color-text-secondary: var(--color-neutral-90);
+  --color-text-muted: var(--color-neutral-85);
+  --color-accent: #6951ee;
+  --color-bg-primary: #191d24;
+  --color-bg-secondary: #212731;
+  --color-bg-tertiary: #2c3340;
+  --color-bg-accent: #6951ee;
+  --color-bg-hover: #374151;
+  --color-bg-positive: #00c292;
+  --color-bg-primary-tint: #191d24ee;
+  --color-bg-secondary-tint: #212731ee;
+  --color-bg-tertiary-tint: #2c3340ee;
+  --color-bg-accent-tint: #6951eeee;
+  --color-bg-positive-tint: #00c292ee;
+  --color-border-primary: var(--color-neutral-35);
+  --color-scrollbar-track: var(--color-neutral-15);
+  --color-scrollbar-thumb: var(--color-neutral-80);
+  --color-border-secondary: var(--color-neutral-85);
+
+  /* vars/_common.scss */
+  --padding-x05: calc(var(--padding-x1) * 0.5);
+  --padding-x1: 4px;
+  --padding-x2: calc(var(--padding-x1) * 2);
+  --padding-x3: calc(var(--padding-x1) * 3);
+  --padding-x4: calc(var(--padding-x1) * 4);
+  --padding-x5: calc(var(--padding-x1) * 5);
+  --padding-x6: calc(var(--padding-x1) * 6);
+  --padding-x7: calc(var(--padding-x1) * 7);
+  --padding-x8: calc(var(--padding-x1) * 8);
+  --padding-x9: calc(var(--padding-x1) * 9);
+  --padding-x10: calc(var(--padding-x1) * 10);
+  --padding-x11: calc(var(--padding-x1) * 11);
+  --padding-x12: calc(var(--padding-x1) * 12);
+  --padding-x13: calc(var(--padding-x1) * 13);
+  --padding-x14: calc(var(--padding-x1) * 14);
+  --padding-x15: calc(var(--padding-x1) * 15);
+  --padding-x16: calc(var(--padding-x1) * 16);
+  --padding-x17: calc(var(--padding-x1) * 17);
+  --padding-x18: calc(var(--padding-x1) * 18);
+  --padding-x19: calc(var(--padding-x1) * 19);
+  --padding-x20: calc(var(--padding-x1) * 20);
+  --padding-x25: calc(var(--padding-x1) * 25);
+  --radius-x1: 4px;
+  --radius-x2: calc(var(--radius-x1) * 2);
+  --radius-x3: calc(var(--radius-x1) * 3);
+  --radius-x4: calc(var(--radius-x1) * 4);
+  --radius-x5: calc(var(--radius-x1) * 5);
+  --radius-x6: calc(var(--radius-x1) * 6);
+  --radius-x7: calc(var(--radius-x1) * 7);
+  --radius-x8: calc(var(--radius-x1) * 8);
+  --radius-x9: calc(var(--radius-x1) * 9);
+  --radius-x10: calc(var(--radius-x1) * 10);
+  --radius-control: var(--radius-x4);
+  --radius-button: var(--radius-x3);
+  --gap-x05: calc(var(--gap-x1) * 0.5);
+  --gap-x1: 4px;
+  --gap-x2: calc(var(--gap-x1) * 2);
+  --gap-x3: calc(var(--gap-x1) * 3);
+  --gap-x4: calc(var(--gap-x1) * 4);
+  --gap-x5: calc(var(--gap-x1) * 5);
+  --gap-x6: calc(var(--gap-x1) * 6);
+  --gap-x7: calc(var(--gap-x1) * 7);
+  --gap-x8: calc(var(--gap-x1) * 8);
+  --gap-x9: calc(var(--gap-x1) * 9);
+  --gap-x10: calc(var(--gap-x1) * 10);
+  --gap-x11: calc(var(--gap-x1) * 11);
+  --gap-x12: calc(var(--gap-x1) * 12);
+  --blur-x1: 6px;
+  --rich-text-gap: 8px;
+  --duration-instant: 1ms;
+  --duration-fast: 160ms;
+  --duration-base: 280ms;
+  --duration-slow: 400ms;
+  --delay-stagger: 90ms;
+  --easing-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --easing-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --reveal-offset: 12px;
+  --reveal-scale: 0.96;
+  --header-height: 45px;
+  --page-width: 1400px;
+  --text-measure: 65ch;
+  --container-padding-top: calc(var(--header-height) + var(--padding-x3));
+  --container-padding-bottom: var(--padding-x3);
+  --page-height-available: calc(
+    100dvh - var(--container-padding-top) - var(--container-padding-bottom)
+  );
+
+  /* vars/_components.scss */
+  --game-completed-color: var(--color-green);
+  --game-dropped-color: var(--color-red);
+  --game-playing-color: var(--color-blue);
+  --game-wishlist-color: var(--color-violet);
+  --game-backlog-color: var(--color-white);
+  --game-played-color: var(--color-cyan);
+  --game-mastered-color: var(--color-yellow);
+  --cover-ratio: 528/704;
+  --shadow-basic: 0px 4px 4px var(--color-neutral-5);
+  --shadow-text: drop-shadow(0 1px 2px var(--color-neutral-5))
+    drop-shadow(0 0 6px var(--color-neutral-5));
+  --glow-accent: 0 0 0.4rem var(--color-accent);
+  --glow-accent-sm: 0 0 0.15rem var(--color-accent);
+  --avatar-size-sm: var(--padding-x6);
+  --navigation-progress-height: 1px;
+  --navigation-progress-z-index: 1002;
+  --bprogress-color: var(--color-accent) !important;
+  --bprogress-height: var(--navigation-progress-height) !important;
+  --bprogress-box-shadow: var(--glow-accent) !important;
+  --bprogress-z-index: var(--navigation-progress-z-index) !important;
+  --modal-text-width: min(720px, calc(100vw - var(--padding-x10)));
+  --rich-editor-image-width: 400px;
+  --rich-editor-separator-height: 18px;
+  --playthrough-modal-width: min(80vw, 400px);
+  --header-logo-height: 85%;
+  --header-logo-height-sm: 72%;
+  --tab-count-color: color-mix(in srgb, currentColor 60%, transparent);
+  --playthrough-modal-height: min(70dvh, 500px);
+  --playthrough-modal-width-lg: min(88vw, 760px);
+  --playthrough-modal-height-lg: min(86dvh, 780px);
+  --games-card-min-width: 180px;
+  --list-card-min-width: 180px;
+  --range-track-height: 6px;
+  --progress-bar-height: 6px;
+  --progress-bar-sweep-duration: 1200ms;
+  --range-thumb-size: 20px;
+  --range-thumb-width: 44px;
+  --range-thumb-height: 24px;
+  --scrollbar-horizontal-size: 6px;
+  --scrollbar-arrow-width: 32px;
+  --scrollbar-fade-width: 48px;
+  --game-keywords-collapsed-height: 66px;
+  --game-hero-artwork-height: 300px;
+  --game-hero-artwork-height-sm: 180px;
+  --game-hero-cover-width: 200px;
+  --game-hero-cover-offset: 104px;
+  --game-hero-counters-width: 360px;
+  --game-facts-label-width: 84px;
+  --game-rating-popover-width: 320px;
+  --popover-width: 320px;
+  --achievements-icon-size: 44px;
+  --achievements-icon-size-sm: 48px;
+  --port-achievement-icon-size-sm: 32px;
+  --port-game-card-width: 140px;
+  --port-game-card-width-sm: 96px;
+  --popover-max-height: 320px;
+  --popover-sheet-max-height: 85dvh;
+  --textarea-handle-size: 20px;
+  --image-generator-preview-width: 160px;
+  --ai-drafts-count-width: 88px;
+  --image-finder-portrait-width: 216px;
+  --image-finder-landscape-width: 320px;
+  --site-sessions-modal-width: min(560px, calc(100vw - var(--padding-x8)));
+  --image-generator-elements-width: min(640px, calc(100vw - var(--padding-x8)));
+  --popover-sheet-grabber-width: 40px;
+  --popover-sheet-grabber-height: 5px;
+  --drawer-width: max(20vw, 460px);
+  --drawer-z-index: 5;
+  --expandable-scroll-height: 132px;
+  --expandable-fade-height: 32px;
+  --date-picker-width: 300px;
+  --date-picker-field-min-width: 140px;
+  --game-card-min-width: 160px;
+  --playthrough-platform-min-width: 200px;
+  --playthrough-time-min-width: 120px;
+  --date-picker-cell-size: 34px;
+  --emoji-picker-width: 328px;
+  --emoji-picker-cell-size: 34px;
+  --emoji-picker-group-size: 28px;
+  --emoji-picker-grid-height: 238px;
+  --game-hero-scrim: linear-gradient(
+    180deg,
+    #191d248c 0%,
+    #191d2400 30%,
+    #212731d1 72%,
+    var(--color-bg-secondary) 100%
+  );
+  --spoiler-blur: 7px;
+  --community-avatar-size: 36px;
+  --community-reply-avatar-size: 28px;
+  --community-review-clamp-height: 132px;
+  --community-distribution-height: 8px;
+  --community-distribution-min-width: 240px;
+  --community-dot-size: 7px;
+  --community-loading-height: 96px;
+  --user-review-card-width: 170px;
+  --user-review-card-width-sm: 140px;
+  --user-review-rating-filter-width: 260px;
+  --vndb-review-height: max(360px, calc(100vh - 420px));
+  --vndb-cover-width: 120px;
+  --vndb-search-width: 320px;
+  --conflicts-state-filter-width: 240px;
+  --conflicts-ai-limit-width: 96px;
+  --vndb-candidate-cover-width: 64px;
+  --empty-state-image-size: 180px;
+  --empty-state-image-size-sm: 96px;
+  --empty-state-inline-text-min-width: 200px;
+  --empty-state-page-content-width: 420px;
+  --badge-negative-color: var(--color-orange);
+  --badge-tint-strength: 16%;
+  --stat-tile-bg: var(--color-bg-primary);
+  --not-found-image-height: 240px;
+  --not-found-backdrop-size: 400px;
+  --content-unavailable-icon-size: 96px;
+  --favorite-color: var(--color-pink);
+  --favorite-color-tint: color-mix(
+    in srgb,
+    var(--favorite-color) 22%,
+    var(--color-bg-primary)
+  );
+  --moon-phase-lit-color: var(--color-neutral-95);
+  --moon-phase-dark-color: var(--color-bg-hover);
+  --moon-phase-unknown-color: var(--color-text-muted);
+  --moon-phase-unknown-fill: var(--color-bg-secondary);
+  --release-calendar-card-width: 172px;
+  --release-calendar-card-width-sm: var(--game-card-min-width);
+  --release-calendar-month-height: 16px;
+  --release-calendar-node-size: 28px;
+  --release-calendar-axis-color: var(--color-bg-hover);
+  --game-controls-icon-size: 24px;
+  --game-controls-icon-size-sm: 20px;
+  --game-controls-badge-size: 15px;
+  --list-card-row-mosaic-size: 44px;
+  --list-card-count-height: 20px;
+  --list-search-width: 320px;
+  --list-row-cover-width: 40px;
+  --profile-hero-height: 168px;
+  --profile-avatar-size: 112px;
+  --profile-avatar-size-sm: 72px;
+  --activity-cover-width: 80px;
+  --people-avatar-size: 22px;
+  --character-card-width: 128px;
+  --character-card-width-sm: 104px;
+  --character-profile-portrait-width: 200px;
+  --character-editor-portrait-width: 150px;
+  --image-picker-thumb-width: 160px;
+  --game-images-modal-width: min(92vw, 960px);
+  --game-port-achievements-modal-width: min(92vw, 960px);
+  --requests-queue-width: 440px;
+  --game-link-form-width: 420px;
+  --list-sort-width: 280px;
+  --field-control-height: 40px;
+  --gauntlet-mode-cards-width: 300px;
+  --gauntlet-winner-cover-width: 200px;
+  --gauntlet-winner-cover-width-mobile: 220px;
+  --gauntlet-wheel-max-width: 50vw;
+  --gauntlet-fact-label-width: 110px;
+  --object-field-min-width: 160px;
+  --requests-panel-min-height: 240px;
+  --page-skeleton-crumbs-width: 160px;
+  --page-skeleton-title-width: 240px;
+  --search-modal-width: 900px;
+  --search-tab-height: 36px;
+  --news-sidebar-width: 300px;
+  --article-row-thumb-width: 176px;
+  --article-row-thumb-width-sm: 96px;
+  --article-row-game-cover-width: 14px;
+  --article-game-cover-width: 92px;
+  --article-game-cover-width-sm: 64px;
+  --article-sidebar-width: 400px;
+  --footer-height: 0px;
+  --article-games-max-height: calc(
+    100dvh - var(--container-padding-top) - var(--container-padding-bottom) -
+      var(--footer-height) - var(--gap-x4)
+  );
+  --article-games-max-height-sm: 470px;
+  --article-text-gap: 16px;
+  --article-box-padding: var(--padding-x6);
+  --game-stats-bar-height: 8px;
+  --game-stats-dot-size: 7px;
+  --reaction-active-color: var(--color-accent);
+  --tabs-muted-opacity: 0.55;
+  --burger-animation-duration: 600ms;
+  --status-menu-width: 248px;
+  --status-menu-row-height: 24px;
+  --status-menu-dot-size: 6px;
+  --status-menu-active-bg: color-mix(
+    in srgb,
+    var(--color-accent) 16%,
+    transparent
+  );
+  --status-pending-color: color-mix(
+    in srgb,
+    var(--color-positive) 38%,
+    var(--color-bg-primary)
+  );
+  --status-map-cell: 9px;
+  --status-card-width: min(380px, 100%);
+  --status-edit-modal-width: min(560px, calc(100vw - var(--padding-x8)));
+}
+/* mooncellar-tokens:end */
+
+  :root {
+    --mock-ui: "Hanken Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mock-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --mock-ground: var(--color-neutral-10);
+    --mock-hairline: var(--color-neutral-30);
+    --mock-status-bar-height: 6px;
+    --mock-status-dot-size: 7px;
+    --mock-row-cover-width: 44px;
+    --mock-journal-cover-width: 76px;
+    --mock-card-surface: var(--color-bg-primary);
+    --mock-card-surface-hover: color-mix(in srgb, var(--color-bg-tertiary) 55%, var(--color-bg-primary));
+    --mock-cover-1: linear-gradient(155deg, #2b234d 0%, #5b3b8c 55%, #1d1b2c 100%);
+    --mock-cover-2: linear-gradient(155deg, #16303d 0%, #245c73 52%, #131c24 100%);
+    --mock-cover-3: linear-gradient(155deg, #3c1f2b 0%, #7a2e43 52%, #1e151a 100%);
+    --mock-cover-4: linear-gradient(155deg, #1d3528 0%, #2d6647 52%, #121d17 100%);
+    --mock-cover-5: linear-gradient(155deg, #3d2e17 0%, #7d5b24 52%, #1c1914 100%);
+    --mock-cover-6: linear-gradient(155deg, #1f2845 0%, #374b87 52%, #151926 100%);
+    --mock-cover-7: linear-gradient(155deg, #2d2638 0%, #5a436e 52%, #18171f 100%);
+    --mock-cover-8: linear-gradient(155deg, #1b3136 0%, #2c6e6a 52%, #131d20 100%);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--mock-ground);
+    color: var(--color-text-primary);
+    font-family: var(--mock-ui);
+    font-size: 15px;
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  h1, h2, h3, h4, p { margin: 0; }
+  h1, h2, h3 { text-wrap: balance; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  input { font: inherit; color: inherit; }
+
+  .shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding-inline: var(--padding-x6);
+    padding-block: var(--padding-x12) var(--padding-x20);
+  }
+
+  @media (max-width: 520px) {
+    .shell {
+      padding-inline: var(--padding-x3);
+      padding-block: var(--padding-x8) var(--padding-x14);
+    }
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-gray);
+  }
+
+  .masthead {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x4);
+  }
+
+  .masthead h1 {
+    font-size: 34px;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .lede {
+    color: var(--color-text-secondary);
+    max-width: var(--text-measure, 65ch);
+  }
+
+  .brief {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1px;
+    background: var(--mock-hairline);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x4);
+    overflow: hidden;
+    margin-top: var(--padding-x2);
+  }
+
+  .brief div {
+    background: var(--color-bg-primary);
+    padding: var(--padding-x4);
+  }
+
+  .brief dt {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-gray);
+    margin-bottom: var(--padding-x1);
+  }
+
+  .brief dd {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--color-text-secondary);
+  }
+
+  .toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-x2);
+    margin-top: var(--padding-x2);
+  }
+
+  .toc a {
+    text-decoration: none;
+    color: var(--color-text-secondary);
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-button);
+    padding: var(--padding-x1) var(--padding-x3);
+    font-size: 13px;
+    font-weight: 500;
+    transition: background var(--duration-fast) var(--easing-out), border-color var(--duration-fast) var(--easing-out), color var(--duration-fast) var(--easing-out);
+  }
+
+  .toc a:hover {
+    background: var(--color-bg-tertiary);
+    border-color: var(--color-accent);
+    color: var(--color-text-primary);
+  }
+
+  code.t {
+    font-family: var(--mock-mono);
+    font-size: 12px;
+    color: var(--color-yellow);
+  }
+
+  .section {
+    margin-top: var(--padding-x14);
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x4);
+  }
+
+  .variant__head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--gap-x3);
+    flex-wrap: wrap;
+  }
+
+  .variant__tag {
+    font-family: var(--mock-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
+    padding: 2px var(--padding-x2);
+    border-radius: var(--radius-x2);
+  }
+
+  .variant__tag_current {
+    color: var(--color-gray);
+    background: var(--color-bg-tertiary);
+    border-color: var(--color-border-primary);
+  }
+
+  .variant__head h2 {
+    font-size: 22px;
+    line-height: 1.25;
+    font-weight: 700;
+  }
+
+  .variant__tradeoff {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    max-width: var(--text-measure, 65ch);
+  }
+
+  /* MoonCellar Box panel */
+  .box {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x5);
+    padding: var(--padding-x5);
+  }
+
+  @media (max-width: 520px) {
+    .box { padding: var(--padding-x3); }
+  }
+
+  /* Breadcrumbs */
+  .crumbs {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-x2);
+    font-size: 13px;
+    color: var(--color-text-muted);
+    margin-bottom: var(--padding-x4);
+    flex-wrap: wrap;
+  }
+
+  .crumbs span:last-child {
+    color: var(--color-text-primary);
+    font-weight: 500;
+  }
+
+  /* Shared controls matching Storybook */
+  .mc-input {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-x2);
+    height: var(--field-control-height);
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-control);
+    padding-inline: var(--padding-x3);
+    transition: border-color var(--duration-fast) var(--easing-out);
+  }
+
+  .mc-input:focus-within {
+    border-color: var(--color-accent);
+  }
+
+  .mc-input input {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    outline: none;
+    font-size: 14px;
+    color: var(--color-text-primary);
+  }
+
+  .mc-input input::placeholder {
+    color: var(--color-gray);
+  }
+
+  .mc-sort {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-x1);
+    width: min(100%, var(--list-sort-width));
+  }
+
+  .mc-dropdown {
+    flex: 1;
+    min-width: 170px;
+    height: var(--field-control-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-x2);
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-control);
+    padding-inline: var(--padding-x3);
+    font-size: 14px;
+    color: var(--color-text-primary);
+  }
+
+  .mc-icon-btn {
+    width: var(--field-control-height);
+    height: var(--field-control-height);
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-bg-tertiary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-button);
+    color: var(--color-text-primary);
+    transition: background var(--duration-fast) var(--easing-out);
+  }
+
+  .mc-icon-btn:hover {
+    background: var(--color-bg-hover);
+  }
+
+  .mc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--gap-x1);
+    background: var(--color-bg-tertiary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-button);
+    padding: var(--padding-x1) var(--padding-x3);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    transition: background var(--duration-fast) var(--easing-out), border-color var(--duration-fast) var(--easing-out);
+  }
+
+  .mc-btn:hover {
+    background: var(--color-bg-hover);
+  }
+
+  .mc-btn_active {
+    background: color-mix(in srgb, var(--color-accent) 22%, var(--color-bg-tertiary));
+    border-color: var(--color-accent);
+  }
+
+  /* Fancy Tabs (isFit) */
+  .tabs-scroll {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-scrollbar-thumb) transparent;
+    padding-bottom: 2px;
+  }
+
+  .tabs-fancy {
+    display: inline-flex;
+    align-items: stretch;
+    border-radius: var(--radius-x3);
+    overflow: hidden;
+    border: 1px solid var(--color-border-primary);
+    background: var(--color-bg-primary);
+  }
+
+  .tabs-fancy__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-x2);
+    padding: var(--padding-x2) var(--padding-x3);
+    background: transparent;
+    border: 0;
+    border-right: 1px solid var(--color-border-primary);
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+    transition: background var(--duration-fast) var(--easing-out), color var(--duration-fast) var(--easing-out);
+  }
+
+  .tabs-fancy__btn:last-child { border-right: 0; }
+  .tabs-fancy__btn:hover { background: var(--color-bg-tertiary); color: var(--color-text-primary); }
+
+  .tabs-fancy__btn[aria-pressed="true"] {
+    background: var(--color-bg-accent);
+    color: var(--color-neutral-100);
+  }
+
+  .tab-count {
+    color: var(--tab-count-color);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+  }
+
+  /* Segmented Tabs */
+  .tabs-seg {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    gap: var(--gap-x05);
+    padding: var(--padding-x05);
+    background: var(--color-bg-tertiary);
+    border-radius: var(--radius-x4);
+  }
+
+  .tabs-seg_wrap {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  .tabs-seg__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-x1);
+    padding: 6px var(--padding-x3);
+    border: 0;
+    border-radius: var(--radius-x3);
+    background: transparent;
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background var(--duration-fast) var(--easing-out), color var(--duration-fast) var(--easing-out);
+  }
+
+  .tabs-seg__btn:hover {
+    background: var(--color-bg-hover);
+    color: var(--color-text-primary);
+  }
+
+  .tabs-seg__btn[aria-pressed="true"] {
+    background: var(--color-bg-accent);
+    color: var(--color-neutral-100);
+  }
+
+  .tabs-seg__btn_icon {
+    padding: 6px var(--padding-x2);
+  }
+
+  /* Status dot */
+  .sdot {
+    width: var(--mock-status-dot-size);
+    height: var(--mock-status-dot-size);
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--sdot-color, var(--color-gray));
+  }
+
+  .sdot_playing   { --sdot-color: var(--game-playing-color); }
+  .sdot_completed { --sdot-color: var(--game-completed-color); }
+  .sdot_mastered  { --sdot-color: var(--game-mastered-color); }
+  .sdot_played    { --sdot-color: var(--game-played-color); }
+  .sdot_wishlist  { --sdot-color: var(--game-wishlist-color); }
+  .sdot_backlog   { --sdot-color: var(--game-backlog-color); }
+  .sdot_dropped   { --sdot-color: var(--game-dropped-color); }
+
+  /* StatusBadge & StatusDetails matching shared/ui/StatusBadge */
+  .sbadge {
+    --sb-color: var(--color-gray);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding-inline: var(--padding-x2);
+    border-radius: var(--radius-x2);
+    background: color-mix(in srgb, var(--sb-color) 16%, transparent);
+    color: color-mix(in srgb, var(--sb-color) 62%, var(--color-neutral-100));
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .sbadge_completed { --sb-color: var(--game-completed-color); }
+  .sbadge_mastered  { --sb-color: var(--game-mastered-color); }
+  .sbadge_playing   { --sb-color: var(--game-playing-color); }
+  .sbadge_played    { --sb-color: var(--game-played-color); }
+  .sbadge_wishlist  { --sb-color: var(--game-wishlist-color); }
+  .sbadge_backlog   { --sb-color: var(--game-backlog-color); }
+  .sbadge_dropped   { --sb-color: var(--game-dropped-color); }
+
+  .sdetails {
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ScoreValue matching shared/ui/ScoreValue */
+  .score {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+
+  .score__max {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  .score_empty {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-gray);
+  }
+
+  /* Cover placeholder */
+  .cover {
+    position: relative;
+    aspect-ratio: var(--cover-ratio);
+    border-radius: var(--radius-x3);
+    overflow: hidden;
+    background: var(--cover-bg, var(--mock-cover-1));
+    border: 1px solid color-mix(in srgb, var(--color-neutral-100) 8%, transparent);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: var(--padding-x2);
+    user-select: none;
+  }
+
+  .cover::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 40%, color-mix(in srgb, var(--color-neutral-5) 75%, transparent) 100%);
+    pointer-events: none;
+  }
+
+  .cover__art-label {
+    position: relative;
+    z-index: 1;
+    font-size: 11px;
+    line-height: 1.25;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: color-mix(in srgb, var(--color-neutral-100) 88%, transparent);
+    text-shadow: 0 1px 4px var(--color-neutral-5);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .cover__chip {
+    position: absolute;
+    top: var(--padding-x2);
+    left: var(--padding-x2);
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border-radius: var(--radius-x2);
+    background: var(--color-bg-primary-tint);
+    border: 1px solid color-mix(in srgb, var(--color-neutral-100) 10%, transparent);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+
+  .cover__chip_right {
+    left: auto;
+    right: var(--padding-x2);
+  }
+
+  /* Toolbar */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-x3);
+  }
+
+  .toolbar__search {
+    flex: 1 1 220px;
+    max-width: var(--list-search-width);
+  }
+
+  .toolbar__right {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-x2);
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
+
+  /* Status distribution bar */
+  .status-bar {
+    display: flex;
+    height: var(--mock-status-bar-height);
+    border-radius: var(--radius-x2);
+    overflow: hidden;
+    gap: 2px;
+    background: var(--color-bg-primary);
+  }
+
+  .status-bar__seg {
+    height: 100%;
+    transition: opacity var(--duration-fast) var(--easing-out);
+  }
+
+  .summary-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--gap-x2);
+    font-size: 13px;
+    color: var(--color-text-muted);
+  }
+
+  .summary-strip strong {
+    color: var(--color-text-primary);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* =========================================================
+     CURRENT DESIGN REPRODUCTION
+     ========================================================= */
+  .cur-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--gap-x4);
+    margin-top: var(--padding-x4);
+  }
+
+  @media (max-width: 960px) {
+    .cur-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 560px) {
+    .cur-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .cur-card {
+    display: grid;
+    grid-template-rows: auto 132px;
+    gap: var(--gap-x2);
+    padding: var(--padding-x1);
+  }
+
+  .cur-card__box {
+    width: 90%;
+    justify-self: center;
+    height: fit-content;
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x4);
+    padding: var(--padding-x2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--gap-x1);
+  }
+
+  .cur-stars {
+    display: flex;
+    gap: 1px;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .cur-card__title {
+    width: 100%;
+    text-align: center;
+    font-size: 13px;
+    line-height: 17px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cur-card__plays {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--gap-x1);
+    background: var(--color-bg-tertiary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-button);
+    padding: 5px var(--padding-x2);
+    font-size: 12px;
+    color: var(--color-text-primary);
+  }
+
+  .pain-list {
+    margin: var(--padding-x4) 0 0;
+    padding-left: var(--padding-x5);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--gap-x2) var(--gap-x6);
+    font-size: 13.5px;
+    color: var(--color-text-secondary);
+  }
+
+  .pain-list strong { color: var(--color-text-primary); }
+
+  /* =========================================================
+     OPTION A: INTEGRATED POSTER CARDS (SUBGRID)
+     ========================================================= */
+  .opt-a-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--gap-x4);
+    margin-top: var(--padding-x4);
+  }
+
+  @media (max-width: 960px) {
+    .opt-a-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 560px) {
+    .opt-a-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-x3); }
+  }
+
+  .a-card {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    background: var(--mock-card-surface);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x4);
+    overflow: hidden;
+    transition: border-color var(--duration-fast) var(--easing-out), transform var(--duration-fast) var(--easing-out);
+  }
+
+  .a-card:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-border-primary));
+  }
+
+  .a-card__cover {
+    border-radius: 0;
+    border: 0;
+    border-bottom: 1px solid var(--color-border-primary);
+  }
+
+  .a-card__body {
+    padding: var(--padding-x3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x2);
+    min-width: 0;
+  }
+
+  .a-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-x2);
+  }
+
+  .a-card__title {
+    font-size: 14px;
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .a-card__footer {
+    border-top: 1px solid var(--color-border-primary);
+    padding: var(--padding-x2) var(--padding-x3);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-x2);
+    background: transparent;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    width: 100%;
+    text-align: left;
+    font-size: 12px;
+    color: var(--color-text-muted);
+    transition: background var(--duration-fast) var(--easing-out), color var(--duration-fast) var(--easing-out);
+  }
+
+  .a-card__footer_btn:hover {
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-primary);
+  }
+
+  .a-card__footer_static {
+    cursor: default;
+    color: var(--color-gray);
+  }
+
+  .a-card__note-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--color-text-secondary);
+    flex-shrink: 0;
+  }
+
+  /* =========================================================
+     OPTION B: LIBRARY SHELF & ROWS VIEW (WITH TOGGLE)
+     ========================================================= */
+  .b-list {
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--padding-x4);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x4);
+    overflow: hidden;
+    background: var(--mock-card-surface);
+  }
+
+  .b-row {
+    display: grid;
+    grid-template-columns: var(--mock-row-cover-width) minmax(0, 1.3fr) auto auto;
+    align-items: center;
+    gap: var(--gap-x4);
+    padding: var(--padding-x3) var(--padding-x4);
+    border-bottom: 1px solid var(--color-border-primary);
+    transition: background var(--duration-fast) var(--easing-out);
+  }
+
+  .b-row:last-child { border-bottom: 0; }
+  .b-row:hover { background: var(--mock-card-surface-hover); }
+
+  .b-row__cover {
+    width: var(--mock-row-cover-width);
+    border-radius: var(--radius-x2);
+    padding: 3px;
+  }
+
+  .b-row__cover .cover__art-label { font-size: 8px; }
+
+  .b-row__main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .b-row__title-line {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-x2);
+    flex-wrap: wrap;
+  }
+
+  .b-row__title {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .b-row__note {
+    font-size: 12.5px;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: flex;
+    align-items: center;
+    gap: var(--gap-x1);
+  }
+
+  .b-row__plays-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-x1);
+    padding: var(--padding-x1) var(--padding-x2);
+    background: var(--color-bg-tertiary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-button);
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+  }
+
+  .b-row__plays-btn:hover {
+    background: var(--color-bg-hover);
+    color: var(--color-text-primary);
+  }
+
+  .b-row__score {
+    min-width: 56px;
+    text-align: right;
+  }
+
+  @media (max-width: 720px) {
+    .b-row {
+      grid-template-columns: var(--mock-row-cover-width) minmax(0, 1fr) auto;
+      gap: var(--gap-x3);
+      padding: var(--padding-x3);
+    }
+    .b-row__plays-wrap { display: none; }
+  }
+
+  /* =========================================================
+     OPTION C: EDITORIAL JOURNAL SPLIT (2-COL RICH CARDS)
+     ========================================================= */
+  .c-head-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--gap-x2);
+    padding-bottom: var(--padding-x3);
+    border-bottom: 1px solid var(--color-border-primary);
+  }
+
+  .c-head-bar h3 {
+    font-size: 18px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-x2);
+  }
+
+  .c-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap-x4);
+    margin-top: var(--padding-x4);
+  }
+
+  @media (max-width: 768px) {
+    .c-grid { grid-template-columns: 1fr; }
+  }
+
+  .c-card {
+    display: grid;
+    grid-template-columns: var(--mock-journal-cover-width) minmax(0, 1fr);
+    gap: var(--gap-x4);
+    padding: var(--padding-x4);
+    background: var(--mock-card-surface);
+    border: 1px solid var(--color-border-primary);
+    border-left: 3px solid var(--c-accent, var(--color-border-primary));
+    border-radius: var(--radius-x4);
+    transition: border-color var(--duration-fast) var(--easing-out), background var(--duration-fast) var(--easing-out);
+  }
+
+  .c-card:hover {
+    background: var(--mock-card-surface-hover);
+  }
+
+  .c-card_completed { --c-accent: var(--game-completed-color); }
+  .c-card_mastered  { --c-accent: var(--game-mastered-color); }
+  .c-card_playing   { --c-accent: var(--game-playing-color); }
+  .c-card_played    { --c-accent: var(--game-played-color); }
+  .c-card_wishlist  { --c-accent: var(--game-wishlist-color); }
+  .c-card_backlog   { --c-accent: var(--game-backlog-color); }
+  .c-card_dropped   { --c-accent: var(--game-dropped-color); }
+
+  .c-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x2);
+    min-width: 0;
+  }
+
+  .c-card__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--gap-x2);
+  }
+
+  .c-card__title {
+    font-size: 15px;
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .c-card__meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--gap-x2);
+  }
+
+  .c-card__note {
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--color-text-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .c-card__actions {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-x2);
+    padding-top: var(--padding-x1);
+  }
+
+  .c-link-btn {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: color-mix(in srgb, var(--color-accent) 75%, var(--color-neutral-100));
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-x1);
+  }
+
+  .c-link-btn:hover { text-decoration: underline; }
+
+  /* Pagination */
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--gap-x1);
+    margin-top: var(--padding-x5);
+  }
+
+  .page-btn {
+    min-width: 34px;
+    height: 34px;
+    padding-inline: var(--padding-x2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-button);
+    border: 1px solid var(--color-border-primary);
+    background: var(--color-bg-primary);
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .page-btn_active {
+    background: var(--color-bg-accent);
+    border-color: var(--color-accent);
+    color: var(--color-neutral-100);
+    font-weight: 600;
+  }
+
+  .page-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* =========================================================
+     STATES & MOBILE SHOWCASE
+     ========================================================= */
+  .states-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--gap-x4);
+  }
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: var(--gap-x2);
+    padding: var(--padding-x8) var(--padding-x4);
+    background: var(--color-bg-primary);
+    border: 1px dashed var(--color-border-primary);
+    border-radius: var(--radius-x4);
+  }
+
+  .empty-state h4 { font-size: 16px; font-weight: 600; }
+  .empty-state p { font-size: 13.5px; color: var(--color-text-muted); max-width: 34ch; }
+
+  @keyframes shimmer {
+    0% { opacity: 0.45; }
+    50% { opacity: 0.85; }
+    100% { opacity: 0.45; }
+  }
+
+  .skel {
+    background: var(--color-bg-tertiary);
+    border-radius: var(--radius-x2);
+    animation: shimmer 1.4s ease-in-out infinite;
+  }
+
+  /* Mobile frames */
+  .phones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-x6);
+    align-items: flex-start;
+  }
+
+  .phone {
+    width: 390px;
+    max-width: 100%;
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x6);
+    padding: var(--padding-x3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x3);
+  }
+
+  .phone__cap {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mock-mono);
+    font-size: 11px;
+    color: var(--color-gray);
+    padding-inline: var(--padding-x1);
+  }
+
+  .phone__box {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x5);
+    padding: var(--padding-x3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x3);
+  }
+
+  .mobile-tabs-menu {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--field-control-height);
+    padding-inline: var(--padding-x3);
+    background: var(--color-bg-tertiary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-button);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* Comparison table */
+  .cmp-wrap {
+    overflow-x: auto;
+  }
+
+  .cmp {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  .cmp th, .cmp td {
+    text-align: left;
+    padding: var(--padding-x3);
+    border-bottom: 1px solid var(--color-border-primary);
+    vertical-align: top;
+  }
+
+  .cmp th {
+    background: var(--color-bg-tertiary);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
+  }
+
+  .cmp td { color: var(--color-text-secondary); }
+  .cmp td:first-child { color: var(--color-text-primary); font-weight: 600; white-space: nowrap; }
+
+  /* Drawer preview modal */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: color-mix(in srgb, var(--color-neutral-5) 68%, transparent);
+    display: none;
+    justify-content: flex-end;
+    z-index: 50;
+  }
+
+  .drawer-backdrop.open { display: flex; }
+
+  .drawer-panel {
+    width: min(440px, 100vw);
+    height: 100%;
+    background: var(--color-bg-secondary);
+    border-left: 1px solid var(--color-border-primary);
+    padding: var(--padding-x5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x4);
+    overflow-y: auto;
+  }
+
+  .drawer-panel__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-x3);
+    padding-bottom: var(--padding-x3);
+    border-bottom: 1px solid var(--color-border-primary);
+  }
+
+  .drawer-play {
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x4);
+    padding: var(--padding-x4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x2);
+  }
+
+  .note {
+    margin-top: var(--padding-x8);
+    font-size: 13px;
+    color: var(--color-gray);
+    border-left: 2px solid var(--color-border-primary);
+    padding-left: var(--padding-x3);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition-duration: var(--duration-instant) !important;
+      animation-duration: var(--duration-instant) !important;
+    }
+  }
+</style>
+
+<div class="shell">
+  <header class="masthead">
+    <p class="eyebrow">MoonCellar · profile games</p>
+    <h1>Profile Games</h1>
+    <p class="lede">
+      Redesigning the <code class="t">/user/[name]/[category]</code> Games tab inside
+      <code class="t">UserProfile</code>. The current grid hangs a 90%-wide <code class="t">Box</code>
+      with ten 12px stars and a fixed 132px track under every cover, leaving ragged gaps and hiding
+      the profile owner's own status, platform, playtime and notes. Three options below explore
+      different trade-offs between artwork prominence, scanning density and diary readability.
+    </p>
+    <dl class="brief">
+      <div>
+        <dt>Surface</dt>
+        <dd><code class="t">widgets/user/UserGames</code> inside <code class="t">UserProfile</code>'s main <code class="t">Box</code></dd>
+      </div>
+      <div>
+        <dt>Data already loaded</dt>
+        <dd>Owner's playthroughs (status, mastered, platform, hours, date, comment) and 1–10 ratings</dd>
+      </div>
+      <div>
+        <dt>Shared controls</dt>
+        <dd><code class="t">Tabs</code> (with <code class="t">prefix</code>), <code class="t">StatusBadge</code>, <code class="t">StatusDetails</code>, <code class="t">ScoreValue</code>, <code class="t">SortControl</code>, <code class="t">Drawer</code></dd>
+      </div>
+      <div>
+        <dt>Interactive</dt>
+        <dd>Category tabs, view switcher in Option B, notes filter, and playthrough <code class="t">Drawer</code> preview work live</dd>
+      </div>
+    </dl>
+    <nav class="toc" aria-label="Mockup sections">
+      <a href="#current">Current</a>
+      <a href="#option-a">Option A · Integrated Posters</a>
+      <a href="#option-b">Option B · Shelf + Rows Toggle</a>
+      <a href="#option-c">Option C · Journal Split</a>
+      <a href="#states">States &amp; Edge Cases</a>
+      <a href="#mobile">Mobile (390px)</a>
+      <a href="#compare">Comparison</a>
+    </nav>
+  </header>
+
+  <!-- =========================================================
+       CURRENT
+       ========================================================= -->
+  <section class="section" id="current">
+    <div class="variant__head">
+      <span class="variant__tag variant__tag_current">Current</span>
+      <h2>Floating 90% boxes &amp; fixed 132px row height</h2>
+    </div>
+    <p class="variant__tradeoff">
+      What ships today in <code class="t">UserGames.tsx</code>: plain tabs without status colours,
+      a detached 90%-wide <code class="t">Box</code> under each cover, ten 12px stars that crowd narrow
+      cards, and dead space whenever a game is unrated or in Wishlist/Playing.
+    </p>
+
+    <div class="box">
+      <div class="crumbs">
+        <span>Home</span><span>/</span><span>renji</span><span>/</span><span>All</span>
+      </div>
+
+      <div class="tabs-scroll">
+        <div class="tabs-fancy" role="group" aria-label="Current game categories">
+          <button class="tabs-fancy__btn" aria-pressed="true">All <span class="tab-count">142</span></button>
+          <button class="tabs-fancy__btn" aria-pressed="false">Playing <span class="tab-count">4</span></button>
+          <button class="tabs-fancy__btn" aria-pressed="false">Completed <span class="tab-count">68</span></button>
+          <button class="tabs-fancy__btn" aria-pressed="false">Mastered <span class="tab-count">14</span></button>
+          <button class="tabs-fancy__btn" aria-pressed="false">Played <span class="tab-count">19</span></button>
+          <button class="tabs-fancy__btn" aria-pressed="false">Wishlist <span class="tab-count">16</span></button>
+          <button class="tabs-fancy__btn" aria-pressed="false">Backlog <span class="tab-count">15</span></button>
+          <button class="tabs-fancy__btn" aria-pressed="false">Dropped <span class="tab-count">6</span></button>
+        </div>
+      </div>
+
+      <div class="toolbar" style="margin-top: var(--padding-x4);">
+        <div class="toolbar__search">
+          <div class="mc-input">
+            <input type="text" placeholder="Search by name" aria-label="Search by name" readonly>
+          </div>
+        </div>
+        <div class="mc-sort">
+          <div class="mc-dropdown"><span>Date added</span><svg width="12" height="12" viewBox="0 0 512 512" fill="currentColor"><path d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></svg></div>
+          <button class="mc-icon-btn" aria-label="Descending"><svg width="12" height="12" viewBox="0 0 512 512" fill="currentColor"><path d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></svg></button>
+        </div>
+      </div>
+
+      <div class="cur-grid">
+        <div class="cur-card">
+          <div class="cover" style="--cover-bg: var(--mock-cover-1)"><span class="cover__art-label">Metaphor: ReFantazio</span></div>
+          <div class="cur-card__box">
+            <div class="cur-stars" aria-label="9 out of 10"></div>
+            <p class="cur-card__title">Metaphor: ReFantazio</p>
+            <button class="cur-card__plays" data-drawer="metaphor">2 Playthroughs <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-4 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></button>
+          </div>
+        </div>
+        <div class="cur-card">
+          <div class="cover" style="--cover-bg: var(--mock-cover-2)"><span class="cover__art-label">Hollow Knight</span></div>
+          <div class="cur-card__box">
+            <div class="cur-stars" aria-label="10 out of 10"></div>
+            <p class="cur-card__title">Hollow Knight</p>
+            <button class="cur-card__plays" data-drawer="hollow">3 Playthroughs <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-4 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></button>
+          </div>
+        </div>
+        <div class="cur-card">
+          <div class="cover" style="--cover-bg: var(--mock-cover-3)"><span class="cover__art-label">Hades II</span></div>
+          <div class="cur-card__box">
+            <p class="cur-card__title">Hades II</p>
+          </div>
+        </div>
+        <div class="cur-card">
+          <div class="cover" style="--cover-bg: var(--mock-cover-4)"><span class="cover__art-label">Disco Elysium: The Final Cut</span></div>
+          <div class="cur-card__box">
+            <div class="cur-stars" aria-label="9.5 out of 10"></div>
+            <p class="cur-card__title">Disco Elysium: The Final Cut</p>
+            <button class="cur-card__plays" data-drawer="disco">1 Playthrough <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-4 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></button>
+          </div>
+        </div>
+        <div class="cur-card">
+          <div class="cover" style="--cover-bg: var(--mock-cover-5)"><span class="cover__art-label">Silent Hill 2</span></div>
+          <div class="cur-card__box">
+            <p class="cur-card__title">Silent Hill 2</p>
+          </div>
+        </div>
+      </div>
+
+      <ul class="pain-list">
+        <li><strong>Floating 90% Box:</strong> visually detached from the cover and wastes horizontal space on 160–180px cards.</li>
+        <li><strong>Fixed 132px track:</strong> unrated / Wishlist / Playing cards (Hades II, Silent Hill 2) leave awkward empty voids.</li>
+        <li><strong>10 tiny stars:</strong> 12px stars run edge-to-edge and hide the exact score behind a hover tooltip.</li>
+        <li><strong>Owner's status invisible on "All":</strong> <code class="t">GameCard</code> shows the <em>viewer's</em> status, not the profile owner's; hours, platform and notes are hidden until click.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       OPTION A
+       ========================================================= -->
+  <section class="section" id="option-a">
+    <div class="variant__head">
+      <span class="variant__tag">Option A · Recommended for gallery</span>
+      <h2>Integrated poster cards + status distribution bar</h2>
+    </div>
+    <p class="variant__tradeoff">
+      Trade-off: keeps artwork front-and-centre in a crisp 5-column grid while uniting cover and
+      owner metadata into one card with <code class="t">ScoreValue</code> and <code class="t">StatusBadge</code>;
+      full notes and multi-playthrough history stay one click away in <code class="t">Drawer</code>.
+    </p>
+
+    <div class="box" id="opt-a-root">
+      <div class="crumbs">
+        <span>Home</span><span>/</span><span>renji</span><span>/</span><span id="opt-a-crumb">All</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: var(--gap-x3);">
+        <div class="tabs-scroll">
+          <div class="tabs-fancy" role="group" aria-label="Option A game categories" data-tab-group="a">
+            <button class="tabs-fancy__btn" data-cat="all" aria-pressed="true">All <span class="tab-count">142</span></button>
+            <button class="tabs-fancy__btn" data-cat="playing" aria-pressed="false"><span class="sdot sdot_playing"></span>Playing <span class="tab-count">4</span></button>
+            <button class="tabs-fancy__btn" data-cat="completed" aria-pressed="false"><span class="sdot sdot_completed"></span>Completed <span class="tab-count">68</span></button>
+            <button class="tabs-fancy__btn" data-cat="mastered" aria-pressed="false"><span class="sdot sdot_mastered"></span>Mastered <span class="tab-count">14</span></button>
+            <button class="tabs-fancy__btn" data-cat="played" aria-pressed="false"><span class="sdot sdot_played"></span>Played <span class="tab-count">19</span></button>
+            <button class="tabs-fancy__btn" data-cat="wishlist" aria-pressed="false"><span class="sdot sdot_wishlist"></span>Wishlist <span class="tab-count">16</span></button>
+            <button class="tabs-fancy__btn" data-cat="backlog" aria-pressed="false"><span class="sdot sdot_backlog"></span>Backlog <span class="tab-count">15</span></button>
+            <button class="tabs-fancy__btn" data-cat="dropped" aria-pressed="false"><span class="sdot sdot_dropped"></span>Dropped <span class="tab-count">6</span></button>
+          </div>
+        </div>
+
+        <div class="status-bar" title="Library breakdown by status">
+          <div class="status-bar__seg" style="width: 3%; background: var(--game-playing-color);" title="Playing: 4"></div>
+          <div class="status-bar__seg" style="width: 48%; background: var(--game-completed-color);" title="Completed: 68"></div>
+          <div class="status-bar__seg" style="width: 10%; background: var(--game-mastered-color);" title="Mastered: 14"></div>
+          <div class="status-bar__seg" style="width: 13%; background: var(--game-played-color);" title="Played: 19"></div>
+          <div class="status-bar__seg" style="width: 11%; background: var(--game-wishlist-color);" title="Wishlist: 16"></div>
+          <div class="status-bar__seg" style="width: 11%; background: var(--game-backlog-color);" title="Backlog: 15"></div>
+          <div class="status-bar__seg" style="width: 4%; background: var(--game-dropped-color);" title="Dropped: 6"></div>
+        </div>
+
+        <div class="summary-strip">
+          <span id="opt-a-summary"><strong>142</strong> games · <strong>82</strong> finished (14 mastered) · <strong>2,140 h</strong> logged</span>
+          <span>Average score <span class="score">7.9<span class="score__max"> / 10</span></span></span>
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar__search">
+            <div class="mc-input">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-gray)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0m18 11l-6-6"/></svg>
+              <input type="text" placeholder="Search in All..." aria-label="Search games">
+            </div>
+          </div>
+          <div class="mc-sort">
+            <div class="mc-dropdown"><span>Date added</span><svg width="12" height="12" viewBox="0 0 512 512" fill="currentColor"><path d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></svg></div>
+            <button class="mc-icon-btn" aria-label="Descending"><svg width="12" height="12" viewBox="0 0 512 512" fill="currentColor"><path d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="opt-a-grid" id="opt-a-grid"></div>
+
+      <div class="pagination">
+        <button class="page-btn" disabled>Prev</button>
+        <button class="page-btn page-btn_active">1</button>
+        <button class="page-btn">2</button>
+        <button class="page-btn">3</button>
+        <button class="page-btn">6</button>
+        <button class="page-btn">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       OPTION B
+       ========================================================= -->
+  <section class="section" id="option-b">
+    <div class="variant__head">
+      <span class="variant__tag">Option B · Power-user shelf</span>
+      <h2>Compact rows view with Grid / Rows toggle &amp; notes filter</h2>
+    </div>
+    <p class="variant__tradeoff">
+      Trade-off: surfaces platform, hours, completion date, 1-line note preview and score in one
+      scannable shelf — ideal for 150+ game libraries — while letting visual browsers flip back to
+      poster cards via a segmented toggle. Requires two new icons (<code class="t">SvgGrid</code>,
+      <code class="t">SvgRows</code>) or reusing <code class="t">SvgListBullet</code>.
+    </p>
+
+    <div class="box" id="opt-b-root">
+      <div class="crumbs">
+        <span>Home</span><span>/</span><span>renji</span><span>/</span><span>All</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: var(--gap-x3);">
+        <div class="tabs-scroll">
+          <div class="tabs-fancy" role="group" aria-label="Option B game categories" data-tab-group="b">
+            <button class="tabs-fancy__btn" data-cat="all" aria-pressed="true">All <span class="tab-count">142</span></button>
+            <button class="tabs-fancy__btn" data-cat="playing" aria-pressed="false"><span class="sdot sdot_playing"></span>Playing <span class="tab-count">4</span></button>
+            <button class="tabs-fancy__btn" data-cat="completed" aria-pressed="false"><span class="sdot sdot_completed"></span>Completed <span class="tab-count">68</span></button>
+            <button class="tabs-fancy__btn" data-cat="mastered" aria-pressed="false"><span class="sdot sdot_mastered"></span>Mastered <span class="tab-count">14</span></button>
+            <button class="tabs-fancy__btn" data-cat="played" aria-pressed="false"><span class="sdot sdot_played"></span>Played <span class="tab-count">19</span></button>
+            <button class="tabs-fancy__btn" data-cat="wishlist" aria-pressed="false"><span class="sdot sdot_wishlist"></span>Wishlist <span class="tab-count">16</span></button>
+            <button class="tabs-fancy__btn" data-cat="backlog" aria-pressed="false"><span class="sdot sdot_backlog"></span>Backlog <span class="tab-count">15</span></button>
+            <button class="tabs-fancy__btn" data-cat="dropped" aria-pressed="false"><span class="sdot sdot_dropped"></span>Dropped <span class="tab-count">6</span></button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar__search">
+            <div class="mc-input">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-gray)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0m18 11l-6-6"/></svg>
+              <input type="text" placeholder="Search by name" aria-label="Search games">
+            </div>
+          </div>
+          <div class="toolbar__right">
+            <button class="mc-btn" id="opt-b-notes-toggle" aria-pressed="false">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-4 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
+              With notes
+            </button>
+            <div class="mc-sort">
+              <div class="mc-dropdown"><span>Rating</span><svg width="12" height="12" viewBox="0 0 512 512" fill="currentColor"><path d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></svg></div>
+              <button class="mc-icon-btn" aria-label="Descending"><svg width="12" height="12" viewBox="0 0 512 512" fill="currentColor"><path d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></svg></button>
+            </div>
+            <div class="tabs-seg" role="group" aria-label="View mode">
+              <button class="tabs-seg__btn tabs-seg__btn_icon" data-view="rows" aria-pressed="true" title="Rows view (SvgListBullet)">
+                <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4.5h10M6 9h10M6 13.5h10M2.6 4.5h.01M2.6 9h.01M2.6 13.5h.01"/></svg>
+                Rows
+              </button>
+              <button class="tabs-seg__btn tabs-seg__btn_icon" data-view="grid" aria-pressed="false" title="Cards view (new SvgGrid)">
+                <svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="5" height="5" rx="1"/><rect x="10.5" y="2.5" width="5" height="5" rx="1"/><rect x="2.5" y="10.5" width="5" height="5" rx="1"/><rect x="10.5" y="10.5" width="5" height="5" rx="1"/></svg>
+                Cards
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="opt-b-content"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       OPTION C
+       ========================================================= -->
+  <section class="section" id="option-c">
+    <div class="variant__head">
+      <span class="variant__tag">Option C · Diary &amp; notes</span>
+      <h2>Wrapped status pills + 2-column rich journal cards</h2>
+    </div>
+    <p class="variant__tradeoff">
+      Trade-off: turns the Games tab into a readable personal log — every status pill stays visible
+      without horizontal scrolling, and each card shows cover, status edge, platform, hours and a
+      2-line note excerpt inline; fits fewer games per viewport than A or B.
+    </p>
+
+    <div class="box" id="opt-c-root">
+      <div class="crumbs">
+        <span>Home</span><span>/</span><span>renji</span><span>/</span><span>All</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: var(--gap-x4);">
+        <div class="tabs-seg tabs-seg_wrap" role="group" aria-label="Option C game categories" data-tab-group="c">
+          <button class="tabs-seg__btn" data-cat="all" aria-pressed="true">All <span class="tab-count">142</span></button>
+          <button class="tabs-seg__btn" data-cat="playing" aria-pressed="false"><span class="sdot sdot_playing"></span>Playing <span class="tab-count">4</span></button>
+          <button class="tabs-seg__btn" data-cat="completed" aria-pressed="false"><span class="sdot sdot_completed"></span>Completed <span class="tab-count">68</span></button>
+          <button class="tabs-seg__btn" data-cat="mastered" aria-pressed="false"><span class="sdot sdot_mastered"></span>Mastered <span class="tab-count">14</span></button>
+          <button class="tabs-seg__btn" data-cat="played" aria-pressed="false"><span class="sdot sdot_played"></span>Played <span class="tab-count">19</span></button>
+          <button class="tabs-seg__btn" data-cat="wishlist" aria-pressed="false"><span class="sdot sdot_wishlist"></span>Wishlist <span class="tab-count">16</span></button>
+          <button class="tabs-seg__btn" data-cat="backlog" aria-pressed="false"><span class="sdot sdot_backlog"></span>Backlog <span class="tab-count">15</span></button>
+          <button class="tabs-seg__btn" data-cat="dropped" aria-pressed="false"><span class="sdot sdot_dropped"></span>Dropped <span class="tab-count">6</span></button>
+        </div>
+
+        <div class="c-head-bar">
+          <h3 id="opt-c-heading">All games <span class="sdetails">· 142 titles · 2,140 h logged · avg 7.9 / 10</span></h3>
+          <div class="toolbar" style="gap: var(--gap-x2);">
+            <div class="mc-input" style="width: 220px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-gray)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0m18 11l-6-6"/></svg>
+              <input type="text" placeholder="Filter by title" aria-label="Filter by title">
+            </div>
+            <div class="mc-sort" style="width: 220px;">
+              <div class="mc-dropdown" style="min-width: 140px;"><span>Date added</span><svg width="12" height="12" viewBox="0 0 512 512" fill="currentColor"><path d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></svg></div>
+              <button class="mc-icon-btn" aria-label="Descending"><svg width="12" height="12" viewBox="0 0 512 512" fill="currentColor"><path d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="c-grid" id="opt-c-grid"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       STATES & EDGE CASES
+       ========================================================= -->
+  <section class="section" id="states">
+    <div class="variant__head">
+      <span class="variant__tag variant__tag_current">States</span>
+      <h2>Empty, loading, long titles &amp; unrated edge cases</h2>
+    </div>
+
+    <div class="states-grid">
+      <div class="box">
+        <p class="eyebrow" style="margin-bottom: var(--padding-x3);">Empty search</p>
+        <div class="empty-state">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--color-gray)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0m18 11l-6-6"/></svg>
+          <h4>Nothing found</h4>
+          <p>No games match "silksong" in Completed.</p>
+          <button class="mc-btn">Clear search</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <p class="eyebrow" style="margin-bottom: var(--padding-x3);">Empty category</p>
+        <div class="empty-state">
+          <svg width="28" height="28" viewBox="0 0 20 20" fill="var(--color-gray)"><path d="M15.9 5.5C15.3 4.5 14.2 4 13 4H7c-1.2 0-2.3.5-2.9 1.5c-2.3 3.5-2.8 8.8-1.2 9.9s5.2-3.7 7.1-3.7s5.4 4.8 7.1 3.7c1.6-1.1 1.1-6.4-1.2-9.9M8 9H7v1H6V9H5V8h1V7h1v1h1zm5.4.5c0 .5-.4.9-.9.9s-.9-.4-.9-.9s.4-.9.9-.9s.9.4.9.9m1.9-2c0 .5-.4.9-.9.9s-.9-.4-.9-.9s.4-.9.9-.9s.9.4.9.9"/></svg>
+          <h4>List is empty</h4>
+          <p>There are no games in Dropped yet.</p>
+        </div>
+      </div>
+
+      <div class="box">
+        <p class="eyebrow" style="margin-bottom: var(--padding-x3);">Loading skeleton (Rows &amp; Cards)</p>
+        <div style="display: flex; flex-direction: column; gap: var(--gap-x2);">
+          <div style="display: grid; grid-template-columns: 44px 1fr 48px; gap: var(--gap-x3); align-items: center; padding: var(--padding-x2); background: var(--color-bg-primary); border-radius: var(--radius-x3);">
+            <div class="skel" style="width: 44px; aspect-ratio: var(--cover-ratio);"></div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <div class="skel" style="height: 14px; width: 62%;"></div>
+              <div class="skel" style="height: 11px; width: 42%;"></div>
+            </div>
+            <div class="skel" style="height: 16px; width: 42px;"></div>
+          </div>
+          <div style="display: grid; grid-template-columns: 44px 1fr 48px; gap: var(--gap-x3); align-items: center; padding: var(--padding-x2); background: var(--color-bg-primary); border-radius: var(--radius-x3);">
+            <div class="skel" style="width: 44px; aspect-ratio: var(--cover-ratio);"></div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <div class="skel" style="height: 14px; width: 78%;"></div>
+              <div class="skel" style="height: 11px; width: 50%;"></div>
+            </div>
+            <div class="skel" style="height: 16px; width: 42px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="box">
+      <p class="eyebrow" style="margin-bottom: var(--padding-x3);">Edge cases: long title, 4 playthroughs, unrated wishlist</p>
+      <div class="c-grid" style="margin-top: 0;">
+        <article class="c-card c-card_mastered">
+          <div class="cover" style="--cover-bg: var(--mock-cover-6)"><span class="cover__art-label">The Legend of Heroes: Trails through Daybreak II</span></div>
+          <div class="c-card__body">
+            <div class="c-card__top">
+              <p class="c-card__title">The Legend of Heroes: Trails through Daybreak II — Crimson Sin (Deluxe Edition)</p>
+              <span class="score">9.5<span class="score__max"> / 10</span></span>
+            </div>
+            <div class="c-card__meta">
+              <span class="sbadge sbadge_completed">Completed</span>
+              <span class="sbadge sbadge_mastered">Mastered</span>
+              <span class="sdetails">PS5 · 118 h · 4 plays</span>
+            </div>
+            <p class="c-card__note">Nightmare NG+ run finally wrapped up every hollow core and all optional boss fights without using S-Craft spam.</p>
+            <div class="c-card__actions">
+              <span class="sdetails">Updated 12.04.2026</span>
+              <button class="c-link-btn" data-drawer="metaphor">View 4 playthroughs →</button>
+            </div>
+          </div>
+        </article>
+        <article class="c-card c-card_wishlist">
+          <div class="cover" style="--cover-bg: var(--mock-cover-7)"><span class="cover__art-label">Hollow Knight: Silksong</span></div>
+          <div class="c-card__body">
+            <div class="c-card__top">
+              <p class="c-card__title">Hollow Knight: Silksong</p>
+              <span class="score_empty">Unrated</span>
+            </div>
+            <div class="c-card__meta">
+              <span class="sbadge sbadge_wishlist">Wishlist</span>
+              <span class="sdetails">Added 09.02.2026</span>
+            </div>
+            <div class="c-card__actions">
+              <span class="sdetails">No playthrough notes yet</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MOBILE (390px)
+       ========================================================= -->
+  <section class="section" id="mobile">
+    <div class="variant__head">
+      <span class="variant__tag variant__tag_current">Mobile · 390px</span>
+      <h2>Phone layout — no horizontal scroll, shared <code class="t">TabsMenu</code></h2>
+    </div>
+    <p class="variant__tradeoff">
+      Below <code class="t">mediaMd</code>, <code class="t">Tabs</code> with
+      <code class="t">mobileMenuTitle="Games"</code> collapses into <code class="t">TabsMenu</code>.
+      Here is how Options A, B (Rows) and C sit inside a 390px viewport.
+    </p>
+
+    <div class="phones">
+      <!-- Mobile Option A -->
+      <div class="phone">
+        <div class="phone__cap"><span>Option A · 2-col posters</span><span>390px</span></div>
+        <div class="phone__box">
+          <div class="mobile-tabs-menu">
+            <span style="display:inline-flex;align-items:center;gap:8px;">Games: All <span class="tab-count">142</span></span>
+            <svg width="12" height="12" viewBox="0 0 512 512" fill="currentColor"><path d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></svg>
+          </div>
+          <div class="status-bar">
+            <div class="status-bar__seg" style="width: 3%; background: var(--game-playing-color);"></div>
+            <div class="status-bar__seg" style="width: 48%; background: var(--game-completed-color);"></div>
+            <div class="status-bar__seg" style="width: 10%; background: var(--game-mastered-color);"></div>
+            <div class="status-bar__seg" style="width: 13%; background: var(--game-played-color);"></div>
+            <div class="status-bar__seg" style="width: 11%; background: var(--game-wishlist-color);"></div>
+            <div class="status-bar__seg" style="width: 11%; background: var(--game-backlog-color);"></div>
+            <div class="status-bar__seg" style="width: 4%; background: var(--game-dropped-color);"></div>
+          </div>
+          <div class="mc-input"><input type="text" placeholder="Search by name" readonly></div>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap-x3);">
+            <article class="a-card">
+              <div class="cover a-card__cover" style="--cover-bg: var(--mock-cover-1)">
+                <span class="cover__chip"><span class="sdot sdot_completed"></span>Completed</span>
+                <span class="cover__art-label">Metaphor: ReFantazio</span>
+              </div>
+              <div class="a-card__body" style="padding: var(--padding-x2);">
+                <div class="a-card__top"><span class="score">9<span class="score__max"> / 10</span></span><span class="sdetails">74 h</span></div>
+                <p class="a-card__title" style="font-size:13px;">Metaphor: ReFantazio</p>
+              </div>
+              <button class="a-card__footer a-card__footer_btn" style="padding: 6px var(--padding-x2);" data-drawer="metaphor">
+                <span>2 plays</span>
+                <span class="a-card__note-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-4 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></span>
+              </button>
+            </article>
+            <article class="a-card">
+              <div class="cover a-card__cover" style="--cover-bg: var(--mock-cover-3)">
+                <span class="cover__chip"><span class="sdot sdot_playing"></span>Playing</span>
+                <span class="cover__art-label">Hades II</span>
+              </div>
+              <div class="a-card__body" style="padding: var(--padding-x2);">
+                <div class="a-card__top"><span class="score_empty">Unrated</span><span class="sdetails">19 h</span></div>
+                <p class="a-card__title" style="font-size:13px;">Hades II</p>
+              </div>
+              <div class="a-card__footer a-card__footer_static" style="padding: 6px var(--padding-x2);">PC · active</div>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Option B -->
+      <div class="phone">
+        <div class="phone__cap"><span>Option B · Compact rows</span><span>390px</span></div>
+        <div class="phone__box">
+          <div style="display:flex;gap:var(--gap-x2);align-items:center;">
+            <div class="mobile-tabs-menu" style="flex:1;">
+              <span>All <span class="tab-count">142</span></span>
+              <svg width="12" height="12" viewBox="0 0 512 512" fill="currentColor"><path d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></svg>
+            </div>
+            <div class="tabs-seg" role="group" aria-label="Mobile view">
+              <button class="tabs-seg__btn tabs-seg__btn_icon" aria-pressed="true"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 4.5h10M6 9h10M6 13.5h10M2.6 4.5h.01M2.6 9h.01M2.6 13.5h.01"/></svg></button>
+              <button class="tabs-seg__btn tabs-seg__btn_icon" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="2.5" width="5" height="5" rx="1"/><rect x="10.5" y="2.5" width="5" height="5" rx="1"/><rect x="2.5" y="10.5" width="5" height="5" rx="1"/><rect x="10.5" y="10.5" width="5" height="5" rx="1"/></svg></button>
+            </div>
+          </div>
+          <div class="b-list" style="margin-top:0;">
+            <div class="b-row" style="grid-template-columns: 38px minmax(0,1fr) auto; gap: var(--gap-x2); padding: var(--padding-x2) var(--padding-x3);">
+              <div class="cover b-row__cover" style="width:38px; --cover-bg: var(--mock-cover-1);"></div>
+              <div class="b-row__main">
+                <span class="b-row__title" style="font-size:13.5px;">Metaphor: ReFantazio</span>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span class="sbadge sbadge_completed">Completed</span>
+                  <span class="sdetails">74 h · 2×</span>
+                </div>
+              </div>
+              <span class="score">9<span class="score__max">/10</span></span>
+            </div>
+            <div class="b-row" style="grid-template-columns: 38px minmax(0,1fr) auto; gap: var(--gap-x2); padding: var(--padding-x2) var(--padding-x3);">
+              <div class="cover b-row__cover" style="width:38px; --cover-bg: var(--mock-cover-2);"></div>
+              <div class="b-row__main">
+                <span class="b-row__title" style="font-size:13.5px;">Hollow Knight</span>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span class="sbadge sbadge_mastered">Mastered</span>
+                  <span class="sdetails">92 h · 3×</span>
+                </div>
+              </div>
+              <span class="score">10<span class="score__max">/10</span></span>
+            </div>
+            <div class="b-row" style="grid-template-columns: 38px minmax(0,1fr) auto; gap: var(--gap-x2); padding: var(--padding-x2) var(--padding-x3);">
+              <div class="cover b-row__cover" style="width:38px; --cover-bg: var(--mock-cover-4);"></div>
+              <div class="b-row__main">
+                <span class="b-row__title" style="font-size:13.5px;">Disco Elysium</span>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span class="sbadge sbadge_completed">Completed</span>
+                  <span class="sdetails">38 h</span>
+                </div>
+              </div>
+              <span class="score">9.5<span class="score__max">/10</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       COMPARISON
+       ========================================================= -->
+  <section class="section" id="compare">
+    <div class="variant__head">
+      <span class="variant__tag variant__tag_current">Decision guide</span>
+      <h2>Option comparison</h2>
+    </div>
+    <div class="box cmp-wrap">
+      <table class="cmp">
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>Option A · Integrated Posters</th>
+            <th>Option B · Shelf + Rows Toggle</th>
+            <th>Option C · Journal Split</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Best for</td>
+            <td>Visual browsing, matching catalogue feel</td>
+            <td>Large libraries (150+ games), fast scanning</td>
+            <td>Profiles with notes &amp; personal commentary</td>
+          </tr>
+          <tr>
+            <td>Owner status on "All"</td>
+            <td>Top-left cover chip with status dot</td>
+            <td><code class="t">StatusBadge</code> inline next to title</td>
+            <td>Left status border + <code class="t">StatusBadge</code></td>
+          </tr>
+          <tr>
+            <td>Notes visibility</td>
+            <td>Icon indicator → opens <code class="t">Drawer</code></td>
+            <td>1-line inline excerpt + <code class="t">Drawer</code> button</td>
+            <td>2-line inline excerpt + "View playthroughs"</td>
+          </tr>
+          <tr>
+            <td>New UI / icons</td>
+            <td>None — uses existing shared UI &amp; <code class="t">SvgComment</code></td>
+            <td>1 new icon (<code class="t">SvgGrid</code>; rows reuses <code class="t">SvgListBullet</code>)</td>
+            <td>None — uses existing <code class="t">Tabs</code>, <code class="t">StatusBadge</code>, <code class="t">ScoreValue</code></td>
+          </tr>
+          <tr>
+            <td>Scope / risk</td>
+            <td>Low — direct upgrade of <code class="t">UserGames</code></td>
+            <td>Medium — adds view preference + row layout</td>
+            <td>Low–Medium — new 2-column card layout</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="note">
+    Colours, spacing and radii are the project's own tokens: the <code class="t">:root</code>
+    block above is generated from <code class="t">apps/web/src/lib/app/styles/vars</code> by
+    <code class="t">bun --filter web sync:tokens</code>. The typeface is substituted —
+    Hanken Grotesk stands in for ApercuPro, whose licensed file cannot be served from a
+    third-party host.
+  </p>
+</div>
+
+<!-- Interactive Drawer Preview -->
+<div class="drawer-backdrop" id="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+  <div class="drawer-panel">
+    <div class="drawer-panel__head">
+      <h3 id="drawer-title">Playthroughs</h3>
+      <button class="mc-icon-btn" id="drawer-close" aria-label="Close drawer">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div id="drawer-body" style="display:flex;flex-direction:column;gap:var(--gap-x3);"></div>
+  </div>
+</div>
+
+<script>
+  const GAMES = [
+    {
+      id: "metaphor",
+      name: "Metaphor: ReFantazio",
+      status: "completed",
+      mastered: false,
+      rating: 9,
+      plays: 2,
+      hours: 74,
+      platform: "PS5",
+      date: "14.03.2026",
+      cover: "var(--mock-cover-1)",
+      note: "Archetype system keeps combat fresh all the way to October; NG+ Regicide boss was worth the replay.",
+      history: [
+        { status: "completed", platform: "PS5", hours: 62, date: "18.11.2025", note: "First playthrough on Hard. Loved the calendar pacing and Louis as an antagonist." },
+        { status: "completed", platform: "PS5", hours: 12, date: "14.03.2026", note: "NG+ cleanup for the secret dragon trial." }
+      ]
+    },
+    {
+      id: "hollow",
+      name: "Hollow Knight",
+      status: "mastered",
+      mastered: true,
+      rating: 10,
+      plays: 3,
+      hours: 92,
+      platform: "PC",
+      date: "02.01.2026",
+      cover: "var(--mock-cover-2)",
+      note: "Pantheon of Hallownest finally cleared after a week of Pure Vessel practice.",
+      history: [
+        { status: "completed", mastered: true, platform: "PC", hours: 48, date: "02.01.2026", note: "112% + Pantheon of Hallownest. Still the benchmark for exploration." },
+        { status: "completed", platform: "Switch", hours: 28, date: "10.05.2023", note: "Steel Soul run." },
+        { status: "completed", platform: "PC", hours: 16, date: "19.08.2021", note: "Blind first run." }
+      ]
+    },
+    {
+      id: "hades2",
+      name: "Hades II",
+      status: "playing",
+      mastered: false,
+      rating: null,
+      plays: 1,
+      hours: 19,
+      platform: "PC",
+      date: "26.12.2026",
+      cover: "var(--mock-cover-3)",
+      note: "Surface route feels much tighter after the latest balance pass; grinding Staff aspects.",
+      history: [
+        { status: "playing", platform: "PC", hours: 19, date: "26.12.2026", note: "Surface route feels much tighter after the latest balance pass." }
+      ]
+    },
+    {
+      id: "disco",
+      name: "Disco Elysium: The Final Cut",
+      status: "completed",
+      mastered: false,
+      rating: 9.5,
+      plays: 1,
+      hours: 38,
+      platform: "Steam Deck",
+      date: "09.10.2025",
+      cover: "var(--mock-cover-4)",
+      note: "High Inland Empire / Shivers build. Best writing in any RPG, bar none.",
+      history: [
+        { status: "completed", platform: "Steam Deck", hours: 38, date: "09.10.2025", note: "High Inland Empire / Shivers build. Best writing in any RPG, bar none." }
+      ]
+    },
+    {
+      id: "sh2",
+      name: "Silent Hill 2",
+      status: "wishlist",
+      mastered: false,
+      rating: null,
+      plays: 1,
+      hours: null,
+      platform: null,
+      date: "11.12.2026",
+      cover: "var(--mock-cover-5)",
+      note: "",
+      history: []
+    },
+    {
+      id: "sekiro",
+      name: "Sekiro: Shadows Die Twice",
+      status: "mastered",
+      mastered: true,
+      rating: 9.5,
+      plays: 2,
+      hours: 61,
+      platform: "PC",
+      date: "22.07.2025",
+      cover: "var(--mock-cover-6)",
+      note: "Charmless + Demon Bell run clicked at Genichiro; Isshin remains the cleanest final boss ever made.",
+      history: [
+        { status: "completed", mastered: true, platform: "PC", hours: 24, date: "22.07.2025", note: "Charmless + Demon Bell + all endings." },
+        { status: "completed", platform: "PS4", hours: 37, date: "04.04.2020", note: "Purification ending." }
+      ]
+    },
+    {
+      id: "outer",
+      name: "Outer Wilds",
+      status: "completed",
+      mastered: false,
+      rating: 10,
+      plays: 1,
+      hours: 23,
+      platform: "PC",
+      date: "15.05.2025",
+      cover: "var(--mock-cover-8)",
+      note: "Wish I could erase my memory and solve Brittle Hollow and Echoes of the Eye all over again.",
+      history: [
+        { status: "completed", platform: "PC", hours: 23, date: "15.05.2025", note: "Base game + Echoes of the Eye." }
+      ]
+    },
+    {
+      id: "signalis",
+      name: "Signalis",
+      status: "backlog",
+      mastered: false,
+      rating: null,
+      plays: 1,
+      hours: null,
+      platform: "Steam Deck",
+      date: "03.11.2026",
+      cover: "var(--mock-cover-7)",
+      note: "",
+      history: []
+    },
+    {
+      id: "chrono",
+      name: "Chrono Trigger",
+      status: "played",
+      mastered: false,
+      rating: 8.5,
+      plays: 1,
+      hours: 14,
+      platform: "SNES",
+      date: "19.08.2025",
+      cover: "var(--mock-cover-5)",
+      note: "Stopped right before Zeal on RetroArch, need to pick the save back up.",
+      history: [
+        { status: "played", platform: "SNES", hours: 14, date: "19.08.2025", note: "Stopped right before Zeal on RetroArch." }
+      ]
+    },
+    {
+      id: "p3r",
+      name: "Persona 3 Reload",
+      status: "dropped",
+      mastered: false,
+      rating: 6,
+      plays: 1,
+      hours: 27,
+      platform: "PS5",
+      date: "02.06.2025",
+      cover: "var(--mock-cover-2)",
+      note: "Tartarus fatigue hit hard around floor 110; might watch the story wrap-up instead.",
+      history: [
+        { status: "dropped", platform: "PS5", hours: 27, date: "02.06.2025", note: "Tartarus fatigue hit hard around floor 110." }
+      ]
+    }
+  ];
+
+  const LABELS = {
+    all: "All", playing: "Playing", completed: "Completed", mastered: "Mastered",
+    played: "Played", wishlist: "Wishlist", backlog: "Backlog", dropped: "Dropped"
+  };
+
+  const COMMENT_SVG = `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-4 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>`;
+
+  function scoreHtml(r) {
+    if (r == null) return `<span class="score_empty">Unrated</span>`;
+    return `<span class="score">${r}<span class="score__max"> / 10</span></span>`;
+  }
+
+  function filterGames(cat, onlyNotes = false) {
+    return GAMES.filter(g => {
+      const catOk = cat === "all" || g.status === cat || (cat === "completed" && g.mastered);
+      const noteOk = !onlyNotes || Boolean(g.note);
+      return catOk && noteOk;
+    });
+  }
+
+  // Render Current 10-star rows
+  document.querySelectorAll(".cur-stars").forEach((el, idx) => {
+    const filled = idx === 0 ? 9 : idx === 1 ? 10 : 9;
+    el.innerHTML = Array.from({ length: 10 }, (_, i) =>
+      `<svg width="12" height="12" viewBox="0 0 24 24" fill="${i < filled ? "var(--color-accent)" : "var(--color-neutral-50)"}"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4 6.2 20.5l1.1-6.5L2.6 9.4l6.5-.9z"/></svg>`
+    ).join("");
+  });
+
+  // Render Option A
+  function renderA(cat = "all") {
+    const list = filterGames(cat);
+    document.getElementById("opt-a-crumb").textContent = LABELS[cat];
+    document.getElementById("opt-a-grid").innerHTML = list.map(g => {
+      const hidePlays = g.plays === 1 && (g.status === "wishlist" || g.status === "playing") && !g.note;
+      const meta = [g.hours ? `${g.hours} h` : null, g.platform].filter(Boolean).join(" · ");
+      const footer = hidePlays
+        ? `<div class="a-card__footer a-card__footer_static">${g.status === "wishlist" ? `Added ${g.date}` : `${g.platform || "Active"}`}</div>`
+        : `<button class="a-card__footer a-card__footer_btn" data-drawer="${g.id}">
+             <span>${g.plays} ${g.plays === 1 ? "play" : "plays"}${g.hours ? ` · ${g.hours} h` : ""}</span>
+             ${g.note ? `<span class="a-card__note-icon" title="Has playthrough note">${COMMENT_SVG}</span>` : ""}
+           </button>`;
+      return `
+        <article class="a-card">
+          <div class="cover a-card__cover" style="--cover-bg: ${g.cover}">
+            ${cat === "all" ? `<span class="cover__chip"><span class="sdot sdot_${g.status}"></span>${LABELS[g.status]}</span>` : ""}
+            <span class="cover__art-label">${g.name}</span>
+          </div>
+          <div class="a-card__body">
+            <div class="a-card__top">
+              ${scoreHtml(g.rating)}
+              ${meta ? `<span class="sdetails">${g.platform || ""}</span>` : ""}
+            </div>
+            <p class="a-card__title">${g.name}</p>
+          </div>
+          ${footer}
+        </article>`;
+    }).join("");
+  }
+
+  // Render Option B
+  let optBCat = "all";
+  let optBView = "rows";
+  let optBOnlyNotes = false;
+
+  function renderB() {
+    const list = filterGames(optBCat, optBOnlyNotes);
+    const container = document.getElementById("opt-b-content");
+    if (!list.length) {
+      container.innerHTML = `<div class="empty-state" style="margin-top:var(--padding-x4);"><h4>Nothing matches these filters</h4><p>No games in ${LABELS[optBCat]} have playthrough notes yet.</p></div>`;
+      return;
+    }
+    if (optBView === "grid") {
+      container.innerHTML = `<div class="opt-a-grid">${list.map(g => `
+        <article class="a-card">
+          <div class="cover a-card__cover" style="--cover-bg: ${g.cover}">
+            <span class="cover__chip"><span class="sdot sdot_${g.status}"></span>${LABELS[g.status]}</span>
+            <span class="cover__art-label">${g.name}</span>
+          </div>
+          <div class="a-card__body">
+            <div class="a-card__top">${scoreHtml(g.rating)}<span class="sdetails">${g.hours ? `${g.hours} h` : ""}</span></div>
+            <p class="a-card__title">${g.name}</p>
+          </div>
+          <button class="a-card__footer a-card__footer_btn" data-drawer="${g.id}">
+            <span>${g.plays} ${g.plays === 1 ? "play" : "plays"}</span>
+            ${g.note ? `<span class="a-card__note-icon">${COMMENT_SVG}</span>` : ""}
+          </button>
+        </article>`).join("")}</div>`;
+      return;
+    }
+    container.innerHTML = `<div class="b-list">${list.map(g => {
+      const details = [g.platform, g.hours ? `${g.hours} h` : null, g.date].filter(Boolean).join(" · ");
+      return `
+        <div class="b-row">
+          <div class="cover b-row__cover" style="--cover-bg: ${g.cover}"></div>
+          <div class="b-row__main">
+            <div class="b-row__title-line">
+              <span class="b-row__title">${g.name}</span>
+              <span class="sbadge sbadge_${g.status}">${LABELS[g.status]}</span>
+              ${details ? `<span class="sdetails">${details}</span>` : ""}
+            </div>
+            ${g.note ? `<div class="b-row__note">${COMMENT_SVG}<span>${g.note}</span></div>` : ""}
+          </div>
+          <div class="b-row__plays-wrap">
+            ${g.history.length ? `<button class="b-row__plays-btn" data-drawer="${g.id}">${g.plays} ${g.plays === 1 ? "play" : "plays"}</button>` : `<span class="sdetails">—</span>`}
+          </div>
+          <div class="b-row__score">${scoreHtml(g.rating)}</div>
+        </div>`;
+    }).join("")}</div>`;
+  }
+
+  // Render Option C
+  function renderC(cat = "all") {
+    const list = filterGames(cat).slice(0, 6);
+    const totalH = list.reduce((s, g) => s + (g.hours || 0), 0);
+    document.getElementById("opt-c-heading").innerHTML =
+      `${LABELS[cat]} games <span class="sdetails">· ${list.length} shown · ${totalH} h in view</span>`;
+    document.getElementById("opt-c-grid").innerHTML = list.map(g => {
+      const details = [g.platform, g.hours ? `${g.hours} h` : null, `${g.plays} ${g.plays === 1 ? "play" : "plays"}`].filter(Boolean).join(" · ");
+      return `
+        <article class="c-card c-card_${g.status}">
+          <div class="cover" style="--cover-bg: ${g.cover}"><span class="cover__art-label">${g.name}</span></div>
+          <div class="c-card__body">
+            <div class="c-card__top">
+              <p class="c-card__title">${g.name}</p>
+              ${scoreHtml(g.rating)}
+            </div>
+            <div class="c-card__meta">
+              <span class="sbadge sbadge_${g.status}">${LABELS[g.status]}</span>
+              <span class="sdetails">${details}</span>
+            </div>
+            ${g.note ? `<p class="c-card__note">${g.note}</p>` : ""}
+            <div class="c-card__actions">
+              <span class="sdetails">${g.date}</span>
+              ${g.history.length ? `<button class="c-link-btn" data-drawer="${g.id}">${g.plays > 1 ? `View ${g.plays} playthroughs` : "Open log"} →</button>` : ""}
+            </div>
+          </div>
+        </article>`;
+    }).join("");
+  }
+
+  // Tab bindings
+  document.querySelectorAll("[data-tab-group]").forEach(group => {
+    group.addEventListener("click", e => {
+      const btn = e.target.closest("button[data-cat]");
+      if (!btn) return;
+      group.querySelectorAll("button[data-cat]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      const cat = btn.dataset.cat;
+      if (group.dataset.tabGroup === "a") renderA(cat);
+      if (group.dataset.tabGroup === "b") { optBCat = cat; renderB(); }
+      if (group.dataset.tabGroup === "c") renderC(cat);
+    });
+  });
+
+  // Option B view & notes filter
+  document.querySelectorAll("[data-view]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      optBView = btn.dataset.view;
+      renderB();
+    });
+  });
+
+  const notesBtn = document.getElementById("opt-b-notes-toggle");
+  notesBtn.addEventListener("click", () => {
+    optBOnlyNotes = !optBOnlyNotes;
+    notesBtn.setAttribute("aria-pressed", String(optBOnlyNotes));
+    notesBtn.classList.toggle("mc-btn_active", optBOnlyNotes);
+    renderB();
+  });
+
+  // Drawer preview
+  const backdrop = document.getElementById("drawer-backdrop");
+  document.addEventListener("click", e => {
+    const trigger = e.target.closest("[data-drawer]");
+    if (!trigger) return;
+    const game = GAMES.find(g => g.id === trigger.dataset.drawer) || GAMES[0];
+    document.getElementById("drawer-title").textContent = game.name;
+    document.getElementById("drawer-body").innerHTML = (game.history.length ? game.history : [{ status: game.status, date: game.date, note: "No playthrough notes recorded." }]).map(p => `
+      <div class="drawer-play">
+        <div style="display:flex;align-items:center;gap:var(--gap-x2);flex-wrap:wrap;">
+          <span class="sbadge sbadge_${p.status}">${LABELS[p.status]}</span>
+          ${p.mastered ? `<span class="sbadge sbadge_mastered">Mastered</span>` : ""}
+          <span class="sdetails">${[p.platform, p.hours ? `${p.hours} h` : null, p.date].filter(Boolean).join(" · ")}</span>
+        </div>
+        ${p.note ? `<p style="font-size:14px;color:var(--color-text-secondary);">${p.note}</p>` : ""}
+      </div>`).join("");
+    backdrop.classList.add("open");
+  });
+
+  document.getElementById("drawer-close").addEventListener("click", () => backdrop.classList.remove("open"));
+  backdrop.addEventListener("click", e => { if (e.target === backdrop) backdrop.classList.remove("open"); });
+
+  renderA("all");
+  renderB();
+  renderC("all");
+</script>
