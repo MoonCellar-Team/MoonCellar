@@ -8,12 +8,14 @@ export function Button({
   wide = false,
   onClick,
   disabled,
+  title,
 }: {
   children: ReactNode;
   kind?: ButtonKind;
   wide?: boolean;
   onClick?: () => void;
   disabled?: boolean;
+  title?: string;
 }) {
   const cls = [
     "mc-btn",
@@ -24,7 +26,14 @@ export function Button({
     .join(" ");
 
   return (
-    <button type="button" data-mc-focusable="" className={cls} onClick={onClick} disabled={disabled}>
+    <button
+      type="button"
+      data-mc-focusable=""
+      className={cls}
+      onClick={onClick}
+      disabled={disabled}
+      title={title}
+    >
       {children}
     </button>
   );
