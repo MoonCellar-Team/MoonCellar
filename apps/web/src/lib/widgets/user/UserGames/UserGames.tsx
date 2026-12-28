@@ -75,7 +75,6 @@ export const UserGames: FC<UserGamesProps> = ({
   );
   const [sortOrder, setSortOrder] = useState<ISortOrder>("desc");
   const [viewMode, setViewMode] = useState<ViewMode>("cards");
-  const [onlyWithNotes, setOnlyWithNotes] = useState(false);
 
   const query = useSearchParams();
   const page = Number(query.get("page"));
@@ -200,9 +199,7 @@ export const UserGames: FC<UserGamesProps> = ({
       }
     });
 
-    const plays = [...latestByGame.values()].filter(
-      (play) => !onlyWithNotes || (commentsCountByGame[play.gameId] || 0) > 0
-    );
+    const plays = [...latestByGame.values()];
 
     switch (selectedSort) {
       case SortType.RATING:
@@ -245,7 +242,6 @@ export const UserGames: FC<UserGamesProps> = ({
   }, [
     commentsCountByGame,
     list,
-    onlyWithNotes,
     parsedGamesRatings,
     playthroughs,
     playthroughsByGame,
@@ -449,17 +445,6 @@ export const UserGames: FC<UserGamesProps> = ({
               setSortOrder(nextOrder);
             }}
           />
-          <Button
-            type="button"
-            color={ButtonColor.DEFAULT}
-            active={onlyWithNotes}
-            aria-pressed={onlyWithNotes}
-            className={styles.games__notesFilter}
-            onClick={() => setOnlyWithNotes((prev) => !prev)}
-          >
-            <SvgComment size="16" className={styles.games__comment} />
-            With notes
-          </Button>
           <Tabs
             theme="segmented"
             ariaLabel="View mode"
@@ -503,16 +488,10 @@ export const UserGames: FC<UserGamesProps> = ({
   }
 
   if (!pageGameIds.length) {
-    const emptyTitle = isSearchActive
-      ? "Nothing found"
-      : onlyWithNotes
-        ? "No notes yet"
-        : "List is empty";
+    const emptyTitle = isSearchActive ? "Nothing found" : "List is empty";
     const emptyDescription = isSearchActive
       ? `No games match "${debouncedSearch}"`
-      : onlyWithNotes
-        ? "There are no games with playthrough notes in this list"
-        : "There are no games in this list yet";
+      : "There are no games in this list yet";
 
     return (
       <>

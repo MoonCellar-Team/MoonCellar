@@ -36,6 +36,7 @@ import {
 import { UserGauntletHistoryService } from "./services/user-gauntlet-history.service";
 import { UserGauntletHistoryController } from "./controllers/user-gauntlet-history.controller";
 import { NotificationsModule } from "../notifications/notifications.module";
+import { PresenceModule } from "../presence/presence.module";
 import { RetroachievementsModule } from "../retroach/retroach.module";
 import { AccountDeletionService } from "./services/account-deletion.service";
 import { UserAccountController } from "./controllers/user-account.controller";
@@ -92,6 +93,7 @@ import {
     ]),
     MetricsModule,
     NotificationsModule,
+    PresenceModule,
     RetroachievementsModule,
     JwtModule.register({}),
   ],

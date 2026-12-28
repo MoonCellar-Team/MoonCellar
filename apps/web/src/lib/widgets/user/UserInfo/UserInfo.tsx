@@ -8,6 +8,7 @@ import {
   FAVOURITE_GAMES_TAB,
 } from "@/src/lib/shared/constants/user.const";
 import Image from "next/image";
+import Link from "next/link";
 import Markdown from "react-markdown";
 import {
   ICharacterResponse,
@@ -209,9 +210,23 @@ export const UserInfo: FC<UserInfoProps> = ({
           </div>
           <div className={styles.hero__main}>
             <h1 className={styles.hero__name}>{userName}</h1>
-            <p className={styles.hero__seen}>
-              Last seen <span>{commonUtils.getHumanDate(user.updatedAt)}</span>
-            </p>
+            {user.nowPlaying ? (
+              <p className={styles.hero__playing}>
+                <span className={styles.hero__playingDot} aria-hidden="true" />
+                Playing{" "}
+                <Link
+                  href={`/games/${user.nowPlaying.gameSlug}`}
+                  className={styles.hero__playingLink}
+                >
+                  {user.nowPlaying.gameName}
+                </Link>
+              </p>
+            ) : (
+              <p className={styles.hero__seen}>
+                Last seen{" "}
+                <span>{commonUtils.getHumanDate(user.updatedAt)}</span>
+              </p>
+            )}
           </div>
           {canFollow && (
             <Button

@@ -53,7 +53,9 @@ editing controls.
 1. `BGImage` with the user's background (the store's copy for the owner).
 2. Mobile only: `UserNavigationMenu` (`features/user/ui/UserNavigation`) — the shared icon-only burger `ExpandMenu`, bottom-right, holding `UserNavigation`. A custom list page uses the same component; never inline a copy.
 3. `Box`: `Breadcrumbs` on every tab except Profile, then the tab:
-   - `profile` → `widgets/user/UserInfo`. Its `ports` block is `widgets/user/UserPortAchievements`
+   - `profile` → `widgets/user/UserInfo`. When the user has an active `nowPlaying` presence
+     (reported via `POST /presence/heartbeat` and attached to `GET /user/search` / `GET /user/:userId`),
+     the hero displays `Playing <game>` linking to `/games/<slug>` in place of `Last seen`. Its `ports` block is `widgets/user/UserPortAchievements`
      with `isPreview`: the MoonCellar Team ports the user has achievements in, Steam-style — each
      port's site game card (its `siteGame`) in a three-row subgrid with a `Badge` "unlocked /
      total" ("Mastered" when complete) and "% · last unlock date", at most two rows, and "All"
@@ -70,7 +72,7 @@ editing controls.
      followed by a proportional status distribution bar and summary line (count, logged hours,
      average `ScoreValue`). Below `$screenMd` the tabs collapse into a `TabsMenu` selector titled
      "Games" (`mobileMenuTitle`), as in the admin; above it, a row too wide for the panel scrolls
-     the selected tab into view. The toolbar provides search, a "With notes" filter, `SortControl`,
+     the selected tab into view. The toolbar provides search, `SortControl`,
      and a `Cards` / `Rows` view switcher (defaults to `cards`, persisted in `localStorage` under
      `mooncellar:profile-games-view`). Cards use `GamesCards` with integrated owner metadata
      (`ScoreValue`, `StatusBadge` on `all`, and a `Drawer` trigger for `GamePlaysInfo`); Rows show
