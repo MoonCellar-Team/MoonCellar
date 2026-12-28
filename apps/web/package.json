@@ -19,7 +19,7 @@
   "dependencies": {
     "@bprogress/next": "^3.2.12",
     "@grafana/faro-web-sdk": "^2.16.0",
-    "@hookform/resolvers": "^7.0.9",
+    "@hookform/resolvers": "^7.0.13",
     "@mooncellar/schemas": "workspace:*",
     "@tanstack/react-query": "^5.101.4",
     "@tanstack/react-query-devtools": "^5.101.4",
@@ -48,7 +48,7 @@
     "remark-gfm": "^4.0.1",
     "sass": "^1.101.0",
     "scss": "^0.2.4",
-    "socket.io-client": "^4.8.3",
+    "socket.io-client": "^4.8.4",
     "typescript-eslint": "catalog:",
     "use-debounce": "^10.1.1",
     "zod": "catalog:",
