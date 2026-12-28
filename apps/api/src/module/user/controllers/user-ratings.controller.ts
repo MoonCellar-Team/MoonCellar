@@ -16,6 +16,7 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 import { UserIdGuard } from "../../auth/user.guard";
+import { JwtOrGameAuthGuard } from "../../game-auth/jwt-or-game-auth.guard";
 import { UserRatingsService } from "../services/user-ratings.service";
 import {
   AddUserRatingDto,
@@ -31,7 +32,7 @@ export class UserRatingsController {
 
   @Post("/")
   @ApiCookieAuth()
-  @UseGuards(AuthGuard("jwt"), UserIdGuard)
+  @UseGuards(JwtOrGameAuthGuard, UserIdGuard)
   @ApiOperation({ summary: "Add rating" })
   @ApiResponse({ status: 200, description: "Success" })
   async addRating(@Body() dto: AddUserRatingDto) {
@@ -40,7 +41,7 @@ export class UserRatingsController {
 
   @Put("/")
   @ApiCookieAuth()
-  @UseGuards(AuthGuard("jwt"), UserIdGuard)
+  @UseGuards(JwtOrGameAuthGuard, UserIdGuard)
   @ApiOperation({ summary: "Update rating" })
   @ApiResponse({ status: 200, description: "Success" })
   async updateRating(@Body() dto: UpdateUserRatingDto) {
@@ -49,7 +50,7 @@ export class UserRatingsController {
 
   @Delete("/")
   @ApiCookieAuth()
-  @UseGuards(AuthGuard("jwt"), UserIdGuard)
+  @UseGuards(JwtOrGameAuthGuard, UserIdGuard)
   @ApiOperation({ summary: "Remove rating" })
   @ApiResponse({ status: 200, description: "Success" })
   async removeRating(@Query() dto: RemoveUserRatingDto) {
