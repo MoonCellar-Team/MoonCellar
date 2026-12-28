@@ -13,8 +13,29 @@ export class UserIdGuard implements CanActivate {
     const request = context.switchToHttp().getRequest();
 
     const userIdFromClient = request.headers["x-user-id"];
+    const gameAccountId: string | undefined = request.gameAccount?.id;
 
-    const token: { id: string } = jwtDecode(request.cookies[ACCESS_TOKEN]);
+    if (gameAccountId) {
+      const candidates = [
+        userIdFromClient,
+        request.params?.userId,
+        request.body?.userId,
+        request.query?.userId,
+      ].filter((value) => value !== undefined && value !== null && value !== "");
+
+      if (candidates.some((value) => String(value) !== gameAccountId)) {
+        throw new BadRequestException("Wrong user");
+      }
+
+      return true;
+    }
+
+    const accessToken = request.cookies?.[ACCESS_TOKEN];
+    if (!accessToken) {
+      throw new BadRequestException("Wrong user");
+    }
+
+    const token: { id: string } = jwtDecode(accessToken);
 
     if (
       !token?.id ||

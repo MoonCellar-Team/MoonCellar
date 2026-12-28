@@ -60,6 +60,7 @@ import { JwtModule } from "@nestjs/jwt";
 import { MatchingModule } from "./matching/matching.module";
 import { ConflictsModule } from "../conflicts/conflicts.module";
 import { NotificationsModule } from "../notifications/notifications.module";
+import { GameAuthModule } from "../game-auth/game-auth.module";
 
 @Module({
   controllers: [
@@ -97,6 +98,7 @@ import { NotificationsModule } from "../notifications/notifications.module";
     MatchingModule,
     ConflictsModule,
     NotificationsModule,
+    GameAuthModule,
     MongooseModule.forFeature([
       { name: Game.name, schema: GameDatabaseSchema },
       { name: GameSearchName.name, schema: GameSearchNameDatabaseSchema },
