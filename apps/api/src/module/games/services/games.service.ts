@@ -551,9 +551,13 @@ export class GamesService implements OnModuleInit {
 
   async getGameById({ _id }: IGetGameByIdRequest) {
     try {
+      if (!mongoose.Types.ObjectId.isValid(_id)) {
+        throw new NotFoundException(`Game not found: ${_id}`);
+      }
+
       const game = (
         await this.Games.aggregate([
-          { $match: { _id } },
+          { $match: { _id: new mongoose.Types.ObjectId(_id) } },
           CHARACTERS_LOOKUP_STAGE,
           TRIM_IGDB_STAGE,
           STRIP_GAME_DERIVED_STAGE,

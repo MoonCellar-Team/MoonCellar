@@ -5,6 +5,7 @@ import { MongooseModule } from "@nestjs/mongoose";
 import { ConfigModule } from "@nestjs/config";
 import { AuthModule } from "./module/auth/auth.module";
 import { GameAuthModule } from "./module/game-auth/game-auth.module";
+import { PresenceModule } from "./module/presence/presence.module";
 import { UserModule } from "./module/user/user.module";
 import { IgdbModule } from "./module/igdb/igdb.module";
 import { ImagesModule } from "./module/images/images.module";
@@ -51,6 +52,7 @@ import { StreamModule } from "./module/stream/stream.module";
     CacheModule.register({ isGlobal: true }),
     AuthModule,
     GameAuthModule,
+    PresenceModule,
     UserModule,
     AdminModule,
     FaroModule,
