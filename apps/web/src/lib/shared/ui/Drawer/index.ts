@@ -1,3 +1,1 @@
-export * from "./drawer.api";
-export * from "./DrawerConnector";
-export * from "./Drawer.types";
+export * from "@mooncellar/web-ui/components/Drawer";

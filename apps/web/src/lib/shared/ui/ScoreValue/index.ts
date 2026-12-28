@@ -1,1 +1,1 @@
-export * from "./ScoreValue";
+export * from "@mooncellar/web-ui/components/ScoreValue";

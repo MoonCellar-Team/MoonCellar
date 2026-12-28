@@ -18,8 +18,11 @@ const nextConfig = {
   cacheHandler: join(projectRoot, "cache-handler.cjs"),
   cacheMaxMemorySize: 64 * 1024 * 1024,
   sassOptions: {
-    loadPaths: [join(projectRoot, "src/lib/app/styles")],
-    additionalData: '@use "@/src/lib/app/styles/index.scss" as *;',
+    loadPaths: [
+      join(projectRoot, "src/lib/app/styles"),
+      join(monorepoRoot, "vendor/mooncellar-ui-kit/web-ui/styles"),
+    ],
+    additionalData: '@use "index.scss" as *;',
   },
   async rewrites() {
     const isStatusHost = [{ type: "host", value: "status\\..+" }];

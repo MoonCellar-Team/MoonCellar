@@ -1,1 +1,1 @@
-export * from "./RatingStars";
+export * from "@mooncellar/web-ui/components/RatingStars";

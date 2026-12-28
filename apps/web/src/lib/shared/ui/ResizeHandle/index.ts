@@ -1,1 +1,1 @@
-export * from "./ResizeHandle";
+export * from "@mooncellar/web-ui/components/ResizeHandle";

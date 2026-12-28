@@ -3,6 +3,7 @@
 dist/
 node_modules/
 .codegraph/
+vendor/mooncellar-ui-kit/
 
 # Ignore specific files:
 package-lock.json

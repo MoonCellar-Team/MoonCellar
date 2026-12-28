@@ -1,1 +1,1 @@
-export * from "./Dropdown";
+export * from "@mooncellar/web-ui/components/Dropdown";

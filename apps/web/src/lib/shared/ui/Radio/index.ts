@@ -1,1 +1,1 @@
-export * from "./Radio";
+export * from "@mooncellar/web-ui/components/Radio";

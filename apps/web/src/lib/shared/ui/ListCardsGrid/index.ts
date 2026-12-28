@@ -1,1 +1,1 @@
-export * from "./ListCardsGrid";
+export * from "@mooncellar/web-ui/components/ListCardsGrid";

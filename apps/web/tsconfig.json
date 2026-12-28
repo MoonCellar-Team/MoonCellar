@@ -24,6 +24,12 @@
     "paths": {
       "@/*": [
         "./*"
+      ],
+      "@mooncellar/web-ui": [
+        "../../vendor/mooncellar-ui-kit/web-ui/src/index.ts"
+      ],
+      "@mooncellar/web-ui/*": [
+        "../../vendor/mooncellar-ui-kit/web-ui/src/*"
       ]
     },
     "target": "ES2017"

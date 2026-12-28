@@ -336,6 +336,24 @@ This project uses **bun** exclusively. Using `npm` is forbidden.
 - `igdb.schema.ts` stays in `apps/web`: it describes an upstream API the frontend reads
   directly, not the contract between the apps.
 
+## UI kit (`vendor/mooncellar-ui-kit`)
+
+- Shared UI kits (`web-ui/`, `tauri-ui/`, `mcui/`, `tauri-app-template/`), canonical design
+  tokens (`tokens/`), and brand logo PNGs (`assets/`) live in the standalone repository
+  `MoonCellar-Team/mooncellar-ui-kit`, mounted here as a git submodule at
+  `vendor/mooncellar-ui-kit`.
+- **Never fork or commit UI kit changes directly inside `MoonCellar`:** make all edits in the
+  separate `MoonCellar-Team/mooncellar-ui-kit` repository, run `bun scripts/sync.ts --check`,
+  bump `"version"` in `package.json` + `CHANGELOG.md` and create a SemVer git tag (`vX.Y.Z`)
+  for releases, and push to `origin/main` with `--tags`.
+- **Updating the submodule in `MoonCellar`:** bump the submodule pointer to the latest `main`
+  or a release tag (`git submodule update --remote vendor/mooncellar-ui-kit` or
+  `git -C vendor/mooncellar-ui-kit fetch --tags && git -C vendor/mooncellar-ui-kit checkout vX.Y.Z`),
+  run `bun --filter web lint` and `bun --filter web build`, and commit the updated gitlink.
+- Domain-specific MoonCellar components stay in `apps/web/src/lib/shared/ui/` (15 components);
+  reusable framework-agnostic components belong in `mooncellar-ui-kit/web-ui` with a 1-line
+  re-export shim in `apps/web/src/lib/shared/ui/<Name>/index.ts`.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.

@@ -1,1 +1,1 @@
-export * from "./Slideshow";
+export * from "@mooncellar/web-ui/components/Slideshow";

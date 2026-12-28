@@ -1,1 +1,1 @@
-export * from "./ExpandMenu";
+export * from "@mooncellar/web-ui/components/ExpandMenu";

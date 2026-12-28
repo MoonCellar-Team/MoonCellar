@@ -1,1 +1,1 @@
-export * from "./MobileTable";
+export * from "@mooncellar/web-ui/components/MobileTable";

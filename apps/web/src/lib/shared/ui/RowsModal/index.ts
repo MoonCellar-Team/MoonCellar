@@ -1,1 +1,1 @@
-export * from "./RowsModal";
+export * from "@mooncellar/web-ui/components/RowsModal";

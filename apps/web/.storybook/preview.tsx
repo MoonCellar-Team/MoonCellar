@@ -1,6 +1,7 @@
 import type { Preview } from "@storybook/nextjs-vite";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ModalsConnector } from "@/src/lib/shared/ui/Modal/ModalsConnector";
+import { ModalsConnector } from "@/src/lib/shared/ui/Modal";
+import { MoonCellarWebUIProvider } from "@/src/lib/app/providers/WebUIProvider";
 import "@/src/lib/app/styles/reset.scss";
 import "@/src/lib/app/styles/root.scss";
 import "./fonts.css";
@@ -18,21 +19,23 @@ const preview: Preview = {
   decorators: [
     (Story) => (
       <QueryClientProvider client={queryClient}>
-        <div
-          style={{
-            minHeight: "100vh",
-            padding: "var(--padding-x5)",
-            color: "var(--color-text-primary)",
-            background: "var(--color-bg-secondary)",
-          }}
-        >
-          <Story />
-        </div>
-        <ModalsConnector />
-        <div id="expand-connector" />
-        <div id="pagination-connector" />
-        <div id="dropdown-connector" />
-        <div id="tooltip-connector" />
+        <MoonCellarWebUIProvider>
+          <div
+            style={{
+              minHeight: "100vh",
+              padding: "var(--padding-x5)",
+              color: "var(--color-text-primary)",
+              background: "var(--color-bg-secondary)",
+            }}
+          >
+            <Story />
+          </div>
+          <ModalsConnector />
+          <div id="expand-connector" />
+          <div id="pagination-connector" />
+          <div id="dropdown-connector" />
+          <div id="tooltip-connector" />
+        </MoonCellarWebUIProvider>
       </QueryClientProvider>
     ),
   ],

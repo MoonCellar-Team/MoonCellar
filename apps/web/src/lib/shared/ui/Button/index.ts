@@ -1,1 +1,1 @@
-export * from "./Button";
+export * from "@mooncellar/web-ui/components/Button";

@@ -1,1 +1,1 @@
-export * from "./Table";
+export * from "@mooncellar/web-ui/components/Table";

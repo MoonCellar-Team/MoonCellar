@@ -1,1 +1,1 @@
-export * from "./Svg";
+export * from "@mooncellar/web-ui/components/svg/Svg";

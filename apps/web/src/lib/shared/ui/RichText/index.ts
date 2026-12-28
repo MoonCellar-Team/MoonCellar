@@ -1,1 +1,1 @@
-export * from "./RichText";
+export * from "@mooncellar/web-ui/components/RichText";

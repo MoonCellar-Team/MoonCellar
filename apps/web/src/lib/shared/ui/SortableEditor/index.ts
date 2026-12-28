@@ -1,1 +1,1 @@
-export * from "./SortableEditor";
+export * from "@mooncellar/web-ui/components/SortableEditor";
