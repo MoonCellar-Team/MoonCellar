@@ -70,7 +70,7 @@ editing controls.
      followed by a proportional status distribution bar and summary line (count, logged hours,
      average `ScoreValue`). Below `$screenMd` the tabs collapse into a `TabsMenu` selector titled
      "Games" (`mobileMenuTitle`), as in the admin; above it, a row too wide for the panel scrolls
-     the selected tab into view. The toolbar provides search, a "With notes" filter, `SortControl`,
+     the selected tab into view. The toolbar provides search, `SortControl`,
      and a `Cards` / `Rows` view switcher (defaults to `cards`, persisted in `localStorage` under
      `mooncellar:profile-games-view`). Cards use `GamesCards` with integrated owner metadata
      (`ScoreValue`, `StatusBadge` on `all`, and a `Drawer` trigger for `GamePlaysInfo`); Rows show
