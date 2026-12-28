@@ -399,7 +399,7 @@
   @media (prefers-reduced-motion: reduce) {
     * { transition-duration: var(--duration-instant) !important; }
   }
-  /* Port UI: the launcher window and the overlay, drawn as packages/port-ui draws them */
+  /* Port UI: the launcher window and the overlay, drawn as vendor/mooncellar-ui-kit/mcui draws them */
   :root {
     --mock-window-width: 760px;
     --mock-tile: 48px;
@@ -467,7 +467,7 @@
     <p class="eyebrow">MoonCellar · game ports</p>
     <h1>Port interface</h1>
     <p class="lede">The launcher and the overlay of MoonCellar Team's game ports, as
-      <code class="t">packages/port-ui</code> draws them with Dear ImGui: the site's tokens, its
+      <code class="t">vendor/mooncellar-ui-kit/mcui</code> draws them with Dear ImGui: the site's tokens, its
       buttons, toggle, tabs, panels and toasts, and the ports' achievement icons.</p>
   </header>
 
@@ -552,7 +552,7 @@
     Colours, spacing and radii are the project's own tokens: the <code class="t">:root</code>
     block above is generated from <code class="t">apps/web/src/lib/app/styles/vars</code> by
     <code class="t">bun --filter web sync:tokens</code>; the port takes the same values from
-    <code class="t">packages/port-ui/src/mcui_tokens.h</code>. The typeface is substituted —
+    <code class="t">vendor/mooncellar-ui-kit/mcui/src/mcui_tokens.h</code>. The typeface is substituted —
     Hanken Grotesk stands in for ApercuPro, whose licensed file cannot be served from a
     third-party host; the ports set their text in ApercuPro.
   </p>
