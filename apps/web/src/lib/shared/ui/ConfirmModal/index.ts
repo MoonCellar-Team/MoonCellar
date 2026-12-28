@@ -1,1 +1,1 @@
-export * from "./ConfirmModal";
+export * from "@mooncellar/web-ui/components/ConfirmModal";

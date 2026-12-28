@@ -1,1 +1,1 @@
-export * from "./ReactionButton";
+export * from "@mooncellar/web-ui/components/ReactionButton";

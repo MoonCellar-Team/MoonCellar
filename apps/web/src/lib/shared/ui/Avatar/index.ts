@@ -1,1 +1,1 @@
-export * from "./Avatar";
+export * from "@mooncellar/web-ui/components/Avatar";

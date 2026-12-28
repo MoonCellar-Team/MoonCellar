@@ -1,1 +1,1 @@
-export * from "./Tooltip";
+export * from "@mooncellar/web-ui/components/Tooltip";

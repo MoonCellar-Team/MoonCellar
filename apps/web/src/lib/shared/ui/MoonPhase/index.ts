@@ -1,1 +1,1 @@
-export * from "./MoonPhase";
+export * from "@mooncellar/web-ui/components/MoonPhase";

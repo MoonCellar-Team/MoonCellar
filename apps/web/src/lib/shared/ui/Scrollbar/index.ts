@@ -1,1 +1,1 @@
-export * from "./Scrollbar";
+export * from "@mooncellar/web-ui/components/Scrollbar";

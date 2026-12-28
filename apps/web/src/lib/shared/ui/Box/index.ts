@@ -1,1 +1,1 @@
-export * from "./Box";
+export * from "@mooncellar/web-ui/components/Box";

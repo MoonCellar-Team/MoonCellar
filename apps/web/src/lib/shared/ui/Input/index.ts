@@ -1,1 +1,1 @@
-export * from "./Input";
+export * from "@mooncellar/web-ui/components/Input";

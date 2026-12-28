@@ -1,1 +1,1 @@
-export * from "./RemovableChips";
+export * from "@mooncellar/web-ui/components/RemovableChips";

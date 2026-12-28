@@ -1,0 +1,3 @@
+[submodule "vendor/mooncellar-ui-kit"]
+	path = vendor/mooncellar-ui-kit
+	url = ../mooncellar-ui-kit.git

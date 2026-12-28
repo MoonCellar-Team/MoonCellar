@@ -1,1 +1,1 @@
-export * from "./ImageFinder";
+export * from "@mooncellar/web-ui/components/ImageFinder";

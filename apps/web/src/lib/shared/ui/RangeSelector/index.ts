@@ -1,1 +1,1 @@
-export * from "./RangeSelector";
+export * from "@mooncellar/web-ui/components/RangeSelector";

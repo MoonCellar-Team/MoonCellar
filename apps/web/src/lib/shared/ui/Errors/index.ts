@@ -1,1 +1,1 @@
-export * from "./Errors";
+export * from "@mooncellar/web-ui/components/Errors";

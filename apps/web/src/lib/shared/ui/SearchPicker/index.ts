@@ -1,1 +1,1 @@
-export * from "./SearchPicker";
+export * from "@mooncellar/web-ui/components/SearchPicker";

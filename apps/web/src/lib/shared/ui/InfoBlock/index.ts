@@ -1,1 +1,1 @@
-export * from "./InfoBlock";
+export * from "@mooncellar/web-ui/components/InfoBlock";
