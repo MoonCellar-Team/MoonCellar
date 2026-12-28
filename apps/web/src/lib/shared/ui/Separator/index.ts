@@ -1,1 +1,1 @@
-export * from "./Separator";
+export * from "@mooncellar/web-ui/components/Separator";

@@ -1,2 +1,1 @@
-export * from "./PageSkeleton";
-export * from "./PageCrumbsSkeleton";
+export * from "@mooncellar/web-ui/components/PageSkeleton";

@@ -1,1 +1,1 @@
-export * from "./Breadcrumbs";
+export * from "@mooncellar/web-ui/components/Breadcrumbs";

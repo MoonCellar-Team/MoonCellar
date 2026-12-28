@@ -1,1 +1,1 @@
-export * from "./StatTile";
+export * from "@mooncellar/web-ui/components/StatTile";

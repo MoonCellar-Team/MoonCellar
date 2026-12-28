@@ -1,1 +1,1 @@
-export * from "./DatePicker";
+export * from "@mooncellar/web-ui/components/DatePicker";

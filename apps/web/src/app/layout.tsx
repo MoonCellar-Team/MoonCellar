@@ -12,6 +12,7 @@ import { AdultConsentSync } from "@/src/lib/shared/ui/AdultConsent";
 import "@/src/lib/app/styles/reset.scss";
 import "@/src/lib/app/styles/root.scss";
 import { QueryProvider } from "@/src/lib/app/providers/QueryProvider";
+import { MoonCellarWebUIProvider } from "@/src/lib/app/providers/WebUIProvider";
 import { FRONT_URL } from "@/src/lib/shared/constants";
 import { JsonLd } from "@/src/lib/shared/ui/JsonLd";
 import { isDevHost } from "@/src/lib/shared/utils/dev-host.utils";
@@ -127,15 +128,19 @@ gtag('js', new Date());`}
           </>
         )}
         <QueryProvider>
-          <FaroInit />
-          <GeoInit />
-          <AdultConsentSync />
-          <FaroRouteTracker />
-          <Providers>
-            <Layout className={classNames(general.variable, pentagra.variable)}>
-              {children}
-            </Layout>
-          </Providers>
+          <MoonCellarWebUIProvider>
+            <FaroInit />
+            <GeoInit />
+            <AdultConsentSync />
+            <FaroRouteTracker />
+            <Providers>
+              <Layout
+                className={classNames(general.variable, pentagra.variable)}
+              >
+                {children}
+              </Layout>
+            </Providers>
+          </MoonCellarWebUIProvider>
         </QueryProvider>
       </body>
     </html>

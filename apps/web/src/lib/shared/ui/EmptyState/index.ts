@@ -1,1 +1,1 @@
-export * from "./EmptyState";
+export * from "@mooncellar/web-ui/components/EmptyState";

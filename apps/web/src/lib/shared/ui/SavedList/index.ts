@@ -1,1 +1,1 @@
-export * from "./SavedList";
+export * from "@mooncellar/web-ui/components/SavedList";

@@ -1,1 +1,1 @@
-export * from "./StatusBadge";
+export * from "@mooncellar/web-ui/components/StatusBadge";

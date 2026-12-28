@@ -1,1 +1,1 @@
-export * from "./EmojiPicker";
+export * from "@mooncellar/web-ui/components/EmojiPicker";

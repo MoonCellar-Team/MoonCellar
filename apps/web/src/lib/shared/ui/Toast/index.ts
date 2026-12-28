@@ -1,1 +1,1 @@
-export * from "./ToastConnector";
+export * from "@mooncellar/web-ui/components/Toast";

@@ -1,1 +1,1 @@
-export * from "./StatRows";
+export * from "@mooncellar/web-ui/components/StatRows";

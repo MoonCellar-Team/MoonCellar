@@ -1,1 +1,1 @@
-export * from "./Highlight";
+export * from "@mooncellar/web-ui/components/Highlight";

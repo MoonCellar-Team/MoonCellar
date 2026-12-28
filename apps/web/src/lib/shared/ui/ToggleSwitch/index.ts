@@ -1,1 +1,1 @@
-export * from "./ToggleSwitch";
+export * from "@mooncellar/web-ui/components/ToggleSwitch";

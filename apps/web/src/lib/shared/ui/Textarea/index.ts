@@ -1,2 +1,1 @@
-export * from "./Textarea.type";
-export * from "./Textarea";
+export * from "@mooncellar/web-ui/components/Textarea";

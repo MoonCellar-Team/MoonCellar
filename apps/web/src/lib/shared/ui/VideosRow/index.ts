@@ -1,1 +1,1 @@
-export * from "./VideosRow";
+export * from "@mooncellar/web-ui/components/VideosRow";

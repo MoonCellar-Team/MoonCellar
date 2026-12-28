@@ -1,1 +1,1 @@
-export * from "./ChoiceCards";
+export * from "@mooncellar/web-ui/components/ChoiceCards";

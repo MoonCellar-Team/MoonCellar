@@ -1,1 +1,1 @@
-export * from "./ExpandableBlock";
+export * from "@mooncellar/web-ui/components/ExpandableBlock";
