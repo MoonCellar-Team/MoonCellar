@@ -25,5 +25,6 @@ import { GameSession, GameSessionSchema } from "./schemas/game-session.schema";
   ],
   controllers: [GameAuthController],
   providers: [GameAuthService],
+  exports: [GameAuthService],
 })
 export class GameAuthModule {}

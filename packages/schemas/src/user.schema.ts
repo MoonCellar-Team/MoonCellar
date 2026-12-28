@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { CharacterSchema } from "./characters.schema";
 import { MutableNotificationTypeSchema } from "./notifications.schema";
+import { PresenceNowPlayingSchema } from "./presence.schema";
 import { RaAwardSchema, RaPendingSchema } from "./ra.schema";
 import { RoleSchema } from "./role.schema";
 import { ObjectIdSchema } from "./utils";
@@ -112,6 +113,7 @@ export const UserSchemaZod = z.object({
     steamSyncPlaythroughs: false,
     hiddenProfileBlocks: [],
   }),
+  nowPlaying: PresenceNowPlayingSchema.nullable().optional(),
   updatedAt: z.date(),
 });
 

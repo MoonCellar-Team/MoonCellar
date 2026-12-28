@@ -1,4 +1,5 @@
 import {
+  IPresenceNowPlaying,
   IRaPending,
   IRole,
   ISteamAccount,
@@ -38,6 +39,7 @@ export interface IUser {
   background?: string;
   settings?: Partial<IUserSettings>;
   steam?: ISteamAccount | null;
+  nowPlaying?: IPresenceNowPlaying | null;
 }
 
 export interface IAdminUser extends IUser {

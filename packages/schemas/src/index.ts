@@ -25,6 +25,7 @@ export * from "./game-stats.schema";
 export * from "./game-community.schema";
 export * from "./platforms.schema";
 export * from "./playthroughs.schema";
+export * from "./presence.schema";
 export * from "./projects.schema";
 export * from "./ra.schema";
 export * from "./role.schema";

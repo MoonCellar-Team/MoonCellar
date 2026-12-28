@@ -20,18 +20,20 @@ import {
 } from "@mooncellar/schemas";
 import { FileService } from "./file-upload.service";
 import { S3_FOLDERS } from "../../../shared/s3";
+import { PresenceService } from "../../presence/presence.service";
 
 @Injectable()
 export class UserProfileService {
   private readonly logger = new Logger(UserProfileService.name);
   constructor(
     @InjectModel(User.name) private userModel: Model<User>,
-    private fileService: FileService
+    private fileService: FileService,
+    private presenceService: PresenceService
   ) {}
 
   async findById(userId: string): Promise<User> {
     try {
-      return await this.userModel
+      const user = await this.userModel
         .findById(userId)
         .select([
           "-password",
@@ -42,6 +44,11 @@ export class UserProfileService {
           "-royalGames",
           "-__v",
         ]);
+      if (!user) return user;
+      return {
+        ...user.toObject(),
+        nowPlaying: this.presenceService.get(String(user._id)),
+      } as unknown as User;
     } catch (err) {
       this.logger.error(err, `Failed to find user by id: ${userId}`);
       throw err;
@@ -49,7 +56,7 @@ export class UserProfileService {
   }
   async findByString({ searchString }: IGetUserByStringRequest): Promise<User> {
     try {
-      return await this.userModel
+      const user = await this.userModel
         .findOne({
           $or: [{ userName: searchString }, { email: searchString }],
         })
@@ -60,6 +67,11 @@ export class UserProfileService {
           "-royalGames",
           "-__v",
         ]);
+      if (!user) return user;
+      return {
+        ...user.toObject(),
+        nowPlaying: this.presenceService.get(String(user._id)),
+      } as unknown as User;
     } catch (err) {
       this.logger.error(err, `Failed to find user by string: ${searchString}`);
       throw err;

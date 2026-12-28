@@ -40,8 +40,6 @@ import {
   GameAiDraftDto,
   GameAiDraftRunDto,
   GameResponseDto,
-  GetGameByIdDto,
-  GetGameBySlugDto,
   GetGameResponseDto,
   GetGamesByIdsDto,
   GetGamesDto,
@@ -130,10 +128,13 @@ export class GamesController {
   }
 
   @Get("/by-id/:id")
-  @ApiOperation({ summary: "Get games" })
+  @ApiOperation({ summary: "Get game by ID" })
   @ApiCreatedResponse({ type: GetGameResponseDto })
-  async getGameById(@Query() dto: GetGameByIdDto) {
-    return this.games.getGameById(dto);
+  async getGameById(
+    @Param("id") id: string,
+    @Query("_id") queryId?: string
+  ) {
+    return this.games.getGameById({ _id: queryId?.trim() || id.trim() });
   }
 
   @Get("/by-ids")
@@ -154,10 +155,13 @@ export class GamesController {
   }
 
   @Get("/by-slug/:slug")
-  @ApiOperation({ summary: "Get games" })
+  @ApiOperation({ summary: "Get game by slug" })
   @ApiCreatedResponse({ type: GetGameResponseDto })
-  async getGameBySlug(@Query() dto: GetGameBySlugDto) {
-    return this.games.getGameBySlug(dto);
+  async getGameBySlug(
+    @Param("slug") slug: string,
+    @Query("slug") querySlug?: string
+  ) {
+    return this.games.getGameBySlug({ slug: querySlug?.trim() || slug.trim() });
   }
 
   @Get("/:gameId/related")

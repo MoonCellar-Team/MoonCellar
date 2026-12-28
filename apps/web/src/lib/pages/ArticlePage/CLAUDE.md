@@ -63,9 +63,6 @@ news shows the games the post is filed under and the latest posts there instead.
 
 ## Rules and gotchas
 
-- **Load the game with `getByIds`, not `getById`.** `GET /games/by-id/:id` reads `_id` from the
-  query string while `gamesApi.getById` sends it in the path, so it answers 400 and the panel
-  disappears.
 - **An adult game hides its media for viewers who hide adult content**: the cover in the panel,
   the background and the post image (`getArticleImage`, `isArticleMediaHidden`). The text stays.
 - **"Edit post" waits for `useIsAuthHydrated`**, like every admin control read from the persisted
