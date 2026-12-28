@@ -17,7 +17,7 @@ jobs:
     name: Copy games into games_dev
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Copy the script to the host
         uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345

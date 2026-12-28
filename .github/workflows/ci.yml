@@ -37,13 +37,18 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
+          PR_BASE_REF: ${{ github.base_ref }}
         run: |
           set -euo pipefail
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             CHANGED="$(git ls-tree -r --name-only HEAD)"
+          elif [ "$EVENT_NAME" = "pull_request" ]; then
+            git fetch --no-tags origin "${PR_BASE_REF}:refs/remotes/origin/${PR_BASE_REF}"
+            BASE="$(git merge-base "origin/${PR_BASE_REF}" HEAD)"
+            CHANGED="$(git diff --name-only "$BASE" HEAD)"
           else
             BASE="$BEFORE"
-            if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
               git fetch --no-tags origin main:refs/remotes/origin/main
               BASE="$(git merge-base origin/main HEAD)"
             fi
