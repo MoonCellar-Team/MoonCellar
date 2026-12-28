@@ -1,6 +1,9 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Scrollbar } from "./Scrollbar";
 import { SectionTitle } from "./SectionTitle";
+
+let openModalCount = 0;
+let savedPaddingRight = "";
 
 export function Modal({
   open,
@@ -17,6 +20,27 @@ export function Modal({
   footer?: ReactNode;
   children: ReactNode;
 }) {
+  useEffect(() => {
+    if (!open) return;
+    const root = document.documentElement;
+    if (openModalCount === 0) {
+      const scrollbarWidth = window.innerWidth - root.clientWidth;
+      savedPaddingRight = root.style.paddingRight;
+      if (scrollbarWidth > 0) {
+        root.style.paddingRight = `${scrollbarWidth}px`;
+      }
+      root.classList.add("mc-scroll-locked");
+    }
+    openModalCount += 1;
+    return () => {
+      openModalCount = Math.max(0, openModalCount - 1);
+      if (openModalCount === 0) {
+        root.classList.remove("mc-scroll-locked");
+        root.style.paddingRight = savedPaddingRight;
+      }
+    };
+  }, [open]);
+
   if (!open) return null;
   return (
     <div className="mc-modal-backdrop" role="dialog" aria-modal="true" onClick={onClose}>

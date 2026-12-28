@@ -38,6 +38,7 @@ export function Select({
   const [query, setQuery] = useState("");
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
   const selected = value ? options.find((opt) => opt.value === value) : undefined;
@@ -89,9 +90,31 @@ export function Select({
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
+    const menuEl = menuRef.current;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.deltaY === 0) return;
+      const scrollEl = menuEl?.querySelector<HTMLElement>(".mc-scrollbar__content");
+      if (!scrollEl || !scrollEl.contains(e.target as Node)) {
+        e.preventDefault();
+        return;
+      }
+      const { scrollTop, scrollHeight, clientHeight } = scrollEl;
+      const canScroll = scrollHeight > clientHeight + 1;
+      if (!canScroll) {
+        e.preventDefault();
+        return;
+      }
+      const atTop = e.deltaY < 0 && scrollTop <= 0;
+      const atBottom = e.deltaY > 0 && scrollTop + clientHeight >= scrollHeight - 1;
+      if (atTop || atBottom) {
+        e.preventDefault();
+      }
+    };
+    menuEl?.addEventListener("wheel", onWheel, { passive: false });
     return () => {
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
+      menuEl?.removeEventListener("wheel", onWheel);
     };
   }, [open]);
 
@@ -152,6 +175,7 @@ export function Select({
 
       {open && (
         <div
+          ref={menuRef}
           className={`mc-dropdown__inner${openUp ? " mc-dropdown__inner--up" : ""}`}
           role="listbox"
         >

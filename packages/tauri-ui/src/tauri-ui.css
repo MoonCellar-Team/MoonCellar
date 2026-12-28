@@ -25,6 +25,9 @@ html {
   overflow-y: scroll;
   scrollbar-gutter: stable;
 }
+html.mc-scroll-locked {
+  overflow: hidden;
+}
 
 html,
 body,
@@ -354,6 +357,7 @@ body,
   overflow-x: hidden;
   min-height: 0;
   scrollbar-width: none;
+  overscroll-behavior: contain;
 }
 .mc-scrollbar__content::-webkit-scrollbar {
   display: none;
@@ -545,6 +549,7 @@ body,
   z-index: 2;
   border: 2px solid var(--color-accent);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  overscroll-behavior: contain;
 }
 .mc-dropdown__inner--up {
   top: auto;
@@ -913,6 +918,7 @@ body,
   justify-content: center;
   padding: var(--padding-x4);
   overflow-y: auto;
+  overscroll-behavior: contain;
   z-index: 150;
 }
 .mc-modal {
@@ -927,6 +933,7 @@ body,
   flex-direction: column;
   gap: var(--gap-x3);
   overflow: hidden;
+  overscroll-behavior: contain;
 }
 .mc-modal--wide {
   width: min(700px, 100%);
