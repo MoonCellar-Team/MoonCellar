@@ -80,7 +80,7 @@
   },
   "devDependencies": {
     "@automock/adapters.nestjs": "^2.1.0",
-    "@automock/jest": "^2.1.2",
+    "@automock/jest": "^2.1.3",
     "@nestjs/cli": "^12.0.15",
     "@nestjs/schematics": "^12.0.17",
     "@nestjs/testing": "^12.6.3",
