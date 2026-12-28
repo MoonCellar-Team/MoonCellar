@@ -11,7 +11,6 @@ import {
   Query,
   UseGuards,
 } from "@nestjs/common";
-import { AuthGuard } from "@nestjs/passport";
 import {
   ApiCookieAuth,
   ApiCreatedResponse,
@@ -29,6 +28,7 @@ import {
 } from "../../../shared/zod/dto/playthroughs.dto";
 import { PlaythroughsService } from "../services/playthroughs.service";
 import { UserIdGuard } from "../../auth/user.guard";
+import { JwtOrGameAuthGuard } from "../../game-auth/jwt-or-game-auth.guard";
 
 @ApiTags("Playthroughs")
 @Controller("playthroughs")
@@ -55,7 +55,7 @@ export class PlaythroughsController {
   @ApiOperation({ summary: "Save playthrough" })
   @ApiCreatedResponse({ type: GetPlaythroughFullResponseDto })
   @ApiCookieAuth()
-  @UseGuards(AuthGuard("jwt"), UserIdGuard)
+  @UseGuards(JwtOrGameAuthGuard, UserIdGuard)
   @HttpCode(HttpStatus.OK)
   async savePlaythroughController(@Body() dto: SavePlaythroughRequestDto) {
     return this.playthroughs.savePlaythrough(dto);
@@ -65,7 +65,7 @@ export class PlaythroughsController {
   @ApiOperation({ summary: "Update playthrough" })
   @ApiCreatedResponse({ type: GetPlaythroughFullResponseDto })
   @ApiCookieAuth()
-  @UseGuards(AuthGuard("jwt"), UserIdGuard)
+  @UseGuards(JwtOrGameAuthGuard, UserIdGuard)
   @HttpCode(HttpStatus.OK)
   async updatePlaythroughController(
     @Param("id") id: string,
@@ -81,7 +81,7 @@ export class PlaythroughsController {
   @ApiOperation({ summary: "Delete playthrough" })
   @ApiCreatedResponse({ type: GetPlaythroughFullResponseDto })
   @ApiCookieAuth()
-  @UseGuards(AuthGuard("jwt"), UserIdGuard)
+  @UseGuards(JwtOrGameAuthGuard, UserIdGuard)
   @HttpCode(HttpStatus.OK)
   async deletePlaythroughController(@Param("id") id: string) {
     return this.playthroughs.deletePlaythrough(new mongoose.Types.ObjectId(id));

@@ -6,6 +6,7 @@ import { PassportModule } from "@nestjs/passport";
 import { UserSchema } from "../user/schemas/user.schema";
 import { GameAuthController } from "./game-auth.controller";
 import { GameAuthService } from "./game-auth.service";
+import { JwtOrGameAuthGuard } from "./jwt-or-game-auth.guard";
 import {
   GameDeviceCode,
   GameDeviceCodeSchema,
@@ -24,7 +25,7 @@ import { GameSession, GameSessionSchema } from "./schemas/game-session.schema";
     ]),
   ],
   controllers: [GameAuthController],
-  providers: [GameAuthService],
-  exports: [GameAuthService],
+  providers: [GameAuthService, JwtOrGameAuthGuard],
+  exports: [GameAuthService, JwtOrGameAuthGuard],
 })
 export class GameAuthModule {}
