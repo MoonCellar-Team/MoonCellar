@@ -26,7 +26,7 @@
     "@mooncellar/schemas": "workspace:*",
     "@nestjs/axios": "^12.0.2",
     "@nestjs/cache-manager": "^12.0.5",
-    "@nestjs/common": "^12.6.3",
+    "@nestjs/common": "^12.7.6",
     "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^12.6.3",
     "@nestjs/jwt": "^12.0.5",
