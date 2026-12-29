@@ -97,6 +97,8 @@ export const GamePage: FC<IGamePageProps> = ({
       | null;
     const rawDate = params.get("date");
     const rawTime = params.get("time");
+    const rawPlatformId = params.get("platformId");
+    const rawPlatform = params.get("platform");
 
     const initialDraft: IPlaythroughInitialDraft = {};
     if (rawCategory && VALID_PLAYTHROUGH_CATEGORIES.has(rawCategory)) {
@@ -111,6 +113,12 @@ export const GamePage: FC<IGamePageProps> = ({
         initialDraft.time = parsedTime;
       }
     }
+    if (rawPlatformId && rawPlatformId.trim()) {
+      initialDraft.platformId = rawPlatformId.trim();
+    }
+    if (rawPlatform && rawPlatform.trim()) {
+      initialDraft.platform = rawPlatform.trim();
+    }
 
     didOpenPlaythroughRef.current = true;
 
@@ -118,6 +126,8 @@ export const GamePage: FC<IGamePageProps> = ({
     params.delete("category");
     params.delete("date");
     params.delete("time");
+    params.delete("platformId");
+    params.delete("platform");
     const nextSearch = params.toString();
     const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}${window.location.hash}`;
     window.history.replaceState(null, "", nextUrl);

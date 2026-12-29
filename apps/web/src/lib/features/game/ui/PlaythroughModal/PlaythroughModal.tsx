@@ -45,6 +45,8 @@ export interface IPlaythroughInitialDraft {
   category?: IPlaythroughMinimal["category"];
   date?: string;
   time?: number;
+  platformId?: string;
+  platform?: string;
 }
 
 interface IPlaythroughModalProps {
@@ -82,6 +84,65 @@ const getReviewablePlaythrough = <T extends IPlaythroughMinimal>(
   [...playthroughs]
     .reverse()
     .find((play) => !categoriesWithoutComment.includes(play.category));
+
+const PLATFORM_HINT_MATCHERS: Record<string, string[]> = {
+  pc: ["pc (microsoft windows)", "windows", "pc", "linux"],
+  linux: ["linux", "pc (microsoft windows)", "pc"],
+  ps2: ["playstation 2", "ps2"],
+  ps3: ["playstation 3", "ps3"],
+  ps1: ["playstation", "ps1", "psx"],
+  psp: ["playstation portable", "psp"],
+  switch: ["nintendo switch", "switch"],
+  wii: ["wii", "nintendo wii"],
+  gamecube: ["nintendo gamecube", "gamecube"],
+  dolphin: ["wii", "nintendo gamecube", "gamecube"],
+  gba: ["game boy advance", "gba"],
+  gbc: ["game boy color", "gbc"],
+  gb: ["game boy"],
+  nds: ["nintendo ds", "nds"],
+  "3ds": ["nintendo 3ds", "3ds"],
+  snes: ["super nintendo", "snes", "super famicom"],
+  nes: ["nintendo entertainment system", "nes", "famicom"],
+  n64: ["nintendo 64", "n64"],
+  megadrive: ["sega mega drive", "genesis"],
+};
+
+const resolvePlatformIdFromDraft = (
+  draft: IPlaythroughInitialDraft,
+  gamePlatformIds: string[] | undefined,
+  systems: { _id: string; name: string }[] | undefined
+): string | undefined => {
+  const availableIds = gamePlatformIds ?? [];
+  if (draft.platformId) {
+    if (availableIds.length === 0 || availableIds.includes(draft.platformId)) {
+      return draft.platformId;
+    }
+  }
+  const hint = draft.platform?.trim().toLowerCase();
+  if (hint && systems?.length) {
+    const gameSystems =
+      availableIds.length > 0
+        ? systems.filter((sys) => availableIds.includes(sys._id))
+        : systems;
+    const byId = gameSystems.find((sys) => sys._id.toLowerCase() === hint);
+    if (byId) return byId._id;
+    const byExactName = gameSystems.find(
+      (sys) => sys.name.trim().toLowerCase() === hint
+    );
+    if (byExactName) return byExactName._id;
+    const aliases = PLATFORM_HINT_MATCHERS[hint] ?? [hint];
+    for (const alias of aliases) {
+      const found = gameSystems.find((sys) =>
+        sys.name.toLowerCase().includes(alias)
+      );
+      if (found) return found._id;
+    }
+  }
+  if (availableIds.length === 1) {
+    return availableIds[0];
+  }
+  return undefined;
+};
 
 export const PlaythroughModal: FC<IPlaythroughModalProps> = ({
   game,
@@ -234,9 +295,17 @@ export const PlaythroughModal: FC<IPlaythroughModalProps> = ({
 
     if (initialDraft) {
       setPlaythroughId(undefined);
+      const resolvedPlatformId = resolvePlatformIdFromDraft(
+        initialDraft,
+        game.platformIds,
+        systems
+      );
       reset({
         ...getFormValues(),
-        ...initialDraft,
+        category: initialDraft.category ?? "wishlist",
+        date: initialDraft.date,
+        time: initialDraft.time,
+        platformId: resolvedPlatformId,
       });
       return;
     }
