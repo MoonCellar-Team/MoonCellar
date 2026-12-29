@@ -41,10 +41,17 @@ import {
   useDeletePlaythroughMutation,
 } from "@/src/lib/entities/playthrough/api/playthrough.mutations";
 
+export interface IPlaythroughInitialDraft {
+  category?: IPlaythroughMinimal["category"];
+  date?: string;
+  time?: number;
+}
+
 interface IPlaythroughModalProps {
   userId: string;
   game: IGameResponse;
   isReview?: boolean;
+  initialDraft?: IPlaythroughInitialDraft;
 }
 
 export const PLAYTHROUGH_MODAL_ID = "game-playthroughs";
@@ -80,6 +87,7 @@ export const PlaythroughModal: FC<IPlaythroughModalProps> = ({
   game,
   userId,
   isReview,
+  initialDraft,
 }) => {
   const { profile } = useAuthStore();
   const { systems } = useCommonStore();
@@ -224,6 +232,15 @@ export const PlaythroughModal: FC<IPlaythroughModalProps> = ({
   useEffect(() => {
     if (isPending) return;
 
+    if (initialDraft) {
+      setPlaythroughId(undefined);
+      reset({
+        ...getFormValues(),
+        ...initialDraft,
+      });
+      return;
+    }
+
     if (isReview) {
       const reviewable = getReviewablePlaythrough(playthroughs);
 
@@ -245,10 +262,13 @@ export const PlaythroughModal: FC<IPlaythroughModalProps> = ({
   const listedPlaythroughs: IPlaythroughMinimal[] = isPending
     ? (knownPlaythroughs ?? [])
     : playthroughs;
-  const expectedPlaythrough = isReview
-    ? getReviewablePlaythrough(listedPlaythroughs)
-    : listedPlaythroughs.at(-1);
-  const category = watch("category") ?? expectedPlaythrough?.category;
+  const expectedPlaythrough = initialDraft
+    ? undefined
+    : isReview
+      ? getReviewablePlaythrough(listedPlaythroughs)
+      : listedPlaythroughs.at(-1);
+  const category =
+    watch("category") ?? initialDraft?.category ?? expectedPlaythrough?.category;
   const isWithoutComment =
     !category || categoriesWithoutComment.includes(category);
 

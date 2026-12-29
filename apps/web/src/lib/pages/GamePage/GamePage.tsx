@@ -1,6 +1,6 @@
 "use client";
 
-import { FC } from "react";
+import { FC, useEffect, useRef } from "react";
 import styles from "./GamePage.module.scss";
 import { BGImage } from "@/src/lib/shared/ui/BGImage";
 import {
@@ -8,12 +8,20 @@ import {
   IGameDefinitionInfo,
   IGameResponse,
   IGameStats,
+  IPlaythroughMinimal,
   IRelatedGamesResponse,
   IReviewsResponse,
 } from "@mooncellar/schemas";
 import { useHideAdult } from "@/src/lib/shared/hooks/useHideAdult";
 import { isAdultGame } from "@/src/lib/shared/utils/adult.utils";
 import { GameAdminControls } from "@/src/lib/features/game/ui/GameAdminControls";
+import {
+  IPlaythroughInitialDraft,
+  PLAYTHROUGH_MODAL_ID,
+  PlaythroughModal,
+} from "@/src/lib/features/game/ui/PlaythroughModal";
+import { useAuthStore } from "@/src/lib/shared/store/auth.store";
+import { modal } from "@/src/lib/shared/ui/Modal";
 import { GameHero } from "@/src/lib/widgets/game/GameHero";
 import { GameOverview } from "@/src/lib/entities/game/ui/GameOverview";
 import { GameScoreColumn } from "@/src/lib/widgets/game/GameScoreColumn";
@@ -42,6 +50,19 @@ interface IGamePageProps {
   lists?: ICustomList[];
 }
 
+const VALID_PLAYTHROUGH_CATEGORIES: ReadonlySet<
+  IPlaythroughMinimal["category"]
+> = new Set([
+  "completed",
+  "wishlist",
+  "dropped",
+  "playing",
+  "backlog",
+  "played",
+]);
+
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
 export const GamePage: FC<IGamePageProps> = ({
   game,
   stats,
@@ -53,8 +74,66 @@ export const GamePage: FC<IGamePageProps> = ({
 }) => {
   const hideAdult = useHideAdult();
   const adultState = useAdultContentState();
+  const profile = useAuthStore((s) => s.profile);
+  const didOpenPlaythroughRef = useRef(false);
   const isAdult = isAdultGame(game);
   const hideMedia = hideAdult && isAdult;
+
+  useEffect(() => {
+    if (
+      didOpenPlaythroughRef.current ||
+      !profile?._id ||
+      !game._id ||
+      (isAdult && (adultState === "pending" || adultState === "hidden"))
+    ) {
+      return;
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("playthrough") !== "new") return;
+
+    const rawCategory = params.get("category") as
+      | IPlaythroughMinimal["category"]
+      | null;
+    const rawDate = params.get("date");
+    const rawTime = params.get("time");
+
+    const initialDraft: IPlaythroughInitialDraft = {};
+    if (rawCategory && VALID_PLAYTHROUGH_CATEGORIES.has(rawCategory)) {
+      initialDraft.category = rawCategory;
+    }
+    if (rawDate && ISO_DATE_RE.test(rawDate)) {
+      initialDraft.date = rawDate;
+    }
+    if (rawTime !== null && rawTime.trim() !== "") {
+      const parsedTime = Number(rawTime);
+      if (Number.isFinite(parsedTime) && parsedTime >= 0) {
+        initialDraft.time = parsedTime;
+      }
+    }
+
+    didOpenPlaythroughRef.current = true;
+
+    params.delete("playthrough");
+    params.delete("category");
+    params.delete("date");
+    params.delete("time");
+    const nextSearch = params.toString();
+    const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}${window.location.hash}`;
+    window.history.replaceState(null, "", nextUrl);
+
+    modal.open(
+      <PlaythroughModal
+        game={game}
+        userId={profile._id}
+        initialDraft={initialDraft}
+      />,
+      {
+        id: PLAYTHROUGH_MODAL_ID,
+        isResizable: true,
+      }
+    );
+  }, [adultState, game, isAdult, profile?._id]);
 
   if (isAdult && adultState === "pending") return <AdultGateLoading />;
   if (isAdult && adultState === "hidden") return <ContentUnavailable />;
