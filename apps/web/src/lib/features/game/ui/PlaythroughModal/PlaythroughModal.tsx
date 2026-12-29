@@ -41,10 +41,19 @@ import {
   useDeletePlaythroughMutation,
 } from "@/src/lib/entities/playthrough/api/playthrough.mutations";
 
+export interface IPlaythroughInitialDraft {
+  category?: IPlaythroughMinimal["category"];
+  date?: string;
+  time?: number;
+  platformId?: string;
+  platform?: string;
+}
+
 interface IPlaythroughModalProps {
   userId: string;
   game: IGameResponse;
   isReview?: boolean;
+  initialDraft?: IPlaythroughInitialDraft;
 }
 
 export const PLAYTHROUGH_MODAL_ID = "game-playthroughs";
@@ -76,10 +85,78 @@ const getReviewablePlaythrough = <T extends IPlaythroughMinimal>(
     .reverse()
     .find((play) => !categoriesWithoutComment.includes(play.category));
 
+const PLATFORM_HINT_MATCHERS: Record<string, string[]> = {
+  pc: ["pc (microsoft windows)", "windows", "pc", "linux"],
+  linux: ["linux", "pc (microsoft windows)", "pc"],
+  ps2: ["playstation 2", "ps2"],
+  ps3: ["playstation 3", "ps3"],
+  ps1: ["playstation", "ps1", "psx"],
+  psp: ["playstation portable", "psp"],
+  switch: ["nintendo switch", "switch"],
+  wii: ["wii", "nintendo wii"],
+  gamecube: ["nintendo gamecube", "gamecube"],
+  dolphin: ["wii", "nintendo gamecube", "gamecube"],
+  gba: ["game boy advance", "gba"],
+  gbc: ["game boy color", "gbc"],
+  gb: ["game boy"],
+  nds: ["nintendo ds", "nds"],
+  "3ds": ["nintendo 3ds", "3ds"],
+  snes: ["super nintendo", "snes", "super famicom"],
+  nes: ["nintendo entertainment system", "nes", "famicom"],
+  n64: ["nintendo 64", "n64"],
+  megadrive: ["sega mega drive", "genesis"],
+};
+
+const resolvePlatformIdFromDraft = (
+  draft: IPlaythroughInitialDraft,
+  gamePlatformIds: string[] | undefined,
+  systems:
+    | { _id: string; name: string; abbreviation?: string; slug?: string }[]
+    | undefined
+): string | undefined => {
+  const availableIds = gamePlatformIds ?? [];
+  if (draft.platformId) {
+    if (availableIds.length === 0 || availableIds.includes(draft.platformId)) {
+      return draft.platformId;
+    }
+  }
+  const hint = draft.platform?.trim().toLowerCase();
+  if (hint && systems?.length) {
+    const gameSystems =
+      availableIds.length > 0
+        ? systems.filter((sys) => availableIds.includes(sys._id))
+        : systems;
+    const byId = gameSystems.find((sys) => sys._id.toLowerCase() === hint);
+    if (byId) return byId._id;
+    const byExactName = gameSystems.find(
+      (sys) =>
+        sys.name.trim().toLowerCase() === hint ||
+        sys.abbreviation?.trim().toLowerCase() === hint ||
+        sys.slug?.trim().toLowerCase() === hint
+    );
+    if (byExactName) return byExactName._id;
+    const aliases = PLATFORM_HINT_MATCHERS[hint] ?? [hint];
+    for (const alias of aliases) {
+      const found = gameSystems.find(
+        (sys) =>
+          sys.name.toLowerCase().includes(alias) ||
+          sys.abbreviation?.toLowerCase() === alias ||
+          sys.slug?.toLowerCase() === alias
+      );
+      if (found) return found._id;
+    }
+  }
+  if (availableIds.length === 1) {
+    return availableIds[0];
+  }
+  return undefined;
+};
+
 export const PlaythroughModal: FC<IPlaythroughModalProps> = ({
   game,
   userId,
   isReview,
+  initialDraft,
 }) => {
   const { profile } = useAuthStore();
   const { systems } = useCommonStore();
@@ -90,6 +167,7 @@ export const PlaythroughModal: FC<IPlaythroughModalProps> = ({
   const [playthroughId, setPlaythroughId] = useState<string>();
   const [isFlushing, setIsFlushing] = useState(false);
   const editorRef = useRef<IRichEditorHandle>(null);
+  const didApplyDraftPlatformRef = useRef(false);
 
   const {
     register,
@@ -224,6 +302,26 @@ export const PlaythroughModal: FC<IPlaythroughModalProps> = ({
   useEffect(() => {
     if (isPending) return;
 
+    if (initialDraft) {
+      setPlaythroughId(undefined);
+      const resolvedPlatformId = resolvePlatformIdFromDraft(
+        initialDraft,
+        game.platformIds,
+        systems
+      );
+      if (resolvedPlatformId) {
+        didApplyDraftPlatformRef.current = true;
+      }
+      reset({
+        ...getFormValues(),
+        category: initialDraft.category ?? "wishlist",
+        date: initialDraft.date,
+        time: initialDraft.time,
+        platformId: resolvedPlatformId,
+      });
+      return;
+    }
+
     if (isReview) {
       const reviewable = getReviewablePlaythrough(playthroughs);
 
@@ -236,6 +334,27 @@ export const PlaythroughModal: FC<IPlaythroughModalProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, game._id, isPending]);
 
+  useEffect(() => {
+    if (
+      isPending ||
+      !initialDraft ||
+      didApplyDraftPlatformRef.current ||
+      playthroughId ||
+      !systems?.length
+    ) {
+      return;
+    }
+    const resolvedPlatformId = resolvePlatformIdFromDraft(
+      initialDraft,
+      game.platformIds,
+      systems
+    );
+    if (resolvedPlatformId) {
+      didApplyDraftPlatformRef.current = true;
+      setValue("platformId", resolvedPlatformId, { shouldValidate: true });
+    }
+  }, [isPending, initialDraft, playthroughId, game.platformIds, systems, setValue]);
+
   const isOpening = useMinimumLoading(
     isPending,
     MODAL_APPEARANCE_DURATION + MIN_LOADER_DURATION
@@ -245,10 +364,13 @@ export const PlaythroughModal: FC<IPlaythroughModalProps> = ({
   const listedPlaythroughs: IPlaythroughMinimal[] = isPending
     ? (knownPlaythroughs ?? [])
     : playthroughs;
-  const expectedPlaythrough = isReview
-    ? getReviewablePlaythrough(listedPlaythroughs)
-    : listedPlaythroughs.at(-1);
-  const category = watch("category") ?? expectedPlaythrough?.category;
+  const expectedPlaythrough = initialDraft
+    ? undefined
+    : isReview
+      ? getReviewablePlaythrough(listedPlaythroughs)
+      : listedPlaythroughs.at(-1);
+  const category =
+    watch("category") ?? initialDraft?.category ?? expectedPlaythrough?.category;
   const isWithoutComment =
     !category || categoriesWithoutComment.includes(category);
 
