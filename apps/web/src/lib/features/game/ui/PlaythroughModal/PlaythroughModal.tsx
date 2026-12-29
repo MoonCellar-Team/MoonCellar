@@ -110,7 +110,9 @@ const PLATFORM_HINT_MATCHERS: Record<string, string[]> = {
 const resolvePlatformIdFromDraft = (
   draft: IPlaythroughInitialDraft,
   gamePlatformIds: string[] | undefined,
-  systems: { _id: string; name: string }[] | undefined
+  systems:
+    | { _id: string; name: string; abbreviation?: string; slug?: string }[]
+    | undefined
 ): string | undefined => {
   const availableIds = gamePlatformIds ?? [];
   if (draft.platformId) {
@@ -127,13 +129,19 @@ const resolvePlatformIdFromDraft = (
     const byId = gameSystems.find((sys) => sys._id.toLowerCase() === hint);
     if (byId) return byId._id;
     const byExactName = gameSystems.find(
-      (sys) => sys.name.trim().toLowerCase() === hint
+      (sys) =>
+        sys.name.trim().toLowerCase() === hint ||
+        sys.abbreviation?.trim().toLowerCase() === hint ||
+        sys.slug?.trim().toLowerCase() === hint
     );
     if (byExactName) return byExactName._id;
     const aliases = PLATFORM_HINT_MATCHERS[hint] ?? [hint];
     for (const alias of aliases) {
-      const found = gameSystems.find((sys) =>
-        sys.name.toLowerCase().includes(alias)
+      const found = gameSystems.find(
+        (sys) =>
+          sys.name.toLowerCase().includes(alias) ||
+          sys.abbreviation?.toLowerCase() === alias ||
+          sys.slug?.toLowerCase() === alias
       );
       if (found) return found._id;
     }
@@ -159,6 +167,7 @@ export const PlaythroughModal: FC<IPlaythroughModalProps> = ({
   const [playthroughId, setPlaythroughId] = useState<string>();
   const [isFlushing, setIsFlushing] = useState(false);
   const editorRef = useRef<IRichEditorHandle>(null);
+  const didApplyDraftPlatformRef = useRef(false);
 
   const {
     register,
@@ -300,6 +309,9 @@ export const PlaythroughModal: FC<IPlaythroughModalProps> = ({
         game.platformIds,
         systems
       );
+      if (resolvedPlatformId) {
+        didApplyDraftPlatformRef.current = true;
+      }
       reset({
         ...getFormValues(),
         category: initialDraft.category ?? "wishlist",
@@ -321,6 +333,27 @@ export const PlaythroughModal: FC<IPlaythroughModalProps> = ({
     last ? selectHandler(last) : addHandler();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, game._id, isPending]);
+
+  useEffect(() => {
+    if (
+      isPending ||
+      !initialDraft ||
+      didApplyDraftPlatformRef.current ||
+      playthroughId ||
+      !systems?.length
+    ) {
+      return;
+    }
+    const resolvedPlatformId = resolvePlatformIdFromDraft(
+      initialDraft,
+      game.platformIds,
+      systems
+    );
+    if (resolvedPlatformId) {
+      didApplyDraftPlatformRef.current = true;
+      setValue("platformId", resolvedPlatformId, { shouldValidate: true });
+    }
+  }, [isPending, initialDraft, playthroughId, game.platformIds, systems, setValue]);
 
   const isOpening = useMinimumLoading(
     isPending,
