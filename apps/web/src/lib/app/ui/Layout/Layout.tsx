@@ -46,6 +46,7 @@ const TOP_MENU_ROUTES = ["/games", "/gauntlet", "/lists", "/characters"];
 const TOP_MENU_PATTERNS = [/^\/user\/[^/]+\/lists\/[^/]+$/];
 const BOTTOM_BAR_ROUTES = ["/games", "/gauntlet", "/lists", "/characters"];
 const BOTTOM_BAR_PREFIXES = ["/user/"];
+const FIT_VIEWPORT_ROUTES = ["/gauntlet"];
 
 const hasTopMenu = (pathname: string) =>
   TOP_MENU_ROUTES.includes(pathname) ||
@@ -113,6 +114,7 @@ const SiteLayout: FC<ILayoutProps> = ({ children, className }) => {
           className={classNames("container", styles.main, {
             container_topMenu: hasTopMenu(pathname),
             container_bottomBar: hasBottomBar(pathname),
+            [styles.main_fitViewport]: FIT_VIEWPORT_ROUTES.includes(pathname),
           })}
           ref={ref}
         >

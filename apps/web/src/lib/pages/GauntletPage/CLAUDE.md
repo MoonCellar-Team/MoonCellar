@@ -62,8 +62,9 @@ Then, in `.page`:
   lines and three step rows.
 - It carries the `role="status"` on the wheel/panel grid: the toolbar above it is decoration.
 - The skeleton shares `GauntletPage.module.scss`, so `.wrapper` and `.page` are the page's own —
-  including the `height: var(--page-height-available)` that the fallback would otherwise lose,
-  which is what made the wheel's page collapse and then grow to full height on the swap.
+  including the `flex: 1 1 0; min-height: 0` that fills the viewport above `Footer` inside
+  `SiteLayout`'s `.main_fitViewport`, which prevents the wheel's page from collapsing and growing
+  on the swap.
 
 ## Rules and gotchas
 
@@ -76,6 +77,10 @@ Then, in `.page`:
   takes whatever height the toolbar leaves, and the former two-column panel with cards, lede and
   steps left a ~400px wheel at 1280×800. Explanations belong in `GauntletIntro`, the winner block's
   empty state. Mockup: `docs/mockups/gauntlet-responsive.html` (option A).
+- **On desktop (`> $screenMd`), the whole page including `Footer` fits inside the viewport with no
+  page scrollbar.** `SiteLayout` marks `/gauntlet` with `.main_fitViewport` (`height: 100%`,
+  `min-height: 0`) and `.wrapper` takes `flex: 1 1 0; min-height: 0` so the wheel and right panel
+  automatically yield to `Footer` (even if it wraps) instead of pushing it below the fold.
 - **Read and change the history only through `entities/gauntlet-history`.** Reading
   `useGamesStore().historyGames` shows a signed-in user the guest leftovers, and writing to it
   never reaches the account. A guest's list is capped at `GAUNTLET_HISTORY_LIMIT` and deduplicated
