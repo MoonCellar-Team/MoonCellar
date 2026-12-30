@@ -19,13 +19,25 @@
   }
 
   @include mediaMax(1180px) {
-    max-height: none;
-    overflow: visible;
+    display: none;
+  }
+}
 
-    > div,
-    > div > div:last-child {
-      display: block;
-    }
+.mobile {
+  display: none;
+
+  @include mediaMax(1180px) {
+    display: block;
+  }
+}
+
+.trigger {
+  width: 100%;
+  justify-content: center;
+
+  &__count {
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -34,6 +46,18 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--gap-x3);
   padding-right: var(--padding-x1);
+  margin: 0;
+  list-style: none;
+}
+
+.sheetCards {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(var(--game-card-min-width), 1fr)
+  );
+  gap: var(--gap-x3);
+  padding: 0;
   margin: 0;
   list-style: none;
 }

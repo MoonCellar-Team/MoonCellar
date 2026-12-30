@@ -51,7 +51,9 @@ news shows the games the post is filed under and the latest posts there instead.
    card the Gauntlet shows for a winner, so one game fills the column the way a poster wall does —
    and `widgets/news/ArticleGamesPanel` for the games a post is filed under. The column is
    `--article-sidebar-width` (400px) wide, two `GameCard`s per row — the same card as Games — and
-   the list scrolls inside the sticky column once it is taller than the viewport.
+   the list scrolls inside the sticky column once it is taller than the viewport. Below 1180px,
+   `ArticleGamesPanel` replaces the inline box with a "Games in article" button that opens the
+   games grid inside a `PopoverSheet`.
 5. Body `Box`: the post image (or the game's first artwork) and `RichText size="article"`.
 6. `widgets/news/ArticleTeasers`: a full-width "More from News" `Box` under the comments, three
    cards with a 16:9 banner, the kind, the title, the summary and the date. It replaced the side
@@ -94,12 +96,12 @@ news shows the games the post is filed under and the latest posts there instead.
   API refuses more and a game that is not in the catalogue; the panel renders whatever order
   `gameIds` has. An adult game's cover is hidden from viewers who hide adult content, like every
   other cover on the page. A post without games shows no empty panel.
-- **The games list is two columns and scrolls inside a height cap.** `.cards` is a two-column
-  grid of 3:4 posters (hover: an accent ring and a 2px lift) capped at
-  `--article-games-max-height` (`--article-games-max-height-sm` below `mediaSm`) with its own
-  scroll; the `Box` around it takes `contentStyle` padding `--padding-x3`, so the scrollbar sits
-  inside the panel instead of against the title. Two columns only fit because the side column is
-  `--article-sidebar-width` (400px): `--news-sidebar-width` (300px) leaves only one card per row.
+- **The games list is a two-column sticky box on desktop and a `PopoverSheet` below 1180px.**
+  Above 1180px, `.cards` is a two-column grid of `GameCard`s capped at `--article-games-max-height`
+  with its own scroll inside the sticky `--article-sidebar-width` (400px) sidebar (`--news-sidebar-width`
+  at 300px leaves only one card per row). Below 1180px, the box is hidden and a full-width
+  "Games in article" button opens a `PopoverSheet` with an auto-fill `GameCard` grid, closing
+  automatically if the viewport widens past 1180px.
 - **The side panel sticks below the header, not at the top of the scrollport.**
   `top: var(--container-padding-top)` is the container's own top padding (the header plus the
   gap), and it follows `.container_topMenu`/`.container_bare`. With `top: 0` the panel slid under
