@@ -22,7 +22,7 @@
     "@hookform/resolvers": "^7.0.13",
     "@mooncellar/schemas": "workspace:*",
     "@tanstack/react-query": "^5.101.4",
-    "@tanstack/react-query-devtools": "^5.101.4",
+    "@tanstack/react-query-devtools": "^5.108.9",
     "@tiptap/extension-image": "^3.31.3",
     "@tiptap/extensions": "^3.35.0",
     "@tiptap/pm": "^3.31.3",
