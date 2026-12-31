@@ -38,6 +38,9 @@ export const shouldUseS3PathStyle = () =>
 
 export const shouldSkipS3Acl = () => process.env.S3_SKIP_ACL === "true";
 
+export const getS3PublicRcUrl = () =>
+  process.env.S3_PUBLIC_RC_URL?.trim().replace(/\/+$/, "") || undefined;
+
 export const getS3Config = (): S3ClientConfig => ({
   endpoint: getS3Endpoint(),
   region: SPACES_SIGNING_REGION,
@@ -71,6 +74,14 @@ export interface IS3ObjectRef {
 const KEY_SHARD_RE = /^[0-9a-f]{2}$/;
 const BASE64URL_RE = /^[A-Za-z0-9_-]+$/;
 const EXTENSION_RE = /\.[A-Za-z0-9]{1,16}$/;
+const RC_TIMEOUT_MS = 3000;
+
+const PREPOPULATED_SHARD_FOLDERS = new Set<S3Folder>([
+  S3_FOLDERS.covers,
+  S3_FOLDERS.screenshots,
+  S3_FOLDERS.artworks,
+  S3_FOLDERS.characters,
+]);
 
 const cleanKey = (key: string) => key.replace(/^\/+/, "");
 
@@ -133,6 +144,97 @@ export const getS3ObjectKey = (folder: S3Folder, key: string) => {
 
 export const getS3PublicUrl = (folder: S3Folder, key: string) =>
   `${getS3CdnUrl()}/${getS3ObjectKey(folder, key)}`;
+
+export const getS3PublicCacheDirs = (
+  folder: S3Folder,
+  key: string
+): string[] => {
+  if (folder === S3_FOLDERS.plans) return [];
+
+  const clean = cleanKey(key);
+
+  if (!clean) return [folder];
+
+  if (isS3ShardedLayout()) {
+    const shardDir = `${folder}/${getS3Shard(clean)}`;
+
+    return PREPOPULATED_SHARD_FOLDERS.has(folder)
+      ? [shardDir]
+      : [folder, shardDir];
+  }
+
+  const slash = clean.lastIndexOf("/");
+
+  return [slash === -1 ? folder : `${folder}/${clean.slice(0, slash)}`];
+};
+
+const buildRcloneDirParams = (dirs: string[]) => {
+  const params: Record<string, string> = {};
+
+  dirs.forEach((dir, index) => {
+    params[index === 0 ? "dir" : `dir${index + 1}`] = dir;
+  });
+
+  return params;
+};
+
+export const invalidateS3PublicCache = async (
+  dirs: Iterable<string>,
+  logger?: { warn: (message: string) => void }
+): Promise<void> => {
+  const rcUrl = getS3PublicRcUrl();
+
+  if (!rcUrl) return;
+
+  const uniqueDirs = [...new Set([...dirs].filter(Boolean))];
+
+  if (!uniqueDirs.length) return;
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+  const id = process.env.S3_ID;
+  const secret = process.env.S3_KEY;
+
+  if (id && secret) {
+    headers.Authorization = `Basic ${Buffer.from(`${id}:${secret}`).toString("base64")}`;
+  }
+
+  const dirParams = buildRcloneDirParams(uniqueDirs);
+
+  try {
+    const forgetRes = await fetch(`${rcUrl}/vfs/forget`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(dirParams),
+      signal: AbortSignal.timeout(RC_TIMEOUT_MS),
+    });
+
+    if (!forgetRes.ok) {
+      logger?.warn(
+        `Failed to forget rclone-http VFS cache (${forgetRes.status}) for: ${uniqueDirs.join(", ")}`
+      );
+      return;
+    }
+
+    const refreshRes = await fetch(`${rcUrl}/vfs/refresh`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ ...dirParams, _async: true }),
+      signal: AbortSignal.timeout(RC_TIMEOUT_MS),
+    });
+
+    if (!refreshRes.ok) {
+      logger?.warn(
+        `Failed to refresh rclone-http VFS cache (${refreshRes.status}) for: ${uniqueDirs.join(", ")}`
+      );
+    }
+  } catch (err) {
+    logger?.warn(
+      `Failed to sync rclone-http VFS cache for ${uniqueDirs.join(", ")}: ${err instanceof Error ? err.message : String(err)}`
+    );
+  }
+};
 
 const parseFolderPath = (path: string): IS3ObjectRef | undefined => {
   const [name, ...rest] = path.split("/");

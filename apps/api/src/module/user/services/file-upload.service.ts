@@ -28,8 +28,10 @@ import {
   getS3Config,
   getS3KeyFromUrl,
   getS3ObjectKey,
+  getS3PublicCacheDirs,
   getS3PublicUrl,
   getS3Shard,
+  invalidateS3PublicCache,
   isS3ShardedLayout,
   S3_FOLDERS,
   shouldSkipS3Acl,
@@ -70,13 +72,20 @@ export class FileService {
     folder: S3Folder
   ) {
     try {
-      return await this.s3Client.send(
+      const result = await this.s3Client.send(
         new PutObjectCommand({
           Bucket: this.bucket,
           Key: getS3ObjectKey(folder, key),
           Body,
         })
       );
+
+      await invalidateS3PublicCache(
+        getS3PublicCacheDirs(folder, key),
+        this.logger
+      );
+
+      return result;
     } catch (err) {
       this.logger.error(err, `Failed to upload object: ${folder}/${key}`);
       throw err;
@@ -109,6 +118,11 @@ export class FileService {
       }
 
       await this.s3Client.send(new PutObjectCommand(command));
+
+      await invalidateS3PublicCache(
+        getS3PublicCacheDirs(folder, storedKey),
+        this.logger
+      );
 
       return storedKey;
     } catch (err) {
@@ -305,14 +319,25 @@ export class FileService {
     }
   }
 
+  private deleteObject(key: string, folder: S3Folder) {
+    return this.s3Client.send(
+      new DeleteObjectCommand({
+        Bucket: this.bucket,
+        Key: getS3ObjectKey(folder, key),
+      })
+    );
+  }
+
   async deleteFile(key: string, folder: S3Folder) {
     try {
-      return await this.s3Client.send(
-        new DeleteObjectCommand({
-          Bucket: this.bucket,
-          Key: getS3ObjectKey(folder, key),
-        })
+      const result = await this.deleteObject(key, folder);
+
+      await invalidateS3PublicCache(
+        getS3PublicCacheDirs(folder, key),
+        this.logger
       );
+
+      return result;
     } catch (err) {
       this.logger.error(err, `Failed to delete file: ${folder}/${key}`);
       throw err;
@@ -329,11 +354,17 @@ export class FileService {
           async () => {
             while (index < keys.length) {
               const key = keys[index++];
-              results.push(await this.deleteFile(key, folder));
+              results.push(await this.deleteObject(key, folder));
             }
           }
         );
         await Promise.all(workers);
+
+        await invalidateS3PublicCache(
+          keys.flatMap((key) => getS3PublicCacheDirs(folder, key)),
+          this.logger
+        );
+
         return results;
       }
 
@@ -355,6 +386,11 @@ export class FileService {
           )
         );
       }
+
+      await invalidateS3PublicCache(
+        keys.flatMap((key) => getS3PublicCacheDirs(folder, key)),
+        this.logger
+      );
 
       return results;
     } catch (err) {
