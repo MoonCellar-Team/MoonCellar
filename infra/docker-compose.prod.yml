@@ -182,7 +182,9 @@ services:
       - --drive-chunk-size
       - 8M
       - --dir-cache-time
-      - 1m
+      - 72h
+      - --poll-interval
+      - 15s
     volumes:
       - type: bind
         source: ${RCLONE_CONFIG_DIR:-/opt/mooncellar/rclone}
@@ -206,7 +208,16 @@ services:
       - ":9001"
       - --drive-use-trash=false
       - --dir-cache-time
-      - 1m
+      - 72h
+      - --poll-interval
+      - 15s
+      - --rc
+      - --rc-addr
+      - ":5572"
+      - --rc-user
+      - "${RCLONE_S3_ID:?missing in infra/.env}"
+      - --rc-pass
+      - "${RCLONE_S3_KEY:?missing in infra/.env}"
     ports:
       - "127.0.0.1:9001:9001"
     volumes:

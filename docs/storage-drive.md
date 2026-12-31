@@ -16,7 +16,14 @@ Browser <-- Cloudflare <-- nginx <-- rclone-http (read-only, 127.0.0.1:9001) <--
 - `rclone-http` serves the same `mooncellar` folder read-only on loopback. nginx publishes it as
   `https://cdn.mooncellar.space/<folder>/...` for the public folders; directory listings are
   blocked and `plans` is not exposed. The nginx server block is in
-  `infra/nginx/mooncellar.conf`; Cloudflare caches the host.
+  `infra/nginx/mooncellar.conf`; Cloudflare caches `2xx` responses while `4xx`/`5xx` answers carry
+  `Cache-Control: no-store`.
+- Both services keep directory listings in memory for `--dir-cache-time 72h` and pick up external
+  Drive changes via `--poll-interval 15s` (Google Drive Changes API requires `poll-interval` to be
+  smaller than `dir-cache-time`; a 1-minute `dir-cache-time` forced full 8 000-entry shard listings
+  every minute). `rclone-http` also exposes an internal-only RC endpoint on `:5572` authenticated
+  with `RCLONE_S3_ID`/`RCLONE_S3_KEY` so the API (`S3_PUBLIC_RC_URL`) immediately forgets and
+  asynchronously refreshes affected shard directories after `PutObject`/`DeleteObject`.
 - `rclone serve s3` only accepts the `private` ACL, so the API sets `S3_SKIP_ACL=true` and never
   sends `public-read`. Public access is the responsibility of `rclone-http`.
 - `rclone serve s3` uses path-style addressing, so the API sets `S3_FORCE_PATH_STYLE=true`.
@@ -127,6 +134,9 @@ docker exec -w /app/apps/api mooncellar-backend \
   bun scripts/migrate-s3-urls.ts --to=https://cdn.mooncellar.space --apply
 ```
 
+The script reads `MONGO_DB_NAME` (default `games`, overridable with `--db=<name>`), so running it
+inside `mooncellar-backend-dev` rewrites `games_dev` rather than touching production `games`.
+
 The script rewrites `games.cover`, `screenshots`, `artworks`, `backgroundImage`, `bannerImage`,
 `characters.mugShot`, `users.avatar`/`background`, `gamecomments.body`, `playthroughs.comment`,
 `userlogs.text`, `generatedimages.url`, `articles.image`/`content`. It is safe to run again:
@@ -144,7 +154,8 @@ Cutover order:
    while.
 
 API environment for the Drive setup, stored in the `STORAGE_DRIVE_ENV` repository secret; the
-deploy overrides those keys in the `.env` written from `HOST_ENV_API` and `HOST_ENV_API_DEV`:
+deploy overrides those keys in the `.env` written from `HOST_ENV_API` and `HOST_ENV_API_DEV`
+(or set `STORAGE_DRIVE_ENV_DEV` to switch only `dev` while keeping production on Spaces):
 
 ```dotenv
 S3_ENDPOINT=http://rclone-s3:9000
@@ -152,6 +163,7 @@ S3_BUCKET=mooncellar
 S3_ID=<RCLONE_S3_ID>
 S3_KEY=<RCLONE_S3_KEY>
 S3_CDN_URL=https://cdn.mooncellar.space
+S3_PUBLIC_RC_URL=http://rclone-http:5572
 S3_FORCE_PATH_STYLE=true
 S3_SKIP_ACL=true
 S3_SHARDED_LAYOUT=true

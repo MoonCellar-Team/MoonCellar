@@ -16,11 +16,13 @@ Usage: bun scripts/migrate-s3-urls.ts [options]
   --apply            write changes (default: dry run)
   --to=<origin>      target CDN origin, default S3_CDN_URL
   --from=<origins>   comma-separated old origins to recognize, added to S3_LEGACY_CDN_URLS
+  --db=<name>        target MongoDB database name, default MONGO_DB_NAME or "games"
   --layout=legacy    write the old folder/key URL layout instead of the sharded one
   --help             print this text
 
 Environment:
   MONGO_CONNECTION_STRING  database connection (same as the API)
+  MONGO_DB_NAME            database name, default "games"
   S3_CDN_URL               the CDN origin stored URLs are built from
   S3_LEGACY_CDN_URLS       extra old CDN origins, comma-separated
 `;
@@ -50,6 +52,7 @@ const APPLY = hasFlag("apply");
 const BATCH_SIZE = 1000;
 const targetCdn = (optionValue("to") || getS3CdnUrl()).replace(/\/+$/, "");
 const legacyLayout = optionValue("layout") === "legacy";
+const dbName = optionValue("db") || process.env.MONGO_DB_NAME || "games";
 
 const TARGETS = [
   {
@@ -127,13 +130,13 @@ const firstUrl = (value: unknown): string | undefined => {
 
 async function main() {
   await mongoose.connect(process.env.MONGO_CONNECTION_STRING!, {
-    dbName: "games",
+    dbName,
   });
 
   const db = mongoose.connection.db!;
 
   console.log(
-    `${APPLY ? "APPLY" : "DRY RUN"}: storage URLs -> ${targetCdn}/<${legacyLayout ? "legacy" : "sharded"}>`
+    `${APPLY ? "APPLY" : "DRY RUN"} (${dbName}): storage URLs -> ${targetCdn}/<${legacyLayout ? "legacy" : "sharded"}>`
   );
 
   for (const { collection, fields } of TARGETS) {
