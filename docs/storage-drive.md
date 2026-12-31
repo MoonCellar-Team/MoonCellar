@@ -154,7 +154,8 @@ Cutover order:
    while.
 
 API environment for the Drive setup, stored in the `STORAGE_DRIVE_ENV` repository secret; the
-deploy overrides those keys in the `.env` written from `HOST_ENV_API` and `HOST_ENV_API_DEV`:
+deploy overrides those keys in the `.env` written from `HOST_ENV_API` and `HOST_ENV_API_DEV`
+(or set `STORAGE_DRIVE_ENV_DEV` to switch only `dev` while keeping production on Spaces):
 
 ```dotenv
 S3_ENDPOINT=http://rclone-s3:9000
