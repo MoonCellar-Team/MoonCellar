@@ -28,17 +28,17 @@ below (`SSH_HOST_WEB` / `SSH_HOST_API`).
 
 ### Per app — must be split
 
-| Secret              | Replaces                   | Description                                                                                   |
-| ------------------- | -------------------------- | --------------------------------------------------------------------------------------------- |
-| `HOST_ENV_WEB`      | `HOST_ENV` (frontend repo) | Whole `.env` file for `apps/web`, written by the workflow before `docker build`               |
-| `HOST_ENV_API`      | `HOST_ENV` (backend repo)  | Whole `.env` file for `apps/api`                                                              |
-| `HOST_ENV_GAME`     | new                        | Whole `.env` file for `apps/game` — see below                                                 |
-| `HOST_ENV_INFRA`    | new                        | Whole `.env` file for `infra/docker-compose.prod.yml` — see below                             |
-| `HOST_ENV_WEB_DEV`  | new                        | The same for the dev site (`dev.mooncellar.space`) — [dev-environment.md](dev-environment.md) |
-| `HOST_ENV_API_DEV`  | new                        | The same for the dev API (`api-dev.mooncellar.space`)                                         |
-| `HOST_ENV_GAME_DEV` | new                        | The same for the dev game service (`game-dev.mooncellar.space`)                               |
+| Secret              | Replaces                   | Description                                                                                                                                                                                          |
+| ------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `HOST_ENV_WEB`      | `HOST_ENV` (frontend repo) | Whole `.env` file for `apps/web`, written by the workflow before `docker build`                                                                                                                      |
+| `HOST_ENV_API`      | `HOST_ENV` (backend repo)  | Whole `.env` file for `apps/api`                                                                                                                                                                     |
+| `HOST_ENV_GAME`     | new                        | Whole `.env` file for `apps/game` — see below                                                                                                                                                        |
+| `HOST_ENV_INFRA`    | new                        | Whole `.env` file for `infra/docker-compose.prod.yml` — see below                                                                                                                                    |
+| `HOST_ENV_WEB_DEV`  | new                        | The same for the dev site (`dev.mooncellar.space`) — [dev-environment.md](dev-environment.md)                                                                                                        |
+| `HOST_ENV_API_DEV`  | new                        | The same for the dev API (`api-dev.mooncellar.space`)                                                                                                                                                |
+| `HOST_ENV_GAME_DEV` | new                        | The same for the dev game service (`game-dev.mooncellar.space`)                                                                                                                                      |
 | `RCLONE_ENV`        | new                        | Optional. `KEY=value` lines appended to `infra/.env` by the deploy (for example the rclone gateway's `RCLONE_S3_ID`/`RCLONE_S3_KEY`); same keys as the file see [storage-drive.md](storage-drive.md) |
-| `STORAGE_DRIVE_ENV` | new                        | Optional. `KEY=value` lines that override the API `.env` written from `HOST_ENV_API`/`HOST_ENV_API_DEV` (for example the `S3_*` Drive switch); see [storage-drive.md](storage-drive.md) |
+| `STORAGE_DRIVE_ENV` | new                        | Optional. `KEY=value` lines that override the API `.env` written from `HOST_ENV_API`/`HOST_ENV_API_DEV` (for example the `S3_*` Drive switch); see [storage-drive.md](storage-drive.md)              |
 
 The two `_DEV` files are read only by a deploy from the `dev` branch, which builds the `-dev` images
 of the web app and the API and rolls out their containers; `main` never reads them, and the game
@@ -366,6 +366,7 @@ address, so it stays a secret on that count.
 | `S3_FORCE_PATH_STYLE`        | no      | `true` makes the SDK use path-style requests (`endpoint/bucket/key`). Needed by the rclone gateway; Spaces uses virtual-host style, the default `false`                                                                                                                                                                                                                                                                   |
 | `S3_SKIP_ACL`                | no      | `true` omits the `ACL` header on uploads. `rclone serve s3` accepts only the `private` ACL, and public reads are served by the separate `rclone-http` process, so the Drive setup needs `true`; Spaces needs the default `false` to keep `public-read` uploads public                                                                                                                                                     |
 | `S3_SHARDED_LAYOUT`          | no      | `true` stores objects as `<folder>/<2-hex shard>/<base64url key><ext>` and builds URLs from that path (see [storage-drive.md](storage-drive.md)). Requires the objects to be copied by `scripts/migrate-s3-layout.ts` first; the default `false` keeps the old `<folder>/<key>` layout                                                                                                                                    |
+| `S3_PUBLIC_RC_URL`           | no      | Optional internal rclone RC URL (`http://rclone-http:5572`) used in the Drive setup so `FileService` immediately invalidates (`vfs/forget`) and asynchronously refreshes (`vfs/refresh`) affected shard directories on `rclone-http` after uploads and deletes, authenticating with `S3_ID`/`S3_KEY`. Unset disables the calls                                                                                            |
 | `S3_LEGACY_CDN_URLS`         | no      | Comma-separated old CDN origins that `parseS3ImageUrl` still recognizes while old URLs are being rewritten. The DigitalOcean Spaces origins are included automatically; this is only for another provider or an extra host                                                                                                                                                                                                |
 | `LOKI_HOST`                  | no      | Loki endpoint for `pino-loki` — `http://loki:3100`. Set, the API logs **only** to Loki; unset, it logs to the console through `pino-pretty`. Leave it unset in local development unless Loki is running, or a 500 leaves no trace anywhere                                                                                                                                                                                |
 | `FARO_COLLECTOR_URL`         | no      | Grafana Alloy endpoint the `faro` module forwards browser telemetry to — `http://alloy:12347/collect`. The browser never reaches Alloy itself; it posts to the API's `/faro`, which is why Alloy needs no published port. Keep the `/collect` path. Unset, the API drops the telemetry instead of forwarding it — there is no default, so local development without Alloy logs no "Failed to reach Faro collector" errors |
@@ -616,6 +617,7 @@ S3_CDN_URL=https://mooncellar.sfo3.cdn.digitaloceanspaces.com
 # S3_ID and S3_KEY must match RCLONE_S3_ID and RCLONE_S3_KEY in HOST_ENV_INFRA
 # S3_ENDPOINT=http://rclone-s3:9000
 # S3_CDN_URL=https://cdn.mooncellar.space
+# S3_PUBLIC_RC_URL=http://rclone-http:5572
 # S3_FORCE_PATH_STYLE=true
 # S3_SKIP_ACL=true
 # S3_SHARDED_LAYOUT=true

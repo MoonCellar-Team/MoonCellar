@@ -818,7 +818,10 @@ Module` before a single test runs. `comments.controller.spec.ts` mocks it with `
 - **The rclone S3 gateway needs `S3_FORCE_PATH_STYLE=true` and `S3_SKIP_ACL=true`.** rclone only
   accepts the `private` ACL, so public reads come from the separate read-only `rclone-http`
   process behind nginx's `cdn.mooncellar.space` block; without `S3_SKIP_ACL` every public upload
-  fails. Spaces keeps the defaults (virtual-host style and `public-read`).
+  fails. Set `S3_PUBLIC_RC_URL=http://rclone-http:5572` in the Drive setup so `FileService`
+  immediately calls `vfs/forget` and async `vfs/refresh` on `rclone-http` after writes/deletes;
+  otherwise a fresh upload can 404 until `--poll-interval` runs. Spaces keeps the defaults
+  (virtual-host style and `public-read`) and leaves `S3_PUBLIC_RC_URL` unset.
 - **`mcp/game-adder` runs `sharp` in a `node` subprocess, never in its own Bun process.** Under
   Bun 1.4 the first `sharp(...)` call (even `.metadata()`) never resolves on the dev machine, while
   the same call under Node answers in milliseconds, so an in-process call hangs `create_game` with
@@ -853,8 +856,9 @@ Module` before a single test runs. `comments.controller.spec.ts` mocks it with `
   `mooncellar-<folder>.s3.regru.cloud/…`) and old CDN origins (the former Spaces hosts plus
   `S3_LEGACY_CDN_URLS`) to `S3_CDN_URL` in the current layout across the full `REFERENCE_SOURCES`
   list plus the legacy `userlogs.text`; `--layout=legacy` writes the old `<folder>/<key>` URLs for
-  a rollback. It is a dry run unless called with `--apply`; apply it only after the objects are
-  copied, or every rewritten link 404s.
+  a rollback, and `--db=<name>` / `MONGO_DB_NAME` selects the target database (default `games`).
+  It is a dry run unless called with `--apply`; apply it only after the objects are copied, or
+  every rewritten link 404s.
 - **Objects are moved into the sharded layout by `scripts/migrate-s3-layout.ts`, which copies
   from explicit `SOURCE_S3_*` credentials to `DEST_S3_*`.** It derives the destination key with
   the same helper the API uses, skips an object whose destination already has the same size, and
