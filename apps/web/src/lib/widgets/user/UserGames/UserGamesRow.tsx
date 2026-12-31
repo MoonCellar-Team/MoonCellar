@@ -120,7 +120,6 @@ export const UserGamesRow: FC<IUserGamesRowProps> = ({
           <Button
             type="button"
             color={ButtonColor.DEFAULT}
-            compact
             {...{ [DRAWER_TRIGGER_ATTRIBUTE]: "" }}
             onClick={() => onOpenPlays(game, playthroughs)}
           >

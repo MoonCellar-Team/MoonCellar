@@ -79,6 +79,9 @@ Rules that apply to the Next.js app. Repository-wide rules live in the root
   changes the day the gap scale is retuned for flex and grid layouts. Prefer `gap` on the parent
   over a margin on the child wherever the layout allows it.
 - **A CSS custom property that derives from other custom properties must be declared on the same element whose values it reads.** `var()` inside a custom property is substituted where the property is _declared_, not where it is used, so a value computed in `:root` freezes the root defaults and ignores any modifier class further down. `--page-height-available` is declared on `.container` for this reason — declaring it in `:root` silently ignored `.container_bottomBar`.
+- **Never pass `compact` to `Button` on your own — add it only when the user explicitly asks for
+  a compact button.** Default buttons (`40px`, `var(--padding-x2) var(--padding-x4)`) are the
+  standard control size; adding `compact` unsolicited produces cramped, undersized buttons.
 - **A button's inline padding is always twice its block padding** — the shared `Button` uses
   `var(--padding-x2) var(--padding-x4)` and `compact` uses `x05`/`x1`, and any override keeps
   the 1:2 ratio on the same scale. The only exception is a button that holds a single icon and

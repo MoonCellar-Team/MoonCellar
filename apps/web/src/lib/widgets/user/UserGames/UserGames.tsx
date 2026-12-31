@@ -563,7 +563,6 @@ export const UserGames: FC<UserGamesProps> = ({
                   <Button
                     type="button"
                     color={ButtonColor.DEFAULT}
-                    compact
                     className={styles.games__plays}
                     {...{ [DRAWER_TRIGGER_ATTRIBUTE]: "" }}
                     onClick={() => openPlaysDrawer(game, gamePlaythroughs)}
