@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Now playing presence — MoonCellar</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* mooncellar-tokens:start */
+/* Generated from apps/web/src/lib/app/styles/vars by
+   `bun --filter web sync:tokens`. Do not edit by hand. */
+:root {
+  /* vars/_colors.scss */
+  --color-neutral-5: #080a0b;
+  --color-neutral-10: #0d1011;
+  --color-neutral-15: #121516;
+  --color-neutral-20: #161b1d;
+  --color-neutral-25: #1a2022;
+  --color-neutral-30: #1f2628;
+  --color-neutral-35: #262d2f;
+  --color-neutral-40: #2f3537;
+  --color-neutral-45: #383e40;
+  --color-neutral-50: #3f4750;
+  --color-neutral-55: #50575d;
+  --color-neutral-60: #5e6a6e;
+  --color-neutral-70: #747d82;
+  --color-neutral-80: #9192a1;
+  --color-neutral-85: #b0b2bc;
+  --color-neutral-90: #d9d9d9;
+  --color-neutral-95: #eaeaea;
+  --color-neutral-100: #ffffff;
+  --color-blue: #3d6bff;
+  --color-blue-light: #00d4ff;
+  --color-cyan: #48cae4;
+  --color-gray: #afb3b9;
+  --color-white: #e8edf5;
+  --color-yellow: #ffc451;
+  --color-yellow-light: #f9f871;
+  --color-orange: #ff8862;
+  --color-pink: #ff4b8f;
+  --color-violet: #9b5de5;
+  --color-green: #2dc653;
+  --color-red: #e5383b;
+  --color-positive: #00c292;
+  --color-negative: #d02729;
+  --color-primary: var(--color-neutral-30);
+  --color-secondary: var(--color-neutral-90);
+  --color-contrast: var(--color-neutral-100);
+  --color-contrast-reverse: var(--color-neutral-5);
+  --color-attention: #ffc451;
+  --color-text-primary: var(--color-neutral-100);
+  --color-text-secondary: var(--color-neutral-90);
+  --color-text-muted: var(--color-neutral-85);
+  --color-accent: #6951ee;
+  --color-bg-primary: #191d24;
+  --color-bg-secondary: #212731;
+  --color-bg-tertiary: #2c3340;
+  --color-bg-accent: #6951ee;
+  --color-bg-hover: #374151;
+  --color-bg-positive: #00c292;
+  --color-bg-primary-tint: #191d24ee;
+  --color-bg-secondary-tint: #212731ee;
+  --color-bg-tertiary-tint: #2c3340ee;
+  --color-bg-accent-tint: #6951eeee;
+  --color-bg-positive-tint: #00c292ee;
+  --color-border-primary: var(--color-neutral-35);
+  --color-scrollbar-track: var(--color-neutral-15);
+  --color-scrollbar-thumb: var(--color-neutral-80);
+  --color-border-secondary: var(--color-neutral-85);
+
+  /* vars/_common.scss */
+  --padding-x05: calc(var(--padding-x1) * 0.5);
+  --padding-x1: 4px;
+  --padding-x2: calc(var(--padding-x1) * 2);
+  --padding-x3: calc(var(--padding-x1) * 3);
+  --padding-x4: calc(var(--padding-x1) * 4);
+  --padding-x5: calc(var(--padding-x1) * 5);
+  --padding-x6: calc(var(--padding-x1) * 6);
+  --padding-x7: calc(var(--padding-x1) * 7);
+  --padding-x8: calc(var(--padding-x1) * 8);
+  --padding-x9: calc(var(--padding-x1) * 9);
+  --padding-x10: calc(var(--padding-x1) * 10);
+  --padding-x11: calc(var(--padding-x1) * 11);
+  --padding-x12: calc(var(--padding-x1) * 12);
+  --padding-x13: calc(var(--padding-x1) * 13);
+  --padding-x14: calc(var(--padding-x1) * 14);
+  --padding-x15: calc(var(--padding-x1) * 15);
+  --padding-x16: calc(var(--padding-x1) * 16);
+  --padding-x17: calc(var(--padding-x1) * 17);
+  --padding-x18: calc(var(--padding-x1) * 18);
+  --padding-x19: calc(var(--padding-x1) * 19);
+  --padding-x20: calc(var(--padding-x1) * 20);
+  --padding-x25: calc(var(--padding-x1) * 25);
+  --radius-x1: 4px;
+  --radius-x2: calc(var(--radius-x1) * 2);
+  --radius-x3: calc(var(--radius-x1) * 3);
+  --radius-x4: calc(var(--radius-x1) * 4);
+  --radius-x5: calc(var(--radius-x1) * 5);
+  --radius-x6: calc(var(--radius-x1) * 6);
+  --radius-x7: calc(var(--radius-x1) * 7);
+  --radius-x8: calc(var(--radius-x1) * 8);
+  --radius-x9: calc(var(--radius-x1) * 9);
+  --radius-x10: calc(var(--radius-x1) * 10);
+  --radius-control: var(--radius-x4);
+  --radius-button: var(--radius-x3);
+  --gap-x05: calc(var(--gap-x1) * 0.5);
+  --gap-x1: 4px;
+  --gap-x2: calc(var(--gap-x1) * 2);
+  --gap-x3: calc(var(--gap-x1) * 3);
+  --gap-x4: calc(var(--gap-x1) * 4);
+  --gap-x5: calc(var(--gap-x1) * 5);
+  --gap-x6: calc(var(--gap-x1) * 6);
+  --gap-x7: calc(var(--gap-x1) * 7);
+  --gap-x8: calc(var(--gap-x1) * 8);
+  --gap-x9: calc(var(--gap-x1) * 9);
+  --gap-x10: calc(var(--gap-x1) * 10);
+  --gap-x11: calc(var(--gap-x1) * 11);
+  --gap-x12: calc(var(--gap-x1) * 12);
+  --blur-x1: 6px;
+  --rich-text-gap: 8px;
+  --duration-instant: 1ms;
+  --duration-fast: 160ms;
+  --duration-base: 280ms;
+  --duration-slow: 400ms;
+  --delay-stagger: 90ms;
+  --easing-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --easing-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --reveal-offset: 12px;
+  --reveal-scale: 0.96;
+  --header-height: 45px;
+  --page-width: 1400px;
+  --text-measure: 65ch;
+  --container-padding-top: calc(var(--header-height) + var(--padding-x3));
+  --container-padding-bottom: var(--padding-x3);
+  --page-height-available: calc(
+    100dvh - var(--container-padding-top) - var(--container-padding-bottom)
+  );
+
+  /* vars/_components.scss */
+  --game-completed-color: var(--color-green);
+  --game-dropped-color: var(--color-red);
+  --game-playing-color: var(--color-blue);
+  --game-wishlist-color: var(--color-violet);
+  --game-backlog-color: var(--color-white);
+  --game-played-color: var(--color-cyan);
+  --game-mastered-color: var(--color-yellow);
+  --cover-ratio: 528/704;
+  --shadow-basic: 0px 4px 4px var(--color-neutral-5);
+  --shadow-text: drop-shadow(0 1px 2px var(--color-neutral-5))
+    drop-shadow(0 0 6px var(--color-neutral-5));
+  --glow-accent: 0 0 0.4rem var(--color-accent);
+  --glow-accent-sm: 0 0 0.15rem var(--color-accent);
+  --avatar-size-sm: var(--padding-x6);
+  --navigation-progress-height: 1px;
+  --navigation-progress-z-index: 1002;
+  --bprogress-color: var(--color-accent) !important;
+  --bprogress-height: var(--navigation-progress-height) !important;
+  --bprogress-box-shadow: var(--glow-accent) !important;
+  --bprogress-z-index: var(--navigation-progress-z-index) !important;
+  --modal-text-width: min(720px, calc(100vw - var(--padding-x10)));
+  --rich-editor-image-width: 400px;
+  --rich-editor-separator-height: 18px;
+  --playthrough-modal-width: min(80vw, 400px);
+  --header-logo-height: 85%;
+  --header-logo-height-sm: 72%;
+  --tab-count-color: color-mix(in srgb, currentColor 60%, transparent);
+  --playthrough-modal-height: min(70dvh, 500px);
+  --playthrough-modal-width-lg: min(88vw, 760px);
+  --playthrough-modal-height-lg: min(86dvh, 780px);
+  --games-card-min-width: 180px;
+  --list-card-min-width: 180px;
+  --range-track-height: 6px;
+  --progress-bar-height: 6px;
+  --progress-bar-sweep-duration: 1200ms;
+  --range-thumb-size: 20px;
+  --range-thumb-width: 44px;
+  --range-thumb-height: 24px;
+  --scrollbar-horizontal-size: 6px;
+  --scrollbar-arrow-width: 32px;
+  --scrollbar-fade-width: 48px;
+  --game-keywords-collapsed-height: 66px;
+  --game-hero-artwork-height: 300px;
+  --game-hero-artwork-height-sm: 180px;
+  --game-hero-cover-width: 200px;
+  --game-hero-cover-offset: 104px;
+  --game-hero-counters-width: 360px;
+  --game-facts-label-width: 84px;
+  --game-rating-popover-width: 320px;
+  --popover-width: 320px;
+  --achievements-icon-size: 44px;
+  --achievements-icon-size-sm: 48px;
+  --port-achievement-icon-size-sm: 32px;
+  --port-game-card-width: 140px;
+  --port-game-card-width-sm: 96px;
+  --popover-max-height: 320px;
+  --popover-sheet-max-height: 85dvh;
+  --textarea-handle-size: 20px;
+  --image-generator-preview-width: 160px;
+  --ai-drafts-count-width: 88px;
+  --image-finder-portrait-width: 216px;
+  --image-finder-landscape-width: 320px;
+  --site-sessions-modal-width: min(560px, calc(100vw - var(--padding-x8)));
+  --image-generator-elements-width: min(640px, calc(100vw - var(--padding-x8)));
+  --popover-sheet-grabber-width: 40px;
+  --popover-sheet-grabber-height: 5px;
+  --drawer-width: max(20vw, 460px);
+  --drawer-z-index: 5;
+  --expandable-scroll-height: 132px;
+  --expandable-fade-height: 32px;
+  --date-picker-width: 300px;
+  --date-picker-field-min-width: 140px;
+  --game-card-min-width: 160px;
+  --playthrough-platform-min-width: 200px;
+  --playthrough-time-min-width: 120px;
+  --date-picker-cell-size: 34px;
+  --emoji-picker-width: 328px;
+  --emoji-picker-cell-size: 34px;
+  --emoji-picker-group-size: 28px;
+  --emoji-picker-grid-height: 238px;
+  --game-hero-scrim: linear-gradient(
+    180deg,
+    #191d248c 0%,
+    #191d2400 30%,
+    #212731d1 72%,
+    var(--color-bg-secondary) 100%
+  );
+  --spoiler-blur: 7px;
+  --community-avatar-size: 36px;
+  --community-reply-avatar-size: 28px;
+  --community-review-clamp-height: 132px;
+  --community-distribution-height: 8px;
+  --community-distribution-min-width: 240px;
+  --community-dot-size: 7px;
+  --community-loading-height: 96px;
+  --user-review-card-width: 170px;
+  --user-review-card-width-sm: 140px;
+  --user-review-rating-filter-width: 260px;
+  --vndb-review-height: max(360px, calc(100vh - 420px));
+  --vndb-cover-width: 120px;
+  --vndb-search-width: 320px;
+  --conflicts-state-filter-width: 240px;
+  --conflicts-ai-limit-width: 96px;
+  --vndb-candidate-cover-width: 64px;
+  --empty-state-image-size: 180px;
+  --empty-state-image-size-sm: 96px;
+  --empty-state-inline-text-min-width: 200px;
+  --empty-state-page-content-width: 420px;
+  --badge-negative-color: var(--color-orange);
+  --badge-tint-strength: 16%;
+  --stat-tile-bg: var(--color-bg-primary);
+  --not-found-image-height: 240px;
+  --not-found-backdrop-size: 400px;
+  --content-unavailable-icon-size: 96px;
+  --favorite-color: var(--color-pink);
+  --favorite-color-tint: color-mix(
+    in srgb,
+    var(--favorite-color) 22%,
+    var(--color-bg-primary)
+  );
+  --moon-phase-lit-color: var(--color-neutral-95);
+  --moon-phase-dark-color: var(--color-bg-hover);
+  --moon-phase-unknown-color: var(--color-text-muted);
+  --moon-phase-unknown-fill: var(--color-bg-secondary);
+  --release-calendar-card-width: 172px;
+  --release-calendar-card-width-sm: var(--game-card-min-width);
+  --release-calendar-month-height: 16px;
+  --release-calendar-node-size: 28px;
+  --release-calendar-axis-color: var(--color-bg-hover);
+  --game-controls-icon-size: 24px;
+  --game-controls-icon-size-sm: 20px;
+  --game-controls-badge-size: 15px;
+  --list-card-row-mosaic-size: 44px;
+  --list-card-count-height: 20px;
+  --list-search-width: 320px;
+  --list-row-cover-width: 40px;
+  --profile-hero-height: 168px;
+  --profile-avatar-size: 112px;
+  --profile-avatar-size-sm: 72px;
+  --activity-cover-width: 80px;
+  --people-avatar-size: 22px;
+  --character-card-width: 128px;
+  --character-card-width-sm: 104px;
+  --character-profile-portrait-width: 200px;
+  --character-editor-portrait-width: 150px;
+  --image-picker-thumb-width: 160px;
+  --game-images-modal-width: min(92vw, 960px);
+  --game-port-achievements-modal-width: min(92vw, 960px);
+  --requests-queue-width: 440px;
+  --game-link-form-width: 420px;
+  --list-sort-width: 280px;
+  --field-control-height: 40px;
+  --gauntlet-mode-cards-width: 300px;
+  --gauntlet-winner-cover-width: 200px;
+  --gauntlet-winner-cover-width-mobile: 220px;
+  --gauntlet-wheel-max-width: 50vw;
+  --gauntlet-fact-label-width: 110px;
+  --object-field-min-width: 160px;
+  --requests-panel-min-height: 240px;
+  --page-skeleton-crumbs-width: 160px;
+  --page-skeleton-title-width: 240px;
+  --search-modal-width: 900px;
+  --search-tab-height: 36px;
+  --news-sidebar-width: 300px;
+  --article-row-thumb-width: 176px;
+  --article-row-thumb-width-sm: 96px;
+  --article-row-game-cover-width: 14px;
+  --article-game-cover-width: 92px;
+  --article-game-cover-width-sm: 64px;
+  --article-sidebar-width: 400px;
+  --footer-height: 0px;
+  --article-games-max-height: calc(
+    100dvh - var(--container-padding-top) - var(--container-padding-bottom) -
+      var(--footer-height) - var(--gap-x4)
+  );
+  --article-games-max-height-sm: 470px;
+  --article-text-gap: 16px;
+  --article-box-padding: var(--padding-x6);
+  --game-stats-bar-height: 8px;
+  --game-stats-dot-size: 7px;
+  --reaction-active-color: var(--color-accent);
+  --tabs-muted-opacity: 0.55;
+  --burger-animation-duration: 600ms;
+  --status-menu-width: 248px;
+  --status-menu-row-height: 24px;
+  --status-menu-dot-size: 6px;
+  --status-menu-active-bg: color-mix(
+    in srgb,
+    var(--color-accent) 16%,
+    transparent
+  );
+  --status-pending-color: color-mix(
+    in srgb,
+    var(--color-positive) 38%,
+    var(--color-bg-primary)
+  );
+  --status-map-cell: 9px;
+  --status-card-width: min(380px, 100%);
+  --status-edit-modal-width: min(560px, calc(100vw - var(--padding-x8)));
+  --presence-dot-size: 8px;
+  --presence-cover-width: 48px;
+  --presence-cover-width-sm: 38px;
+  --presence-live-border: color-mix(
+    in srgb,
+    var(--color-positive) 38%,
+    var(--color-border-primary)
+  );
+  --presence-hub-tint: color-mix(
+    in srgb,
+    var(--color-accent) 16%,
+    var(--color-bg-primary)
+  );
+  --presence-hub-border: color-mix(
+    in srgb,
+    var(--color-accent) 42%,
+    var(--color-border-primary)
+  );
+  --presence-banner-scrim: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-bg-primary) 95%, transparent) 0%,
+    color-mix(in srgb, var(--color-bg-primary) 86%, transparent) 46%,
+    color-mix(in srgb, var(--color-bg-primary) 54%, transparent) 78%,
+    color-mix(in srgb, var(--color-bg-primary) 34%, transparent) 100%
+  );
+}
+/* mooncellar-tokens:end */
+
+  :root {
+    --mock-ui: "Hanken Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mock-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --mock-ground: var(--color-neutral-10);
+    --mock-hairline: var(--color-neutral-30);
+    --mock-presence-dot-size: 8px;
+    --mock-presence-cover-width: 38px;
+    --mock-presence-cover-width-sm: 32px;
+    --mock-presence-banner-cover-width: 48px;
+    --mock-presence-banner-cover-width-lg: 56px;
+    --mock-presence-card-max-width: 320px;
+    --mock-presence-live-tint: color-mix(in srgb, var(--color-positive) 14%, var(--color-bg-primary));
+    --mock-presence-live-border: color-mix(in srgb, var(--color-positive) 38%, var(--color-border-primary));
+    --mock-presence-hub-tint: color-mix(in srgb, var(--color-accent) 16%, var(--color-bg-primary));
+    --mock-presence-hub-border: color-mix(in srgb, var(--color-accent) 42%, var(--color-border-primary));
+    --mock-presence-banner-scrim: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-bg-primary) 95%, transparent) 0%,
+      color-mix(in srgb, var(--color-bg-primary) 86%, transparent) 46%,
+      color-mix(in srgb, var(--color-bg-primary) 54%, transparent) 78%,
+      color-mix(in srgb, var(--color-bg-primary) 34%, transparent) 100%
+    );
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--mock-ground);
+    color: var(--color-text-primary);
+    font-family: var(--mock-ui);
+    font-size: 15px;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding-inline: var(--padding-x6);
+    padding-block: var(--padding-x12) var(--padding-x18);
+  }
+
+  @media (max-width: 520px) {
+    .shell {
+      padding-inline: var(--padding-x3);
+      padding-block: var(--padding-x8) var(--padding-x12);
+    }
+  }
+
+  h1, h2, h3, p { margin: 0; }
+  h1, h2 { text-wrap: balance; }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-gray);
+  }
+
+  .masthead {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x3);
+  }
+
+  .masthead h1 {
+    font-size: 32px;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .lede {
+    color: var(--color-text-secondary);
+    max-width: var(--text-measure);
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--gap-x2);
+    margin-top: var(--padding-x10);
+    margin-bottom: var(--padding-x3);
+  }
+
+  .section-head h2 {
+    font-size: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: var(--gap-x2);
+  }
+
+  .section-head .tradeoff {
+    font-size: 13px;
+    color: var(--color-text-muted);
+    max-width: var(--text-measure);
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-x1);
+    padding: 2px var(--padding-x2);
+    border-radius: var(--radius-x2);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-secondary);
+    border: 1px solid var(--color-border-primary);
+  }
+
+  .tag--rec {
+    background: var(--mock-presence-live-tint);
+    border-color: var(--mock-presence-live-border);
+    color: var(--color-positive);
+  }
+
+  /* Box matching MoonCellar's Box component */
+  .box {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x5);
+    padding: var(--padding-x5);
+  }
+
+  .box + .box {
+    margin-top: var(--padding-x5);
+  }
+
+  /* Real UserInfo profile header recreation */
+  .profile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x5);
+    min-width: 0;
+  }
+
+  .hero {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x3);
+    min-width: 0;
+  }
+
+  .hero__banner {
+    position: relative;
+    height: var(--profile-hero-height);
+    margin: calc(-1 * var(--padding-x5)) calc(-1 * var(--padding-x5)) 0;
+    border-radius: var(--radius-x5) var(--radius-x5) 0 0;
+    overflow: hidden;
+    background:
+      radial-gradient(60% 90% at 78% 30%, color-mix(in srgb, var(--color-yellow-light) 24%, transparent), transparent 65%),
+      radial-gradient(70% 120% at 20% 100%, color-mix(in srgb, var(--color-violet) 40%, transparent), transparent 70%),
+      linear-gradient(120deg, color-mix(in srgb, var(--color-blue) 40%, var(--color-bg-tertiary)), var(--color-bg-secondary));
+    mask-image: linear-gradient(
+      180deg,
+      var(--color-neutral-100) 0%,
+      var(--color-neutral-100) 35%,
+      color-mix(in srgb, var(--color-neutral-100) 55%, transparent) 65%,
+      color-mix(in srgb, var(--color-neutral-100) 18%, transparent) 88%,
+      transparent 100%
+    );
+  }
+
+  .hero__crumbs {
+    position: absolute;
+    top: var(--padding-x4);
+    left: var(--padding-x5);
+    display: flex;
+    align-items: center;
+    gap: var(--gap-x2);
+    font-size: 12px;
+    color: var(--color-text-muted);
+    z-index: 1;
+  }
+
+  .hero__crumbs span:last-child {
+    color: var(--color-text-primary);
+  }
+
+  .hero__head {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--profile-avatar-size) minmax(0, 1fr) auto;
+    gap: var(--gap-x5);
+    align-items: end;
+    margin-top: calc(-1 * var(--profile-avatar-size) / 2 - var(--padding-x6));
+  }
+
+  .hero__avatar {
+    position: relative;
+    width: var(--profile-avatar-size);
+    aspect-ratio: 1;
+    border-radius: var(--radius-x4);
+    overflow: hidden;
+    outline: 4px solid var(--color-bg-primary);
+    background: linear-gradient(140deg, var(--color-accent), var(--color-blue));
+    display: grid;
+    place-items: center;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--color-neutral-100);
+    user-select: none;
+  }
+
+  .hero__main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x1);
+    min-width: 0;
+    padding-bottom: var(--padding-x1);
+  }
+
+  .hero__name {
+    font-size: 26px;
+    line-height: 1.2;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .hero__seen {
+    font-size: 13px;
+    color: var(--color-text-muted);
+  }
+
+  .hero__seen span {
+    color: var(--color-text-secondary);
+  }
+
+  .btn-accent {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 var(--padding-x4);
+    border-radius: var(--radius-button);
+    background: var(--color-bg-accent);
+    color: var(--color-neutral-100);
+    font-size: 14px;
+    font-weight: 600;
+    border: 0;
+    cursor: pointer;
+    transition: opacity var(--duration-fast) var(--easing-out);
+  }
+
+  .btn-accent:hover {
+    opacity: 0.9;
+  }
+
+  .bio {
+    max-width: 70ch;
+    font-size: 14px;
+    color: var(--color-text-secondary);
+  }
+
+  .counters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--gap-x3);
+  }
+
+  .stat-tile {
+    background: var(--stat-tile-bg);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x4);
+    padding: var(--padding-x3) var(--padding-x4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x1);
+  }
+
+  .stat-tile__label {
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+
+  .stat-tile__value {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  /* Live dot */
+  .live-dot {
+    width: var(--mock-presence-dot-size);
+    height: var(--mock-presence-dot-size);
+    border-radius: 50%;
+    background: var(--color-positive);
+    flex-shrink: 0;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-positive) 22%, transparent);
+    animation: pulse-live 2.2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-live {
+    0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-positive) 22%, transparent); }
+    50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-positive) 6%, transparent); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .live-dot { animation-duration: var(--duration-instant); }
+  }
+
+  .icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  .icon--16 {
+    width: 16px;
+    height: 16px;
+  }
+
+  .icon--20 {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Cover artwork placeholders */
+  .cover {
+    width: var(--mock-presence-cover-width);
+    aspect-ratio: var(--cover-ratio);
+    border-radius: var(--radius-x2);
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 1px solid var(--color-border-primary);
+    display: grid;
+    place-items: center;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--color-neutral-100);
+    text-align: center;
+    padding: var(--padding-x1);
+    line-height: 1.1;
+  }
+
+  .cover--sm {
+    width: var(--mock-presence-cover-width-sm);
+  }
+
+  .cover--elden {
+    background: linear-gradient(155deg, #5c4520, #1f1a12 72%, #b88b34);
+  }
+
+  .cover--persona {
+    background: linear-gradient(155deg, #1b4d89, #121c33 70%, #00c2d1);
+  }
+
+  .cover--nier {
+    background: linear-gradient(155deg, #5e5a50, #23221f 75%, #a8a293);
+  }
+
+  .cover--fallback {
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-muted);
+  }
+
+  /* =========================================================
+     OPTION A: Inline presence line under username
+     ========================================================= */
+  .presence-inline {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--gap-x2);
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    min-width: 0;
+  }
+
+  .presence-inline__label {
+    color: var(--color-positive);
+    font-weight: 600;
+  }
+
+  .presence-inline__game {
+    color: var(--color-text-primary);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
+    text-underline-offset: 3px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 340px;
+  }
+
+  .presence-inline__game:hover {
+    color: var(--color-accent);
+  }
+
+  .presence-inline__source {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-x1);
+    padding: 1px var(--padding-x2);
+    border-radius: var(--radius-x2);
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-muted);
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .presence-inline__time {
+    color: var(--color-text-muted);
+    font-size: 12px;
+  }
+
+  /* =========================================================
+     OPTION B: Compact presence strip inside hero (Recommended)
+     ========================================================= */
+  .presence-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-x3);
+    padding: var(--padding-x3) var(--padding-x4);
+    border-radius: var(--radius-x4);
+    background: var(--color-bg-primary);
+    border: 1px solid var(--mock-presence-live-border);
+    transition: border-color var(--duration-fast) var(--easing-out),
+                background var(--duration-fast) var(--easing-out);
+    min-width: 0;
+  }
+
+  .presence-bar:hover {
+    border-color: var(--color-positive);
+    background: color-mix(in srgb, var(--color-positive) 5%, var(--color-bg-primary));
+  }
+
+  .presence-bar--hub {
+    border-color: var(--mock-presence-hub-border);
+  }
+
+  .presence-bar--hub:hover {
+    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 6%, var(--color-bg-primary));
+  }
+
+  .presence-bar__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x05);
+    min-width: 0;
+    flex: 1;
+  }
+
+  .presence-bar__meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--gap-x2);
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+
+  .presence-bar__status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-x2);
+    color: var(--color-positive);
+    font-weight: 600;
+  }
+
+  .presence-bar__source {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-x1);
+    padding: 1px var(--padding-x2);
+    border-radius: var(--radius-x2);
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-secondary);
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .presence-bar__source--hub {
+    background: var(--mock-presence-hub-tint);
+    color: var(--color-text-primary);
+  }
+
+  .presence-bar__title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .presence-bar__details {
+    font-size: 13px;
+    color: var(--color-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .presence-bar__action {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-x1);
+    padding: var(--padding-x2) var(--padding-x3);
+    border-radius: var(--radius-button);
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+    transition: background var(--duration-fast) var(--easing-out), color var(--duration-fast) var(--easing-out);
+  }
+
+  .presence-bar:hover .presence-bar__action {
+    background: var(--color-bg-hover);
+    color: var(--color-text-primary);
+  }
+
+  /* =========================================================
+     OPTION B1 & B2: Darkened game banner + richer metadata
+     ========================================================= */
+  .presence-banner {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: var(--gap-x4);
+    padding: var(--padding-x3) var(--padding-x4);
+    border-radius: var(--radius-x4);
+    background: var(--color-bg-primary);
+    border: 1px solid var(--mock-presence-live-border);
+    transition: border-color var(--duration-fast) var(--easing-out),
+                transform var(--duration-fast) var(--easing-out);
+    min-width: 0;
+  }
+
+  .presence-banner:hover {
+    border-color: var(--color-positive);
+  }
+
+  .presence-banner--hub {
+    border-color: var(--mock-presence-hub-border);
+  }
+
+  .presence-banner--hub:hover {
+    border-color: var(--color-accent);
+  }
+
+  .presence-banner--rich {
+    padding: var(--padding-x4);
+    align-items: stretch;
+  }
+
+  .presence-banner__bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .presence-banner__bg--elden {
+    background:
+      radial-gradient(48% 120% at 86% 24%, color-mix(in srgb, var(--color-yellow) 45%, transparent), transparent 65%),
+      radial-gradient(55% 110% at 64% 92%, color-mix(in srgb, var(--color-orange) 34%, transparent), transparent 68%),
+      linear-gradient(125deg, #221b12 0%, #3d2e17 52%, #6e5224 100%);
+  }
+
+  .presence-banner__bg--persona {
+    background:
+      radial-gradient(42% 110% at 88% 22%, color-mix(in srgb, var(--color-blue-light) 55%, transparent), transparent 62%),
+      radial-gradient(52% 120% at 66% 95%, color-mix(in srgb, var(--color-blue) 52%, transparent), transparent 66%),
+      linear-gradient(130deg, #0d1629 0%, #152b54 54%, #1e578f 100%);
+  }
+
+  .presence-banner__bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--mock-presence-banner-scrim);
+  }
+
+  .presence-banner > *:not(.presence-banner__bg) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .cover--banner {
+    width: var(--mock-presence-banner-cover-width);
+    box-shadow: var(--shadow-basic);
+  }
+
+  .cover--banner-lg {
+    width: var(--mock-presence-banner-cover-width-lg);
+    box-shadow: var(--shadow-basic);
+  }
+
+  .presence-banner__body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--gap-x1);
+    min-width: 0;
+    flex: 1;
+  }
+
+  .presence-banner__title-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--gap-x2);
+    min-width: 0;
+  }
+
+  .presence-banner__title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .presence-banner__year {
+    font-size: 12px;
+    color: var(--color-text-muted);
+    font-weight: 500;
+  }
+
+  .presence-banner__facts {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--gap-x2) var(--gap-x3);
+    font-size: 12px;
+    color: var(--color-text-secondary);
+  }
+
+  .fact-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-x1);
+    white-space: nowrap;
+  }
+
+  .fact-chip--muted {
+    color: var(--color-text-muted);
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .status-dot--playing {
+    background: var(--game-playing-color);
+  }
+
+  .status-dot--completed {
+    background: var(--game-completed-color);
+  }
+
+  .presence-banner__progress {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-x2);
+    flex: 1;
+    min-width: 140px;
+    max-width: 220px;
+    margin-top: 2px;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: var(--progress-bar-height);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-bg-tertiary) 85%, transparent);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--color-yellow);
+  }
+
+  .progress-label {
+    font-size: 11px;
+    font-family: var(--mock-mono);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+
+  .presence-banner__side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--gap-x2);
+    flex-shrink: 0;
+  }
+
+  .presence-banner__action {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-x1);
+    padding: var(--padding-x2) var(--padding-x3);
+    border-radius: var(--radius-button);
+    background: var(--color-bg-tertiary-tint);
+    border: 1px solid color-mix(in srgb, var(--color-neutral-100) 12%, transparent);
+    color: var(--color-text-primary);
+    font-size: 12px;
+    font-weight: 600;
+    backdrop-filter: blur(var(--blur-x1));
+    transition: background var(--duration-fast) var(--easing-out);
+  }
+
+  .presence-banner:hover .presence-banner__action {
+    background: var(--color-bg-hover);
+  }
+
+  /* =========================================================
+     OPTION C: Floating right-side card inside hero__head
+     ========================================================= */
+  .hero__head--split {
+    grid-template-columns: var(--profile-avatar-size) minmax(0, 1fr) auto auto;
+    align-items: end;
+  }
+
+  .presence-pill {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-x3);
+    padding: var(--padding-x2) var(--padding-x3);
+    border-radius: var(--radius-x4);
+    background: var(--color-bg-primary);
+    border: 1px solid var(--mock-presence-live-border);
+    max-width: var(--mock-presence-card-max-width);
+    min-width: 0;
+    transition: border-color var(--duration-fast) var(--easing-out);
+  }
+
+  .presence-pill:hover {
+    border-color: var(--color-positive);
+  }
+
+  .presence-pill__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .presence-pill__top {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-x1);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-positive);
+  }
+
+  .presence-pill__title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .presence-pill__sub {
+    font-size: 11px;
+    color: var(--color-text-muted);
+    display: flex;
+    align-items: center;
+    gap: var(--gap-x1);
+  }
+
+  /* =========================================================
+     States & Edge cases grid
+     ========================================================= */
+  .states-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap-x4);
+  }
+
+  .state-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x2);
+    min-width: 0;
+  }
+
+  .state-card__label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-x2);
+  }
+
+  .skeleton-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-x3);
+    padding: var(--padding-x3) var(--padding-x4);
+    border-radius: var(--radius-x4);
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-primary);
+  }
+
+  .skel {
+    border-radius: var(--radius-x2);
+    background: linear-gradient(90deg, var(--color-bg-tertiary) 25%, var(--color-bg-hover) 50%, var(--color-bg-tertiary) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.6s infinite;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skel { animation-duration: var(--duration-instant); }
+  }
+
+  /* Settings preview */
+  .settings-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--gap-x4);
+    padding: var(--padding-x3) var(--padding-x4);
+    border-radius: var(--radius-x4);
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-primary);
+  }
+
+  .settings-row__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x1);
+  }
+
+  .settings-row__title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+
+  .settings-row__hint {
+    font-size: 12px;
+    color: var(--color-text-muted);
+    max-width: 56ch;
+  }
+
+  .toggle {
+    width: 40px;
+    height: 22px;
+    border-radius: 999px;
+    background: var(--color-bg-accent);
+    position: relative;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .toggle::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--color-neutral-100);
+  }
+
+  /* =========================================================
+     Phone 390px previews
+     ========================================================= */
+  .phones-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-x5);
+    align-items: flex-start;
+  }
+
+  .phone-frame {
+    width: 390px;
+    max-width: 100%;
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x6);
+    padding: var(--padding-x3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x3);
+  }
+
+  .phone-frame__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-family: var(--mock-mono);
+    color: var(--color-text-muted);
+    padding-inline: var(--padding-x1);
+  }
+
+  .phone-frame .box {
+    padding: var(--padding-x3);
+  }
+
+  .phone-frame .hero__banner {
+    height: 112px;
+    margin: calc(-1 * var(--padding-x3)) calc(-1 * var(--padding-x3)) 0;
+  }
+
+  .phone-frame .hero__crumbs {
+    left: var(--padding-x3);
+    top: var(--padding-x3);
+  }
+
+  .phone-frame .hero__head,
+  .phone-frame .hero__head--split {
+    grid-template-columns: var(--profile-avatar-size-sm) minmax(0, 1fr);
+    gap: var(--gap-x3);
+    margin-top: calc(-1 * var(--profile-avatar-size-sm) / 2 - var(--padding-x4));
+  }
+
+  .phone-frame .hero__avatar {
+    width: var(--profile-avatar-size-sm);
+    font-size: 22px;
+  }
+
+  .phone-frame .hero__name {
+    font-size: 20px;
+  }
+
+  .phone-frame .btn-accent {
+    grid-column: 1 / -1;
+    justify-self: start;
+    height: 32px;
+    font-size: 13px;
+  }
+
+  .phone-frame .presence-pill {
+    grid-column: 1 / -1;
+    max-width: none;
+    width: 100%;
+  }
+
+  .phone-frame .presence-bar {
+    padding: var(--padding-x2) var(--padding-x3);
+  }
+
+  .phone-frame .presence-bar__action {
+    display: none;
+  }
+
+  .phone-frame .presence-banner {
+    padding: var(--padding-x3);
+    gap: var(--gap-x3);
+  }
+
+  .phone-frame .presence-banner__side {
+    display: none;
+  }
+
+  .phone-frame .cover--banner,
+  .phone-frame .cover--banner-lg {
+    width: var(--mock-presence-cover-width);
+  }
+
+  .phone-frame .counters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap-x2);
+  }
+
+  .note {
+    margin-top: var(--padding-x10);
+    font-size: 13px;
+    color: var(--color-gray);
+    border-left: 2px solid var(--color-border-primary);
+    padding-left: var(--padding-x3);
+  }
+
+  code.t {
+    font-family: var(--mock-mono);
+    font-size: 12px;
+    color: var(--color-yellow);
+  }
+
+  @media (max-width: 820px) {
+    .hero__head--split {
+      grid-template-columns: var(--profile-avatar-size) minmax(0, 1fr) auto;
+    }
+
+    .hero__head--split .presence-pill {
+      grid-column: 1 / -1;
+      max-width: none;
+    }
+
+    .states-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .counters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 500px) {
+    .box {
+      padding: var(--padding-x3);
+    }
+
+    .hero__banner {
+      margin: calc(-1 * var(--padding-x3)) calc(-1 * var(--padding-x3)) 0;
+    }
+
+    .hero__head,
+    .hero__head--split {
+      grid-template-columns: var(--profile-avatar-size-sm) minmax(0, 1fr);
+      gap: var(--gap-x3);
+      margin-top: calc(-1 * var(--profile-avatar-size-sm) / 2 - var(--padding-x4));
+    }
+
+    .hero__avatar {
+      width: var(--profile-avatar-size-sm);
+      font-size: 22px;
+    }
+
+    .hero__name {
+      font-size: 20px;
+    }
+
+    .btn-accent {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+
+    .presence-bar__action {
+      display: none;
+    }
+
+    .presence-banner__side {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="masthead">
+    <p class="eyebrow">MoonCellar · now playing presence</p>
+    <h1>Live game status on user profiles</h1>
+    <p class="lede">
+      Choosing how to display a user's active game session (from Steam or MoonCellarHub) inside
+      <code class="t">UserInfo</code>. Option A keeps the header height untouched with an inline status line,
+      Option B adds a compact full-width presence strip with cover art and session details, and Option C places a
+      floating card in the header row on desktop.
+    </p>
+  </header>
+
+  <!-- =========================================================
+       CURRENT
+       ========================================================= -->
+  <div class="section-head">
+    <h2>Current <span class="tag">Baseline</span></h2>
+    <p class="tradeoff">No live presence today — only the static “Last seen” timestamp under the username.</p>
+  </div>
+
+  <section class="box">
+    <div class="profile">
+      <header class="hero">
+        <div class="hero__banner">
+          <nav class="hero__crumbs" aria-label="Breadcrumb">
+            <span>Home</span><span>/</span><span>kurogane</span>
+          </nav>
+        </div>
+        <div class="hero__head">
+          <div class="hero__avatar">K</div>
+          <div class="hero__main">
+            <h1 class="hero__name">kurogane</h1>
+            <p class="hero__seen">Last seen <span>just now</span></p>
+          </div>
+          <button type="button" class="btn-accent">Follow</button>
+        </div>
+        <p class="bio">JRPGs, action roguelikes, and late-night visual novels. Logging everything I finish.</p>
+      </header>
+      <div class="counters">
+        <div class="stat-tile"><span class="stat-tile__label">Games</span><span class="stat-tile__value">248</span></div>
+        <div class="stat-tile"><span class="stat-tile__label">Reviews</span><span class="stat-tile__value">41</span></div>
+        <div class="stat-tile"><span class="stat-tile__label">Followers</span><span class="stat-tile__value">19</span></div>
+        <div class="stat-tile"><span class="stat-tile__label">Following</span><span class="stat-tile__value">27</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       OPTION A
+       ========================================================= -->
+  <div class="section-head">
+    <h2>Option A · Inline presence line <span class="tag">Minimal footprint</span></h2>
+    <p class="tradeoff">Replaces “Last seen” when live. Zero layout shift and lowest visual noise, but omits cover art and session details.</p>
+  </div>
+
+  <section class="box">
+    <div class="profile">
+      <header class="hero">
+        <div class="hero__banner">
+          <nav class="hero__crumbs" aria-label="Breadcrumb">
+            <span>Home</span><span>/</span><span>kurogane</span>
+          </nav>
+        </div>
+        <div class="hero__head">
+          <div class="hero__avatar">K</div>
+          <div class="hero__main">
+            <h1 class="hero__name">kurogane</h1>
+            <div class="presence-inline">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span class="presence-inline__label">Playing</span>
+              <a href="#game" class="presence-inline__game">Elden Ring</a>
+              <span class="presence-inline__source">
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg>
+                Steam
+              </span>
+              <span class="presence-inline__time">· 42m</span>
+            </div>
+          </div>
+          <button type="button" class="btn-accent">Follow</button>
+        </div>
+        <p class="bio">JRPGs, action roguelikes, and late-night visual novels. Logging everything I finish.</p>
+      </header>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       OPTION B (RECOMMENDED)
+       ========================================================= -->
+  <div class="section-head">
+    <h2>Option B · Compact presence strip in hero <span class="tag tag--rec">Recommended</span></h2>
+    <p class="tradeoff">Sits directly under the avatar row inside the same Box. Shows cover art, source badge, and MoonCellarHub details without crowding the username; adds ~72px only when live.</p>
+  </div>
+
+  <section class="box">
+    <div class="profile">
+      <header class="hero">
+        <div class="hero__banner">
+          <nav class="hero__crumbs" aria-label="Breadcrumb">
+            <span>Home</span><span>/</span><span>kurogane</span>
+          </nav>
+        </div>
+        <div class="hero__head">
+          <div class="hero__avatar">K</div>
+          <div class="hero__main">
+            <h1 class="hero__name">kurogane</h1>
+            <p class="hero__seen">Last seen <span>just now</span></p>
+          </div>
+          <button type="button" class="btn-accent">Follow</button>
+        </div>
+
+        <a href="#game" class="presence-bar">
+          <div class="cover cover--elden">ELDEN<br>RING</div>
+          <div class="presence-bar__body">
+            <div class="presence-bar__meta">
+              <span class="presence-bar__status">
+                <span class="live-dot" aria-hidden="true"></span>
+                Playing now
+              </span>
+              <span class="presence-bar__source">
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg>
+                Steam
+              </span>
+              <span>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 0 0 0-17M12 7.5V12l3 2"/></svg>
+                1h 18m
+              </span>
+            </div>
+            <div class="presence-bar__title">Elden Ring</div>
+          </div>
+          <span class="presence-bar__action">Open game</span>
+        </a>
+
+        <p class="bio">JRPGs, action roguelikes, and late-night visual novels. Logging everything I finish.</p>
+      </header>
+      <div class="counters">
+        <div class="stat-tile"><span class="stat-tile__label">Games</span><span class="stat-tile__value">248</span></div>
+        <div class="stat-tile"><span class="stat-tile__label">Reviews</span><span class="stat-tile__value">41</span></div>
+        <div class="stat-tile"><span class="stat-tile__label">Followers</span><span class="stat-tile__value">19</span></div>
+        <div class="stat-tile"><span class="stat-tile__label">Following</span><span class="stat-tile__value">27</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       OPTION B1: DARKENED GAME BANNER + COMPACT FACTS
+       ========================================================= -->
+  <div class="section-head">
+    <h2>Option B1 · Darkened game banner + user facts <span class="tag tag--rec">Balanced</span></h2>
+    <p class="tradeoff">Uses <code class="t">game.bannerImage</code> (fallback to <code class="t">backgroundImage</code> / Steam hero) behind a strong left-to-right scrim so it never fights the profile hero banner above. Adds library status, total playtime, and Steam achievements count in one quiet line.</p>
+  </div>
+
+  <section class="box">
+    <div class="profile">
+      <header class="hero">
+        <div class="hero__banner">
+          <nav class="hero__crumbs" aria-label="Breadcrumb">
+            <span>Home</span><span>/</span><span>kurogane</span>
+          </nav>
+        </div>
+        <div class="hero__head">
+          <div class="hero__avatar">K</div>
+          <div class="hero__main">
+            <h1 class="hero__name">kurogane</h1>
+            <p class="hero__seen">Last seen <span>just now</span></p>
+          </div>
+          <button type="button" class="btn-accent">Follow</button>
+        </div>
+
+        <a href="#game" class="presence-banner">
+          <div class="presence-banner__bg presence-banner__bg--elden" aria-hidden="true"></div>
+          <div class="cover cover--banner cover--elden">ELDEN<br>RING</div>
+          <div class="presence-banner__body">
+            <div class="presence-bar__meta">
+              <span class="presence-bar__status">
+                <span class="live-dot" aria-hidden="true"></span>
+                Playing now
+              </span>
+              <span class="presence-bar__source">
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg>
+                Steam
+              </span>
+              <span>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 0 0 0-17M12 7.5V12l3 2"/></svg>
+                1h 18m
+              </span>
+            </div>
+            <div class="presence-banner__title-row">
+              <span class="presence-banner__title">Elden Ring</span>
+              <span class="presence-banner__year">2022 · Action RPG</span>
+            </div>
+            <div class="presence-banner__facts">
+              <span class="fact-chip">
+                <span class="status-dot status-dot--playing" aria-hidden="true"></span>
+                Playing
+              </span>
+              <span class="fact-chip fact-chip--muted">84h total</span>
+              <span class="fact-chip fact-chip--muted">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4.5v1a3 3 0 0 0 3 3M17 6h2.5v1a3 3 0 0 1-3 3M12 14v4M8.5 20h7"/></svg>
+                28 / 42 achievements
+              </span>
+            </div>
+          </div>
+          <div class="presence-banner__side">
+            <span class="presence-banner__action">Open game</span>
+          </div>
+        </a>
+
+        <p class="bio">JRPGs, action roguelikes, and late-night visual novels. Logging everything I finish.</p>
+      </header>
+      <div class="counters">
+        <div class="stat-tile"><span class="stat-tile__label">Games</span><span class="stat-tile__value">248</span></div>
+        <div class="stat-tile"><span class="stat-tile__label">Reviews</span><span class="stat-tile__value">41</span></div>
+        <div class="stat-tile"><span class="stat-tile__label">Followers</span><span class="stat-tile__value">19</span></div>
+        <div class="stat-tile"><span class="stat-tile__label">Following</span><span class="stat-tile__value">27</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       OPTION B2: RICH BANNER CARD + ACHIEVEMENTS BAR
+       ========================================================= -->
+  <div class="section-head">
+    <h2>Option B2 · Rich banner card + progress <span class="tag">Maximum context</span></h2>
+    <p class="tradeoff">Slightly taller (~116px) with larger cover art, optional MoonCellarHub details line, and a dedicated achievements progress bar. Great showcase when live, heavier on vertical space.</p>
+  </div>
+
+  <section class="box">
+    <div class="profile">
+      <header class="hero">
+        <div class="hero__banner">
+          <nav class="hero__crumbs" aria-label="Breadcrumb">
+            <span>Home</span><span>/</span><span>kurogane</span>
+          </nav>
+        </div>
+        <div class="hero__head">
+          <div class="hero__avatar">K</div>
+          <div class="hero__main">
+            <h1 class="hero__name">kurogane</h1>
+            <p class="hero__seen">Last seen <span>just now</span></p>
+          </div>
+          <button type="button" class="btn-accent">Follow</button>
+        </div>
+
+        <a href="#game" class="presence-banner presence-banner--rich presence-banner--hub">
+          <div class="presence-banner__bg presence-banner__bg--persona" aria-hidden="true"></div>
+          <div class="cover cover--banner-lg cover--persona">P3R</div>
+          <div class="presence-banner__body">
+            <div class="presence-bar__meta">
+              <span class="presence-bar__status">
+                <span class="live-dot" aria-hidden="true"></span>
+                Playing now
+              </span>
+              <span class="presence-bar__source presence-bar__source--hub">
+                <svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.228 19.47c0 7.669 6.216 13.885 13.884 13.885c1.121 0 2.21-.133 3.254-.383c.81-.195 1.595.54 1.271 1.31C33.987 40.578 27.76 45 20.5 45C10.835 45 3 37.165 3 27.5S10.835 10 20.5 10c.571 0 .849.68.506 1.138a13.82 13.82 0 0 0-2.778 8.333Z"/></svg>
+                MoonCellarHub
+              </span>
+              <span>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 0 0 0-17M12 7.5V12l3 2"/></svg>
+                2h 05m
+              </span>
+            </div>
+            <div class="presence-banner__title-row">
+              <span class="presence-banner__title">Persona 3 Reload</span>
+              <span class="presence-banner__year">2024 · JRPG · HLTB 68h</span>
+            </div>
+            <div class="presence-bar__details">Tartarus · Floor 118</div>
+            <div class="presence-banner__facts">
+              <span class="fact-chip">
+                <span class="status-dot status-dot--playing" aria-hidden="true"></span>
+                Playing
+              </span>
+              <span class="fact-chip fact-chip--muted">52h logged</span>
+              <div class="presence-banner__progress" aria-label="Achievements 31 of 48">
+                <svg class="icon" style="color: var(--color-yellow)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4.5v1a3 3 0 0 0 3 3M17 6h2.5v1a3 3 0 0 1-3 3M12 14v4M8.5 20h7"/></svg>
+                <div class="progress-track"><div class="progress-fill" style="width: 65%"></div></div>
+                <span class="progress-label">31/48</span>
+              </div>
+            </div>
+          </div>
+          <div class="presence-banner__side">
+            <span class="presence-banner__action">Open game</span>
+          </div>
+        </a>
+
+        <p class="bio">JRPGs, action roguelikes, and late-night visual novels. Logging everything I finish.</p>
+      </header>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       OPTION C
+       ========================================================= -->
+  <div class="section-head">
+    <h2>Option C · Header-row presence card <span class="tag">Compact desktop</span></h2>
+    <p class="tradeoff">Keeps bio and counters at the exact same vertical offset on wide desktops, but competes for width on long usernames and drops below the header on narrow screens.</p>
+  </div>
+
+  <section class="box">
+    <div class="profile">
+      <header class="hero">
+        <div class="hero__banner">
+          <nav class="hero__crumbs" aria-label="Breadcrumb">
+            <span>Home</span><span>/</span><span>kurogane</span>
+          </nav>
+        </div>
+        <div class="hero__head hero__head--split">
+          <div class="hero__avatar">K</div>
+          <div class="hero__main">
+            <h1 class="hero__name">kurogane</h1>
+            <p class="hero__seen">Last seen <span>just now</span></p>
+          </div>
+          <a href="#game" class="presence-pill">
+            <div class="cover cover--sm cover--elden">ER</div>
+            <div class="presence-pill__body">
+              <div class="presence-pill__top">
+                <span class="live-dot" aria-hidden="true"></span>
+                <span>Playing now</span>
+              </div>
+              <div class="presence-pill__title">Elden Ring</div>
+              <div class="presence-pill__sub">
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg>
+                <span>Steam · 1h 18m</span>
+              </div>
+            </div>
+          </a>
+          <button type="button" class="btn-accent">Follow</button>
+        </div>
+        <p class="bio">JRPGs, action roguelikes, and late-night visual novels. Logging everything I finish.</p>
+      </header>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       STATES & EDGE CASES (using Option B structure)
+       ========================================================= -->
+  <div class="section-head">
+    <h2>States &amp; edge cases</h2>
+    <p class="tradeoff">All sources and states Option B must handle in production (same rules apply to A and C).</p>
+  </div>
+
+  <section class="box">
+    <div class="states-grid">
+      <!-- MoonCellarHub with details -->
+      <div class="state-card">
+        <div class="state-card__label">
+          <span>MoonCellarHub source · with session details</span>
+          <code class="t">source: "mooncellar_hub"</code>
+        </div>
+        <a href="#game" class="presence-bar presence-bar--hub">
+          <div class="cover cover--persona">P3R</div>
+          <div class="presence-bar__body">
+            <div class="presence-bar__meta">
+              <span class="presence-bar__status">
+                <span class="live-dot" aria-hidden="true"></span>
+                Playing now
+              </span>
+              <span class="presence-bar__source presence-bar__source--hub">
+                <svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.228 19.47c0 7.669 6.216 13.885 13.884 13.885c1.121 0 2.21-.133 3.254-.383c.81-.195 1.595.54 1.271 1.31C33.987 40.578 27.76 45 20.5 45C10.835 45 3 37.165 3 27.5S10.835 10 20.5 10c.571 0 .849.68.506 1.138a13.82 13.82 0 0 0-2.778 8.333Z"/></svg>
+                MoonCellarHub
+              </span>
+              <span>2h 05m</span>
+            </div>
+            <div class="presence-bar__title">Persona 3 Reload</div>
+            <div class="presence-bar__details">Tartarus · Floor 118</div>
+          </div>
+          <span class="presence-bar__action">Open game</span>
+        </a>
+      </div>
+
+      <!-- Steam unmatched game -->
+      <div class="state-card">
+        <div class="state-card__label">
+          <span>Steam source · not in MoonCellar catalogue</span>
+          <code class="t">gameId: undefined</code>
+        </div>
+        <a href="#steam-store" class="presence-bar">
+          <div class="cover cover--fallback">
+            <svg class="icon--20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M15.9 5.5C15.3 4.5 14.2 4 13 4H7c-1.2 0-2.3.5-2.9 1.5c-2.3 3.5-2.8 8.8-1.2 9.9s5.2-3.7 7.1-3.7s5.4 4.8 7.1 3.7c1.6-1.1 1.1-6.4-1.2-9.9M8 9H7v1H6V9H5V8h1V7h1v1h1zm5.4.5c0 .5-.4.9-.9.9s-.9-.4-.9-.9s.4-.9.9-.9s.9.4.9.9m1.9-2c0 .5-.4.9-.9.9s-.9-.4-.9-.9s.4-.9.9-.9s.9.4.9.9"/></svg>
+          </div>
+          <div class="presence-bar__body">
+            <div class="presence-bar__meta">
+              <span class="presence-bar__status">
+                <span class="live-dot" aria-hidden="true"></span>
+                Playing now
+              </span>
+              <span class="presence-bar__source">
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg>
+                Steam
+              </span>
+              <span>Not in catalogue</span>
+            </div>
+            <div class="presence-bar__title">Wallpaper Engine</div>
+          </div>
+          <span class="presence-bar__action">
+            Steam
+            <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3h6a1 1 0 1 1 0 2H5v14h14v-6a1 1 0 1 1 2 0v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3h7v7a1 1 0 1 1-2 0V6.41l-8.29 8.3a1 1 0 0 1-1.42-1.42L17.59 5H14a1 1 0 1 1 0-2z"/></svg>
+          </span>
+        </a>
+      </div>
+
+      <!-- Long title truncation -->
+      <div class="state-card">
+        <div class="state-card__label">
+          <span>Long title &amp; details · single-line truncation</span>
+          <code class="t">overflow: hidden</code>
+        </div>
+        <a href="#game" class="presence-bar presence-bar--hub">
+          <div class="cover cover--nier">NieR</div>
+          <div class="presence-bar__body">
+            <div class="presence-bar__meta">
+              <span class="presence-bar__status">
+                <span class="live-dot" aria-hidden="true"></span>
+                Playing now
+              </span>
+              <span class="presence-bar__source presence-bar__source--hub">MoonCellarHub</span>
+              <span>54m</span>
+            </div>
+            <div class="presence-bar__title">NieR:Automata The End of YoRHa Edition — Game of the YoRHa Complete Collection</div>
+            <div class="presence-bar__details">Route C · Amusement Park — Investigating anomalous machine signals near the theater</div>
+          </div>
+          <span class="presence-bar__action">Open game</span>
+        </a>
+      </div>
+
+      <!-- Loading skeleton -->
+      <div class="state-card">
+        <div class="state-card__label">
+          <span>Loading state (only if cached as active)</span>
+          <code class="t">skeleton</code>
+        </div>
+        <div class="skeleton-bar" aria-busy="true" aria-label="Loading current game">
+          <div class="skel" style="width: var(--mock-presence-cover-width); aspect-ratio: var(--cover-ratio); flex-shrink: 0;"></div>
+          <div style="display: flex; flex-direction: column; gap: var(--gap-x2); flex: 1; min-width: 0;">
+            <div class="skel" style="height: 12px; width: 42%;"></div>
+            <div class="skel" style="height: 16px; width: 68%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings control preview -->
+    <div style="margin-top: var(--padding-x5);">
+      <div class="state-card__label" style="margin-bottom: var(--padding-x2);">
+        <span>User settings control &amp; Steam privacy hint</span>
+        <code class="t">user.settings.showNowPlaying</code>
+      </div>
+      <div class="settings-row">
+        <div class="settings-row__text">
+          <span class="settings-row__title">Show currently playing game</span>
+          <span class="settings-row__hint">
+            Displays your active game session from MoonCellarHub or Steam on your profile.
+            For Steam sessions to appear, set both <strong>My profile</strong> and <strong>Game details</strong> to Public in Steam privacy settings.
+          </span>
+        </div>
+        <div class="toggle" role="switch" aria-checked="true" aria-label="Show currently playing game"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       PHONE WIDTH (390px)
+       ========================================================= -->
+  <div class="section-head">
+    <h2>Phone width · 390px</h2>
+    <p class="tradeoff">Comparing A, B, and C at mobile width without horizontal overflow.</p>
+  </div>
+
+  <div class="phones-row">
+    <!-- Phone A -->
+    <div class="phone-frame">
+      <div class="phone-frame__bar"><span>Option A · Inline</span><span>390px</span></div>
+      <div class="box">
+        <div class="profile">
+          <header class="hero">
+            <div class="hero__banner">
+              <nav class="hero__crumbs"><span>Home</span><span>/</span><span>kurogane</span></nav>
+            </div>
+            <div class="hero__head">
+              <div class="hero__avatar">K</div>
+              <div class="hero__main">
+                <h1 class="hero__name">kurogane</h1>
+                <div class="presence-inline">
+                  <span class="live-dot" aria-hidden="true"></span>
+                  <span class="presence-inline__label">Playing</span>
+                  <a href="#game" class="presence-inline__game">Elden Ring</a>
+                  <span class="presence-inline__source">Steam</span>
+                </div>
+              </div>
+              <button type="button" class="btn-accent">Follow</button>
+            </div>
+          </header>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phone B -->
+    <div class="phone-frame">
+      <div class="phone-frame__bar"><span>Option B1 · Banner strip</span><span>390px</span></div>
+      <div class="box">
+        <div class="profile">
+          <header class="hero">
+            <div class="hero__banner">
+              <nav class="hero__crumbs"><span>Home</span><span>/</span><span>kurogane</span></nav>
+            </div>
+            <div class="hero__head">
+              <div class="hero__avatar">K</div>
+              <div class="hero__main">
+                <h1 class="hero__name">kurogane</h1>
+                <p class="hero__seen">Last seen <span>just now</span></p>
+              </div>
+              <button type="button" class="btn-accent">Follow</button>
+            </div>
+            <a href="#game" class="presence-banner presence-banner--hub">
+              <div class="presence-banner__bg presence-banner__bg--persona" aria-hidden="true"></div>
+              <div class="cover cover--banner cover--persona">P3R</div>
+              <div class="presence-banner__body">
+                <div class="presence-bar__meta">
+                  <span class="presence-bar__status">
+                    <span class="live-dot" aria-hidden="true"></span>
+                    Playing now
+                  </span>
+                  <span class="presence-bar__source presence-bar__source--hub">MoonCellarHub</span>
+                </div>
+                <div class="presence-banner__title">Persona 3 Reload</div>
+                <div class="presence-bar__details">Tartarus · Floor 118</div>
+                <div class="presence-banner__facts">
+                  <span class="fact-chip"><span class="status-dot status-dot--playing"></span>Playing</span>
+                  <span class="fact-chip fact-chip--muted">52h · 31/48</span>
+                </div>
+              </div>
+            </a>
+          </header>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phone C -->
+    <div class="phone-frame">
+      <div class="phone-frame__bar"><span>Option C · Split card</span><span>390px</span></div>
+      <div class="box">
+        <div class="profile">
+          <header class="hero">
+            <div class="hero__banner">
+              <nav class="hero__crumbs"><span>Home</span><span>/</span><span>kurogane</span></nav>
+            </div>
+            <div class="hero__head hero__head--split">
+              <div class="hero__avatar">K</div>
+              <div class="hero__main">
+                <h1 class="hero__name">kurogane</h1>
+                <p class="hero__seen">Last seen <span>just now</span></p>
+              </div>
+              <a href="#game" class="presence-pill">
+                <div class="cover cover--sm cover--elden">ER</div>
+                <div class="presence-pill__body">
+                  <div class="presence-pill__top">
+                    <span class="live-dot" aria-hidden="true"></span>
+                    <span>Playing now</span>
+                  </div>
+                  <div class="presence-pill__title">Elden Ring</div>
+                  <div class="presence-pill__sub">Steam · 1h 18m</div>
+                </div>
+              </a>
+              <button type="button" class="btn-accent">Follow</button>
+            </div>
+          </header>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="note">
+    Colours, spacing and radii are the project's own tokens: the <code class="t">:root</code>
+    block above is generated from <code class="t">apps/web/src/lib/app/styles/vars</code> by
+    <code class="t">bun --filter web sync:tokens</code>. All icons are copied from
+    <code class="t">apps/web/src/lib/shared/ui/svg</code> (<code class="t">SvgSteam</code>,
+    <code class="t">SvgMoon</code>, <code class="t">SvgClock</code>, <code class="t">SvgGames</code>,
+    <code class="t">SvgOpenWindow</code>). The typeface is substituted — Hanken Grotesk stands in for
+    ApercuPro, whose licensed file cannot be served from a third-party host.
+  </p>
+</div>
+</body>
+</html>

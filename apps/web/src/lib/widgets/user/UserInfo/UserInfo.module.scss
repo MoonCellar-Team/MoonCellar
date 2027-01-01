@@ -136,30 +136,6 @@
     }
   }
 
-  &__playing {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    color: var(--color-text-muted);
-  }
-
-  &__playingDot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    background: var(--color-green);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-green) 24%, transparent);
-  }
-
-  &__playingLink {
-    @include link;
-    color: var(--color-green);
-    font-weight: 500;
-  }
-
   &__follow {
     @include mediaSm {
       grid-column: 1 / -1;

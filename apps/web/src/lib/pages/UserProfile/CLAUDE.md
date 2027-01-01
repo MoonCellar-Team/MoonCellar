@@ -53,9 +53,11 @@ editing controls.
 1. `BGImage` with the user's background (the store's copy for the owner).
 2. Mobile only: `UserNavigationMenu` (`features/user/ui/UserNavigation`) — the shared icon-only burger `ExpandMenu`, bottom-right, holding `UserNavigation`. A custom list page uses the same component; never inline a copy.
 3. `Box`: `Breadcrumbs` on every tab except Profile, then the tab:
-   - `profile` → `widgets/user/UserInfo`. When the user has an active `nowPlaying` presence
-     (reported via `POST /presence/heartbeat` and attached to `GET /user/search` / `GET /user/:userId`),
-     the hero displays `Playing <game>` linking to `/games/<slug>` in place of `Last seen`. Its `ports` block is `widgets/user/UserPortAchievements`
+   - `profile` → `widgets/user/UserInfo`. Keeps `Last seen` under the username and renders
+     `NowPlayingBanner` (`entities/presence`) directly below the avatar row whenever the user has
+     an active `nowPlaying` presence (from MoonCellarHub `POST /presence/heartbeat` or Steam
+     `GetPlayerSummaries` polling, attached to `GET /user/search` / `GET /user/:userId` and kept
+     live over the `/presence` socket, gated by `user.settings.showNowPlaying`). Its `ports` block is `widgets/user/UserPortAchievements`
      with `isPreview`: the MoonCellar Team ports the user has achievements in, Steam-style — each
      port's site game card (its `siteGame`) in a three-row subgrid with a `Badge` "unlocked /
      total" ("Mastered" when complete) and "% · last unlock date", at most two rows, and "All"

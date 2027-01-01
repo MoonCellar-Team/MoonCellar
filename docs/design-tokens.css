@@ -298,8 +298,12 @@
   --article-row-game-cover-width: 14px;
   --article-game-cover-width: 92px;
   --article-game-cover-width-sm: 64px;
-  --article-sidebar-width: 560px;
-  --article-games-max-height: min(70vh, 620px);
+  --article-sidebar-width: 400px;
+  --footer-height: 0px;
+  --article-games-max-height: calc(
+    100dvh - var(--container-padding-top) - var(--container-padding-bottom) -
+      var(--footer-height) - var(--gap-x4)
+  );
   --article-games-max-height-sm: 470px;
   --article-text-gap: 16px;
   --article-box-padding: var(--padding-x6);
@@ -324,5 +328,30 @@
   --status-map-cell: 9px;
   --status-card-width: min(380px, 100%);
   --status-edit-modal-width: min(560px, calc(100vw - var(--padding-x8)));
+  --presence-dot-size: 8px;
+  --presence-cover-width: 48px;
+  --presence-cover-width-sm: 38px;
+  --presence-live-border: color-mix(
+    in srgb,
+    var(--color-positive) 38%,
+    var(--color-border-primary)
+  );
+  --presence-hub-tint: color-mix(
+    in srgb,
+    var(--color-accent) 16%,
+    var(--color-bg-primary)
+  );
+  --presence-hub-border: color-mix(
+    in srgb,
+    var(--color-accent) 42%,
+    var(--color-border-primary)
+  );
+  --presence-banner-scrim: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-bg-primary) 95%, transparent) 0%,
+    color-mix(in srgb, var(--color-bg-primary) 86%, transparent) 46%,
+    color-mix(in srgb, var(--color-bg-primary) 54%, transparent) 78%,
+    color-mix(in srgb, var(--color-bg-primary) 34%, transparent) 100%
+  );
 }
 /* mooncellar-tokens:end */

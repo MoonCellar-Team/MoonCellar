@@ -73,6 +73,7 @@ export const Settings: FC<SettingsProps> = ({}) => {
       bgOpacity: Math.round(profileBgOpacity * 100),
       mutedNotifications: profile?.settings?.mutedNotifications ?? [],
       hiddenProfileBlocks: profile?.settings?.hiddenProfileBlocks ?? [],
+      showNowPlaying: profile?.settings?.showNowPlaying !== false,
     },
   });
 
@@ -90,6 +91,7 @@ export const Settings: FC<SettingsProps> = ({}) => {
       ),
       mutedNotifications: profile.settings?.mutedNotifications ?? [],
       hiddenProfileBlocks: profile.settings?.hiddenProfileBlocks ?? [],
+      showNowPlaying: profile.settings?.showNowPlaying !== false,
     });
   }, [profile, reset]);
 
@@ -97,6 +99,7 @@ export const Settings: FC<SettingsProps> = ({}) => {
   const bgOpacity = watch("bgOpacity");
   const mutedNotifications = watch("mutedNotifications");
   const hiddenProfileBlocks = watch("hiddenProfileBlocks");
+  const showNowPlaying = watch("showNowPlaying");
 
   const toggleProfileBlock = (block: IProfileBlock, isVisible: boolean) =>
     setValue(
@@ -142,6 +145,11 @@ export const Settings: FC<SettingsProps> = ({}) => {
       data.hiddenProfileBlocks.some((block) => !savedHidden.includes(block))
     ) {
       settings.hiddenProfileBlocks = data.hiddenProfileBlocks;
+    }
+
+    const savedShowNowPlaying = profile.settings?.showNowPlaying !== false;
+    if (data.showNowPlaying !== savedShowNowPlaying) {
+      settings.showNowPlaying = data.showNowPlaying !== false;
     }
 
     const savedMuted = profile.settings?.mutedNotifications ?? [];
@@ -289,6 +297,16 @@ export const Settings: FC<SettingsProps> = ({}) => {
 
         <CollapsibleSection title="Profile page">
           <div className={styles.toggles}>
+            <div className={styles.prefRow}>
+              <ToggleSwitch
+                label="Show currently playing game"
+                hint="Displays your active game session from MoonCellarHub or Steam on your profile. For Steam sessions to appear, set both My profile and Game details to Public in Steam privacy settings."
+                checked={showNowPlaying !== false}
+                onChange={(value) =>
+                  setValue("showNowPlaying", value, { shouldDirty: true })
+                }
+              />
+            </div>
             {(Object.keys(PROFILE_BLOCK_LABELS) as IProfileBlock[]).map(
               (block) => (
                 <div key={block} className={styles.prefRow}>

@@ -125,6 +125,7 @@ export class User extends Document {
       raSyncPlaythroughs: false,
       steamSyncPlaythroughs: false,
       hiddenProfileBlocks: [],
+      showNowPlaying: true,
     },
   })
   settings: IUserSettings;
