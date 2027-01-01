@@ -16,8 +16,10 @@ Browser <-- Cloudflare <-- nginx <-- rclone-http (read-only, 127.0.0.1:9001) <--
 - `rclone-http` serves the same `mooncellar` folder read-only on loopback. nginx publishes it as
   `https://cdn.mooncellar.space/<folder>/...` for the public folders; directory listings are
   blocked and `plans` is not exposed. The nginx server block is in
-  `infra/nginx/mooncellar.conf`; Cloudflare caches `2xx` responses while `4xx`/`5xx` answers carry
-  `Cache-Control: no-store`.
+  `infra/nginx/mooncellar.conf` with a 5 GB on-disk `proxy_cache` (`/var/cache/nginx/cdn`, 7-day
+  TTL for `200`/`206` with `proxy_cache_lock` and stale-on-error) so repeat reads and Cloudflare
+  edge misses do not wait on Google Drive; `2xx` responses carry public cache headers while
+  `4xx`/`5xx` answers carry `Cache-Control: no-store`.
 - Both services keep directory listings in memory for `--dir-cache-time 6h` and pick up external
   Drive changes via `--poll-interval 15s` (Google Drive Changes API requires `poll-interval` to be
   smaller than `dir-cache-time`; a 1-minute `dir-cache-time` forced full 8 000-entry shard listings
