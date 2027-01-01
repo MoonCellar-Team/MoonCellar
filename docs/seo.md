@@ -29,7 +29,7 @@ Each route adds its own metadata on top:
 | `/games/theme/[slug]`            | `<Theme> Games`                             | `/games/theme/<slug>`            | same shape as the genre hub, count of games led by the theme from `GET /games/count-by-theme`                                                                                                                                                                                                                                                                       |
 | `/gauntlet`                      | `Gauntlet`                                  | `/gauntlet`                      | own `keywords`                                                                                                                                                                                                                                                                                                                                                      |
 | `/collections`                   | `Collections`                               | `/collections`                   | own `keywords`; a generated list on a profile URL 308s here instead of duplicating the ranking                                                                                                                                                                                                                                                                      |
-| `/collections/[slug]`            | collection name                             | `/collections/<slug>`            | description from the generated text, `openGraph` with the first cover through `/img/image-proxy` (200×266), else `og-default.png`                                                                                                                                                                                                                                   |
+| `/collections/[slug]`            | collection name                             | `/collections/<slug>`            | description from the generated text, `openGraph` with the first cover directly (200×266), else `og-default.png`                                                                                                                                                                                                                                                    |
 | `/user/[name]`                   | `Profile: <name>`                           | `/user/<name>`                   | description from the user's own bio when set                                                                                                                                                                                                                                                                                                                        |
 | `/user/[name]/[tab]`             | `<Tab label>: <name>`                       | `/user/<name>/<tab>`             | one route per `profileTabs` entry; every tab is `robots: { index: false, follow: true }` (only `/user/<name>` is indexable) and `settings` is `follow: false`; an unknown tab is a 404 from the page component                                                                                                                                                      |
 | `/user/[name]/favourites/[kind]` | `<Tab label>: <name>`                       | `/user/<name>/favourites/<kind>` | `games` or `characters`, `noindex, follow` through the same metadata; the former `/favorites` and `/characters` tabs `permanentRedirect` here                                                                                                                                                                                                                       |
@@ -177,7 +177,6 @@ with its "Collections" button, and the hub links back to every ranking.
 | `/user/[name]/lists/[slug]`          | dynamic: it reads `cookies()` (forwarded to `by-slug` for private lists) and `searchParams` (`page`, sort)                                                            |
 | `/requests`, `/gauntlet`             | static: no server fetch, no `revalidate`; the client page reads the query string inside its `Suspense`                                                                |
 | `sitemap.xml`                        | `force-dynamic`, with each upstream call wrapped in `unstable_cache` at 3600 s                                                                                        |
-| `/img/image-proxy`                   | `force-dynamic`; the upstream fetch is not kept in the data cache and the response carries `public, max-age=3600, s-maxage=86400`                                     |
 
 A route that reads `searchParams` cannot be statically cached, which is why the two hubs take no
 query parameters.
@@ -205,7 +204,7 @@ index, while Googlebot was spending a third of the site's crawl requests on the 
    `/news`, without `lastModified`: nothing tracks when those pages change, and a `new Date()`
    here made the file differ on every request.
 2. The game cards of `INDEXABLE_GAME_SLUGS`: `/games/<slug>` with `lastModified` from the record
-   and, when the game has a cover, an `<image:loc>` pointing at `/img/image-proxy`. A card of that
+   and, when the game has a cover, an `<image:loc>` pointing directly at the cover URL. A card of that
    list that the popular query does not return — the MoonCellar port's card — is still listed, on
    its own, without `lastModified`.
 3. Genre hubs with at least `MIN_GAMES_FOR_INDEX` games (100), slugged with `toSlug`.
@@ -314,17 +313,6 @@ counted towards it; raising it back means writing longer notes, not restoring th
 
 ## Images
 
-- `/img/image-proxy` (`src/app/img/image-proxy/route.ts`) streams remote covers. It requires
-  `https`, answers 410 immediately for retired legacy `s3.regru.cloud` hosts without calling the
-  network, matches active hostnames against an allowlist (IGDB, DigitalOcean Spaces and
-  `cdn.mooncellar.space`), and verifies the upstream payload is an image (either an `image/*`
-  content type or, when Spaces answers `application/octet-stream`, image magic bytes sniffed from
-  the first 12 bytes). It answers 400 for a missing or malformed URL, 403 for a disallowed host,
-  404 when the upstream answers 403, 404 or 410, and 502 on upstream 5xx, non-image responses or
-  network timeouts (10 s). It sits outside `/api` so that `robots.txt` does not block the images
-  the sitemap and Open Graph tags reference. The upstream `fetch` is `cache: "no-store"`: image
-  bodies in the shared ISR data cache evict rendered pages, while repeat views of in-page covers
-  go through the `next/image` optimizer and its 2 GB disk cache anyway.
 - `next.config.mjs` lists the same hosts in `images.remotePatterns` for `next/image`, plus
   RetroAchievements, YouTube thumbnails, VNDB, Alphacoders, the API host and `localhost`.
 - `/_next/static/media/*` is served with `X-Robots-Tag: noindex`.

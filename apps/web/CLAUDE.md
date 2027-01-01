@@ -339,7 +339,7 @@ before:
   `clampHeight` prop hides the overflow with `max-height` while every link stays in the DOM —
   use it (or the `lineClamp` mixin) instead of `items.slice(0, n)`.
 - **Never serve image URLs from under `/api`** — `robots.ts` disallows it, so crawlers cannot
-  fetch them. The cover proxy lives at `/img/image-proxy` for exactly this reason.
+  fetch them; metadata and sitemap emit the direct CDN/image URL.
 
 - **A server fetch of anything private must forward the request's cookies.** Server-side `agent`
   calls carry no session, and `GET /lists/by-slug` answers 404 for a private list unless the viewer
