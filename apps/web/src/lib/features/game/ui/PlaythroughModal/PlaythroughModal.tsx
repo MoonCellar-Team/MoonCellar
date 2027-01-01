@@ -85,6 +85,19 @@ const getReviewablePlaythrough = <T extends IPlaythroughMinimal>(
     .reverse()
     .find((play) => !categoriesWithoutComment.includes(play.category));
 
+const reusableDraftCategories: ReadonlySet<IPlaythroughMinimal["category"]> =
+  new Set(["playing", "dropped", "wishlist", "backlog"]);
+
+const getDraftTargetPlaythrough = <T extends IPlaythroughMinimal>(
+  playthroughs: T[]
+) => {
+  const reversed = [...playthroughs].reverse();
+  return (
+    reversed.find((play) => play.category === "playing") ??
+    reversed.find((play) => reusableDraftCategories.has(play.category))
+  );
+};
+
 const PLATFORM_HINT_MATCHERS: Record<string, string[]> = {
   pc: ["pc (microsoft windows)", "windows", "pc", "linux"],
   linux: ["linux", "pc (microsoft windows)", "pc"],
@@ -168,6 +181,7 @@ export const PlaythroughModal: FC<IPlaythroughModalProps> = ({
   const [isFlushing, setIsFlushing] = useState(false);
   const editorRef = useRef<IRichEditorHandle>(null);
   const didApplyDraftPlatformRef = useRef(false);
+  const draftTargetIdRef = useRef<string | undefined>(undefined);
 
   const {
     register,
@@ -303,20 +317,20 @@ export const PlaythroughModal: FC<IPlaythroughModalProps> = ({
     if (isPending) return;
 
     if (initialDraft) {
-      setPlaythroughId(undefined);
-      const resolvedPlatformId = resolvePlatformIdFromDraft(
-        initialDraft,
-        game.platformIds,
-        systems
-      );
+      const target = getDraftTargetPlaythrough(playthroughs);
+      draftTargetIdRef.current = target?._id;
+      setPlaythroughId(target?._id);
+      const resolvedPlatformId =
+        target?.platformId ??
+        resolvePlatformIdFromDraft(initialDraft, game.platformIds, systems);
       if (resolvedPlatformId) {
         didApplyDraftPlatformRef.current = true;
       }
       reset({
-        ...getFormValues(),
-        category: initialDraft.category ?? "wishlist",
-        date: initialDraft.date,
-        time: initialDraft.time,
+        ...getFormValues(target),
+        category: initialDraft.category ?? target?.category ?? "wishlist",
+        date: initialDraft.date ?? target?.date ?? undefined,
+        time: initialDraft.time ?? target?.time,
         platformId: resolvedPlatformId,
       });
       return;
@@ -339,7 +353,7 @@ export const PlaythroughModal: FC<IPlaythroughModalProps> = ({
       isPending ||
       !initialDraft ||
       didApplyDraftPlatformRef.current ||
-      playthroughId ||
+      playthroughId !== draftTargetIdRef.current ||
       !systems?.length
     ) {
       return;
@@ -365,7 +379,7 @@ export const PlaythroughModal: FC<IPlaythroughModalProps> = ({
     ? (knownPlaythroughs ?? [])
     : playthroughs;
   const expectedPlaythrough = initialDraft
-    ? undefined
+    ? getDraftTargetPlaythrough(listedPlaythroughs)
     : isReview
       ? getReviewablePlaythrough(listedPlaythroughs)
       : listedPlaythroughs.at(-1);
