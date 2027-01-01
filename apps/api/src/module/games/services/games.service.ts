@@ -75,6 +75,7 @@ import {
   SIMILAR_GAMES_MAX_CONCURRENT,
   SIMILAR_GAMES_MAX_TIME_MS,
   SIMILAR_GAMES_SCORE_FIELD,
+  SIMILAR_GAMES_TIMEOUT_CACHE_TTL_MS,
   type ISimilarGamesSource,
 } from "../utils/similar-games.utils";
 import { pickFollowingsStatus } from "../utils/followings-status.utils";
@@ -839,7 +840,7 @@ export class GamesService implements OnModuleInit {
         return { results, total };
       }
 
-      const results = await this.Games.aggregate([
+      const resultsQuery = this.Games.aggregate([
         matchStage,
         ...(isDefaultSearchSort
           ? [
@@ -884,13 +885,24 @@ export class GamesService implements OnModuleInit {
         ...postStages,
       ]);
 
-      const totalCount = isSimilaritySort
-        ? await this.Games.countDocuments(matchFilter)
+      if (isSimilaritySort) {
+        resultsQuery.option({ maxTimeMS: SIMILAR_GAMES_MAX_TIME_MS });
+      }
+
+      const totalCountQuery = isSimilaritySort
+        ? this.Games.countDocuments(matchFilter).maxTimeMS(
+            SIMILAR_GAMES_MAX_TIME_MS
+          )
         : searchedIds
-          ? searchedIds.length
+          ? Promise.resolve(searchedIds.length)
           : Object.keys(matchFilter).length === 0
-            ? await this.Games.estimatedDocumentCount()
-            : await this.Games.countDocuments(matchFilter);
+            ? this.Games.estimatedDocumentCount()
+            : this.Games.countDocuments(matchFilter);
+
+      const [results, totalCount] = await Promise.all([
+        resultsQuery,
+        totalCountQuery,
+      ]);
 
       return { results, total: totalCount };
     } catch (err) {
@@ -2095,6 +2107,15 @@ export class GamesService implements OnModuleInit {
             : undefined;
 
         if (code === 50) {
+          this.similarGamesCache.set(gameId, {
+            ids: [],
+            expiresAt: Date.now() + SIMILAR_GAMES_TIMEOUT_CACHE_TTL_MS,
+          });
+          if (this.similarGamesCache.size > SIMILAR_GAMES_CACHE_LIMIT) {
+            const oldestKey = this.similarGamesCache.keys().next().value;
+
+            if (oldestKey) this.similarGamesCache.delete(oldestKey);
+          }
           if (Date.now() - this.similarGamesTimeoutLoggedAt > 60_000) {
             this.similarGamesTimeoutLoggedAt = Date.now();
             this.logger.warn(

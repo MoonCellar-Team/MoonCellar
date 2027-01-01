@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import {
+  SIMILAR_GAMES_CANDIDATE_LIMIT,
   SIMILAR_GAMES_LIMIT,
   SIMILAR_GAMES_SCORE_FIELD,
   SIMILAR_GAMES_WEIGHTS,
@@ -47,7 +48,7 @@ describe("buildSimilarGamesPipeline", () => {
     expect(buildSimilarGamesPipeline({ _id: objectId() })).toEqual([]);
   });
 
-  it("matches the text dimensions and never the game itself", () => {
+  it("intersects keywords with genres and excludes the game itself", () => {
     const gameId = objectId();
     const [match] = buildSimilarGamesPipeline({
       _id: gameId,
@@ -58,11 +59,9 @@ describe("buildSimilarGamesPipeline", () => {
     }) as any[];
 
     expect(match.$match._id.$ne.toString()).toBe(String(gameId));
-    expect(match.$match.$or).toEqual([
-      { keywords: { $in: ["Fantasy"] } },
-      { genres: { $in: ["RPG"] } },
-      { themes: { $in: ["Fantasy"] } },
-    ]);
+    expect(match.$match.keywords).toEqual({ $in: ["Fantasy"] });
+    expect(match.$match.genres).toEqual({ $in: ["RPG"] });
+    expect(match.$match.$or).toBeUndefined();
   });
 
   it("falls back to platforms for a game with no keywords, genres or themes", () => {
@@ -72,16 +71,17 @@ describe("buildSimilarGamesPipeline", () => {
       platformIds: [platformId],
     }) as any[];
 
-    expect(match.$match.$or).toEqual([{ platformIds: { $in: [platformId] } }]);
+    expect(match.$match.platformIds).toEqual({ $in: [platformId] });
   });
 
-  it("projects only the scoring fields before sorting", () => {
-    const [, project, score] = buildSimilarGamesPipeline({
+  it("caps candidates before projecting and scoring", () => {
+    const [, candidateLimit, project, score] = buildSimilarGamesPipeline({
       _id: objectId(),
       keywords: ["Fantasy"],
       platformIds: [objectId()],
     }) as any[];
 
+    expect(candidateLimit).toEqual({ $limit: SIMILAR_GAMES_CANDIDATE_LIMIT });
     expect(project.$project).toEqual({
       _id: 1,
       keywords: 1,
@@ -94,7 +94,7 @@ describe("buildSimilarGamesPipeline", () => {
   });
 
   it("leaves out a dimension the game has no values for", () => {
-    const [, , score] = buildSimilarGamesPipeline({
+    const [, , , score] = buildSimilarGamesPipeline({
       _id: objectId(),
       keywords: ["Fantasy"],
     }) as any[];
@@ -103,7 +103,7 @@ describe("buildSimilarGamesPipeline", () => {
   });
 
   it("weights keywords over genres over themes over platforms", () => {
-    const [, , score] = buildSimilarGamesPipeline({
+    const [, , , score] = buildSimilarGamesPipeline({
       _id: objectId(),
       keywords: ["Fantasy"],
       genres: ["RPG"],
@@ -151,7 +151,7 @@ describe("buildSimilarGamesPipeline", () => {
 });
 
 describe("buildSimilarGamesMatch", () => {
-  it("matches any shared tag and excludes the source game", () => {
+  it("intersects keywords with genres and excludes the source game", () => {
     const source = {
       _id: objectId(),
       keywords: ["Fantasy"],
@@ -162,17 +162,26 @@ describe("buildSimilarGamesMatch", () => {
 
     expect(buildSimilarGamesMatch(source)).toEqual({
       _id: { $ne: source._id },
-      $or: [
-        { keywords: { $in: ["Fantasy"] } },
-        { genres: { $in: ["RPG"] } },
-        { themes: { $in: ["Fantasy"] } },
-      ],
+      keywords: { $in: ["Fantasy"] },
+      genres: { $in: ["RPG"] },
+    });
+  });
+
+  it("intersects genres and themes when keywords are absent", () => {
+    expect(
+      buildSimilarGamesMatch({
+        genres: ["RPG"],
+        themes: ["Fantasy"],
+      })
+    ).toEqual({
+      genres: { $in: ["RPG"] },
+      themes: { $in: ["Fantasy"] },
     });
   });
 
   it("omits the self-exclusion when the source is the filtered catalogue", () => {
     expect(buildSimilarGamesMatch({ keywords: ["Fantasy"] })).toEqual({
-      $or: [{ keywords: { $in: ["Fantasy"] } }],
+      keywords: { $in: ["Fantasy"] },
     });
   });
 

@@ -18,6 +18,7 @@ export const settingsSchema = z.object({
   bgOpacity: z.number().min(0).max(100),
   mutedNotifications: MutableNotificationTypeSchema.array(),
   hiddenProfileBlocks: ProfileBlockSchema.array(),
+  showNowPlaying: z.boolean().optional(),
 });
 
 export type SettingsSchema = z.infer<typeof settingsSchema>;

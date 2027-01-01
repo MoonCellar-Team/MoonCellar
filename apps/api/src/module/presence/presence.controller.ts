@@ -62,7 +62,7 @@ export class PresenceController {
   @Get(":userId")
   @ApiOperation({ summary: "Get the currently playing status of a user" })
   @ApiOkResponse({ type: PresenceResponseDto })
-  getByUserId(@Param("userId") userId: string) {
-    return { nowPlaying: this.presence.get(userId) };
+  async getByUserId(@Param("userId") userId: string) {
+    return { nowPlaying: await this.presence.resolveForUser(userId) };
   }
 }

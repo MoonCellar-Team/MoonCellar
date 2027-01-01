@@ -18,11 +18,14 @@ Browser <-- Cloudflare <-- nginx <-- rclone-http (read-only, 127.0.0.1:9001) <--
   blocked and `plans` is not exposed. The nginx server block is in
   `infra/nginx/mooncellar.conf`; Cloudflare caches `2xx` responses while `4xx`/`5xx` answers carry
   `Cache-Control: no-store`.
-- Both services keep directory listings in memory for `--dir-cache-time 72h` and pick up external
+- Both services keep directory listings in memory for `--dir-cache-time 6h` and pick up external
   Drive changes via `--poll-interval 15s` (Google Drive Changes API requires `poll-interval` to be
   smaller than `dir-cache-time`; a 1-minute `dir-cache-time` forced full 8 000-entry shard listings
-  every minute). `rclone-http` also exposes an internal-only RC endpoint on `:5572` authenticated
-  with `RCLONE_S3_ID`/`RCLONE_S3_KEY` so the API (`S3_PUBLIC_RC_URL`) immediately forgets and
+  every minute, while 72 hours risked exhausting host RAM during bulk listings). Both containers
+  set `--buffer-size 4M`, `mem_limit` (`1g` for `rclone-s3`, `2g` for `rclone-http`) and a matching
+  Go soft memory limit (`GOMEMLIMIT`) so a directory cache spike cannot starve MongoDB or the host.
+  `rclone-http` also exposes an internal-only RC endpoint on `:5572` authenticated with
+  `RCLONE_S3_ID`/`RCLONE_S3_KEY` so the API (`S3_PUBLIC_RC_URL`) immediately forgets and
   asynchronously refreshes affected shard directories after `PutObject`/`DeleteObject`.
 - `rclone serve s3` only accepts the `private` ACL, so the API sets `S3_SKIP_ACL=true` and never
   sends `public-read`. Public access is the responsibility of `rclone-http`.

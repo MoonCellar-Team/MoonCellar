@@ -1,6 +1,6 @@
 # Sockets
 
-MoonCellar keeps six real-time channels open over Socket.IO, all served by the API process:
+MoonCellar keeps seven real-time channels open over Socket.IO, all served by the API process:
 
 | Namespace | Who connects | What it does |
 |---|---|---|
@@ -8,6 +8,7 @@ MoonCellar keeps six real-time channels open over Socket.IO, all served by the A
 | `/royal` | Every signed-in user, on every page | **State.** Royal games — the user's list of games for the royal wheel — are read and changed over this socket and pushed to the user's other tabs and devices. |
 | `/notifications` | Every signed-in user, on every page | **Notifications only.** Pushes a new or regrouped notification and the unread count to the user's tabs. The list and every change go through REST. |
 | `/activity` | Anyone with a profile's activity feed open | **Notifications only.** Tells open feeds that the user's activity log changed, so they refetch it. |
+| `/presence` | Anyone with a user's profile open | **Live presence.** Subscribes to `presence:<userId>` (`presence:follow` / `presence:unfollow`), returns current `nowPlaying` in the ack, and pushes `presence:updated` when MoonCellarHub heartbeats or Steam polling changes the active session. |
 | `/conflicts` | Admins with the Conflicts tab open | **Notifications only.** Tells other admins that a conflict was matched, skipped or undone, when queued decisions were written to games, and when a re-parse of a source's waiting conflicts finished. |
 | `/stream` | Admins on `/stream` | **Signalling.** Carries the room code, SDP offers/answers and ICE candidates of MoonStream screen sharing. Media never reaches the server; see [stream.md](stream.md). |
 
@@ -24,7 +25,7 @@ Verified on 2026-09-15 with Bun 1.4.2, NestJS 11.2, Socket.IO 4.8.3, MongoDB 8.2
 | Library | Socket.IO 4.8.4 through `@nestjs/websockets` + `@nestjs/platform-socket.io` 12 |
 | Server | The API process itself, same port (3228), HTTP path `/socket.io/` |
 | Adapter | `SocketIoAdapter` (`apps/api/src/shared/socket-io.adapter.ts`), installed in `main.ts` |
-| Contract | `packages/schemas/src/comments-socket.schema.ts`, `packages/schemas/src/royal-games.schema.ts`, `packages/schemas/src/notifications.schema.ts`, `packages/schemas/src/conflicts-socket.schema.ts`, `packages/schemas/src/activity-socket.schema.ts`, `packages/schemas/src/stream.schema.ts` |
+| Contract | `packages/schemas/src/comments-socket.schema.ts`, `packages/schemas/src/royal-games.schema.ts`, `packages/schemas/src/notifications.schema.ts`, `packages/schemas/src/conflicts-socket.schema.ts`, `packages/schemas/src/activity-socket.schema.ts`, `packages/schemas/src/presence-socket.schema.ts`, `packages/schemas/src/stream.schema.ts` |
 
 - **Transports.** Default Socket.IO behaviour: an HTTP long-polling handshake, then an upgrade to
   WebSocket. If the upgrade is blocked (see [Deployment](#deployment)) the connection keeps

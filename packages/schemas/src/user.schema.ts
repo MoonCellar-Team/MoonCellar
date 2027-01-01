@@ -40,6 +40,10 @@ export const UserSettingsSchema = z.object({
   hiddenProfileBlocks: ProfileBlockSchema.array()
     .default([])
     .describe("Blocks hidden from the Profile tab"),
+  showNowPlaying: z
+    .boolean()
+    .default(true)
+    .describe("Display currently playing game on the profile"),
 });
 
 export const USER_NAME_MAX_LENGTH = 15;
@@ -112,6 +116,7 @@ export const UserSchemaZod = z.object({
     raSyncPlaythroughs: false,
     steamSyncPlaythroughs: false,
     hiddenProfileBlocks: [],
+    showNowPlaying: true,
   }),
   nowPlaying: PresenceNowPlayingSchema.nullable().optional(),
   updatedAt: z.date(),
@@ -147,6 +152,7 @@ export const UpdateSettingsSchema = z
     raSyncPlaythroughs: z.boolean(),
     steamSyncPlaythroughs: z.boolean(),
     hiddenProfileBlocks: ProfileBlockSchema.array(),
+    showNowPlaying: z.boolean(),
   })
   .partial();
 
