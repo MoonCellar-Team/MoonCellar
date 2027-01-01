@@ -4,13 +4,17 @@ export const SIMILAR_GAMES_LIMIT = 12;
 
 export const SIMILAR_GAMES_SCORE_FIELD = "_similarScore";
 
-export const SIMILAR_GAMES_MAX_TIME_MS = 3500;
+export const SIMILAR_GAMES_MAX_TIME_MS = 1500;
 
-export const SIMILAR_GAMES_CACHE_TTL_MS = 10 * 60 * 1000;
+export const SIMILAR_GAMES_CACHE_TTL_MS = 60 * 60 * 1000;
+
+export const SIMILAR_GAMES_TIMEOUT_CACHE_TTL_MS = 2 * 60 * 1000;
 
 export const SIMILAR_GAMES_MAX_CONCURRENT = 2;
 
-export const SIMILAR_GAMES_CACHE_LIMIT = 500;
+export const SIMILAR_GAMES_CACHE_LIMIT = 5000;
+
+export const SIMILAR_GAMES_CANDIDATE_LIMIT = 1500;
 
 export const SIMILAR_GAMES_WEIGHTS = {
   keywords: 6,
@@ -73,30 +77,31 @@ export const buildSimilarGamesMatch = (
 ): Record<string, unknown> | undefined => {
   const terms = getSimilarGamesTerms(source);
 
-  const matchClauses: Record<string, unknown>[] = [];
+  const match: Record<string, unknown> = {};
 
-  if (terms.keywords.length) {
-    matchClauses.push({ keywords: { $in: terms.keywords } });
-  }
-  if (terms.genres.length) {
-    matchClauses.push({ genres: { $in: terms.genres } });
-  }
-  if (terms.themes.length) {
-    matchClauses.push({ themes: { $in: terms.themes } });
+  if (terms.keywords.length && terms.genres.length) {
+    match.keywords = { $in: terms.keywords };
+    match.genres = { $in: terms.genres };
+  } else if (terms.keywords.length) {
+    match.keywords = { $in: terms.keywords };
+  } else if (terms.genres.length && terms.themes.length) {
+    match.genres = { $in: terms.genres };
+    match.themes = { $in: terms.themes };
+  } else if (terms.genres.length) {
+    match.genres = { $in: terms.genres };
+  } else if (terms.themes.length) {
+    match.themes = { $in: terms.themes };
+  } else if (terms.platforms.length) {
+    match.platformIds = { $in: terms.platforms };
+  } else {
+    return undefined;
   }
 
-  if (!matchClauses.length && terms.platforms.length) {
-    matchClauses.push({ platformIds: { $in: terms.platforms } });
+  if (source._id) {
+    match._id = { $ne: new mongoose.Types.ObjectId(String(source._id)) };
   }
 
-  if (!matchClauses.length) return undefined;
-
-  return {
-    ...(source._id
-      ? { _id: { $ne: new mongoose.Types.ObjectId(String(source._id)) } }
-      : {}),
-    $or: matchClauses,
-  };
+  return match;
 };
 
 export const buildSimilarGamesScoreStage = (
@@ -154,6 +159,7 @@ export const buildSimilarGamesPipeline = (
 
   return [
     { $match: match },
+    { $limit: SIMILAR_GAMES_CANDIDATE_LIMIT },
     {
       $project: {
         _id: 1,
