@@ -20,7 +20,7 @@ landing page — the catalogue holds 439 455 of them and 31 are indexable.
   reason; only the page component calls `notFound()`.
 - Metadata: title = game name, description = `summary` (or a fallback), keywords from name,
   genres, themes and IGDB keywords, canonical `/games/<slug>`, and a full `openGraph` block with
-  the cover through `/img/image-proxy` (200×266).
+  the cover directly (200×266).
 - Only the slugs of `INDEXABLE_GAME_SLUGS` (`shared/constants/games.const.ts`) are indexable; every
   other card answers `robots: { index: false, follow: true }` and stays out of the sitemap. The
   list and the audit behind it are in [`docs/seo.md`](../../../../../docs/seo.md), "Game cards:
@@ -139,8 +139,7 @@ landing page — the catalogue holds 439 455 of them and 31 are indexable.
   game page before.
 - Adult filtering fails closed: on the server `useHideAdult()` is true, so adult media is
   absent from the HTML by design.
-- Image URLs in metadata go through `/img/image-proxy`, never under `/api` (blocked by
-  `robots.txt`).
+- Image URLs in metadata use the direct CDN/image URL, never under `/api` (blocked by `robots.txt`).
 - **`GameAdminControls` is rendered with `key={game._id}`.** Its id fields start from the game's
   current VNDB, RetroAchievements and HLTB ids; a client navigation to another game keeps the
   component mounted, and without the key the fields kept the previous game's ids (Terraria's RA and

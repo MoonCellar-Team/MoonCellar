@@ -90,7 +90,7 @@ export async function generateMetadata({
       images: [
         image
           ? {
-              url: `${FRONT_URL}/img/image-proxy?url=${encodeURIComponent(image)}`,
+              url: image,
               alt: article.title,
             }
           : {

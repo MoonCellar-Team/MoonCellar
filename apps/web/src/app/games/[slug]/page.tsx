@@ -130,7 +130,7 @@ export async function generateMetadata({
       ...(!!game.cover && {
         images: [
           {
-            url: `${FRONT_URL}/img/image-proxy?url=${encodeURIComponent(game.cover)}`,
+            url: game.cover,
             width: 200,
             height: 266,
             alt: game.name,

@@ -27,9 +27,6 @@ const isIndexableReview = (review: IReview): review is IRatedReview =>
   !review.isSpoiler &&
   !!review.comment;
 
-const coverUrl = (cover: string) =>
-  `${FRONT_URL}/img/image-proxy?url=${encodeURIComponent(cover)}`;
-
 export const getWebSiteJsonLd = () => ({
   "@context": "https://schema.org",
   "@type": "WebSite",
@@ -82,7 +79,7 @@ export const getVideoGameJsonLd = (
     name: game.name,
     url: absolute(`/games/${game.slug}`),
     ...(!!game.summary && { description: game.summary }),
-    ...(!!game.cover && { image: coverUrl(game.cover) }),
+    ...(!!game.cover && { image: game.cover }),
     ...(!!game.genres?.length && { genre: game.genres }),
     ...(!!game.first_release && {
       datePublished: new Date(game.first_release * 1000)
@@ -125,7 +122,7 @@ export const getCharacterJsonLd = (
   name: character.name,
   url: absolute(`/characters/${character.slug}`),
   ...(!!description && { description }),
-  ...(!!character.mugShot && { image: coverUrl(character.mugShot) }),
+  ...(!!character.mugShot && { image: character.mugShot }),
   ...(!!character.akas?.length && { alternateName: character.akas }),
 });
 
@@ -137,7 +134,7 @@ export const getArticleJsonLd = (article: IArticle, image?: string | null) => ({
   url: absolute(`/news/${article.slug}`),
   ...(article.publishedAt && { datePublished: article.publishedAt }),
   dateModified: article.updatedAt,
-  ...(image && { image: coverUrl(image) }),
+  ...(image && { image }),
   ...(article.author && {
     author: { "@type": "Person", name: article.author.userName },
   }),

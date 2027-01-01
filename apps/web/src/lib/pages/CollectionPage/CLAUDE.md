@@ -13,8 +13,8 @@ The ranking has an address of its own here instead of a system account's profile
   page; a failed lookup returns neutral metadata (`Collection`) and the page's throw renders
   `src/app/error.tsx`, never a 404 body.
 - Metadata: title = collection name, description = the generated one, canonical
-  `/collections/<slug>`, and a full `openGraph` block with the first cover through
-  `/img/image-proxy` (200×266), `og-default.png` when there is none.
+  `/collections/<slug>`, and a full `openGraph` block with the first cover directly (200×266),
+  `og-default.png` when there is none.
 - The route renders `BreadcrumbList` and an `ItemList` of the games.
 
 ## Data
