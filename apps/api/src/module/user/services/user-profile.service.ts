@@ -47,7 +47,7 @@ export class UserProfileService {
       if (!user) return user;
       return {
         ...user.toObject(),
-        nowPlaying: this.presenceService.get(String(user._id)),
+        nowPlaying: await this.presenceService.resolveForUser(String(user._id)),
       } as unknown as User;
     } catch (err) {
       this.logger.error(err, `Failed to find user by id: ${userId}`);
@@ -70,7 +70,7 @@ export class UserProfileService {
       if (!user) return user;
       return {
         ...user.toObject(),
-        nowPlaying: this.presenceService.get(String(user._id)),
+        nowPlaying: await this.presenceService.resolveForUser(String(user._id)),
       } as unknown as User;
     } catch (err) {
       this.logger.error(err, `Failed to find user by string: ${searchString}`);
@@ -241,6 +241,7 @@ export class UserProfileService {
         raSyncPlaythroughs: false,
         steamSyncPlaythroughs: false,
         hiddenProfileBlocks: [],
+        showNowPlaying: true,
         ...(user.settings ?? {}),
         ...(settings.showAdultContent !== undefined && {
           showAdultContent: settings.showAdultContent,
@@ -260,10 +261,19 @@ export class UserProfileService {
         ...(settings.hiddenProfileBlocks !== undefined && {
           hiddenProfileBlocks: [...new Set(settings.hiddenProfileBlocks)],
         }),
+        ...(settings.showNowPlaying !== undefined && {
+          showNowPlaying: settings.showNowPlaying,
+        }),
       };
 
       user.markModified("settings");
       await user.save();
+      if (settings.showNowPlaying !== undefined) {
+        this.presenceService.handleVisibilityChanged(
+          userId,
+          settings.showNowPlaying
+        );
+      }
       return user;
     } catch (err) {
       this.logger.error(err, `Failed to update user settings: ${userId}`);

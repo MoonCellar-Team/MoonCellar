@@ -143,6 +143,14 @@ const nextConfig = {
       },
       {
         protocol: "https",
+        hostname: "shared.fastly.steamstatic.com",
+      },
+      {
+        protocol: "https",
+        hostname: "cdn.cloudflare.steamstatic.com",
+      },
+      {
+        protocol: "https",
         hostname: "howlongtobeat.com",
       },
     ],

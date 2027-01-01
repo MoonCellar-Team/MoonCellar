@@ -8,7 +8,6 @@ import {
   FAVOURITE_GAMES_TAB,
 } from "@/src/lib/shared/constants/user.const";
 import Image from "next/image";
-import Link from "next/link";
 import Markdown from "react-markdown";
 import {
   ICharacterResponse,
@@ -48,6 +47,10 @@ import { UserRaGames } from "@/src/lib/widgets/user/UserRaGames";
 import { UserSteamGames } from "@/src/lib/widgets/user/UserSteamGames";
 import { UserPortAchievements } from "@/src/lib/widgets/user/UserPortAchievements";
 import { useViewerFollowings } from "@/src/lib/features/user/model/useViewerFollowings";
+import {
+  NowPlayingBanner,
+  useUserPresence,
+} from "@/src/lib/entities/presence";
 import styles from "./UserInfo.module.scss";
 
 interface UserInfoProps {
@@ -96,6 +99,7 @@ export const UserInfo: FC<UserInfoProps> = ({
   const { router } = useAdvancedRouter();
   const { setExpanded } = useExpandStore();
   const viewerProfile = useAuthStore((s) => s.profile);
+  const presence = useUserPresence(id, user.nowPlaying);
 
   const { followingIds, toggleFollowing, isBusy } = useViewerFollowings(
     authUserId,
@@ -210,23 +214,9 @@ export const UserInfo: FC<UserInfoProps> = ({
           </div>
           <div className={styles.hero__main}>
             <h1 className={styles.hero__name}>{userName}</h1>
-            {user.nowPlaying ? (
-              <p className={styles.hero__playing}>
-                <span className={styles.hero__playingDot} aria-hidden="true" />
-                Playing{" "}
-                <Link
-                  href={`/games/${user.nowPlaying.gameSlug}`}
-                  className={styles.hero__playingLink}
-                >
-                  {user.nowPlaying.gameName}
-                </Link>
-              </p>
-            ) : (
-              <p className={styles.hero__seen}>
-                Last seen{" "}
-                <span>{commonUtils.getHumanDate(user.updatedAt)}</span>
-              </p>
-            )}
+            <p className={styles.hero__seen}>
+              Last seen <span>{commonUtils.getHumanDate(user.updatedAt)}</span>
+            </p>
           </div>
           {canFollow && (
             <Button
@@ -239,6 +229,7 @@ export const UserInfo: FC<UserInfoProps> = ({
             </Button>
           )}
         </div>
+        {presence && <NowPlayingBanner presence={presence} />}
         {!!user.description && (
           <div className={styles.bio}>
             <Markdown>{user.description}</Markdown>
