@@ -85,9 +85,7 @@ export async function generateMetadata({
       description,
       images: [
         {
-          url: cover
-            ? `/img/image-proxy?url=${encodeURIComponent(cover)}`
-            : DEFAULT_OG_IMAGE,
+          url: cover || DEFAULT_OG_IMAGE,
           width: OG_IMAGE_WIDTH,
           height: OG_IMAGE_HEIGHT,
           alt: cover ? collection.name : "MoonCellar — game tracker & database",

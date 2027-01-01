@@ -251,7 +251,7 @@ apps/web/src/
 │   ├── gauntlet/           #   wheel of fortune
 │   ├── user/[name]/        #   profiles
 │   ├── admin/              #   moderation area
-│   └── api/                #   route handlers: geo, image-proxy, logs
+│   └── api/                #   route handlers: geo, logs, revalidate
 └── lib/
     ├── app/                # global styles, CSS variable scale, providers
     ├── pages/              # page-level composition

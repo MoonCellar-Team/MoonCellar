@@ -95,9 +95,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         url: `${FRONT_URL}/games/${slug}`,
         lastModified: new Date(updatedAt),
         ...(cover && {
-          images: [
-            `${FRONT_URL}/img/image-proxy?url=${encodeURIComponent(cover)}`,
-          ],
+          images: [cover],
         }),
       })),
     ...unlistedGames.map((slug) => ({

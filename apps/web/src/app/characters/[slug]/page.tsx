@@ -80,9 +80,7 @@ const getDescription = (
 };
 
 const getImage = (character: ICharacterResponse | ICharacterDetailResponse) =>
-  character.mugShot
-    ? `/img/image-proxy?url=${encodeURIComponent(character.mugShot)}`
-    : DEFAULT_OG_IMAGE;
+  character.mugShot || DEFAULT_OG_IMAGE;
 
 export async function generateMetadata({
   params,

@@ -16,7 +16,7 @@ a character has a link to send to someone, instead of only the drawer on a game 
   `src/app/error.tsx`, never a 404 body.
 - Metadata: title = character name, description = the description as plain text (capped at 300
   characters) or a fallback, keywords from the name and akas, canonical `/characters/<slug>`.
-  A full `openGraph` block carries the mug shot through `/img/image-proxy` (400×533), and the
+  A full `openGraph` block carries the mug shot directly (400×533), and the
   `twitter` block restates card, title, description and image, because the root layout's twitter
   object has only `card`.
 - The route renders `BreadcrumbList`, a `Person` for the character and an `ItemList` of the
