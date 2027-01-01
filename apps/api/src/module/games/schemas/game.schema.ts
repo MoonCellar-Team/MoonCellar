@@ -174,6 +174,30 @@ GameDatabaseSchema.index({
   combinedRatingsCount: 1,
 });
 GameDatabaseSchema.index({ themes: 1, isAdult: 1, type: 1, weightedRating: -1 });
+GameDatabaseSchema.index({
+  "genres.0": 1,
+  isAdult: 1,
+  type: 1,
+  weightedRating: -1,
+});
+GameDatabaseSchema.index({
+  "genres.0": 1,
+  isAdult: 1,
+  type: 1,
+  combinedRatingsCount: 1,
+});
+GameDatabaseSchema.index({
+  platformIds: 1,
+  isAdult: 1,
+  type: 1,
+  weightedRating: -1,
+});
+GameDatabaseSchema.index({
+  platformIds: 1,
+  isAdult: 1,
+  type: 1,
+  combinedRatingsCount: 1,
+});
 
 GameDatabaseSchema.pre("save", function (next) {
   Object.assign(this, getGameDerivedFields(this));
