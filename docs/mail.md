@@ -16,7 +16,7 @@ The letters themselves are built in `apps/api/src/module/mail` and follow
 | Address inside the network | `mail:587`, submission. No port is published: only containers on the `mooncellar` network can reach it                                                        |
 | Sender                     | `MoonCellar <noreply@mooncellar.space>` (`SMTP_FROM`)                                                                                                         |
 | Signing                    | rspamd inside the same container, signing with the key from `MAIL_DKIM_DIR` — selector `mail`, domain `mooncellar.space`                                       |
-| Relay                      | Postfix hands every letter to Resend at `smtp.resend.com:587`, authenticated with the key in `MAIL_RELAY_DIR`; Resend delivers from its own addresses, which have the PTR and the reputation |
+| Relay                      | Postfix hands every letter to Resend at `smtp.resend.com:2587`, authenticated with the key in `MAIL_RELAY_DIR`; Resend delivers from its own addresses, which have the PTR and the reputation |
 | Transport                  | The host's own address has no PTR, so the container never delivers directly — see [Why the relay](#why-the-relay) |
 
 `boky/postfix` is a Postfix built for application mail: it takes messages on 587 from trusted
@@ -164,7 +164,7 @@ So the container relays, and Resend carries the letter out:
 
 | Piece | Value |
 |---|---|
-| Relay | `smtp.resend.com:587`, SASL login `resend`, password read from `/secrets/password` |
+| Relay | `smtp.resend.com:2587`, SASL login `resend`, password read from `/secrets/password` |
 | TLS to the relay | `POSTFIX_smtp_tls_security_level: encrypt` — the credentials must not travel in the clear |
 | Key on disk | `/opt/mooncellar/mail-relay/password`, `600`, never in the repository and never in a GitHub secret |
 | Mount | `/opt/mooncellar/mail-relay` → `/secrets`, **not `/run/secrets`** — see the gotcha below |
@@ -187,11 +187,11 @@ alignment exists to close.
 
 ## Outbound ports
 
-The container now needs outbound `587` to `smtp.resend.com` and nothing else. Its direct-delivery
-path is still there and would need outbound `25`, which the host does allow — that check was run
-on 2026-11-02 with a TCP connect to `gmail-smtp-in.l.google.com:25`, and it opened. Resend being
-down only fills the local Postfix queue; the letters are retried, not lost, and the spool survives
-a `docker compose up` on the service because compose keeps the container's volumes.
+The container needs outbound `2587` (STARTTLS) to `smtp.resend.com` and nothing else — the VPS
+provider blocks standard outbound SMTP ports (`25`, `465`, `587`), while Resend's alternate ports
+(`2587`, `2465`) are open. Resend being down only fills the local Postfix queue; the letters are
+retried, not lost, and the spool survives a `docker compose up` on the service because compose
+keeps the container's volumes.
 
 One consequence of relaying with no inbound mail: when a delivery fails, Postfix generates a
 non-delivery report addressed to `noreply@mooncellar.space`, and Resend refuses that message
