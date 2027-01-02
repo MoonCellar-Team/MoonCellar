@@ -2,6 +2,7 @@ import { FC, useState } from "react";
 import classNames from "classnames";
 import {
   getCommentTargetFields,
+  getUserDisplayName,
   IComment,
   ICommentTarget,
 } from "@mooncellar/schemas";
@@ -80,7 +81,7 @@ export const CommentItem: FC<ICommentItemProps> = ({
   const isReadable = !!comment.body;
   const isReplyToReply =
     !!comment.replyToId && comment.replyToId !== comment.parentId;
-  const authorName = comment.author?.userName ?? "a player";
+  const authorName = getUserDisplayName(comment.author, "a player");
 
   const toggleLike = () =>
     requireAuth((viewer) => {
@@ -177,7 +178,10 @@ export const CommentItem: FC<ICommentItemProps> = ({
                   <SvgReply size="12" style={{ color: "inherit" }} />
                   to{" "}
                   <b>
-                    {comment.replyTo?.author?.userName ?? "a removed comment"}
+                    {getUserDisplayName(
+                      comment.replyTo?.author,
+                      "a removed comment"
+                    )}
                   </b>
                 </span>
               )}
@@ -203,7 +207,10 @@ export const CommentItem: FC<ICommentItemProps> = ({
                 label={
                   comment.review ? (
                     <>
-                      On <b>{comment.review.author?.userName ?? "a player"}</b>
+                      On{" "}
+                      <b>
+                        {getUserDisplayName(comment.review.author, "a player")}
+                      </b>
                       &apos;s review ·{" "}
                       {commonUtils.upFL(comment.review.category)}
                       {comment.review.rating !== null && (

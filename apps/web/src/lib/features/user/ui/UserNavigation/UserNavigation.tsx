@@ -16,7 +16,7 @@ import {
 import { usePortPlayerGamesQuery } from "@/src/lib/entities/port-achievement/api";
 import { useUserRaGamesQuery } from "@/src/lib/entities/user/api/user.queries";
 import { SvgSettings } from "@/src/lib/shared/ui/svg";
-import { IPlaythrough } from "@mooncellar/schemas";
+import { getUserDisplayName, IPlaythrough } from "@mooncellar/schemas";
 import { useAdvancedRouter } from "@/src/lib/shared/hooks/useAdvancedRouter";
 import { useExpandStore } from "@/src/lib/shared/store/expand.store";
 import {
@@ -97,7 +97,7 @@ export const UserNavigation: FC<{
                 isWithoutHover={true}
               />
             </div>
-            <span className={styles.label}>{user.userName}</span>
+            <span className={styles.label}>{getUserDisplayName(user)}</span>
           </div>
         </Button>
         {isAuthedUser && (

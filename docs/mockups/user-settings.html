@@ -1,0 +1,2823 @@
+<title>Profile Settings</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* mooncellar-tokens:start */
+/* Generated from apps/web/src/lib/app/styles/vars by
+   `bun --filter web sync:tokens`. Do not edit by hand. */
+:root {
+  /* vars/_colors.scss */
+  --color-neutral-5: #080a0b;
+  --color-neutral-10: #0d1011;
+  --color-neutral-15: #121516;
+  --color-neutral-20: #161b1d;
+  --color-neutral-25: #1a2022;
+  --color-neutral-30: #1f2628;
+  --color-neutral-35: #262d2f;
+  --color-neutral-40: #2f3537;
+  --color-neutral-45: #383e40;
+  --color-neutral-50: #3f4750;
+  --color-neutral-55: #50575d;
+  --color-neutral-60: #5e6a6e;
+  --color-neutral-70: #747d82;
+  --color-neutral-80: #9192a1;
+  --color-neutral-85: #b0b2bc;
+  --color-neutral-90: #d9d9d9;
+  --color-neutral-95: #eaeaea;
+  --color-neutral-100: #ffffff;
+  --color-blue: #3d6bff;
+  --color-blue-light: #00d4ff;
+  --color-cyan: #48cae4;
+  --color-gray: #afb3b9;
+  --color-white: #e8edf5;
+  --color-yellow: #ffc451;
+  --color-yellow-light: #f9f871;
+  --color-orange: #ff8862;
+  --color-pink: #ff4b8f;
+  --color-violet: #9b5de5;
+  --color-green: #2dc653;
+  --color-red: #e5383b;
+  --color-positive: #00c292;
+  --color-negative: #d02729;
+  --color-primary: var(--color-neutral-30);
+  --color-secondary: var(--color-neutral-90);
+  --color-contrast: var(--color-neutral-100);
+  --color-contrast-reverse: var(--color-neutral-5);
+  --color-attention: #ffc451;
+  --color-text-primary: var(--color-neutral-100);
+  --color-text-secondary: var(--color-neutral-90);
+  --color-text-muted: var(--color-neutral-85);
+  --color-accent: #6951ee;
+  --color-bg-primary: #191d24;
+  --color-bg-secondary: #212731;
+  --color-bg-tertiary: #2c3340;
+  --color-bg-accent: #6951ee;
+  --color-bg-hover: #374151;
+  --color-bg-positive: #00c292;
+  --color-bg-primary-tint: #191d24ee;
+  --color-bg-secondary-tint: #212731ee;
+  --color-bg-tertiary-tint: #2c3340ee;
+  --color-bg-accent-tint: #6951eeee;
+  --color-bg-positive-tint: #00c292ee;
+  --color-border-primary: var(--color-neutral-35);
+  --color-scrollbar-track: var(--color-neutral-15);
+  --color-scrollbar-thumb: var(--color-neutral-80);
+  --color-border-secondary: var(--color-neutral-85);
+
+  /* vars/_common.scss */
+  --padding-x05: calc(var(--padding-x1) * 0.5);
+  --padding-x1: 4px;
+  --padding-x2: calc(var(--padding-x1) * 2);
+  --padding-x3: calc(var(--padding-x1) * 3);
+  --padding-x4: calc(var(--padding-x1) * 4);
+  --padding-x5: calc(var(--padding-x1) * 5);
+  --padding-x6: calc(var(--padding-x1) * 6);
+  --padding-x7: calc(var(--padding-x1) * 7);
+  --padding-x8: calc(var(--padding-x1) * 8);
+  --padding-x9: calc(var(--padding-x1) * 9);
+  --padding-x10: calc(var(--padding-x1) * 10);
+  --padding-x11: calc(var(--padding-x1) * 11);
+  --padding-x12: calc(var(--padding-x1) * 12);
+  --padding-x13: calc(var(--padding-x1) * 13);
+  --padding-x14: calc(var(--padding-x1) * 14);
+  --padding-x15: calc(var(--padding-x1) * 15);
+  --padding-x16: calc(var(--padding-x1) * 16);
+  --padding-x17: calc(var(--padding-x1) * 17);
+  --padding-x18: calc(var(--padding-x1) * 18);
+  --padding-x19: calc(var(--padding-x1) * 19);
+  --padding-x20: calc(var(--padding-x1) * 20);
+  --padding-x25: calc(var(--padding-x1) * 25);
+  --radius-x1: 4px;
+  --radius-x2: calc(var(--radius-x1) * 2);
+  --radius-x3: calc(var(--radius-x1) * 3);
+  --radius-x4: calc(var(--radius-x1) * 4);
+  --radius-x5: calc(var(--radius-x1) * 5);
+  --radius-x6: calc(var(--radius-x1) * 6);
+  --radius-x7: calc(var(--radius-x1) * 7);
+  --radius-x8: calc(var(--radius-x1) * 8);
+  --radius-x9: calc(var(--radius-x1) * 9);
+  --radius-x10: calc(var(--radius-x1) * 10);
+  --radius-control: var(--radius-x4);
+  --radius-button: var(--radius-x3);
+  --gap-x05: calc(var(--gap-x1) * 0.5);
+  --gap-x1: 4px;
+  --gap-x2: calc(var(--gap-x1) * 2);
+  --gap-x3: calc(var(--gap-x1) * 3);
+  --gap-x4: calc(var(--gap-x1) * 4);
+  --gap-x5: calc(var(--gap-x1) * 5);
+  --gap-x6: calc(var(--gap-x1) * 6);
+  --gap-x7: calc(var(--gap-x1) * 7);
+  --gap-x8: calc(var(--gap-x1) * 8);
+  --gap-x9: calc(var(--gap-x1) * 9);
+  --gap-x10: calc(var(--gap-x1) * 10);
+  --gap-x11: calc(var(--gap-x1) * 11);
+  --gap-x12: calc(var(--gap-x1) * 12);
+  --blur-x1: 6px;
+  --rich-text-gap: 8px;
+  --duration-instant: 1ms;
+  --duration-fast: 160ms;
+  --duration-base: 280ms;
+  --duration-slow: 400ms;
+  --delay-stagger: 90ms;
+  --easing-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --easing-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --reveal-offset: 12px;
+  --reveal-scale: 0.96;
+  --header-height: 45px;
+  --page-width: 1400px;
+  --text-measure: 65ch;
+  --container-padding-top: calc(var(--header-height) + var(--padding-x3));
+  --container-padding-bottom: var(--padding-x3);
+  --page-height-available: calc(
+    100dvh - var(--container-padding-top) - var(--container-padding-bottom)
+  );
+
+  /* vars/_components.scss */
+  --game-completed-color: var(--color-green);
+  --game-dropped-color: var(--color-red);
+  --game-playing-color: var(--color-blue);
+  --game-wishlist-color: var(--color-violet);
+  --game-backlog-color: var(--color-white);
+  --game-played-color: var(--color-cyan);
+  --game-mastered-color: var(--color-yellow);
+  --cover-ratio: 528/704;
+  --shadow-basic: 0px 4px 4px var(--color-neutral-5);
+  --shadow-text: drop-shadow(0 1px 2px var(--color-neutral-5))
+    drop-shadow(0 0 6px var(--color-neutral-5));
+  --glow-accent: 0 0 0.4rem var(--color-accent);
+  --glow-accent-sm: 0 0 0.15rem var(--color-accent);
+  --avatar-size-sm: var(--padding-x6);
+  --navigation-progress-height: 1px;
+  --navigation-progress-z-index: 1002;
+  --bprogress-color: var(--color-accent) !important;
+  --bprogress-height: var(--navigation-progress-height) !important;
+  --bprogress-box-shadow: var(--glow-accent) !important;
+  --bprogress-z-index: var(--navigation-progress-z-index) !important;
+  --modal-text-width: min(720px, calc(100vw - var(--padding-x10)));
+  --rich-editor-image-width: 400px;
+  --rich-editor-separator-height: 18px;
+  --playthrough-modal-width: min(80vw, 400px);
+  --header-logo-height: 85%;
+  --header-logo-height-sm: 72%;
+  --tab-count-color: color-mix(in srgb, currentColor 60%, transparent);
+  --playthrough-modal-height: min(70dvh, 500px);
+  --playthrough-modal-width-lg: min(88vw, 760px);
+  --playthrough-modal-height-lg: min(86dvh, 780px);
+  --games-card-min-width: 180px;
+  --list-card-min-width: 180px;
+  --range-track-height: 6px;
+  --progress-bar-height: 6px;
+  --progress-bar-sweep-duration: 1200ms;
+  --range-thumb-size: 20px;
+  --range-thumb-width: 44px;
+  --range-thumb-height: 24px;
+  --scrollbar-horizontal-size: 6px;
+  --scrollbar-arrow-width: 32px;
+  --scrollbar-fade-width: 48px;
+  --game-keywords-collapsed-height: 66px;
+  --game-hero-artwork-height: 300px;
+  --game-hero-artwork-height-sm: 180px;
+  --game-hero-cover-width: 200px;
+  --game-hero-cover-offset: 104px;
+  --game-hero-counters-width: 360px;
+  --game-facts-label-width: 84px;
+  --game-rating-popover-width: 320px;
+  --popover-width: 320px;
+  --achievements-icon-size: 44px;
+  --achievements-icon-size-sm: 48px;
+  --port-achievement-icon-size-sm: 32px;
+  --port-game-card-width: 140px;
+  --port-game-card-width-sm: 96px;
+  --popover-max-height: 320px;
+  --popover-sheet-max-height: 85dvh;
+  --textarea-handle-size: 20px;
+  --image-generator-preview-width: 160px;
+  --ai-drafts-count-width: 88px;
+  --image-finder-portrait-width: 216px;
+  --image-finder-landscape-width: 320px;
+  --site-sessions-modal-width: min(560px, calc(100vw - var(--padding-x8)));
+  --image-generator-elements-width: min(640px, calc(100vw - var(--padding-x8)));
+  --popover-sheet-grabber-width: 40px;
+  --popover-sheet-grabber-height: 5px;
+  --drawer-width: max(20vw, 460px);
+  --drawer-z-index: 5;
+  --expandable-scroll-height: 132px;
+  --expandable-fade-height: 32px;
+  --date-picker-width: 300px;
+  --date-picker-field-min-width: 140px;
+  --game-card-min-width: 160px;
+  --playthrough-platform-min-width: 200px;
+  --playthrough-time-min-width: 120px;
+  --date-picker-cell-size: 34px;
+  --emoji-picker-width: 328px;
+  --emoji-picker-cell-size: 34px;
+  --emoji-picker-group-size: 28px;
+  --emoji-picker-grid-height: 238px;
+  --game-hero-scrim: linear-gradient(
+    180deg,
+    #191d248c 0%,
+    #191d2400 30%,
+    #212731d1 72%,
+    var(--color-bg-secondary) 100%
+  );
+  --spoiler-blur: 7px;
+  --community-avatar-size: 36px;
+  --community-reply-avatar-size: 28px;
+  --community-review-clamp-height: 132px;
+  --community-distribution-height: 8px;
+  --community-distribution-min-width: 240px;
+  --community-dot-size: 7px;
+  --community-loading-height: 96px;
+  --user-review-card-width: 170px;
+  --user-review-card-width-sm: 140px;
+  --user-review-rating-filter-width: 260px;
+  --vndb-review-height: max(360px, calc(100vh - 420px));
+  --vndb-cover-width: 120px;
+  --vndb-search-width: 320px;
+  --conflicts-state-filter-width: 240px;
+  --conflicts-ai-limit-width: 96px;
+  --vndb-candidate-cover-width: 64px;
+  --empty-state-image-size: 180px;
+  --empty-state-image-size-sm: 96px;
+  --empty-state-inline-text-min-width: 200px;
+  --empty-state-page-content-width: 420px;
+  --badge-negative-color: var(--color-orange);
+  --badge-tint-strength: 16%;
+  --stat-tile-bg: var(--color-bg-primary);
+  --not-found-image-height: 240px;
+  --not-found-backdrop-size: 400px;
+  --content-unavailable-icon-size: 96px;
+  --favorite-color: var(--color-pink);
+  --favorite-color-tint: color-mix(
+    in srgb,
+    var(--favorite-color) 22%,
+    var(--color-bg-primary)
+  );
+  --moon-phase-lit-color: var(--color-neutral-95);
+  --moon-phase-dark-color: var(--color-bg-hover);
+  --moon-phase-unknown-color: var(--color-text-muted);
+  --moon-phase-unknown-fill: var(--color-bg-secondary);
+  --release-calendar-card-width: 172px;
+  --release-calendar-card-width-sm: var(--game-card-min-width);
+  --release-calendar-month-height: 16px;
+  --release-calendar-node-size: 28px;
+  --release-calendar-axis-color: var(--color-bg-hover);
+  --game-controls-icon-size: 24px;
+  --game-controls-icon-size-sm: 20px;
+  --game-controls-badge-size: 15px;
+  --list-card-row-mosaic-size: 44px;
+  --list-card-count-height: 20px;
+  --list-search-width: 320px;
+  --list-row-cover-width: 40px;
+  --profile-hero-height: 168px;
+  --profile-avatar-size: 112px;
+  --profile-avatar-size-sm: 72px;
+  --activity-cover-width: 80px;
+  --people-avatar-size: 22px;
+  --character-card-width: 128px;
+  --character-card-width-sm: 104px;
+  --character-profile-portrait-width: 200px;
+  --character-editor-portrait-width: 150px;
+  --image-picker-thumb-width: 160px;
+  --game-images-modal-width: min(92vw, 960px);
+  --game-port-achievements-modal-width: min(92vw, 960px);
+  --requests-queue-width: 440px;
+  --game-link-form-width: 420px;
+  --list-sort-width: 280px;
+  --field-control-height: 40px;
+  --gauntlet-mode-cards-width: 300px;
+  --gauntlet-winner-cover-width: 200px;
+  --gauntlet-winner-cover-width-mobile: 220px;
+  --gauntlet-wheel-max-width: 50vw;
+  --gauntlet-fact-label-width: 110px;
+  --object-field-min-width: 160px;
+  --requests-panel-min-height: 240px;
+  --page-skeleton-crumbs-width: 160px;
+  --page-skeleton-title-width: 240px;
+  --search-modal-width: 900px;
+  --search-tab-height: 36px;
+  --news-sidebar-width: 300px;
+  --article-row-thumb-width: 176px;
+  --article-row-thumb-width-sm: 96px;
+  --article-row-game-cover-width: 14px;
+  --article-game-cover-width: 92px;
+  --article-game-cover-width-sm: 64px;
+  --article-sidebar-width: 400px;
+  --footer-height: 0px;
+  --article-games-max-height: calc(
+    100dvh - var(--container-padding-top) - var(--container-padding-bottom) -
+      var(--footer-height) - var(--gap-x4)
+  );
+  --article-games-max-height-sm: 470px;
+  --article-text-gap: 16px;
+  --article-box-padding: var(--padding-x6);
+  --game-stats-bar-height: 8px;
+  --game-stats-dot-size: 7px;
+  --reaction-active-color: var(--color-accent);
+  --tabs-muted-opacity: 0.55;
+  --burger-animation-duration: 600ms;
+  --status-menu-width: 248px;
+  --status-menu-row-height: 24px;
+  --status-menu-dot-size: 6px;
+  --status-menu-active-bg: color-mix(
+    in srgb,
+    var(--color-accent) 16%,
+    transparent
+  );
+  --status-pending-color: color-mix(
+    in srgb,
+    var(--color-positive) 38%,
+    var(--color-bg-primary)
+  );
+  --status-map-cell: 9px;
+  --status-card-width: min(380px, 100%);
+  --status-edit-modal-width: min(560px, calc(100vw - var(--padding-x8)));
+  --presence-dot-size: 8px;
+  --presence-cover-width: 48px;
+  --presence-cover-width-sm: 38px;
+  --presence-live-border: color-mix(
+    in srgb,
+    var(--color-positive) 38%,
+    var(--color-border-primary)
+  );
+  --presence-hub-tint: color-mix(
+    in srgb,
+    var(--color-accent) 16%,
+    var(--color-bg-primary)
+  );
+  --presence-hub-border: color-mix(
+    in srgb,
+    var(--color-accent) 42%,
+    var(--color-border-primary)
+  );
+  --presence-banner-scrim: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-bg-primary) 95%, transparent) 0%,
+    color-mix(in srgb, var(--color-bg-primary) 86%, transparent) 46%,
+    color-mix(in srgb, var(--color-bg-primary) 54%, transparent) 78%,
+    color-mix(in srgb, var(--color-bg-primary) 34%, transparent) 100%
+  );
+  --settings-subnav-width: 204px;
+  --settings-accent-soft: color-mix(
+    in srgb,
+    var(--color-accent) 14%,
+    transparent
+  );
+  --settings-accent-border: color-mix(
+    in srgb,
+    var(--color-accent) 42%,
+    transparent
+  );
+  --settings-danger-soft: color-mix(
+    in srgb,
+    var(--color-orange) 12%,
+    transparent
+  );
+  --settings-danger-border: color-mix(
+    in srgb,
+    var(--color-orange) 42%,
+    transparent
+  );
+}
+/* mooncellar-tokens:end */
+
+  :root {
+    color-scheme: dark;
+    --mock-ui: "Hanken Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mock-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --mock-ground: var(--color-neutral-10);
+    --mock-hairline: var(--color-neutral-30);
+    --mock-nav-width: 224px;
+    --mock-subnav-width: 204px;
+    --mock-phone-width: 390px;
+    --mock-accent-soft: color-mix(in srgb, var(--color-accent) 16%, transparent);
+    --mock-accent-border: color-mix(in srgb, var(--color-accent) 44%, var(--color-border-primary));
+    --mock-positive-soft: color-mix(in srgb, var(--color-positive) 16%, transparent);
+    --mock-positive-border: color-mix(in srgb, var(--color-positive) 38%, var(--color-border-primary));
+    --mock-negative-soft: color-mix(in srgb, var(--color-negative) 14%, transparent);
+    --mock-negative-border: color-mix(in srgb, var(--color-negative) 42%, var(--color-border-primary));
+    --mock-attention-soft: color-mix(in srgb, var(--color-attention) 16%, transparent);
+    --mock-bg-art:
+      radial-gradient(110% 80% at 18% 15%, color-mix(in srgb, var(--color-accent) 42%, transparent), transparent 60%),
+      radial-gradient(80% 70% at 88% 85%, color-mix(in srgb, var(--color-blue-light) 30%, transparent), transparent 58%),
+      linear-gradient(145deg, var(--color-bg-tertiary), var(--color-neutral-10));
+    --mock-avatar-art:
+      radial-gradient(circle at 32% 28%, var(--color-violet), transparent 56%),
+      linear-gradient(150deg, var(--color-accent), var(--color-bg-primary));
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--mock-ground);
+    color: var(--color-text-primary);
+    font-family: var(--mock-ui);
+    font-size: 15px;
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  .shell {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding-inline: var(--padding-x6);
+    padding-block: var(--padding-x14) var(--padding-x20);
+  }
+
+  @media (max-width: 520px) {
+    .shell {
+      padding-inline: var(--padding-x4);
+      padding-block: var(--padding-x9) var(--padding-x14);
+    }
+  }
+
+  h1, h2, h3, h4 { margin: 0; text-wrap: balance; }
+  p { margin: 0; }
+  a { color: inherit; text-decoration: none; }
+  button, input, textarea { font: inherit; color: inherit; }
+  ul { margin: 0; padding: 0; list-style: none; }
+
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-gray);
+  }
+
+  .masthead { display: flex; flex-direction: column; gap: var(--gap-x4); }
+  .masthead h1 { font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -0.5px; }
+  .lede { color: var(--color-text-secondary); max-width: var(--text-measure); }
+
+  .brief {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: var(--gap-x4) var(--gap-x6);
+    margin: var(--padding-x2) 0 0;
+    padding-top: var(--padding-x5);
+    border-top: 1px solid var(--color-border-primary);
+  }
+
+  .brief dt { font-size: 12px; font-weight: 600; color: var(--color-text-primary); margin-bottom: var(--padding-x1); }
+  .brief dd { margin: 0; font-size: 13.5px; color: var(--color-text-muted); line-height: 1.5; }
+
+  .toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-x2);
+    margin-top: var(--padding-x2);
+  }
+
+  .toc a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-x2);
+    padding: var(--padding-x1) var(--padding-x3);
+    border-radius: var(--radius-button);
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-primary);
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    transition: background var(--duration-fast) var(--easing-out), border-color var(--duration-fast) var(--easing-out);
+  }
+
+  .toc a:hover {
+    background: var(--color-bg-tertiary);
+    border-color: var(--color-accent);
+    color: var(--color-text-primary);
+  }
+
+  .toc a span {
+    font-family: var(--mock-mono);
+    font-size: 11px;
+    color: var(--color-accent);
+  }
+
+  code.t { font-family: var(--mock-mono); font-size: 12px; color: var(--color-yellow); }
+
+  .variant, .section { margin-top: var(--padding-x16); }
+
+  .variant__head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--gap-x3);
+    flex-wrap: wrap;
+    margin-bottom: var(--padding-x2);
+  }
+
+  .variant__letter {
+    font-family: var(--mock-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-accent);
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-x1);
+    padding: 1px 7px;
+    flex-shrink: 0;
+  }
+
+  .variant__letter--muted {
+    color: var(--color-gray);
+    border-color: var(--color-border-primary);
+  }
+
+  .variant__head h2, .section > h2 {
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+
+  .variant__thesis {
+    color: var(--color-text-muted);
+    max-width: 72ch;
+    margin-bottom: var(--padding-x5);
+  }
+
+  .tradeoff {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-x4);
+    margin-top: var(--padding-x3);
+    padding: var(--padding-x3) var(--padding-x4);
+    border-radius: var(--radius-x3);
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-primary);
+    font-size: 13px;
+    color: var(--color-text-muted);
+  }
+
+  .tradeoff strong { color: var(--color-text-primary); font-weight: 600; }
+
+  /* Browser / page stage */
+  .stage {
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x5);
+    padding: var(--padding-x5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x4);
+    background-image:
+      linear-gradient(180deg, color-mix(in srgb, var(--color-bg-primary) 86%, transparent), var(--color-bg-primary) 260px),
+      var(--mock-bg-art);
+  }
+
+  @media (max-width: 600px) {
+    .stage { padding: var(--padding-x3); }
+  }
+
+  .stage__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-x3);
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--color-gray);
+  }
+
+  .stage__route {
+    font-family: var(--mock-mono);
+    color: var(--color-text-muted);
+  }
+
+  /* Page layout matching UserProfile.module.scss */
+  .page-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--mock-nav-width);
+    gap: var(--gap-x4);
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .page-grid { grid-template-columns: 1fr; }
+    .user-nav { display: none; }
+  }
+
+  /* Box panel (design system surface) */
+  .box {
+    background: var(--color-bg-secondary-tint);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x5);
+    padding: var(--padding-x5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x5);
+    min-width: 0;
+  }
+
+  .box--solid { background: var(--color-bg-secondary); }
+
+  .box--tight { padding: var(--padding-x4); gap: var(--gap-x3); }
+
+  /* Right-hand UserNavigation */
+  .user-nav {
+    background: var(--color-bg-secondary-tint);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x5);
+    padding: var(--padding-x4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x1);
+  }
+
+  .user-nav__id {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-x2);
+    padding: var(--padding-x2) var(--padding-x3);
+    border-radius: var(--radius-button);
+    background: var(--color-bg-tertiary);
+    margin-bottom: var(--padding-x2);
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  .user-nav__av {
+    width: var(--avatar-size-sm);
+    height: var(--avatar-size-sm);
+    border-radius: 50%;
+    background: var(--mock-avatar-art);
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .user-nav__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px var(--padding-x3);
+    border-radius: var(--radius-button);
+    font-size: 13.5px;
+    color: var(--color-text-secondary);
+  }
+
+  .user-nav__row .c { color: var(--color-text-muted); font-size: 12px; }
+  .user-nav__row--active {
+    background: var(--color-accent);
+    color: var(--color-text-primary);
+    font-weight: 600;
+  }
+
+  .user-nav__sep {
+    height: 1px;
+    background: var(--color-border-primary);
+    margin: var(--padding-x1) 0;
+  }
+
+  /* Breadcrumbs & SectionTitle */
+  .crumbs {
+    font-size: 13px;
+    color: var(--color-text-muted);
+    display: flex;
+    align-items: center;
+    gap: var(--gap-x2);
+  }
+
+  .crumbs b { color: var(--color-text-primary); font-weight: 500; }
+
+  .stitle {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    color: var(--color-text-primary);
+  }
+
+  .stitle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-x3);
+    flex-wrap: wrap;
+  }
+
+  /* Shared controls (matched to Storybook / UI kit) */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--gap-x2);
+    border: 1px solid transparent;
+    border-radius: var(--radius-button);
+    padding: var(--padding-x2) var(--padding-x4);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    cursor: pointer;
+    white-space: nowrap;
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-primary);
+    transition: filter var(--duration-fast) var(--easing-out), background var(--duration-fast) var(--easing-out);
+  }
+
+  .btn:hover:not(:disabled) { filter: brightness(0.9); }
+  .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+  .btn--accent { background: var(--color-bg-accent); color: var(--color-text-primary); }
+  .btn--red { background: var(--color-negative); color: var(--color-text-primary); }
+  .btn--ghost { background: transparent; color: var(--color-text-muted); border-color: var(--color-border-primary); }
+  .btn--ghost:hover:not(:disabled) { background: var(--color-bg-hover); color: var(--color-text-primary); filter: none; }
+  .btn--sm { padding: 5px var(--padding-x3); font-size: 13px; }
+  .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-x1);
+    padding: 2px var(--padding-x2);
+    border-radius: var(--radius-x2);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 18px;
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+  }
+
+  .badge--positive {
+    background: var(--mock-positive-soft);
+    color: var(--color-positive);
+    border: 1px solid var(--mock-positive-border);
+  }
+
+  .badge--accent {
+    background: var(--mock-accent-soft);
+    color: var(--color-text-primary);
+    border: 1px solid var(--mock-accent-border);
+  }
+
+  .badge--muted {
+    background: var(--color-bg-primary);
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border-primary);
+  }
+
+  .badge--danger {
+    background: var(--mock-negative-soft);
+    color: var(--color-orange);
+    border: 1px solid var(--mock-negative-border);
+  }
+
+  .badge svg { width: 12px; height: 12px; flex-shrink: 0; }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-gray);
+    flex-shrink: 0;
+  }
+
+  .dot--positive { background: var(--color-positive); }
+  .dot--accent { background: var(--color-accent); }
+  .dot--attention { background: var(--color-attention); }
+
+  /* Form fields */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x1);
+    min-width: 0;
+  }
+
+  .field__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--gap-x2);
+  }
+
+  .field label, .field__label {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+  }
+
+  .field__count {
+    font-family: var(--mock-mono);
+    font-size: 11.5px;
+    color: var(--color-gray);
+  }
+
+  .field__count--warn { color: var(--color-yellow); }
+
+  .field__hint {
+    font-size: 12.5px;
+    color: var(--color-text-muted);
+    line-height: 1.45;
+  }
+
+  .field__error {
+    font-size: 12.5px;
+    color: var(--color-orange);
+    line-height: 1.4;
+  }
+
+  .input, .textarea {
+    width: 100%;
+    min-height: var(--field-control-height);
+    padding: var(--padding-x2) var(--padding-x3);
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-control);
+    font-size: 14px;
+    color: var(--color-text-primary);
+    transition: border-color var(--duration-fast) var(--easing-out);
+  }
+
+  .input::placeholder, .textarea::placeholder { color: var(--color-gray); }
+  .input:focus, .textarea:focus { outline: none; border-color: var(--color-accent); }
+  .input--error { border-color: var(--color-negative); }
+
+  .textarea {
+    min-height: 88px;
+    resize: vertical;
+    line-height: 1.5;
+  }
+
+  /* Locked username chip / read-only handle */
+  .handle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-x1);
+    padding: 3px var(--padding-x2);
+    border-radius: var(--radius-x2);
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-primary);
+    font-family: var(--mock-mono);
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+
+  .handle-pill svg { width: 12px; height: 12px; color: var(--color-gray); }
+
+  .readonly-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-x3);
+    min-height: var(--field-control-height);
+    padding: var(--padding-x2) var(--padding-x3);
+    background: color-mix(in srgb, var(--color-bg-primary) 62%, transparent);
+    border: 1px dashed var(--color-border-primary);
+    border-radius: var(--radius-control);
+    font-size: 13.5px;
+    color: var(--color-text-muted);
+  }
+
+  .readonly-row__val {
+    font-family: var(--mock-mono);
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-x2);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ToggleSwitch */
+  .switch-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--gap-x4);
+    padding: var(--padding-x2) 0;
+  }
+
+  .switch-row__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .switch-row__label {
+    font-size: 14px;
+    color: var(--color-text-primary);
+    line-height: 1.35;
+  }
+
+  .switch-row__hint {
+    font-size: 12.5px;
+    color: var(--color-text-muted);
+    line-height: 1.4;
+  }
+
+  .switch {
+    position: relative;
+    width: 42px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--color-bg-tertiary);
+    border: 1px solid var(--color-border-primary);
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+    transition: background var(--duration-fast) var(--easing-out), border-color var(--duration-fast) var(--easing-out);
+  }
+
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--color-neutral-90);
+    transition: transform var(--duration-fast) var(--easing-out), background var(--duration-fast) var(--easing-out);
+  }
+
+  .switch[aria-checked="true"] {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .switch[aria-checked="true"]::after {
+    transform: translateX(18px);
+    background: var(--color-neutral-100);
+  }
+
+  .switch:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* RangeSelector */
+  .range-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x2);
+  }
+
+  .range-wrap__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13.5px;
+    color: var(--color-text-primary);
+  }
+
+  .range-wrap__val {
+    font-family: var(--mock-mono);
+    font-size: 12.5px;
+    color: var(--color-text-secondary);
+    background: var(--color-bg-primary);
+    padding: 2px var(--padding-x2);
+    border-radius: var(--radius-x2);
+    border: 1px solid var(--color-border-primary);
+  }
+
+  input[type="range"].mc-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: var(--range-track-height);
+    border-radius: var(--radius-x3);
+    background: var(--color-neutral-45);
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"].mc-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: var(--range-thumb-size);
+    height: var(--range-thumb-size);
+    border-radius: 50%;
+    background: var(--color-neutral-100);
+    border: 2px solid var(--color-accent);
+    cursor: pointer;
+  }
+
+  /* Avatar picker */
+  .avatar-edit {
+    position: relative;
+    width: var(--profile-avatar-size);
+    height: var(--profile-avatar-size);
+    border-radius: 50%;
+    background: var(--mock-avatar-art);
+    border: 2px solid var(--color-border-primary);
+    display: grid;
+    place-items: center;
+    font-size: 32px;
+    font-weight: 700;
+    cursor: pointer;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .avatar-edit--lg { width: 140px; height: 140px; font-size: 38px; }
+
+  .avatar-edit__overlay {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--color-neutral-5) 68%, transparent);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--easing-out);
+  }
+
+  .avatar-edit:hover .avatar-edit__overlay,
+  .avatar-edit:focus-visible .avatar-edit__overlay { opacity: 1; }
+  .avatar-edit__overlay svg { width: 20px; height: 20px; }
+
+  /* Live display name preview (Profile + Comment) */
+  .name-preview {
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x4);
+    padding: var(--padding-x3) var(--padding-x4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x3);
+  }
+
+  .name-preview__label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-gray);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-x2);
+  }
+
+  .name-preview__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--gap-x3);
+  }
+
+  .preview-chip {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x3);
+    padding: var(--padding-x3);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--gap-x3);
+    min-width: 0;
+  }
+
+  .preview-chip__av {
+    width: var(--community-avatar-size);
+    height: var(--community-avatar-size);
+    border-radius: 50%;
+    background: var(--mock-avatar-art);
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .preview-chip__body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .preview-chip__title {
+    display: flex;
+    align-items: baseline;
+    gap: var(--gap-x2);
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .preview-chip__name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+  .preview-chip__handle {
+    font-family: var(--mock-mono);
+    font-size: 11.5px;
+    color: var(--color-gray);
+  }
+  .preview-chip__sub {
+    font-size: 12.5px;
+    color: var(--color-text-muted);
+    line-height: 1.4;
+  }
+
+  /* Background dim live preview */
+  .bg-preview {
+    position: relative;
+    height: 116px;
+    border-radius: var(--radius-x4);
+    border: 1px solid var(--color-border-primary);
+    overflow: hidden;
+    background: var(--mock-bg-art);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: var(--padding-x3);
+    gap: var(--gap-x3);
+  }
+
+  .bg-preview__scrim {
+    position: absolute;
+    inset: 0;
+    background: var(--color-bg-primary);
+    opacity: 0.85;
+    pointer-events: none;
+    transition: opacity var(--duration-fast) var(--easing-out);
+  }
+
+  .bg-preview__content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: var(--gap-x3);
+    flex-wrap: wrap;
+  }
+
+  .bg-preview__card {
+    background: var(--color-bg-secondary-tint);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x3);
+    padding: var(--padding-x2) var(--padding-x3);
+    font-size: 12.5px;
+    color: var(--color-text-secondary);
+  }
+
+  /* Sub-cards inside Box (step back down to bg-primary) */
+  .subcard {
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x4);
+    padding: var(--padding-x4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x3);
+    min-width: 0;
+  }
+
+  .subcard--danger {
+    border-color: var(--mock-negative-border);
+    background: color-mix(in srgb, var(--color-negative) 6%, var(--color-bg-primary));
+  }
+
+  .subcard__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-x3);
+    flex-wrap: wrap;
+  }
+
+  .subcard__title {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-x2);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .subcard__title svg { width: 18px; height: 18px; color: var(--color-text-muted); }
+
+  .subcard__note { font-size: 13px; color: var(--color-text-muted); line-height: 1.45; }
+
+  .subcard__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-x2);
+    flex-wrap: wrap;
+  }
+
+  /* CollapsibleSection (Current baseline) */
+  .coll {
+    border-top: 1px solid var(--color-border-primary);
+    padding: var(--padding-x3) 0;
+  }
+
+  .coll:first-child { border-top: 0; padding-top: 0; }
+
+  .coll__btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: transparent;
+    border: 0;
+    padding: var(--padding-x1) 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .coll__btn svg { width: 14px; height: 14px; color: var(--color-gray); transition: transform var(--duration-fast) var(--easing-out); }
+  .coll__body { padding-top: var(--padding-x4); display: flex; flex-direction: column; gap: var(--gap-x4); }
+
+  .curr-identity {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--gap-x5);
+    align-items: start;
+  }
+
+  @media (max-width: 640px) {
+    .curr-identity { grid-template-columns: 1fr; justify-items: center; }
+  }
+
+  /* Tabs (Option A) */
+  .tabs {
+    display: flex;
+    gap: var(--gap-x1);
+    padding: var(--padding-x1);
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x4);
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-x2);
+    border: 0;
+    background: transparent;
+    color: var(--color-text-muted);
+    padding: 7px var(--padding-x3);
+    border-radius: var(--radius-button);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background var(--duration-fast) var(--easing-out), color var(--duration-fast) var(--easing-out);
+  }
+
+  .tab-btn:hover { color: var(--color-text-primary); background: var(--color-bg-secondary); }
+  .tab-btn[aria-selected="true"] {
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-primary);
+    font-weight: 600;
+  }
+
+  .tab-btn .tcount {
+    font-size: 11.5px;
+    color: var(--tab-count-color);
+  }
+
+  .tab-panel { display: none; flex-direction: column; gap: var(--gap-x5); }
+  .tab-panel.is-active { display: flex; }
+
+  /* Dirty save bar */
+  .save-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-x3);
+    flex-wrap: wrap;
+    padding: var(--padding-x3) var(--padding-x4);
+    background: var(--color-bg-primary);
+    border: 1px solid var(--mock-accent-border);
+    border-radius: var(--radius-x4);
+    box-shadow: var(--shadow-basic);
+  }
+
+  .save-bar__msg {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-x2);
+    font-size: 13.5px;
+    color: var(--color-text-secondary);
+  }
+
+  .save-bar__actions { display: flex; gap: var(--gap-x2); align-items: center; }
+
+  /* Grids */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap-x3);
+  }
+
+  @media (max-width: 680px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  .toggle-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap-x2) var(--gap-x5);
+  }
+
+  @media (max-width: 680px) {
+    .toggle-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Option B: Anchor pills & Identity Banner */
+  .anchors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-x2);
+  }
+
+  .anchor-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-x2);
+    padding: 5px var(--padding-x3);
+    border-radius: var(--radius-button);
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-primary);
+    font-size: 13px;
+    color: var(--color-text-secondary);
+  }
+
+  .anchor-pill--active {
+    border-color: var(--color-accent);
+    color: var(--color-text-primary);
+    background: var(--mock-accent-soft);
+  }
+
+  .group-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--gap-x3);
+    flex-wrap: wrap;
+    padding-bottom: var(--padding-x2);
+    border-bottom: 1px solid var(--color-border-primary);
+  }
+
+  .group-head h3 { font-size: 16px; font-weight: 700; }
+  .group-head span { font-size: 12.5px; color: var(--color-gray); }
+
+  .id-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--gap-x5);
+    align-items: start;
+  }
+
+  @media (max-width: 680px) {
+    .id-card { grid-template-columns: 1fr; }
+  }
+
+  .id-card__side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--gap-x2);
+  }
+
+  /* Option C: Split settings workspace */
+  .split {
+    display: grid;
+    grid-template-columns: var(--mock-subnav-width) minmax(0, 1fr);
+    gap: var(--gap-x5);
+    align-items: start;
+  }
+
+  @media (max-width: 820px) {
+    .split { grid-template-columns: 1fr; }
+    .subnav { flex-direction: row; overflow-x: auto; padding-bottom: var(--padding-x1); }
+    .subnav__btn { flex-shrink: 0; }
+  }
+
+  .subnav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x1);
+  }
+
+  .subnav__group {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-gray);
+    padding: var(--padding-x2) var(--padding-x3) var(--padding-x1);
+  }
+
+  .subnav__btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-x2);
+    width: 100%;
+    padding: var(--padding-x2) var(--padding-x3);
+    border: 1px solid transparent;
+    border-radius: var(--radius-button);
+    background: transparent;
+    color: var(--color-text-secondary);
+    font-size: 13.5px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--duration-fast) var(--easing-out), color var(--duration-fast) var(--easing-out);
+  }
+
+  .subnav__btn:hover { background: var(--color-bg-primary); color: var(--color-text-primary); }
+  .subnav__btn[aria-selected="true"] {
+    background: var(--color-bg-primary);
+    border-color: var(--mock-accent-border);
+    color: var(--color-text-primary);
+    font-weight: 600;
+  }
+
+  .subnav__btn--danger { color: var(--color-orange); }
+  .subnav__meta { font-size: 11.5px; color: var(--color-gray); font-family: var(--mock-mono); }
+
+  .split__pane {
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x4);
+    padding: var(--padding-x5);
+    display: none;
+    flex-direction: column;
+    gap: var(--gap-x5);
+    min-width: 0;
+  }
+
+  .split__pane.is-active { display: flex; }
+
+  .split__pane .input,
+  .split__pane .textarea,
+  .split__pane .readonly-row {
+    background: var(--color-bg-secondary);
+  }
+
+  /* Device list */
+  .device-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-x3);
+    padding: var(--padding-x2) 0;
+    border-top: 1px solid var(--color-border-primary);
+  }
+
+  .device-row:first-child { border-top: 0; padding-top: 0; }
+  .device-row__name { font-size: 14px; font-weight: 500; }
+  .device-row__meta { font-size: 12px; color: var(--color-text-muted); }
+
+  /* States & Skeletons */
+  .states-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--gap-x4);
+  }
+
+  .state-card {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x4);
+    padding: var(--padding-x4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x3);
+    min-width: 0;
+  }
+
+  .state-card__tag {
+    font-family: var(--mock-mono);
+    font-size: 11px;
+    color: var(--color-gray);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .skel {
+    height: 12px;
+    border-radius: var(--radius-x1);
+    background: var(--color-bg-tertiary);
+    animation: skelPulse 0.9s var(--easing-in) infinite alternate;
+  }
+
+  @keyframes skelPulse {
+    from { opacity: 0.45; }
+    to { opacity: 0.9; }
+  }
+
+  /* Phone 390px previews */
+  .phones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-x6);
+    align-items: flex-start;
+  }
+
+  .phone {
+    width: var(--mock-phone-width);
+    max-width: 100%;
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-x6);
+    padding: var(--padding-x3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-x3);
+    overflow: hidden;
+  }
+
+  .phone__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mock-mono);
+    font-size: 11px;
+    color: var(--color-gray);
+    padding: 0 var(--padding-x1);
+  }
+
+  .phone .box { padding: var(--padding-x3); gap: var(--gap-x4); }
+  .phone .grid-2, .phone .toggle-grid, .phone .id-card { grid-template-columns: 1fr; }
+  .phone .avatar-edit { width: var(--profile-avatar-size-sm); height: var(--profile-avatar-size-sm); font-size: 22px; }
+
+  .note {
+    margin-top: var(--padding-x8);
+    font-size: 13px;
+    color: var(--color-gray);
+    border-left: 2px solid var(--color-border-primary);
+    padding-left: var(--padding-x3);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: var(--duration-instant) !important;
+      animation-duration: var(--duration-instant) !important;
+    }
+  }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-lock" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M6.5 10.5h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1Zm2.5 0V7.5a3 3 0 0 1 6 0v3"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.4-2h5.8l1.4 2h2.2A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5v-9Z"/><circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m9.2 12.2 1.9 1.9 3.7-3.9"/></symbol>
+  <symbol id="i-steam" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="15.2" cy="9.4" r="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="9.2" cy="15.2" r="1.9" fill="none" stroke="currentColor" stroke-width="1.7"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M13.2 11.1 10.6 13.7M3 13.5l4.4 1.6"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M8 4h8v5a4 4 0 0 1-8 0V4Zm0 2H5a2 2 0 0 0 2 4h1m8-4h3a2 2 0 0 1-2 4h-1m-4 3v4m-3 3h6"/></symbol>
+  <symbol id="i-device" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M7.5 12h3M9 10.5v3"/><circle cx="15.5" cy="11" r="0.9" fill="currentColor"/><circle cx="17.2" cy="13" r="0.9" fill="currentColor"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 16V5m0 0-4 4m4-4 4 4M5 17v1.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V17"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M20 12a8 8 0 0 0-14.2-5M4 5v4h4M4 12a8 8 0 0 0 14.2 5M20 19v-4h-4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M18 15v-4a6 6 0 1 0-12 0v4l-1.5 2h15L18 15Zm-8 2a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M11 17.5h2"/></symbol>
+</svg>
+
+<div class="shell">
+  <header class="masthead">
+    <p class="eyebrow">MoonCellar · user settings</p>
+    <h1>Profile Settings</h1>
+    <p class="lede">
+      Redesigning <code class="t">/user/[name]/settings</code> from a flat stack of 11
+      <code class="t">CollapsibleSection</code> rows into a clearer, calmer workspace, and
+      replacing editable <strong>User Name</strong> with a custom display <strong>Name</strong>.
+      Type into any <strong>Name</strong> field or drag any <strong>Background dim</strong> slider
+      below to test the live preview.
+    </p>
+
+    <dl class="brief">
+      <div>
+        <dt>Custom Name vs. Username</dt>
+        <dd>
+          <code class="t">userName</code> (<code class="t">@moth_scholar</code>) is now read-only
+          and keeps the profile URL stable. The new <strong>Name</strong> field accepts any custom
+          display name and affects only how you appear on your profile and in comments (falling back
+          to <code class="t">moth_scholar</code> when empty).
+        </dd>
+      </div>
+      <div>
+        <dt>Saving model clarity</dt>
+        <dd>
+          Form settings (Name, Email, Description, Profile page, Appearance, Notifications,
+          Preferences) save together via <strong>Save changes</strong>, while 2FA, Push, Steam,
+          RetroAchievements and Game devices act immediately. Each variant makes that boundary clear.
+        </dd>
+      </div>
+      <div>
+        <dt>Placement &amp; constraints</dt>
+        <dd>
+          Renders inside the profile content <code class="t">Box</code> next to sticky
+          <code class="t">UserNavigation</code> (240 px). All surfaces stay inside
+          <code class="t">Box</code> over <code class="t">BGImage</code>; adult-content toggle is
+          geo-gated.
+        </dd>
+      </div>
+    </dl>
+
+    <nav class="toc" aria-label="Mockup sections">
+      <a href="#current"><span>00</span> Current</a>
+      <a href="#option-a"><span>A</span> Categorised Tabs + Sticky Save</a>
+      <a href="#option-b"><span>B</span> Hub Cards + Quick Anchors</a>
+      <a href="#option-c"><span>C</span> Split Settings Workspace</a>
+      <a href="#states"><span>ST</span> Edge &amp; Loading States</a>
+      <a href="#mobile"><span>390</span> Phone Width</a>
+    </nav>
+  </header>
+
+  <!-- ==================== CURRENT ==================== -->
+  <section id="current" class="variant">
+    <div class="variant__head">
+      <span class="variant__letter variant__letter--muted">Current</span>
+      <h2>Flat stack of 11 accordions</h2>
+    </div>
+    <p class="variant__thesis">
+      Today's <code class="t">Settings.tsx</code>: one long column of <code class="t">CollapsibleSection</code>s
+      with editable <strong>User Name</strong>, no status hints on collapsed rows, and a single
+      <strong>Save</strong> button buried at the bottom below sections that save instantly.
+    </p>
+
+    <div class="stage">
+      <div class="stage__meta">
+        <span class="stage__route">/user/moth_scholar/settings</span>
+        <span>Current production layout</span>
+      </div>
+      <div class="page-grid">
+        <div class="box">
+          <div class="crumbs">moth_scholar <span>/</span> <b>Settings</b></div>
+          <h3 class="stitle">Profile Settings</h3>
+
+          <div>
+            <div class="coll">
+              <div class="coll__btn" style="cursor:default">Account</div>
+              <div class="coll__body">
+                <div class="curr-identity">
+                  <div class="avatar-edit avatar-edit--lg">M<span class="avatar-edit__overlay"><svg><use href="#i-camera"/></svg>Change</span></div>
+                  <div style="display:flex;flex-direction:column;gap:var(--gap-x4);width:100%">
+                    <div class="field">
+                      <label for="curr-un">User Name</label>
+                      <input id="curr-un" class="input" value="moth_scholar" />
+                    </div>
+                    <div class="field">
+                      <label for="curr-em">Email</label>
+                      <input id="curr-em" class="input" value="moth@mooncellar.space" />
+                    </div>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="curr-desc">Description</label>
+                  <textarea id="curr-desc" class="textarea">Chasing 100% runs in atmospheric RPGs and PS2 survival horror. Currently working through Silent Hill 2 and Outer Wilds.</textarea>
+                </div>
+              </div>
+            </div>
+            <div class="coll"><div class="coll__btn">Two-factor sign-in <svg><use href="#i-chev"/></svg></div></div>
+            <div class="coll"><div class="coll__btn">Notifications <svg><use href="#i-chev"/></svg></div></div>
+            <div class="coll"><div class="coll__btn">Steam <svg><use href="#i-chev"/></svg></div></div>
+            <div class="coll"><div class="coll__btn">RetroAchievements <svg><use href="#i-chev"/></svg></div></div>
+            <div class="coll"><div class="coll__btn">Game devices <svg><use href="#i-chev"/></svg></div></div>
+            <div class="coll"><div class="coll__btn">Profile page <svg><use href="#i-chev"/></svg></div></div>
+            <div class="coll"><div class="coll__btn">Appearance <svg><use href="#i-chev"/></svg></div></div>
+            <div class="coll"><div class="coll__btn">App <svg><use href="#i-chev"/></svg></div></div>
+            <div class="coll"><div class="coll__btn">Preferences <svg><use href="#i-chev"/></svg></div></div>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end">
+            <button type="button" class="btn btn--accent" style="width:100px">Save</button>
+          </div>
+
+          <div class="coll">
+            <div class="coll__btn">Danger zone <svg><use href="#i-chev"/></svg></div>
+          </div>
+        </div>
+
+        <aside class="user-nav" aria-label="Profile navigation">
+          <div class="user-nav__id"><span class="user-nav__av">M</span>moth_scholar</div>
+          <div class="user-nav__row"><span>All games</span><span class="c">148</span></div>
+          <div class="user-nav__row"><span>Playing</span><span class="c">4</span></div>
+          <div class="user-nav__row"><span>Completed</span><span class="c">86</span></div>
+          <div class="user-nav__row"><span>Mastered</span><span class="c">19</span></div>
+          <div class="user-nav__sep"></div>
+          <div class="user-nav__row"><span>Lists</span><span class="c">6</span></div>
+          <div class="user-nav__row"><span>Reviews</span><span class="c">34</span></div>
+          <div class="user-nav__row"><span>Activity</span></div>
+          <div class="user-nav__sep"></div>
+          <div class="user-nav__row user-nav__row--active"><span>Settings</span></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== OPTION A ==================== -->
+  <section id="option-a" class="variant">
+    <div class="variant__head">
+      <span class="variant__letter">Option A</span>
+      <h2>Categorised Tabs + Sticky Save Bar</h2>
+    </div>
+    <p class="variant__thesis">
+      Replaces 11 accordions with 4 focused tabs (<code class="t">Profile</code>,
+      <code class="t">Connections</code>, <code class="t">Notifications</code>,
+      <code class="t">Security &amp; Account</code>). Every tab is short, scannable and shows live
+      previews for custom <strong>Name</strong> and <strong>Background dim</strong>. A sticky
+      dirty bar appears at the bottom whenever form fields have unsaved edits.
+    </p>
+
+    <div class="stage">
+      <div class="stage__meta">
+        <span class="stage__route">/user/moth_scholar/settings</span>
+        <span>Interactive — switch tabs, edit Name, slide Background dim</span>
+      </div>
+
+      <div class="page-grid">
+        <div class="box" data-tabs-root="opt-a">
+          <div class="crumbs">moth_scholar <span>/</span> <b>Settings</b></div>
+          <div class="stitle-row">
+            <h3 class="stitle">Profile Settings</h3>
+            <span class="handle-pill" title="Username cannot be changed">
+              <svg aria-hidden="true"><use href="#i-lock"/></svg>
+              @moth_scholar
+            </span>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Settings categories">
+            <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab="a-profile">Profile &amp; Appearance</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="a-connections">Connections <span class="tcount">2/2</span></button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="a-notifications">Notifications &amp; Content</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="a-security">Security &amp; Account</button>
+          </div>
+
+          <!-- Tab 1: Profile & Appearance -->
+          <div class="tab-panel is-active" data-panel="a-profile">
+            <div class="id-card">
+              <div class="id-card__side">
+                <button type="button" class="avatar-edit" aria-label="Change avatar">
+                  M
+                  <span class="avatar-edit__overlay"><svg><use href="#i-camera"/></svg>Change</span>
+                </button>
+                <span class="field__hint" style="text-align:center">JPG, PNG or WebP · max 2 MB</span>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:var(--gap-x4);min-width:0">
+                <div class="grid-2">
+                  <div class="field">
+                    <div class="field__head">
+                      <label for="a-name">Name</label>
+                      <span class="field__count" data-count-for="a-name">16 / 40</span>
+                    </div>
+                    <input id="a-name" class="input" maxlength="40" value="Moth · Night Owl" placeholder="moth_scholar" data-live-name="a" />
+                    <span class="field__hint">Shown on your profile and in comments. Leave blank to show @moth_scholar.</span>
+                  </div>
+
+                  <div class="field">
+                    <div class="field__head">
+                      <span class="field__label">Username</span>
+                      <span class="badge badge--muted"><svg><use href="#i-lock"/></svg>Fixed</span>
+                    </div>
+                    <div class="readonly-row">
+                      <span class="readonly-row__val">/user/moth_scholar</span>
+                    </div>
+                    <span class="field__hint">Used for sign-in and your profile URL.</span>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <div class="field__head">
+                    <label for="a-bio">Description</label>
+                    <span class="field__count">122 / 450</span>
+                  </div>
+                  <textarea id="a-bio" class="textarea">Chasing 100% runs in atmospheric RPGs and PS2 survival horror. Currently working through Silent Hill 2 and Outer Wilds.</textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Name Preview -->
+            <div class="name-preview">
+              <div class="name-preview__label">
+                <span>Live display preview</span>
+                <span style="text-transform:none;letter-spacing:0;font-weight:400">Only changes how you appear on profile &amp; comments</span>
+              </div>
+              <div class="name-preview__grid">
+                <div class="preview-chip">
+                  <span class="preview-chip__av">M</span>
+                  <div class="preview-chip__body">
+                    <div class="preview-chip__title">
+                      <span class="preview-chip__name" data-preview-name="a">Moth · Night Owl</span>
+                      <span class="preview-chip__handle">@moth_scholar</span>
+                    </div>
+                    <span class="preview-chip__sub">Profile header · 148 games tracked</span>
+                  </div>
+                </div>
+                <div class="preview-chip">
+                  <span class="preview-chip__av">M</span>
+                  <div class="preview-chip__body">
+                    <div class="preview-chip__title">
+                      <span class="preview-chip__name" data-preview-name="a">Moth · Night Owl</span>
+                      <span class="preview-chip__handle">2h ago · Outer Wilds</span>
+                    </div>
+                    <span class="preview-chip__sub">The Echoes of the Eye finale still hits harder than anything else.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Appearance -->
+            <div class="subcard">
+              <div class="subcard__head">
+                <span class="subcard__title">Appearance</span>
+                <button type="button" class="btn btn--sm"><svg><use href="#i-upload"/></svg>Choose background</button>
+              </div>
+              <div class="bg-preview">
+                <div class="bg-preview__scrim" data-dim-scrim="a" style="opacity:0.85"></div>
+                <div class="bg-preview__content">
+                  <span class="bg-preview__card">Current: <code class="t">silent-hill-fog.webp</code></span>
+                  <span class="badge badge--muted">Live preview</span>
+                </div>
+              </div>
+              <div class="range-wrap">
+                <div class="range-wrap__head">
+                  <label for="a-dim">Background dim</label>
+                  <span class="range-wrap__val" data-dim-val="a">85%</span>
+                </div>
+                <input id="a-dim" class="mc-range" type="range" min="0" max="100" value="85" data-dim-slider="a" />
+              </div>
+            </div>
+
+            <!-- Profile page visibility -->
+            <div class="subcard">
+              <div class="subcard__head">
+                <span class="subcard__title">Profile page sections</span>
+                <span class="badge badge--muted">8 of 10 visible</span>
+              </div>
+              <div class="switch-row" style="border-bottom:1px solid var(--color-border-primary);padding-bottom:var(--padding-x3)">
+                <div class="switch-row__text">
+                  <span class="switch-row__label">Show currently playing game</span>
+                  <span class="switch-row__hint">Displays your active session from MoonCellarHub or Steam on your profile.</span>
+                </div>
+                <button type="button" class="switch" role="switch" aria-checked="true" aria-label="Show currently playing game"></button>
+              </div>
+              <div class="toggle-grid">
+                <div class="switch-row"><span class="switch-row__label">Games, reviews &amp; followers</span><button type="button" class="switch" role="switch" aria-checked="true"></button></div>
+                <div class="switch-row"><span class="switch-row__label">Favourite games</span><button type="button" class="switch" role="switch" aria-checked="true"></button></div>
+                <div class="switch-row"><span class="switch-row__label">Favourite characters</span><button type="button" class="switch" role="switch" aria-checked="true"></button></div>
+                <div class="switch-row"><span class="switch-row__label">RetroAchievements</span><button type="button" class="switch" role="switch" aria-checked="true"></button></div>
+                <div class="switch-row"><span class="switch-row__label">Steam</span><button type="button" class="switch" role="switch" aria-checked="true"></button></div>
+                <div class="switch-row"><span class="switch-row__label">MoonCellar Team ports</span><button type="button" class="switch" role="switch" aria-checked="true"></button></div>
+                <div class="switch-row"><span class="switch-row__label">Lists</span><button type="button" class="switch" role="switch" aria-checked="true"></button></div>
+                <div class="switch-row"><span class="switch-row__label">Liked lists</span><button type="button" class="switch" role="switch" aria-checked="false"></button></div>
+                <div class="switch-row"><span class="switch-row__label">Activity</span><button type="button" class="switch" role="switch" aria-checked="true"></button></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Connections -->
+          <div class="tab-panel" data-panel="a-connections">
+            <div class="grid-2">
+              <div class="subcard">
+                <div class="subcard__head">
+                  <span class="subcard__title"><svg><use href="#i-steam"/></svg>Steam</span>
+                  <span class="badge badge--positive"><span class="dot dot--positive"></span>Connected</span>
+                </div>
+                <p class="subcard__note"><strong>moth_scholar</strong> · 214 games imported · 14 mastered · synced 02.01.2027</p>
+                <div class="switch-row">
+                  <span class="switch-row__label">Auto-create playthroughs</span>
+                  <button type="button" class="switch" role="switch" aria-checked="true"></button>
+                </div>
+                <div class="subcard__actions">
+                  <button type="button" class="btn btn--sm"><svg><use href="#i-sync"/></svg>Sync now</button>
+                  <button type="button" class="btn btn--ghost btn--sm">Unlink</button>
+                </div>
+              </div>
+
+              <div class="subcard">
+                <div class="subcard__head">
+                  <span class="subcard__title"><svg><use href="#i-trophy"/></svg>RetroAchievements</span>
+                  <span class="badge badge--positive"><span class="dot dot--positive"></span>Verified</span>
+                </div>
+                <p class="subcard__note"><strong>MothScholarRA</strong> · 18 awards · 6 mastered · synced 01.01.2027</p>
+                <div class="switch-row">
+                  <span class="switch-row__label">Auto-create playthroughs</span>
+                  <button type="button" class="switch" role="switch" aria-checked="true"></button>
+                </div>
+                <div class="subcard__actions">
+                  <button type="button" class="btn btn--sm"><svg><use href="#i-sync"/></svg>Sync now</button>
+                  <button type="button" class="btn btn--ghost btn--sm">Disconnect</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="subcard">
+              <div class="subcard__head">
+                <span class="subcard__title"><svg><use href="#i-device"/></svg>Game devices</span>
+                <span class="badge badge--muted">2 active</span>
+              </div>
+              <p class="subcard__note">Games you signed in to with this account. Pair a new one on the <a href="#" style="color:var(--color-accent);text-decoration:underline">link page</a>. Changes here apply immediately.</p>
+              <div>
+                <div class="device-row">
+                  <div><div class="device-row__name">Steam Deck · Silent Hill 2 Port</div><div class="device-row__meta">Last used 02.01.2027</div></div>
+                  <button type="button" class="btn btn--sm">Sign out</button>
+                </div>
+                <div class="device-row">
+                  <div><div class="device-row__name">Desktop Linux · MoonCellarHub</div><div class="device-row__meta">Last used 31.12.2026</div></div>
+                  <button type="button" class="btn btn--sm">Sign out</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="subcard">
+              <div class="subcard__head">
+                <span class="subcard__title"><svg><use href="#i-phone"/></svg>MoonCellar App</span>
+                <button type="button" class="btn btn--sm">Install app</button>
+              </div>
+              <p class="subcard__note">Install MoonCellar as a standalone app on this device, or <a href="#" style="color:var(--color-accent);text-decoration:underline">download the Android APK</a>.</p>
+            </div>
+          </div>
+
+          <!-- Tab 3: Notifications & Content -->
+          <div class="tab-panel" data-panel="a-notifications">
+            <div class="subcard">
+              <div class="subcard__head">
+                <span class="subcard__title"><svg><use href="#i-bell"/></svg>Device push</span>
+                <span class="badge badge--muted">Applies immediately</span>
+              </div>
+              <div class="switch-row">
+                <div class="switch-row__text">
+                  <span class="switch-row__label">Push notifications on this device</span>
+                  <span class="switch-row__hint">Replies, comments on your reviews, request decisions and wishlist releases.</span>
+                </div>
+                <button type="button" class="switch" role="switch" aria-checked="true"></button>
+              </div>
+            </div>
+
+            <div class="subcard">
+              <div class="subcard__head">
+                <span class="subcard__title">Notification categories</span>
+                <span class="badge badge--muted">8 of 9 enabled</span>
+              </div>
+              <div class="toggle-grid">
+                <div class="switch-row"><span class="switch-row__label">New followers</span><button type="button" class="switch" role="switch" aria-checked="true"></button></div>
+                <div class="switch-row"><span class="switch-row__label">Replies to my comments</span><button type="button" class="switch" role="switch" aria-checked="true"></button></div>
+                <div class="switch-row"><span class="switch-row__label">Comments on my reviews</span><button type="button" class="switch" role="switch" aria-checked="true"></button></div>
+                <div class="switch-row"><span class="switch-row__label">Likes on my reviews</span><button type="button" class="switch" role="switch" aria-checked="true"></button></div>
+                <div class="switch-row"><span class="switch-row__label">Likes on my comments</span><button type="button" class="switch" role="switch" aria-checked="false"></button></div>
+                <div class="switch-row"><span class="switch-row__label">Likes on my lists</span><button type="button" class="switch" role="switch" aria-checked="true"></button></div>
+                <div class="switch-row"><span class="switch-row__label">Decisions on my requests</span><button type="button" class="switch" role="switch" aria-checked="true"></button></div>
+                <div class="switch-row"><span class="switch-row__label">Releases of games on my wishlist</span><button type="button" class="switch" role="switch" aria-checked="true"></button></div>
+                <div class="switch-row"><span class="switch-row__label">Activity of people I follow</span><button type="button" class="switch" role="switch" aria-checked="true"></button></div>
+              </div>
+            </div>
+
+            <div class="subcard">
+              <div class="subcard__head">
+                <span class="subcard__title">Content preferences</span>
+              </div>
+              <div class="switch-row">
+                <div class="switch-row__text">
+                  <span class="switch-row__label">Show adult content</span>
+                  <span class="switch-row__hint">Include 18+ games and artwork in search, catalogue and lists.</span>
+                </div>
+                <button type="button" class="switch" role="switch" aria-checked="false"></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 4: Security & Account -->
+          <div class="tab-panel" data-panel="a-security">
+            <div class="subcard">
+              <div class="subcard__head"><span class="subcard__title">Account credentials</span></div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="a-email">Email</label>
+                  <input id="a-email" class="input" type="email" value="moth@mooncellar.space" />
+                </div>
+                <div class="field">
+                  <span class="field__label">Username</span>
+                  <div class="readonly-row"><span class="readonly-row__val"><svg style="width:13px;height:13px"><use href="#i-lock"/></svg>moth_scholar</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="subcard">
+              <div class="subcard__head">
+                <span class="subcard__title"><svg><use href="#i-shield"/></svg>Two-factor sign-in</span>
+                <span class="badge badge--positive"><span class="dot dot--positive"></span>Authenticator app</span>
+              </div>
+              <p class="subcard__note">Sign-in requires a 6-digit code from your authenticator app. Changes here apply immediately.</p>
+              <div class="subcard__actions">
+                <button type="button" class="btn btn--sm">Switch to email codes</button>
+                <button type="button" class="btn btn--ghost btn--sm">Turn off 2FA</button>
+              </div>
+            </div>
+
+            <div class="subcard subcard--danger">
+              <div class="subcard__head">
+                <span class="subcard__title" style="color:var(--color-orange)">Danger zone</span>
+                <button type="button" class="btn btn--red btn--sm">Delete account</button>
+              </div>
+              <p class="subcard__note">Permanently delete your account, playthroughs, lists, reviews and comments. This cannot be undone.</p>
+            </div>
+          </div>
+
+          <!-- Sticky Dirty Save Bar -->
+          <div class="save-bar">
+            <span class="save-bar__msg">
+              <span class="dot dot--accent"></span>
+              You have unsaved changes
+            </span>
+            <div class="save-bar__actions">
+              <button type="button" class="btn btn--ghost btn--sm">Reset</button>
+              <button type="button" class="btn btn--accent btn--sm">Save changes</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="user-nav" aria-label="Profile navigation">
+          <div class="user-nav__id"><span class="user-nav__av">M</span><span data-preview-name="a" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Moth · Night Owl</span></div>
+          <div class="user-nav__row"><span>All games</span><span class="c">148</span></div>
+          <div class="user-nav__row"><span>Playing</span><span class="c">4</span></div>
+          <div class="user-nav__row"><span>Completed</span><span class="c">86</span></div>
+          <div class="user-nav__row"><span>Mastered</span><span class="c">19</span></div>
+          <div class="user-nav__sep"></div>
+          <div class="user-nav__row"><span>Lists</span><span class="c">6</span></div>
+          <div class="user-nav__row"><span>Reviews</span><span class="c">34</span></div>
+          <div class="user-nav__row"><span>Activity</span></div>
+          <div class="user-nav__sep"></div>
+          <div class="user-nav__row user-nav__row--active"><span>Settings</span></div>
+        </aside>
+      </div>
+    </div>
+
+    <div class="tradeoff">
+      <span><strong>Best for:</strong> short scroll, clean separation between form edits and instant integrations.</span>
+      <span><strong>Trade-off:</strong> requires switching tabs to jump between sections (browser Find only searches the open tab).</span>
+    </div>
+  </section>
+
+  <!-- ==================== OPTION B ==================== -->
+  <section id="option-b" class="variant">
+    <div class="variant__head">
+      <span class="variant__letter">Option B</span>
+      <h2>Settings Hub with Summary Cards &amp; Quick Anchors</h2>
+    </div>
+    <p class="variant__thesis">
+      Keeps everything on one scrollable page (so browser search still finds any toggle), but
+      replaces the blind accordions with open, structured cards: an <strong>Identity</strong> header
+      with custom <strong>Name</strong>, a 2-column <strong>Connections</strong> status grid, a live
+      <strong>Appearance</strong> strip, and compact collapsible drawers only for long toggle lists.
+    </p>
+
+    <div class="stage">
+      <div class="stage__meta">
+        <span class="stage__route">/user/moth_scholar/settings</span>
+        <span>Single-page hub · quick-jump anchor pills</span>
+      </div>
+
+      <div class="page-grid">
+        <div class="box">
+          <div class="crumbs">moth_scholar <span>/</span> <b>Settings</b></div>
+          <div class="stitle-row">
+            <h3 class="stitle">Profile Settings</h3>
+            <div class="anchors">
+              <span class="anchor-pill anchor-pill--active">Identity</span>
+              <span class="anchor-pill">Appearance</span>
+              <span class="anchor-pill">Connections</span>
+              <span class="anchor-pill">Notifications</span>
+              <span class="anchor-pill">Security</span>
+            </div>
+          </div>
+
+          <!-- Group 1: Identity -->
+          <div style="display:flex;flex-direction:column;gap:var(--gap-x4)">
+            <div class="group-head">
+              <h3>Identity</h3>
+              <span>How others see you on MoonCellar</span>
+            </div>
+
+            <div class="subcard">
+              <div class="id-card">
+                <div class="id-card__side">
+                  <button type="button" class="avatar-edit" aria-label="Change avatar">
+                    M
+                    <span class="avatar-edit__overlay"><svg><use href="#i-camera"/></svg>Change</span>
+                  </button>
+                  <span class="handle-pill"><svg><use href="#i-lock"/></svg>@moth_scholar</span>
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:var(--gap-x3);min-width:0">
+                  <div class="grid-2">
+                    <div class="field">
+                      <div class="field__head">
+                        <label for="b-name">Name</label>
+                        <span class="field__count" data-count-for="b-name">16 / 40</span>
+                      </div>
+                      <input id="b-name" class="input" maxlength="40" value="Moth · Night Owl" placeholder="moth_scholar" data-live-name="b" />
+                      <span class="field__hint">Shown on your profile and in comments.</span>
+                    </div>
+                    <div class="field">
+                      <label for="b-email">Email</label>
+                      <input id="b-email" class="input" type="email" value="moth@mooncellar.space" />
+                      <span class="field__hint">Private · used for sign-in and 2FA.</span>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <div class="field__head">
+                      <label for="b-bio">Description</label>
+                      <span class="field__count">122 / 450</span>
+                    </div>
+                    <textarea id="b-bio" class="textarea" style="min-height:72px">Chasing 100% runs in atmospheric RPGs and PS2 survival horror. Currently working through Silent Hill 2 and Outer Wilds.</textarea>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Compact inline comment preview -->
+              <div class="preview-chip" style="margin-top:var(--padding-x1)">
+                <span class="preview-chip__av">M</span>
+                <div class="preview-chip__body">
+                  <div class="preview-chip__title">
+                    <span class="preview-chip__name" data-preview-name="b">Moth · Night Owl</span>
+                    <span class="preview-chip__handle">@moth_scholar · Comment preview</span>
+                  </div>
+                  <span class="preview-chip__sub">Profile URL stays <code class="t">/user/moth_scholar</code> regardless of your display Name.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Group 2: Appearance & Profile visibility -->
+          <div style="display:flex;flex-direction:column;gap:var(--gap-x4)">
+            <div class="group-head">
+              <h3>Appearance &amp; Profile page</h3>
+              <span>Background, dim level and visible blocks</span>
+            </div>
+
+            <div class="grid-2">
+              <div class="subcard">
+                <div class="subcard__head">
+                  <span class="subcard__title">Background</span>
+                  <button type="button" class="btn btn--sm"><svg><use href="#i-upload"/></svg>Replace</button>
+                </div>
+                <div class="bg-preview" style="height:96px">
+                  <div class="bg-preview__scrim" data-dim-scrim="b" style="opacity:0.85"></div>
+                  <div class="bg-preview__content">
+                    <span class="bg-preview__card"><code class="t">silent-hill-fog.webp</code></span>
+                  </div>
+                </div>
+                <div class="range-wrap">
+                  <div class="range-wrap__head">
+                    <label for="b-dim">Background dim</label>
+                    <span class="range-wrap__val" data-dim-val="b">85%</span>
+                  </div>
+                  <input id="b-dim" class="mc-range" type="range" min="0" max="100" value="85" data-dim-slider="b" />
+                </div>
+              </div>
+
+              <div class="subcard">
+                <div class="subcard__head">
+                  <span class="subcard__title">Profile visibility</span>
+                  <span class="badge badge--muted">8/10 shown</span>
+                </div>
+                <div class="switch-row">
+                  <div class="switch-row__text">
+                    <span class="switch-row__label">Show currently playing game</span>
+                    <span class="switch-row__hint">MoonCellarHub or public Steam session</span>
+                  </div>
+                  <button type="button" class="switch" role="switch" aria-checked="true"></button>
+                </div>
+                <div class="switch-row"><span class="switch-row__label">Favourite games &amp; characters</span><button type="button" class="switch" role="switch" aria-checked="true"></button></div>
+                <div class="switch-row"><span class="switch-row__label">Activity timeline</span><button type="button" class="switch" role="switch" aria-checked="true"></button></div>
+                <button type="button" class="btn btn--ghost btn--sm" style="align-self:flex-start">Manage all 9 profile blocks</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Group 3: Connections & Security summary cards -->
+          <div style="display:flex;flex-direction:column;gap:var(--gap-x4)">
+            <div class="group-head">
+              <h3>Connections &amp; Security</h3>
+              <span>Instant actions — no Save needed</span>
+            </div>
+
+            <div class="grid-2">
+              <div class="subcard">
+                <div class="subcard__head">
+                  <span class="subcard__title"><svg><use href="#i-steam"/></svg>Steam</span>
+                  <span class="badge badge--positive">214 games</span>
+                </div>
+                <span class="subcard__note">Linked as <strong>moth_scholar</strong> · auto-playthroughs on</span>
+                <div class="subcard__actions">
+                  <button type="button" class="btn btn--sm"><svg><use href="#i-sync"/></svg>Sync</button>
+                  <button type="button" class="btn btn--ghost btn--sm">Manage</button>
+                </div>
+              </div>
+
+              <div class="subcard">
+                <div class="subcard__head">
+                  <span class="subcard__title"><svg><use href="#i-trophy"/></svg>RetroAchievements</span>
+                  <span class="badge badge--positive">18 awards</span>
+                </div>
+                <span class="subcard__note">Verified as <strong>MothScholarRA</strong> · auto-playthroughs on</span>
+                <div class="subcard__actions">
+                  <button type="button" class="btn btn--sm"><svg><use href="#i-sync"/></svg>Sync</button>
+                  <button type="button" class="btn btn--ghost btn--sm">Manage</button>
+                </div>
+              </div>
+
+              <div class="subcard">
+                <div class="subcard__head">
+                  <span class="subcard__title"><svg><use href="#i-shield"/></svg>Two-factor sign-in</span>
+                  <span class="badge badge--positive">App enabled</span>
+                </div>
+                <span class="subcard__note">Protected with an authenticator app.</span>
+                <div class="subcard__actions">
+                  <button type="button" class="btn btn--sm">Configure 2FA</button>
+                </div>
+              </div>
+
+              <div class="subcard">
+                <div class="subcard__head">
+                  <span class="subcard__title"><svg><use href="#i-device"/></svg>Game devices &amp; App</span>
+                  <span class="badge badge--muted">2 devices</span>
+                </div>
+                <span class="subcard__note">Steam Deck · Desktop Linux · PWA ready</span>
+                <div class="subcard__actions">
+                  <button type="button" class="btn btn--sm">Manage devices</button>
+                  <button type="button" class="btn btn--ghost btn--sm">Install app</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Group 4: Notifications, Preferences, Danger -->
+          <div class="subcard">
+            <div class="subcard__head">
+              <span class="subcard__title"><svg><use href="#i-bell"/></svg>Notifications &amp; Preferences</span>
+              <span class="badge badge--muted">Push on · 8/9 categories</span>
+            </div>
+            <div class="grid-2">
+              <div class="switch-row"><span class="switch-row__label">Push notifications on this device</span><button type="button" class="switch" role="switch" aria-checked="true"></button></div>
+              <div class="switch-row"><span class="switch-row__label">Show adult content</span><button type="button" class="switch" role="switch" aria-checked="false"></button></div>
+            </div>
+            <button type="button" class="btn btn--ghost btn--sm" style="align-self:flex-start">Expand 9 notification toggles</button>
+          </div>
+
+          <div class="save-bar">
+            <span class="save-bar__msg"><span class="dot dot--accent"></span>Unsaved profile changes</span>
+            <div class="save-bar__actions">
+              <button type="button" class="btn btn--ghost btn--sm">Discard</button>
+              <button type="button" class="btn btn--accent btn--sm">Save changes</button>
+            </div>
+          </div>
+
+          <div class="subcard subcard--danger">
+            <div class="subcard__head">
+              <div>
+                <span class="subcard__title" style="color:var(--color-orange)">Danger zone</span>
+                <span class="subcard__note">Delete your account and everything in it.</span>
+              </div>
+              <button type="button" class="btn btn--red btn--sm">Delete account</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="user-nav" aria-label="Profile navigation">
+          <div class="user-nav__id"><span class="user-nav__av">M</span><span data-preview-name="b" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Moth · Night Owl</span></div>
+          <div class="user-nav__row"><span>All games</span><span class="c">148</span></div>
+          <div class="user-nav__row"><span>Playing</span><span class="c">4</span></div>
+          <div class="user-nav__row"><span>Completed</span><span class="c">86</span></div>
+          <div class="user-nav__row"><span>Mastered</span><span class="c">19</span></div>
+          <div class="user-nav__sep"></div>
+          <div class="user-nav__row"><span>Lists</span><span class="c">6</span></div>
+          <div class="user-nav__row"><span>Reviews</span><span class="c">34</span></div>
+          <div class="user-nav__row"><span>Activity</span></div>
+          <div class="user-nav__sep"></div>
+          <div class="user-nav__row user-nav__row--active"><span>Settings</span></div>
+        </aside>
+      </div>
+    </div>
+
+    <div class="tradeoff">
+      <span><strong>Best for:</strong> seeing every status at a glance without clicking through tabs; closest mental model to today's page.</span>
+      <span><strong>Trade-off:</strong> taller vertical scroll than Option A; long toggle lists still need an expand toggle.</span>
+    </div>
+  </section>
+
+  <!-- ==================== OPTION C ==================== -->
+  <section id="option-c" class="variant">
+    <div class="variant__head">
+      <span class="variant__letter">Option C</span>
+      <h2>Split Settings Workspace (Sub-nav Rail + Focused Pane)</h2>
+    </div>
+    <p class="variant__thesis">
+      A dedicated two-column settings workspace inside the <code class="t">Box</code>: a slim left
+      index with live status indicators, paired with a single focused editor pane on the right. Each
+      pane owns its own footer action, completely eliminating the confusion between saved form
+      fields and instant toggles.
+    </p>
+
+    <div class="stage">
+      <div class="stage__meta">
+        <span class="stage__route">/user/moth_scholar/settings</span>
+        <span>Interactive — click items in the left rail</span>
+      </div>
+
+      <div class="page-grid">
+        <div class="box" data-split-root="opt-c">
+          <div class="crumbs">moth_scholar <span>/</span> <b>Settings</b></div>
+          <div class="stitle-row">
+            <h3 class="stitle">Profile Settings</h3>
+            <span class="badge badge--muted">Signed in as @moth_scholar</span>
+          </div>
+
+          <div class="split">
+            <nav class="subnav" aria-label="Settings sections">
+              <div class="subnav__group">Profile</div>
+              <button type="button" class="subnav__btn" aria-selected="true" data-pane="c-identity">
+                <span>Public identity</span>
+                <span class="dot dot--accent"></span>
+              </button>
+              <button type="button" class="subnav__btn" aria-selected="false" data-pane="c-appearance">
+                <span>Appearance</span>
+                <span class="subnav__meta">85%</span>
+              </button>
+              <button type="button" class="subnav__btn" aria-selected="false" data-pane="c-blocks">
+                <span>Profile blocks</span>
+                <span class="subnav__meta">8/10</span>
+              </button>
+
+              <div class="subnav__group">Account</div>
+              <button type="button" class="subnav__btn" aria-selected="false" data-pane="c-security">
+                <span>Email &amp; 2FA</span>
+                <span class="dot dot--positive"></span>
+              </button>
+              <button type="button" class="subnav__btn" aria-selected="false" data-pane="c-connections">
+                <span>Connections</span>
+                <span class="subnav__meta">2</span>
+              </button>
+              <button type="button" class="subnav__btn" aria-selected="false" data-pane="c-notifications">
+                <span>Notifications</span>
+                <span class="subnav__meta">8/9</span>
+              </button>
+              <button type="button" class="subnav__btn subnav__btn--danger" aria-selected="false" data-pane="c-danger">
+                <span>Danger zone</span>
+              </button>
+            </nav>
+
+            <!-- Pane 1: Public identity -->
+            <div class="split__pane is-active" data-pane-content="c-identity">
+              <div class="subcard__head">
+                <div>
+                  <h4 style="font-size:17px;font-weight:700">Public identity</h4>
+                  <p class="subcard__note">Your avatar, display Name and bio shown to everyone.</p>
+                </div>
+                <span class="handle-pill"><svg><use href="#i-lock"/></svg>@moth_scholar</span>
+              </div>
+
+              <div class="id-card">
+                <button type="button" class="avatar-edit" aria-label="Change avatar">
+                  M
+                  <span class="avatar-edit__overlay"><svg><use href="#i-camera"/></svg>Change</span>
+                </button>
+                <div style="display:flex;flex-direction:column;gap:var(--gap-x3);min-width:0">
+                  <div class="field">
+                    <div class="field__head">
+                      <label for="c-name">Name</label>
+                      <span class="field__count" data-count-for="c-name">16 / 40</span>
+                    </div>
+                    <input id="c-name" class="input" maxlength="40" value="Moth · Night Owl" placeholder="moth_scholar" data-live-name="c" />
+                    <span class="field__hint">Any custom name. Affects only your profile header and comments — never changes <code class="t">/user/moth_scholar</code>.</span>
+                  </div>
+                  <div class="field">
+                    <div class="field__head">
+                      <label for="c-bio">Description</label>
+                      <span class="field__count">122 / 450</span>
+                    </div>
+                    <textarea id="c-bio" class="textarea">Chasing 100% runs in atmospheric RPGs and PS2 survival horror. Currently working through Silent Hill 2 and Outer Wilds.</textarea>
+                  </div>
+                </div>
+              </div>
+
+              <div class="name-preview" style="background:var(--color-bg-secondary)">
+                <div class="name-preview__label"><span>How it appears</span></div>
+                <div class="name-preview__grid">
+                  <div class="preview-chip" style="background:var(--color-bg-primary)">
+                    <span class="preview-chip__av">M</span>
+                    <div class="preview-chip__body">
+                      <div class="preview-chip__title">
+                        <span class="preview-chip__name" data-preview-name="c">Moth · Night Owl</span>
+                        <span class="preview-chip__handle">@moth_scholar</span>
+                      </div>
+                      <span class="preview-chip__sub">Profile page header</span>
+                    </div>
+                  </div>
+                  <div class="preview-chip" style="background:var(--color-bg-primary)">
+                    <span class="preview-chip__av">M</span>
+                    <div class="preview-chip__body">
+                      <div class="preview-chip__title">
+                        <span class="preview-chip__name" data-preview-name="c">Moth · Night Owl</span>
+                        <span class="preview-chip__handle">just now</span>
+                      </div>
+                      <span class="preview-chip__sub">Comment on Silent Hill 2</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex;justify-content:flex-end;gap:var(--gap-x2);padding-top:var(--padding-x2);border-top:1px solid var(--color-border-primary)">
+                <button type="button" class="btn btn--ghost btn--sm">Reset</button>
+                <button type="button" class="btn btn--accent btn--sm">Save identity</button>
+              </div>
+            </div>
+
+            <!-- Pane 2: Appearance -->
+            <div class="split__pane" data-pane-content="c-appearance">
+              <div>
+                <h4 style="font-size:17px;font-weight:700">Appearance</h4>
+                <p class="subcard__note">Profile backdrop artwork and readability dim.</p>
+              </div>
+              <div class="bg-preview">
+                <div class="bg-preview__scrim" data-dim-scrim="c" style="opacity:0.85"></div>
+                <div class="bg-preview__content">
+                  <span class="bg-preview__card"><code class="t">silent-hill-fog.webp</code></span>
+                  <button type="button" class="btn btn--sm"><svg><use href="#i-upload"/></svg>Choose background</button>
+                </div>
+              </div>
+              <div class="range-wrap">
+                <div class="range-wrap__head">
+                  <label for="c-dim">Background dim</label>
+                  <span class="range-wrap__val" data-dim-val="c">85%</span>
+                </div>
+                <input id="c-dim" class="mc-range" type="range" min="0" max="100" value="85" data-dim-slider="c" />
+              </div>
+              <div style="display:flex;justify-content:flex-end;gap:var(--gap-x2);padding-top:var(--padding-x2);border-top:1px solid var(--color-border-primary)">
+                <button type="button" class="btn btn--accent btn--sm">Save appearance</button>
+              </div>
+            </div>
+
+            <!-- Pane 3: Profile blocks -->
+            <div class="split__pane" data-pane-content="c-blocks">
+              <div>
+                <h4 style="font-size:17px;font-weight:700">Profile blocks</h4>
+                <p class="subcard__note">Choose which blocks appear on your public profile tab. Hidden tabs stay reachable directly.</p>
+              </div>
+              <div class="switch-row" style="border-bottom:1px solid var(--color-border-primary);padding-bottom:var(--padding-x3)">
+                <div class="switch-row__text">
+                  <span class="switch-row__label">Show currently playing game</span>
+                  <span class="switch-row__hint">Active session from MoonCellarHub or public Steam profile.</span>
+                </div>
+                <button type="button" class="switch" role="switch" aria-checked="true"></button>
+              </div>
+              <div class="toggle-grid">
+                <div class="switch-row"><span class="switch-row__label">Counters</span><button type="button" class="switch" role="switch" aria-checked="true"></button></div>
+                <div class="switch-row"><span class="switch-row__label">Favourite games</span><button type="button" class="switch" role="switch" aria-checked="true"></button></div>
+                <div class="switch-row"><span class="switch-row__label">Favourite characters</span><button type="button" class="switch" role="switch" aria-checked="true"></button></div>
+                <div class="switch-row"><span class="switch-row__label">RetroAchievements</span><button type="button" class="switch" role="switch" aria-checked="true"></button></div>
+                <div class="switch-row"><span class="switch-row__label">Steam</span><button type="button" class="switch" role="switch" aria-checked="true"></button></div>
+                <div class="switch-row"><span class="switch-row__label">MoonCellar Team ports</span><button type="button" class="switch" role="switch" aria-checked="true"></button></div>
+                <div class="switch-row"><span class="switch-row__label">Lists</span><button type="button" class="switch" role="switch" aria-checked="true"></button></div>
+                <div class="switch-row"><span class="switch-row__label">Liked lists</span><button type="button" class="switch" role="switch" aria-checked="false"></button></div>
+                <div class="switch-row"><span class="switch-row__label">Activity</span><button type="button" class="switch" role="switch" aria-checked="true"></button></div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;padding-top:var(--padding-x2);border-top:1px solid var(--color-border-primary)">
+                <button type="button" class="btn btn--accent btn--sm">Save visibility</button>
+              </div>
+            </div>
+
+            <!-- Pane 4: Email & 2FA -->
+            <div class="split__pane" data-pane-content="c-security">
+              <div>
+                <h4 style="font-size:17px;font-weight:700">Email &amp; Two-factor sign-in</h4>
+                <p class="subcard__note">Sign-in credentials and verification methods.</p>
+              </div>
+              <div class="field">
+                <label for="c-email">Email</label>
+                <input id="c-email" class="input" type="email" value="moth@mooncellar.space" />
+              </div>
+              <div class="field">
+                <span class="field__label">Username (locked)</span>
+                <div class="readonly-row"><span class="readonly-row__val"><svg style="width:13px;height:13px"><use href="#i-lock"/></svg>moth_scholar</span></div>
+              </div>
+              <div style="padding-top:var(--padding-x3);border-top:1px solid var(--color-border-primary);display:flex;flex-direction:column;gap:var(--gap-x3)">
+                <div class="subcard__head">
+                  <span class="subcard__title"><svg><use href="#i-shield"/></svg>Two-factor sign-in</span>
+                  <span class="badge badge--positive">Authenticator app</span>
+                </div>
+                <div class="subcard__actions">
+                  <button type="button" class="btn btn--sm">Switch to email codes</button>
+                  <button type="button" class="btn btn--ghost btn--sm">Turn off 2FA</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pane 5: Connections -->
+            <div class="split__pane" data-pane-content="c-connections">
+              <div>
+                <h4 style="font-size:17px;font-weight:700">Connections &amp; Devices</h4>
+                <p class="subcard__note">All actions here take effect immediately.</p>
+              </div>
+              <div class="device-row">
+                <div><div class="device-row__name">Steam · moth_scholar</div><div class="device-row__meta">214 games · synced 02.01.2027</div></div>
+                <button type="button" class="btn btn--sm"><svg><use href="#i-sync"/></svg>Sync</button>
+              </div>
+              <div class="device-row">
+                <div><div class="device-row__name">RetroAchievements · MothScholarRA</div><div class="device-row__meta">18 awards · synced 01.01.2027</div></div>
+                <button type="button" class="btn btn--sm"><svg><use href="#i-sync"/></svg>Sync</button>
+              </div>
+              <div class="device-row">
+                <div><div class="device-row__name">Steam Deck · Silent Hill 2 Port</div><div class="device-row__meta">Last used 02.01.2027</div></div>
+                <button type="button" class="btn btn--ghost btn--sm">Sign out</button>
+              </div>
+            </div>
+
+            <!-- Pane 6: Notifications -->
+            <div class="split__pane" data-pane-content="c-notifications">
+              <div>
+                <h4 style="font-size:17px;font-weight:700">Notifications &amp; Content</h4>
+                <p class="subcard__note">Choose which alerts reach you and whether adult content is shown.</p>
+              </div>
+              <div class="switch-row">
+                <span class="switch-row__label">Push notifications on this device</span>
+                <button type="button" class="switch" role="switch" aria-checked="true"></button>
+              </div>
+              <div class="switch-row">
+                <span class="switch-row__label">Show adult content</span>
+                <button type="button" class="switch" role="switch" aria-checked="false"></button>
+              </div>
+              <div style="display:flex;justify-content:flex-end;padding-top:var(--padding-x2);border-top:1px solid var(--color-border-primary)">
+                <button type="button" class="btn btn--accent btn--sm">Save notifications</button>
+              </div>
+            </div>
+
+            <!-- Pane 7: Danger -->
+            <div class="split__pane" data-pane-content="c-danger" style="border-color:var(--mock-negative-border)">
+              <div>
+                <h4 style="font-size:17px;font-weight:700;color:var(--color-orange)">Danger zone</h4>
+                <p class="subcard__note">Deleting your account permanently removes your profile, playthroughs, lists, reviews and comments.</p>
+              </div>
+              <div>
+                <button type="button" class="btn btn--red">Delete account</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="user-nav" aria-label="Profile navigation">
+          <div class="user-nav__id"><span class="user-nav__av">M</span><span data-preview-name="c" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Moth · Night Owl</span></div>
+          <div class="user-nav__row"><span>All games</span><span class="c">148</span></div>
+          <div class="user-nav__row"><span>Playing</span><span class="c">4</span></div>
+          <div class="user-nav__row"><span>Completed</span><span class="c">86</span></div>
+          <div class="user-nav__row"><span>Mastered</span><span class="c">19</span></div>
+          <div class="user-nav__sep"></div>
+          <div class="user-nav__row"><span>Lists</span><span class="c">6</span></div>
+          <div class="user-nav__row"><span>Reviews</span><span class="c">34</span></div>
+          <div class="user-nav__row"><span>Activity</span></div>
+          <div class="user-nav__sep"></div>
+          <div class="user-nav__row user-nav__row--active"><span>Settings</span></div>
+        </aside>
+      </div>
+    </div>
+
+    <div class="tradeoff">
+      <span><strong>Best for:</strong> calm focus on one task at a time and zero ambiguity about what each Save button submits.</span>
+      <span><strong>Trade-off:</strong> sits alongside the right <code class="t">UserNavigation</code>, so below 1100 px the inner rail must collapse into a horizontal strip.</span>
+    </div>
+  </section>
+
+  <!-- ==================== STATES ==================== -->
+  <section id="states" class="section">
+    <h2>Component &amp; Edge States</h2>
+    <p>Every state the build must cover for the new custom <strong>Name</strong> field, validation, async skeletons and pending saves.</p>
+
+    <div class="states-grid">
+      <div class="state-card">
+        <span class="state-card__tag">Empty custom Name (fallback)</span>
+        <div class="field">
+          <div class="field__head"><label>Name</label><span class="field__count">0 / 40</span></div>
+          <input class="input" value="" placeholder="moth_scholar" readonly />
+          <span class="field__hint">Leave blank to display your username <strong>moth_scholar</strong>.</span>
+        </div>
+        <div class="preview-chip">
+          <span class="preview-chip__av">M</span>
+          <div class="preview-chip__body">
+            <div class="preview-chip__title">
+              <span class="preview-chip__name">moth_scholar</span>
+              <span class="preview-chip__handle">@moth_scholar</span>
+            </div>
+            <span class="preview-chip__sub">Fallback active</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="state-card">
+        <span class="state-card__tag">Long Name &amp; bio near limit</span>
+        <div class="field">
+          <div class="field__head"><label>Name</label><span class="field__count field__count--warn">39 / 40</span></div>
+          <input class="input" value="Archivist of Forgotten PS2 Survival RPG" readonly />
+        </div>
+        <div class="preview-chip">
+          <span class="preview-chip__av">M</span>
+          <div class="preview-chip__body">
+            <div class="preview-chip__title">
+              <span class="preview-chip__name">Archivist of Forgotten PS2 Survival RPG</span>
+            </div>
+            <span class="preview-chip__sub">Truncates cleanly with ellipsis in tight slots</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="state-card">
+        <span class="state-card__tag">Validation error</span>
+        <div class="field">
+          <label>Email</label>
+          <input class="input input--error" value="moth@mooncellar" readonly />
+          <span class="field__error">Invalid email address</span>
+        </div>
+        <div class="field">
+          <div class="field__head"><label>Name</label><span class="field__count field__count--warn">44 / 40</span></div>
+          <input class="input input--error" value="A display name that goes past the maximum…" readonly />
+          <span class="field__error">Name must be 40 characters or fewer</span>
+        </div>
+      </div>
+
+      <div class="state-card">
+        <span class="state-card__tag">Loading (2FA &amp; Game devices)</span>
+        <div class="subcard" style="padding:var(--padding-x3)">
+          <div class="skel" style="width:62%"></div>
+          <div style="display:flex;gap:var(--gap-x2)">
+            <div class="skel" style="width:96px;height:30px;border-radius:var(--radius-button)"></div>
+            <div class="skel" style="width:124px;height:30px;border-radius:var(--radius-button)"></div>
+          </div>
+        </div>
+        <div class="subcard" style="padding:var(--padding-x3)">
+          <div class="device-row"><div style="display:flex;flex-direction:column;gap:6px;flex:1"><div class="skel" style="width:55%"></div><div class="skel" style="width:36%;height:10px"></div></div><div class="skel" style="width:64px;height:28px;border-radius:var(--radius-button)"></div></div>
+        </div>
+      </div>
+
+      <div class="state-card">
+        <span class="state-card__tag">Saving / Disabled</span>
+        <div class="save-bar" style="box-shadow:none">
+          <span class="save-bar__msg"><span class="dot dot--accent"></span>Saving profile…</span>
+          <div class="save-bar__actions">
+            <button type="button" class="btn btn--ghost btn--sm" disabled>Reset</button>
+            <button type="button" class="btn btn--accent btn--sm" disabled>Saving…</button>
+          </div>
+        </div>
+        <span class="field__hint">Controls disable while <code class="t">useUpdateProfileMutation</code> is pending; toast confirms "Saved successfully".</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MOBILE 390px ==================== -->
+  <section id="mobile" class="section">
+    <h2>Phone Width (390 px)</h2>
+    <p>No horizontal overflow, full-width primary buttons, scrollable tab strip or quick anchors, and compact avatar row.</p>
+
+    <div class="phones">
+      <div class="phone">
+        <div class="phone__bar"><span>Option A · 390 px</span><span>/settings</span></div>
+        <div class="box">
+          <div class="crumbs">moth_scholar <span>/</span> <b>Settings</b></div>
+          <div class="stitle-row">
+            <h3 class="stitle" style="font-size:19px">Profile Settings</h3>
+            <span class="handle-pill"><svg><use href="#i-lock"/></svg>@moth_scholar</span>
+          </div>
+          <div class="tabs">
+            <button type="button" class="tab-btn" aria-selected="true">Profile</button>
+            <button type="button" class="tab-btn" aria-selected="false">Connections</button>
+            <button type="button" class="tab-btn" aria-selected="false">Notifications</button>
+            <button type="button" class="tab-btn" aria-selected="false">Security</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:var(--gap-x3)">
+            <div class="avatar-edit">M</div>
+            <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+              <strong style="font-size:15px">Moth · Night Owl</strong>
+              <span class="field__hint">Tap avatar to replace · max 2 MB</span>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field__head"><label>Name</label><span class="field__count">16 / 40</span></div>
+            <input class="input" value="Moth · Night Owl" readonly />
+            <span class="field__hint">Shown on profile &amp; comments only.</span>
+          </div>
+          <div class="field">
+            <label>Description</label>
+            <textarea class="textarea" style="min-height:68px" readonly>Chasing 100% runs in atmospheric RPGs and PS2 survival horror.</textarea>
+          </div>
+          <div class="save-bar" style="flex-direction:column;align-items:stretch">
+            <span class="save-bar__msg"><span class="dot dot--accent"></span>Unsaved changes</span>
+            <button type="button" class="btn btn--accent" style="width:100%">Save changes</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="phone">
+        <div class="phone__bar"><span>Option B · 390 px</span><span>/settings</span></div>
+        <div class="box">
+          <div class="crumbs">moth_scholar <span>/</span> <b>Settings</b></div>
+          <h3 class="stitle" style="font-size:19px">Profile Settings</h3>
+          <div class="anchors">
+            <span class="anchor-pill anchor-pill--active">Identity</span>
+            <span class="anchor-pill">Appearance</span>
+            <span class="anchor-pill">Connections</span>
+            <span class="anchor-pill">Security</span>
+          </div>
+          <div class="subcard">
+            <div class="subcard__head">
+              <span class="subcard__title"><svg><use href="#i-steam"/></svg>Steam</span>
+              <span class="badge badge--positive">214 games</span>
+            </div>
+            <span class="subcard__note">moth_scholar · auto-playthroughs on</span>
+            <div class="subcard__actions">
+              <button type="button" class="btn btn--sm" style="flex:1"><svg><use href="#i-sync"/></svg>Sync</button>
+              <button type="button" class="btn btn--ghost btn--sm" style="flex:1">Manage</button>
+            </div>
+          </div>
+          <div class="subcard">
+            <div class="subcard__head">
+              <span class="subcard__title"><svg><use href="#i-shield"/></svg>Two-factor</span>
+              <span class="badge badge--positive">App</span>
+            </div>
+            <button type="button" class="btn btn--sm" style="width:100%">Configure 2FA</button>
+          </div>
+          <div class="subcard subcard--danger">
+            <span class="subcard__title" style="color:var(--color-orange)">Danger zone</span>
+            <button type="button" class="btn btn--red btn--sm" style="width:100%">Delete account</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="note">
+    Colours, spacing and radii are the project's own tokens: the <code class="t">:root</code>
+    block above is generated from <code class="t">apps/web/src/lib/app/styles/vars</code> by
+    <code class="t">bun --filter web sync:tokens</code>. The typeface is substituted —
+    Hanken Grotesk stands in for ApercuPro, whose licensed file cannot be served from a
+    third-party host. Icons <code class="t">i-shield</code>, <code class="t">i-trophy</code>,
+    <code class="t">i-device</code> and <code class="t">i-phone</code> are marked as candidates to
+    verify or add as <code class="t">Svg*</code> components in <code class="t">shared/ui/svg</code>
+    if the chosen option ships.
+  </p>
+</div>
+
+<script>
+  // Live custom Name preview & character counter
+  document.querySelectorAll("[data-live-name]").forEach((input) => {
+    const key = input.getAttribute("data-live-name");
+    const counter = document.querySelector(`[data-count-for="${input.id}"]`);
+    const update = () => {
+      const val = input.value.trim();
+      const shown = val || "moth_scholar";
+      document.querySelectorAll(`[data-preview-name="${key}"]`).forEach((el) => {
+        el.textContent = shown;
+      });
+      if (counter) {
+        counter.textContent = `${input.value.length} / ${input.maxLength}`;
+        counter.classList.toggle("field__count--warn", input.value.length >= 34);
+      }
+    };
+    input.addEventListener("input", update);
+  });
+
+  // Live Background dim sliders
+  document.querySelectorAll("[data-dim-slider]").forEach((slider) => {
+    const key = slider.getAttribute("data-dim-slider");
+    const scrim = document.querySelector(`[data-dim-scrim="${key}"]`);
+    const valEl = document.querySelector(`[data-dim-val="${key}"]`);
+    slider.addEventListener("input", () => {
+      const pct = Number(slider.value);
+      if (scrim) scrim.style.opacity = String(pct / 100);
+      if (valEl) valEl.textContent = `${pct}%`;
+    });
+  });
+
+  // Option A tabs
+  document.querySelectorAll("[data-tabs-root]").forEach((root) => {
+    const tabs = root.querySelectorAll("[data-tab]");
+    const panels = root.querySelectorAll("[data-panel]");
+    tabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-tab");
+        tabs.forEach((t) => t.setAttribute("aria-selected", String(t === btn)));
+        panels.forEach((p) => p.classList.toggle("is-active", p.getAttribute("data-panel") === target));
+      });
+    });
+  });
+
+  // Option C split rail
+  document.querySelectorAll("[data-split-root]").forEach((root) => {
+    const navs = root.querySelectorAll("[data-pane]");
+    const panes = root.querySelectorAll("[data-pane-content]");
+    navs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-pane");
+        navs.forEach((n) => n.setAttribute("aria-selected", String(n === btn)));
+        panes.forEach((p) => p.classList.toggle("is-active", p.getAttribute("data-pane-content") === target));
+      });
+    });
+  });
+
+  // ToggleSwitch interactivity
+  document.querySelectorAll(".switch").forEach((sw) => {
+    sw.addEventListener("click", () => {
+      const next = sw.getAttribute("aria-checked") !== "true";
+      sw.setAttribute("aria-checked", String(next));
+    });
+  });
+</script>

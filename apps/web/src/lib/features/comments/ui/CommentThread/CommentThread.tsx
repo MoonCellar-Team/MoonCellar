@@ -2,6 +2,7 @@ import { FC, useEffect, useRef, useState } from "react";
 import {
   getCommentTargetFields,
   getCommentTargetKey,
+  getUserDisplayName,
   ICommentsSort,
   ICommentTarget,
   IReview,
@@ -81,7 +82,7 @@ export const CommentThread: FC<ICommentThreadProps> = ({
   const isLoaderShown = useMinimumLoading(isLoading || !isReached);
   const comments = flattenPages(data?.pages);
   const total = data?.pages[0]?.total;
-  const reviewAuthor = discussedReview?.author?.userName ?? "a player";
+  const reviewAuthor = getUserDisplayName(discussedReview?.author, "a player");
 
   useEffect(() => {
     if (total !== undefined) onTotal?.(total);

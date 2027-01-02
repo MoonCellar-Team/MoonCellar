@@ -41,6 +41,7 @@ import {
   UserNavigationMenu,
 } from "@/src/lib/features/user/ui/UserNavigation";
 import {
+  getUserDisplayName,
   ICharacterResponse,
   ICustomList,
   IGameResponse,
@@ -155,7 +156,7 @@ export const UserProfile: FC<UserProfileProps> = ({
               items={[
                 { name: "Home", href: "/" },
                 {
-                  name: displayUser.userName,
+                  name: getUserDisplayName(displayUser),
                   href: getProfileHref(displayUser.userName),
                 },
                 {

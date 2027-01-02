@@ -26,6 +26,7 @@ import {
   GetUserByStringDto,
   GetUserLoginsResponseDto,
   UpdateDescriptionDto,
+  UpdateDisplayNameDto,
   UpdateSettingsDto,
   UpdateUserEmailDto,
   UpdateUserPasswordDto,
@@ -161,6 +162,21 @@ export class UserProfileController {
     return await this.userProfileService.updateUserDescription(
       userId,
       descriptionDto
+    );
+  }
+
+  @Patch("display-name/:userId")
+  @ApiCookieAuth()
+  @UseGuards(AuthGuard("jwt"), UserIdGuard)
+  @ApiOperation({ summary: "Update user display name" })
+  @ApiResponse({ status: 200, description: "Success" })
+  async updateDisplayName(
+    @Param("userId") userId: string,
+    @Body() displayNameDto: UpdateDisplayNameDto
+  ): Promise<User> {
+    return await this.userProfileService.updateDisplayName(
+      userId,
+      displayNameDto
     );
   }
 

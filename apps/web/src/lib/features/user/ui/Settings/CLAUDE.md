@@ -1,21 +1,31 @@
 # Settings
 
-The profile settings form on `/user/<name>/settings`. One `CollapsibleSection` per group —
-Account, Two-factor sign-in, Notifications, Steam, RetroAchievements, Game devices, Profile page,
-Appearance, App, Preferences (geo-gated) and the Danger zone — with a single Save that sends the
-changed fields.
+The profile settings workspace on `/user/<name>/settings`, structured as a two-column split
+workspace: a left sub-navigation rail (`Profile`: Public identity, Appearance, Profile blocks;
+`Account`: Email & 2FA, Connections, Notifications, App, Danger zone) paired with a focused
+editor pane on the right. Below `760px` container width, the sub-nav collapses into a horizontal
+scrollable bar.
 
 ## Data
 
 - The profile comes from `useAuthStore().profile`; the form is reset from it whenever it changes.
-- Profile edits go through `useUpdateProfileMutation`, which batches the changed description,
-  avatar, background and `settings` payload and re-reads the profile afterwards.
-- The two-factor section is `TwoFactorSettings`, which reads and writes through `authAPI`
-  (`GET/POST /auth/two-factor*`) and refreshes its own `["two-factor"]` query; it does not go
-  through the Save button.
+- Profile edits go through `useUpdateProfileMutation`, which batches the changed `displayName`,
+  `description`, `avatar`, `background` and `settings` payload and re-reads the profile afterwards.
+- Each form-backed pane (`Public identity`, `Appearance`, `Profile blocks`, `Notifications`) has
+  its own `Reset` and `Save` footer and shows a dirty indicator dot in the sub-nav rail.
+- Instant-action cards (`TwoFactorSettings`, `SteamAccount`, `RaAccount`, `GameDevices`, browser
+  push notifications, `App`, `Delete account`) take effect immediately and do not use the form
+  Save button.
 
 ## Rules and gotchas
 
+- `userName` is immutable and never editable in Settings; it stays the login handle and profile
+  URL (`/user/<userName>`). The optional custom `Name` field edits `displayName` (`PATCH
+  /user/display-name/:userId`, max `DISPLAY_NAME_MAX_LENGTH = 40`), affecting only how the user
+  is displayed on their profile and in comments (falling back to `userName` when blank).
+- `SteamAccount` stays mounted even when another pane is active, and Settings auto-selects the
+  `connections` pane whenever `openid.*` query parameters are present in `window.location.search`,
+  so Steam OpenID callbacks always complete reliably.
 - `settings` must stay a partial patch: the API merges it over the stored object, because
   `user.settings` is a Mixed field and assigning one key wipes the rest.
 - `bgOpacity` lives in `user.settings`; the form keeps it as a percentage (0–100) and the
@@ -23,7 +33,6 @@ changed fields.
   on unmount and on save.
 - The adult-content toggle exists only when `useGeoStore` resolved and the country is not
   blocked; do not render it otherwise.
-- The username field edits `userName` through the profile mutation, not the settings patch.
 
 ## Loading state
 

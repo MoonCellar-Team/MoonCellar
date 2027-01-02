@@ -25,6 +25,7 @@ export const UserReviewsOrderSchema = z.enum(["asc", "desc"]);
 export const CommunityAuthorSchema = z.object({
   _id: z.string().describe("User id"),
   userName: z.string().describe("User name"),
+  displayName: z.string().optional().describe("Custom display name"),
   avatar: z.string().optional().describe("Avatar url"),
 });
 

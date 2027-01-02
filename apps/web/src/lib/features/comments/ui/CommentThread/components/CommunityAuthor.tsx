@@ -1,7 +1,7 @@
 import { FC } from "react";
 import Link from "next/link";
 import classNames from "classnames";
-import { ICommunityAuthor } from "@mooncellar/schemas";
+import { getUserDisplayName, ICommunityAuthor } from "@mooncellar/schemas";
 import { Avatar } from "@/src/lib/shared/ui/Avatar";
 import styles from "@/src/lib/features/comments/ui/CommentThread/CommentThread.module.scss";
 
@@ -18,7 +18,10 @@ export const CommunityAvatar: FC<ICommunityAuthorProps> = ({
     className={classNames(styles.avatar, { [styles.avatar_small]: isSmall })}
   >
     {author ? (
-      <Link href={`/user/${author.userName}`} aria-label={author.userName}>
+      <Link
+        href={`/user/${author.userName}`}
+        aria-label={getUserDisplayName(author)}
+      >
         <Avatar
           user={{ ...author, avatar: author.avatar ?? "" }}
           isWithoutTooltip
@@ -35,7 +38,7 @@ export const AuthorName: FC<Pick<ICommunityAuthorProps, "author">> = ({
 }) =>
   author ? (
     <Link href={`/user/${author.userName}`} className={styles.entry__name}>
-      {author.userName}
+      {getUserDisplayName(author)}
     </Link>
   ) : (
     <span className={styles.entry__name}>Deleted user</span>

@@ -65,6 +65,8 @@ export const UserTwoFactorSchema = SchemaFactory.createForClass(UserTwoFactor);
 export class User extends Document {
   @Prop({ unique: true, required: true })
   userName: string;
+  @Prop({ type: String, default: null })
+  displayName?: string | null;
   @Prop({ unique: [true, "Duplicate email entered"] })
   email: string;
   @Prop()

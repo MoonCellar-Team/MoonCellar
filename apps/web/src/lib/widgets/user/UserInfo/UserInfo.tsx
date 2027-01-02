@@ -10,6 +10,7 @@ import {
 import Image from "next/image";
 import Markdown from "react-markdown";
 import {
+  getUserDisplayName,
   ICharacterResponse,
   ICustomList,
   IGameResponse,
@@ -96,6 +97,7 @@ export const UserInfo: FC<UserInfoProps> = ({
   favoriteCharacters,
 }) => {
   const { _id: id, userName } = user;
+  const displayName = getUserDisplayName(user);
   const { router } = useAdvancedRouter();
   const { setExpanded } = useExpandStore();
   const viewerProfile = useAuthStore((s) => s.profile);
@@ -167,7 +169,7 @@ export const UserInfo: FC<UserInfoProps> = ({
         viewerId={authUserId}
         viewerFollowings={authUserFollowings}
       />,
-      { title: userName }
+      { title: displayName }
     );
 
   const goTo = (list: string) => {
@@ -196,7 +198,7 @@ export const UserInfo: FC<UserInfoProps> = ({
             className={styles.hero__crumbs}
             items={[
               { name: "Home", href: "/" },
-              { name: userName, href: `/user/${userName}` },
+              { name: displayName, href: `/user/${userName}` },
             ]}
           />
         </div>
@@ -207,13 +209,13 @@ export const UserInfo: FC<UserInfoProps> = ({
               src={user.avatar || "/images/user.png"}
               width={224}
               height={224}
-              alt={userName}
+              alt={displayName}
               priority
               className={styles.hero__avatarImage}
             />
           </div>
           <div className={styles.hero__main}>
-            <h1 className={styles.hero__name}>{userName}</h1>
+            <h1 className={styles.hero__name}>{displayName}</h1>
             <p className={styles.hero__seen}>
               Last seen <span>{commonUtils.getHumanDate(user.updatedAt)}</span>
             </p>

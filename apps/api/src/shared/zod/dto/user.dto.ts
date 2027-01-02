@@ -16,6 +16,7 @@ import {
   UpdateFavoriteCharactersResponseSchema,
   GetFavoriteCharactersResponseSchema,
   UpdateDescriptionSchema,
+  UpdateDisplayNameSchema,
   UpdateSettingsSchema,
   UpdateUserEmailSchema,
   UpdateUserPasswordSchema,
@@ -30,6 +31,9 @@ export class UpdateUserPasswordDto extends createZodDto(
 ) {}
 export class UpdateDescriptionDto extends createZodDto(
   UpdateDescriptionSchema
+) {}
+export class UpdateDisplayNameDto extends createZodDto(
+  UpdateDisplayNameSchema
 ) {}
 export class UpdateSettingsDto extends createZodDto(UpdateSettingsSchema) {}
 export class GetUserLoginsResponseDto extends createZodDto(

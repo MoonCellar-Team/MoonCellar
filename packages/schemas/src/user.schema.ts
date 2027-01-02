@@ -47,6 +47,7 @@ export const UserSettingsSchema = z.object({
 });
 
 export const USER_NAME_MAX_LENGTH = 15;
+export const DISPLAY_NAME_MAX_LENGTH = 40;
 
 export const SteamProgressSchema = z.object({
   appId: z.number().describe("Steam app"),
@@ -87,6 +88,12 @@ export const UserSchemaZod = z.object({
     .min(3)
     .max(USER_NAME_MAX_LENGTH)
     .regex(/^[a-zA-Z0-9_]+$/),
+  displayName: z
+    .string()
+    .trim()
+    .max(DISPLAY_NAME_MAX_LENGTH)
+    .nullable()
+    .optional(),
   email: z.string().email(),
   password: z.string().min(8).max(100),
   refreshToken: z.string().jwt().nullable(),
@@ -143,6 +150,9 @@ export const DeleteAccountSchema = z.object({
 });
 export const UpdateDescriptionSchema = UserSchemaZod.pick({
   description: true,
+});
+export const UpdateDisplayNameSchema = z.object({
+  displayName: z.string().trim().max(DISPLAY_NAME_MAX_LENGTH).nullable(),
 });
 export const UpdateSettingsSchema = z
   .object({
@@ -229,6 +239,9 @@ export type IDeleteAccountRequest = z.infer<typeof DeleteAccountSchema>;
 export type IUpdateUserDescriptionRequest = z.infer<
   typeof UpdateDescriptionSchema
 >;
+export type IUpdateUserDisplayNameRequest = z.infer<
+  typeof UpdateDisplayNameSchema
+>;
 export type IUpdateUserSettingsRequest = z.infer<typeof UpdateSettingsSchema>;
 export type IUpdateFavoritesRequest = z.infer<
   typeof UpdateFavoritesRequestSchema
@@ -256,3 +269,12 @@ export type IGetUserLoginsResponse = z.infer<
 
 export type ISteamProgress = z.infer<typeof SteamProgressSchema>;
 export type IProfileBlock = z.infer<typeof ProfileBlockSchema>;
+
+export const getUserDisplayName = (
+  user?: { userName: string; displayName?: string | null } | null,
+  fallback = ""
+): string => {
+  const custom = user?.displayName?.trim();
+  if (custom) return custom;
+  return user?.userName || fallback;
+};
