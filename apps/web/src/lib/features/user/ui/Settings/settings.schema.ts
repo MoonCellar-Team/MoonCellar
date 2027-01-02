@@ -1,15 +1,18 @@
 import z from "zod";
 import {
+  DISPLAY_NAME_MAX_LENGTH,
   MutableNotificationTypeSchema,
   ProfileBlockSchema,
 } from "@mooncellar/schemas";
 
 export const settingsSchema = z.object({
-  userName: z
+  displayName: z
     .string()
-    .min(3, "Username must be at least 3 characters")
-    .max(20, "Username must be less than 20 characters"),
-  email: z.email("Invalid email address"),
+    .max(
+      DISPLAY_NAME_MAX_LENGTH,
+      `Name must be ${DISPLAY_NAME_MAX_LENGTH} characters or less`
+    )
+    .optional(),
   description: z
     .string()
     .max(450, "Description must be less than 450 characters")

@@ -35,7 +35,7 @@ export class CommunityLookupService {
 
     const users = await this.Users.find(
       { _id: { $in: asObjectIds(userIds) } } as FilterQuery<User>,
-      { userName: 1, avatar: 1 }
+      { userName: 1, displayName: 1, avatar: 1 }
     ).lean();
 
     return new Map<string, ICommunityAuthor>(
@@ -44,6 +44,7 @@ export class CommunityLookupService {
         {
           _id: String(user._id),
           userName: user.userName,
+          ...(!!user.displayName && { displayName: user.displayName }),
           ...(!!user.avatar && { avatar: user.avatar }),
         },
       ])

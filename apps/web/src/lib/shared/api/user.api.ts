@@ -8,6 +8,7 @@ import {
   ISearchUsersResponse,
   IUpdateFavoriteCharactersResponse,
   IUpdateFavoritesResponse,
+  IUpdateUserDisplayNameRequest,
   IUpdateUserSettingsRequest,
   IRaConnectResponse,
   IRaUserGame,
@@ -147,6 +148,16 @@ const updateDescription = (
   );
 };
 
+const updateDisplayName = (
+  userId: string,
+  displayNameDto: IUpdateUserDisplayNameRequest
+) => {
+  return agent.patch<IUser>(
+    `${USER_URL}/display-name/${userId}`,
+    displayNameDto
+  );
+};
+
 const updateSettings = (
   userId: string,
   settingsDto: IUpdateUserSettingsRequest
@@ -260,6 +271,7 @@ export const userAPI = {
   removeFilter,
   getFilters,
   updateDescription,
+  updateDisplayName,
   connectRa,
   verifyRa,
   syncRa,

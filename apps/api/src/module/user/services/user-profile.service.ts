@@ -14,6 +14,7 @@ import {
   type IGetUserByStringRequest,
   type IGetUserLoginsResponse,
   type IUpdateUserDescriptionRequest,
+  type IUpdateUserDisplayNameRequest,
   type IUpdateUserEmailRequest,
   type IUpdateUserPasswordRequest,
   type IUpdateUserSettingsRequest,
@@ -226,6 +227,24 @@ export class UserProfileService {
       return user;
     } catch (err) {
       this.logger.error(err, `Failed to update user description: ${userId}`);
+      throw err;
+    }
+  }
+
+  async updateDisplayName(
+    userId: string,
+    { displayName }: IUpdateUserDisplayNameRequest
+  ): Promise<User> {
+    try {
+      const user = await this.userModel.findById(userId);
+      if (!user) throw new NotFoundException("User not found");
+
+      const normalized = displayName?.trim() || null;
+      user.displayName = normalized;
+      await user.save();
+      return user;
+    } catch (err) {
+      this.logger.error(err, `Failed to update user display name: ${userId}`);
       throw err;
     }
   }

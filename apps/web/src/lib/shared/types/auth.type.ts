@@ -17,6 +17,7 @@ export interface IAuth {
 export interface IUser {
   _id: string;
   userName: string;
+  displayName?: string | null;
   email: string;
   followings: IFollowings;
   followers: IFollowers;

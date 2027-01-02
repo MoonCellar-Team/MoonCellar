@@ -1,6 +1,6 @@
 import { FC } from "react";
 import classNames from "classnames";
-import { IReview } from "@mooncellar/schemas";
+import { getUserDisplayName, IReview } from "@mooncellar/schemas";
 import { RichText } from "@/src/lib/shared/ui/RichText";
 import { Spoiler } from "@/src/lib/shared/ui/Spoiler";
 import { ExpandableBlock } from "@/src/lib/shared/ui/ExpandableBlock";
@@ -57,7 +57,7 @@ export const ReviewItem: FC<IReviewItemProps> = ({
         <Spoiler isActive={review.isSpoiler}>
           <ExpandableBlock
             clampHeight="var(--community-review-clamp-height)"
-            title={`${review.author?.userName ?? "Player"}'s review`}
+            title={`${getUserDisplayName(review.author, "Player")}'s review`}
             mode="drawer"
           >
             <RichText content={review.comment} />

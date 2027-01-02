@@ -7,6 +7,7 @@ import { userQueryKeys } from "./user.query-keys";
 
 interface IUpdateProfileRequest {
   userId: string;
+  displayName?: string | null;
   description?: string;
   avatar?: File;
   background?: File;
@@ -17,6 +18,7 @@ export const useUpdateProfileMutation = () =>
   useMutation({
     mutationFn: async ({
       userId,
+      displayName,
       description,
       avatar,
       background,
@@ -24,6 +26,9 @@ export const useUpdateProfileMutation = () =>
     }: IUpdateProfileRequest) => {
       const calls: Promise<unknown>[] = [];
 
+      if (displayName !== undefined) {
+        calls.push(userAPI.updateDisplayName(userId, { displayName }));
+      }
       if (description !== undefined) {
         calls.push(userAPI.updateDescription(userId, { description }));
       }
