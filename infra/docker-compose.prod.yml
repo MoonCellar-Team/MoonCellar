@@ -217,7 +217,7 @@ services:
       - --buffer-size
       - 4M
       - --dir-cache-time
-      - 2h
+      - 24h
       - --poll-interval
       - 15s
       - --rc
