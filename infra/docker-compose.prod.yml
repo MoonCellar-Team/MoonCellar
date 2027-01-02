@@ -204,7 +204,7 @@ services:
     container_name: rclone-http
     restart: always
     environment:
-      GOMEMLIMIT: 1750MiB
+      GOMEMLIMIT: 3500MiB
     command:
       - serve
       - http
@@ -217,7 +217,7 @@ services:
       - --buffer-size
       - 4M
       - --dir-cache-time
-      - 6h
+      - 2h
       - --poll-interval
       - 15s
       - --rc
@@ -227,7 +227,7 @@ services:
       - "${RCLONE_S3_ID:?missing in infra/.env}"
       - --rc-pass
       - "${RCLONE_S3_KEY:?missing in infra/.env}"
-    mem_limit: 2g
+    mem_limit: 4g
     ports:
       - "127.0.0.1:9001:9001"
     volumes:
